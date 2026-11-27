@@ -1,0 +1,82 @@
+:root {
+  --c-final: #c62828;
+  --c-hw26: #1565c0;
+  --c-hwpast: #5e35b1;
+  --c-ex26: #2e7d32;
+  --c-expast: #00838f;
+  --c-self: #6d4c41;
+}
+[data-md-color-scheme="slate"] {
+  --c-final: #ef9a9a;
+  --c-hw26: #90caf9;
+  --c-hwpast: #b39ddb;
+  --c-ex26: #a5d6a7;
+  --c-expast: #80deea;
+  --c-self: #bcaaa4;
+}
+
+/* Source badges */
+.src, .ans {
+  display: inline-block;
+  padding: 0.05em 0.55em;
+  margin: 0 0.15em 0.15em 0;
+  border-radius: 0.8em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.6;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.src-final { color: var(--c-final); }
+.src-hw26 { color: var(--c-hw26); }
+.src-hwpast { color: var(--c-hwpast); }
+.src-ex26 { color: var(--c-ex26); }
+.src-expast { color: var(--c-expast); }
+.src-self { color: var(--c-self); }
+.ans { font-weight: 500; border-style: dashed; }
+.ans-official { color: var(--md-typeset-color); }
+.ans-site { color: var(--md-default-fg-color--light); }
+
+/* Slides */
+.md-typeset img.slide {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  margin: 0.6em auto 0.9em;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  cursor: zoom-in;
+  background: #fff;
+}
+.md-typeset details img.slide { max-width: 560px; }
+.slide-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+  padding: 16px;
+}
+.slide-zoom img { max-width: 100%; max-height: 100%; border-radius: 6px; background: #fff; }
+
+/* Slide headings: subtle page tag */
+.md-typeset h3 { margin-top: 2.2em; padding-top: 0.6em; border-top: 1px dashed var(--md-default-fg-color--lightest); }
+
+/* Exam info card */
+.exam-card {
+  border: 2px solid var(--md-primary-fg-color);
+  border-radius: 10px;
+  padding: 0.8rem 1.1rem;
+  margin: 1rem 0 1.4rem;
+}
+.exam-card .countdown { font-size: 1.15rem; font-weight: 700; color: var(--md-accent-fg-color); }
+
+/* Wide tables scroll instead of overflowing */
+.md-typeset__table { max-width: 100%; }
+.md-typeset table:not([class]) { font-size: 0.74rem; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2em 0; }
