@@ -2629,6 +2629,7 @@ $$
 
 | 内容 | 公式 |
 |---|---|
+| 欧氏距离 | $d(\mathbf{p},\mathbf{q})=\sqrt{\sum_{i}(p_i-q_i)^2}$ |
 | k-means 分配规则 | x 归入使 $\lVert\mathbf{x}-\mathbf{m}_i\rVert$ 最小的簇 i |
 | k-means 均值更新 | $\mathbf{m}_i=\frac{1}{\lvert C_i\rvert}\sum_{\mathbf{x}\in C_i}\mathbf{x}$ |
 | Sequential k-means | $n_i\leftarrow n_i+1$，$\mathbf{m}_i\leftarrow\mathbf{m}_i+\frac{1}{n_i}(\mathbf{x}-\mathbf{m}_i)$ |

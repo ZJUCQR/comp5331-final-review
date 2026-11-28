@@ -384,18 +384,6 @@ $$
 | 7 | Graph Databases | 图上的预测与相似度 | Analyze graph data, e.g., predict protein interactions, protein types, potential friends. | L16、L17 |
 | 8 | Vector Database | 数据→高维向量→检索 / 训练 | Store high-dimensional vectors and support (approximate) nearest neighbor search for retrieval and AI training. | L18 |
 
-**公式表**
-
-| 名称 | 公式 | 本章例子 |
-|---|---|---|
-| 支持度（计数） | $\text{sup}(X)=\lvert\{T\in D\mid X\subseteq T\}\rvert$ | $\text{sup}(\{\text{Orange}\})=3$ |
-| 频繁项集条件 | $\text{sup}(X)\ge\text{threshold}$ | 阈值 2：{Apple}、{Orange}、{Apple, Orange} |
-| 置信度 | $\text{conf}(X\Rightarrow Y)=\frac{\text{sup}(X\cup Y)}{\text{sup}(X)}$ | Apple→Orange $=\frac{2}{2}=100\%$；Orange→Apple $=\frac{2}{3}\approx66.7\%$ |
-| 一个 k-itemset 可生成的规则数 | $2^k-2$ | $k=2$ 时 2 条 |
-| 欧氏距离 | $d(\mathbf{p},\mathbf{q})=\sqrt{\sum_{i}(p_i-q_i)^2}$ | $d(\text{Raymond},\text{Louis})=\sqrt{125}\approx11.18$ |
-| 换底公式 | $\log_2 x=\frac{\ln x}{\ln 2}$ | $\log_2 3\approx1.5850$ |
-| 向量库存储量 | 向量数 × 维数 × 每维字节数 | $10^9\times10^3\times4\text{ B}=4\text{ TB}$ |
-
 **本章手算结果一览**
 
 - 频数：Apple 2、Orange 3、Milk 1、{Apple, Orange} 2、{Orange, Milk} 1、{Apple, Milk} 0、{Apple, Orange, Milk} 0；阈值 2 下的频繁模式：{Apple}、{Orange}、{Apple, Orange}。
