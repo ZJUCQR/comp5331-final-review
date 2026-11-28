@@ -2,7 +2,7 @@
 
 2022-12-07，2 小时 30 分钟，8 题 × 25 分 = 200 分。
 
-题目卷缺失，题干根据参考解答还原；Q2 = 2019 Q2（版本 2），Q4 = 2019 Q5，Q5 = 2020 Q8，Q8(b) = 2019 Q7(b)，直接用旧卷英文原题。
+题目卷缺失，题干根据参考解答还原；Q4 = 2019 Q5，Q5 = 2020 Q8，Q8(b) = 2019 Q7(b)，直接用旧卷英文原题。
 
 **题目总览**
 
@@ -83,12 +83,12 @@
 
 <span class="src src-final">历年 Final 2022 Q2</span> <span class="ans ans-official">有官方解答</span>
 
-历年同题：[Final 2019 Q2（版本 2）](final-2019.md#q2-v2)（数据与官方解答完全相同）。
+类似题：[Final 2019 Q2](final-2019.md#q2)。
 
 **知识点**：[L03 FP-树](../lectures/L03-fp-tree.md)
 
 !!! question "题目（根据参考解答还原）"
-    数据取自参考解答（= Final 2019 Q2 版本 2），支持度阈值 = 2；英文措辞借用 2019 原题。
+    数据取自参考解答，支持度阈值 = 2；英文措辞借用 2019 原题。
 
     Given the following transactions and the support threshold = 2.
 

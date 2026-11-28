@@ -1,7 +1,7 @@
 # L13 · 数据流 (Data Stream)
 
 !!! abstract "历年 Final 考到本章"
-    [2019 Q10](../papers/final-2019.md#q10) · [2019 Q10（版本2）](../papers/final-2019.md#q10-v2)
+    [2019 Q10](../papers/final-2019.md#q10)
 
 ## 从静态数据到数据流 { #sec-1-static-to-stream }
 

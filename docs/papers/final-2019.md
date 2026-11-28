@@ -1,6 +1,6 @@
 # 历年 Final 2019 真题精讲
 
-2019-12-13 线上开卷 · 2 小时 · 10 题 × 20 分 · 有官方答案；Q2、Q10 有两个版本（版本 2 见折叠块）。
+2019-12-13 线上开卷 · 2 小时 · 10 题 × 20 分 · 有官方答案。
 
 小数位：Q3、Q5 保留 4 位，Q7(b)、Q10 保留 6 位，Q9(b) 保留 2 位。
 
@@ -9,7 +9,7 @@
 | 题号 | 分值 | 考点 | 知识点 |
 |---|---|---|---|
 | [Q1](#q1) | 20 | Apriori + 关联规则（80%） | [L02 关联规则挖掘](../lectures/L02-association-rules.md) |
-| [Q2](#q2) | 20 | FP-growth 全过程（另有版本 2） | [L03 FP-树](../lectures/L03-fp-tree.md) |
+| [Q2](#q2) | 20 | FP-growth 全过程 | [L03 FP-树](../lectures/L03-fp-tree.md) |
 | [Q3(a)](#q3a) | 20 中的一部分 | sigmoid 单神经元训练 | [L10 神经网络](../lectures/L10-neural-network.md) |
 | [Q3(b)](#q3b) | 20 中的一部分 | 集成投票反推属性 | [L08 分类](../lectures/L08-classification.md)、[L19 高级专题](../lectures/L19-advanced-topics.md) |
 | [Q4(a)](#q4a) | 20 中的一部分 | 树状图信息是否足够 | [L04 聚类](../lectures/L04-clustering.md) |
@@ -22,7 +22,7 @@
 | [Q8(b)](#q8b) | 20 中的一部分 | SVM：为什么改成最小化 $w_1^2+w_2^2$；约束个数 | [L09 支持向量机](../lectures/L09-svm.md) |
 | [Q9(a)](#q9a) | 20 中的一部分 | ID3 vs CART 反例 | [L08 分类](../lectures/L08-classification.md) |
 | [Q9(b)](#q9b) | 20 中的一部分 | 熵子空间聚类（阈值 2.0） | [L07 子空间聚类](../lectures/L07-subspace-clustering.md) |
-| [Q10](#q10) | 20 | Space-Saving 滑动窗口误差（另有版本 2） | [L13 数据流](../lectures/L13-data-stream.md) |
+| [Q10](#q10) | 20 | Space-Saving 滑动窗口误差 | [L13 数据流](../lectures/L13-data-stream.md) |
 
 ---
 
@@ -198,7 +198,7 @@
 
 <span class="src src-final">历年 Final 2019 Q2</span> <span class="ans ans-official">有官方解答</span>
 
-类似题：[Final 2020 Q1](final-2020.md#q1)（由条件 FP-tree 反推）、[Final 2022 Q2](final-2022.md#q2)（就是本题的版本 2，见本节末尾折叠块）。
+类似题：[Final 2020 Q1](final-2020.md#q1)（由条件 FP-tree 反推）、[Final 2022 Q2](final-2022.md#q2)。
 
 **知识点**：[L03 FP-树](../lectures/L03-fp-tree.md)
 
@@ -373,35 +373,6 @@
     > Conditional FP-tree on b: root–d:3, giving {b} and {b, d}:3. On a: root–d:2, giving {a} and {a, d}:2. On d: root–f:2, giving {d} and {d, f}:2. On c and f: empty trees, giving {c} and {f}.
     >
     > All frequent itemsets: {b}, {b, d}, {a}, {a, d}, {d}, {d, f}, {c}, {f}.
-
-<span id="q2-v2"></span>
-
-??? example "另一版本试卷：Q2（版本 2）· 同题：Final 2022 Q2"
-    <span class="src src-final">历年 Final 2019 Q2（版本2）</span> <span class="ans ans-official">有官方解答</span>
-
-    同题：[Final 2022 Q2](final-2022.md#q2)（2022 年原样重考了这组数据）。
-
-    **题目**：同版本 1（support threshold = 2），交易数据（取自参考答案）：
-
-    | TID | Items bought |
-    |---|---|
-    | 1 | a, q |
-    | 2 | d, h, j |
-    | 3 | i, p |
-    | 4 | c, k, p, q |
-    | 5 | f, h |
-    | 6 | h, n, o |
-    | 7 | a, l |
-    | 8 | g, p |
-    | 9 | h, k, q |
-    | 10 | k, q |
-    | 11 | m, p |
-    | 12 | b, p |
-    | 13 | a, h, q |
-    | 14 | e, h |
-
-    !!! tip "同题"
-        本题与 [Final 2022 Q2](final-2022.md#q2) 相同，完整分步解析见该处。
 
 !!! warning "易错点"
     - **同频按字母序**：TID 11 的有序频繁项是 **c, d, b**。
@@ -1483,25 +1454,10 @@
     >
     > Over the 4 recent batches, the greatest error in count is 4 × B/85 = 4B/85, and in fraction it is (4B/85)/(4B) = 1/85 = 0.011765.
 
-<span id="q10-v2"></span>
-
-??? example "另一版本试卷：Q10（版本 2，M2 = 8176 bytes）"
-    <span class="src src-final">历年 Final 2019 Q10（版本2）</span> <span class="ans ans-official">有官方解答</span>
-
-    **题目**：与版本 1 相同，只是 **M2 的大小为 8176 bytes**（取自参考答案）。
-
-    **解答（官方）**
-
-    1. 每份内存：$8176/4=2044$ bytes。
-    2. 去掉 X.p 的 4 bytes：$2044-4=2040$ bytes。
-    3. 条目数：$2040/12=170$ entries。
-    4. 单个摘要的最大误差（in fraction）：$1/170=0.005882$。
-    5. 4 个批次合起来，误差次数最多 $\frac{1}{170}\times 4B=\frac{4B}{170}$；除以 N = 4B，比例仍为 $1/170=$ **0.005882**。
-
 !!! warning "易错点"
-    - **先减 X.p 的 4 bytes 再除以 12**：1020/12 = 85、2040/12 = 170 恰好整除；算出小数多半漏减了 4。
+    - **先减 X.p 的 4 bytes 再除以 12**：1020/12 = 85 恰好整除；算出小数多半漏减了 4。
     - **4 批合并不改变误差比例**：不要写成 4/85。
-    - 步骤写全（内存划分、条目数、单批误差、四批合并）；**6 位小数**：0.011765（版本 2：0.005882）。
+    - 步骤写全（内存划分、条目数、单批误差、四批合并）；**6 位小数**：0.011765。
 
 ---
 

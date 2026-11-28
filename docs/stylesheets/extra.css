@@ -86,4 +86,5 @@
   .md-sidebar--secondary { width: 10rem; }
   .md-sidebar--secondary .md-sidebar__scrollwrap { margin-right: 0; }
   .md-content__inner { margin-right: .6rem; }
+  .md-sidebar--primary { margin-left: 2rem; }
 }
