@@ -617,10 +617,6 @@ $$
 
     *(d) 1. It can generate units with more flexible shapes compared with the regular shapes in the density-based subspace clustering. 2. It can pack a lot of close data points together in a single unit.*
 
-!!! warning "易错点"
-    - **(b)(c) 最常见的错误是答 Yes**，理由是"点数只会越投影越多"。点数条件确实向下封闭，但(b)的"存在短区间"和 (c) 的"体积 $\le t^s$"这两个附加条件**不**向下封闭，整个"dense"定义也就不封闭了。
-    - 判断能否用 Apriori，只看一件事：**高维稠密能否推出每个低维投影都稠密**。答 No 时一定要给出一个"高维稠密、投影不稠密"的反例。
-
 ## 方法二（上）：熵的基础知识 { #sec-1-entropy-basics }
 
 ### 熵的引例：八匹马的赛马 { #s24 }
@@ -1343,10 +1339,6 @@ $$
     *(i) $P(Y=1)=\frac58$, $P(Y=2)=\frac18$, $P(Y=3)=\frac14$. $P(X=1\mid Y=1)=0$, $P(X=2\mid Y=1)=0.8$, $P(X=3\mid Y=1)=0.2$; $P(X=1\mid Y=2)=1$; $P(X=1\mid Y=3)=P(X=2\mid Y=3)=0.5$. $H(X\mid Y=1)=-0.8\log 0.8-0.2\log 0.2=0.7219$, $H(X\mid Y=2)=0$, $H(X\mid Y=3)=1$. Therefore $H(X\mid Y)=\frac58\times 0.7219+\frac18\times 0+\frac14\times 1=0.7012$.*
 
     *(ii) $H(X\mid Y)=-\frac12\log 0.8-\frac18\log 0.2-\frac18\log 1-\frac18\log\frac12-\frac18\log\frac12=0.7012$.*
-
-!!! warning "易错点"
-    - **按列归一化**：问的是 $H(X\mid Y)$，权重是列和 $\frac58,\frac18,\frac14$。课件例子算的是 $H(Y\mid X)$、按行归一化，照搬就错。
-    - 保留 4 位小数：0.7219、0.7012。
 
 ### 链式法则 (Chain Rule) { #s44 }
 <span id="s45"></span>
@@ -2481,11 +2473,6 @@ $$
              the points projected on e2 (the kept axis) are close and form a cluster.
     ```
 
-!!! warning "易错点"
-    - **方向别照搬课件**：课件例子协方差为正，$\lambda=4$ 对应 $(1,1)/\sqrt2$；本题协方差为负，$\lambda=4$ 对应 $(1,-1)/\sqrt2$，$\lambda=1$ 才对应 $(1,1)/\sqrt2$。
-    - **一定要转置**：$\Phi$ 的列是特征向量，变换用 $\Phi^T$；本题 $\Phi\neq\Phi^T$。
-    - 别忘了作图：画出 4 个点和两根过原点的新轴，并标明保留哪根。
-
 ### ✍️ 练习 · 历年作业 HW2 Q5 (B05) · KL 变换：平移缩放后的数据与重复数据 { #PHW2-Q5 }
 
 <span class="src src-hwpast">历年作业 HW2 Q5 (B05)</span> <span class="ans ans-official">有官方解答</span> 知识点：[KL 变换的 6 个步骤](#s57)、[Step 2：协方差矩阵 Σ](#s63)、[Step 3（上）：解特征方程求特征值](#s67)、[Step 5（上）：用特征向量矩阵做变换 Y = ΦᵀX](#s76)、[Step 6：只保留最小特征值对应的分量](#s82)、[子空间聚类（KL 变换）的目标](#s95)
@@ -2810,11 +2797,6 @@ $$
     ```
 
     *Explanation: The original KL-transform computes one covariance matrix for all data points, so it finds only one set of transformed axes, which cannot fit clusters lying along different directions. We first use an existing clustering algorithm such as DBSCAN in the full space to separate the data into n clusters. Then, for each cluster, we perform the KL-transform using only the points in that cluster, so each cluster gets its own eigenvectors (e.g., e₂ for the blue cluster and e₃ for the white cluster), and we keep the values corresponding to the smallest eigenvalues, along which the points of this cluster are very close. The n transformed clusters are returned in O.*
-
-!!! warning "易错点"
-    - 只对全部数据做一次 KL 变换、再多保留几维，**分不开**两个簇。关键是每个簇各算一个协方差矩阵、各做一次 KL 变换。
-    - 题目要求 "write the pseudo-code **and explain it**"：光写伪代码不够，要说明为什么要先分组、每组的变换在做什么。
-    - 对每个簇仍然保留**最小**特征值对应的分量（簇内点最挤的方向）。
 
 ## 本章知识点速查 { #summary }
 

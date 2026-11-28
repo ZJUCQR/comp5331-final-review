@@ -388,12 +388,6 @@ k-means 每步只做局部改进（SSE 不增），可能停在**局部最优**�
 
     *(b) Advantages: easy to implement and easy to understand. Disadvantages: (1) it is difficult to determine k since we do not know the number of clusters in advance — try different values of k and adopt the most suitable one; (2) it is sensitive to the initial guess of the means — try different sets of initial means and keep the best result.*
 
-!!! warning "易错点"
-    - **(ii) 的陷阱**：第 1 轮 $x_7=(10,1)$ 离 $(15,10)$ 更近（106 < 130），先进 C2，第 2 轮才换到 C1。一定要算到“分配不再变化”为止。
-    - **(iii) 的 $x_3$**：到 $m_1$、$m_3$ 的平方距离 146 vs 148，只差 2。
-    - 用分数（如 $\frac{7}{3},\frac{31}{3}$）计算最稳，最后再化成小数。
-    - **(b) 必须写出官方的两点**（k 难确定、对初始均值敏感）及各自改进；其他缺点（对离群点敏感、只适合球形簇、只能处理数值属性）可补充但不能替代。
-
 ### ✍️ 练习 · 2026 HW1 Q5(a) · 怎样确定 k：误差收敛法为何不行，改用轮廓系数 { #HW26-1-Q5a }
 
 <span class="src src-hw26">2026 HW1 Q5(a)</span> <span class="ans ans-official">有官方解答</span> 知识点：[K-means 算法流程 (Procedure for finding k-means)](#s7)、[K-means 的缺点 (Disadvantages of k-means)](#s10)
@@ -461,12 +455,6 @@ k-means 每步只做局部改进（SSE 不增），可能停在**局部最优**�
     *No. $e_k$ never increases as k increases, and $e_k=0$ when k equals the number of data points (each point is its own center), and it stays 0 for larger k. So the rule only "converges" when k reaches n, which puts every point in its own cluster instead of grouping similar points.*
 
     *Better method: for each point p, define the silhouette coefficient $S(p)=(b-a)/\max(a,b)$, where a is the mean distance from p to the other points in its cluster and b is the mean distance from p to the points of its nearest other cluster ($S(p)=0$ if p is alone in its cluster). Let $d_k$ be the average of $S(p)$ over all points. Run k-means for different values of k, compute $d_k$, and return the k that maximizes $d_k$. It is better because if k is too large, a real cluster is split, b becomes small and $d_k$ is small; if k is too small, different clusters are merged, a becomes large and $d_k$ is small. $d_k$ is maximized when k matches the real number of clusters.*
-
-!!! warning "易错点"
-    - 不能只说“No”，要说清**为什么**：$e_k$ 单调不增，$k=n$ 时为 0，所以规则会把 $k$ 推向 $n$。
-    - 必须解释轮廓系数为什么更好：$k$ 太大 → $b$ 小；$k$ 太小 → $a$ 大；两种情况 $d_k$ 都小。只举数值例子不完整。
-    - $b$ 是到“**最近的**别的簇”的平均距离，不是到所有别的点的平均距离。
-    - 单点簇的 $S(p)$ 定义为 0，别忘了写。
 
 ### ✍️ 练习 · 历年作业 HW1 Q8 · 只有类别属性时怎样用 k-medoids { #PHW1-Q8 }
 
@@ -1174,10 +1162,6 @@ $$
 
     *Keep the k centers found by k-means only as seeds. For each center c, create a cluster $X_c$ whose first member is the data point closest to c. Define the distance between a point p and cluster $X_c$ as the single linkage distance between $\{p\}$ and $X_c$, i.e., the distance from p to the nearest point already in $X_c$. Then iteratively, while there are remaining points, find the remaining point p and the cluster X with the shortest such distance and assign p to X. Points in a line-shaped cluster are close to their neighbours along the line, so the cluster grows along the line; circular clusters are also captured because they grow outwards from the seed.*
 
-!!! warning "易错点"
-    - 直接答“单链接凝聚式聚类合并到剩 $k$ 个簇”抛开了 k-means 框架；按官方写：**k 个中心当种子 → 每簇先放离中心最近的点 → 点到簇用单链接距离 → 每次把全局最近的(点, 簇)对分配掉**。
-    - 关键词要写出来：**single linkage distance**、**the point closest to each center as the first member**、**iteratively assign the closest remaining point**。
-
 ## 全链接 (Complete Linkage) { #sec-1-complete-linkage }
 
 ### 全链接的定义 (Complete Linkage) { #s32 }
@@ -1547,12 +1531,6 @@ $$
     *(c) (i) 8 (the root cluster); (ii) 3 (the cluster {1,3,5}).*
 
     *(d) Yes. It improves efficiency: for each cluster we store the distance between its two most distant points and its shortest distance to another cluster. By the triangle inequality these values bound the distances between clusters; if the smallest possible distance between C1 and C3 is larger than the greatest possible distance between C1 and C2, the pair (C1, C3) can never be selected for merging in this iteration, so we do not need to compute its distance.*
-
-!!! warning "易错点"
-    - **加权平均陷阱**：大小不同的两簇合并后，新距离是按簇大小**加权**的平均。例如 $D((246),(35))$ 正确值是 16.17，若写 $\frac{15.5+17.5}{2}=16.5$ 就错了；$D((135),(246))$ 正确值是 14.78，不是 $\frac{12+16.17}{2}\approx14.08$。从 Step 3 起错一步，后面全错。
-    - **(c)(ii)**：容易答 2（以为 1 和 5 会单独合并）。看树状图：5 先和 3 合并，所以最小是 {1,3,5}。
-    - **树状图要标距离**（“specify the distance metric”）：每次合并的高度 1、2、4.5、6、12、15.25、19 都要写在横轴上。
-    - **(d)** 写官方思路：存每个簇的直径和到别的簇的最短距离，用三角不等式估出上下界，跳过不可能被选中的簇对。
 
 ### ✍️ 练习 · 历年作业 HW1 Q9 · 矩阵能否嵌入欧氏空间 + 基于密度的聚类 (DBSCAN) { #PHW1-Q9 }
 

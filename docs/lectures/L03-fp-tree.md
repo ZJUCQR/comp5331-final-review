@@ -1024,13 +1024,6 @@ Procedure FP-growth(Tree, α)
 
     **考场标准答法（English，(a)(i) 要点）**：*We adapt FP-growth in two ways. (1) Segments: when a (conditional) FP-tree is a single path, we partition the path into segments of consecutive nodes with the same count, and for each segment we generate only one pattern: the deepest node of the segment together with all nodes above it, unioned with α. Other combinations cannot be closed, because adding the missing ancestors or the deeper nodes of the same segment keeps the support unchanged. A pattern is inserted into the result set A only if A has no superset with the same count. Patterns $a_i\cup\alpha$ generated in the non-single-path case are kept in a candidate set B and checked at the end, in descending order of size, against A. (2) Dynamic threshold: we maintain thr = the K-th greatest support of the itemsets in A, a lower bound of the true K-th greatest closed support, and discard itemsets with support below thr. Finally we remove from A all itemsets with support below the K-th greatest support and output A.*
 
-!!! warning "易错点"
-    - **"segment" 是官方明确说的 major adaptation。** 不用它、改用别的闭包检查方法，即使最终集合对了，(i) 也可能丢分。
-    - 第 K 大是在**多重集**上取，重复值分开数。输出的项集个数可以多于 K（多个项集支持度并列时）。
-    - 官方约定只考虑**非空**且支持度 ≥ 1 的项集。不要把空集 ∅（支持度 4）或 {A, B, C, D}（支持度 0、没有真超集）算作闭项集，否则 K = 2、3 的答案会和官方不同。如果在答案中讨论这些边界情况，要写明假设。
-    - 判断"闭"必须比较**支持度相同的超集**。CDA:2 是 DA:3 的超集，但支持度不同，不影响 DA 闭。
-    - B 中的项集要按**从大到小**的顺序处理，保证检查某个项集时它所有可能的闭超集都已在 A 中。
-
 ### ✍️ 练习 · 历年作业 HW1 Q3 (A03) · 频繁 / 闭频繁 / 极大频繁项集，以及用 FP-growth 求闭频繁项集 { #PHW1-Q3 }
 
 <span class="src src-hwpast">历年作业 HW1 Q3 (A03)</span> <span class="ans ans-official">有官方解答</span> 知识点：[L02 · 支持度与大项集 / 频繁项集 (Support, Large / Frequent Itemsets)](L02-association-rules.md#s9)、[FP-tree 方法的四个步骤](#s5)、[逐条插入事务，建出 FP-tree](#s14)、[条件 FP-tree on “g”](#s23)、[FP-growth(Tree, α) 伪代码](#s50)、[L19 · 关联分析与聚类的进阶问题](L19-advanced-topics.md#s2)

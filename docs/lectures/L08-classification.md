@@ -833,10 +833,6 @@ CART 在根节点同样选 **Child**。第二层 child=no 节点 $\text{Info}(T)
 
     **考场标准答法（English）**：*At the root, Gain(Income, T) = 0.3, Gain(Have_iPhone17, T) = 0 and Gain(Have_iPad, T) = 0.1667, so we split on Income. The node Income=high has 3 records, so we stop. For the node Income=medium (5 records), Gain(Have_iPhone17, T) = 0.05336 and Gain(Have_iPad, T) = 0, so we split on Have_iPhone17. Both children contain at most 3 records, so we stop. The new customer follows Income=medium → Have_iPhone17=yes, reaching a leaf with 33% Yes and 67% No, so it is likely that he will not buy an iPhone17Duo.*
 
-!!! warning "易错点"
-    - 终止条件"at most 3 records"：{1,2,4} 恰好 3 条，要停；{3,5,6} 也恰好 3 条，也要停。每个节点分裂前都先检查。
-    - (ii) 的陷阱：新客户 Have_iPad = yes，而训练集里 iPad = yes 的人全买了，容易被诱导答 Yes。但树在 medium 分支根本不测 Have_iPad，必须沿树走，答案是 **No**。
-
 ### ✍️ 练习 · 历年作业 HW2 Q7 · C4.5 建树、泛化讨论与指标比较 { #PHW2-Q7 }
 
 <span class="src src-hwpast">历年作业 HW2 Q7</span> <span class="ans ans-official">有官方解答</span> 知识点：[什么时候停止分裂：终止条件](#s19)、[C4.5：用 SplitInfo 惩罚多值属性](#s21)、[C4.5 例子：属性 Race](#s22)、[C4.5 例子：Income（以及留空的 Child）](#s23)、[CART 例子：Income（以及留空的 Child）](#s27)
@@ -1787,11 +1783,6 @@ $$
 
     **考场标准答法（English）**：*(a) Since PR is conditionally independent of FH and S given its parent LC, P(LC=Yes | FH=Yes, S=No, PR=Yes) = P(PR=Yes | LC=Yes) P(LC=Yes | FH=Yes, S=No) / Σ_x P(PR=Yes | LC=x) P(LC=x | FH=Yes, S=No) = (0.85 × 0.45) / (0.85 × 0.45 + 0.45 × 0.55) = 0.607143, and P(LC=No | …) = 0.392857. Since 0.607143 > 0.392857, it is more likely that he has Lung Cancer. (b) It requires predefined knowledge about the network, and it cannot work directly when the network contains cycles.*
 
-!!! warning "易错点"
-    - 只看 $P(LC=\text{Yes}\mid FH=\text{Yes},S=\text{No})=0.45<0.5$ 就答 "No" 是错的：忽略了 X 光阳性这条证据。
-    - 表里有两个 0.45：一个是 $P(LC=\text{Yes}\mid FH=\text{Yes},S=\text{No})$，另一个是 $P(PR=\text{Yes}\mid LC=\text{No})$，别混。
-    - 查 LC 表要找 **FH = Yes, S = No** 那一行（0.45），不要错拿 FH = No, S = Yes 的 0.55。
-
 ## 最近邻分类器 { #sec-1-nearest-neighbor }
 
 ### 把记录看成空间中的点 { #s53 }
@@ -1907,10 +1898,6 @@ $$
     **最终答案（官方）**：**No. This new customer will not buy Norton360.**
 
     **考场标准答法（English）**：*No. (The 3 nearest neighbours of (1, 0) are (2, 0), (0, 2) and (4, 2) with distances 1, √5 and √13; their labels are No, No and Yes, and the majority is No.)*
-
-!!! warning "易错点"
-    - 题目要求 "without any explanation"，直接写答案即可；但要算清 3 个邻居，不要只看最近的 (2, 0)（那是 1-NN）。
-    - 比较远近时可以只比平方和（1 < 5 < 13 < 17），排序相同，省去开根号。
 
 ## 本章知识点速查 { #summary }
 

@@ -472,12 +472,6 @@ $$
 
     **考场标准答法（English）**：*Minimize $w_1^2+w_2^2$ subject to $-2w_1-b\ge 1$, $-2w_2-b\ge 1$, $4w_1+2w_2+b\ge 1$, $2w_1+4w_2+b\ge 1$, where $w_1$, $w_2$ and $b$ are real numbers. (Each record gives one constraint $y(w_1x_1+w_2x_2+b)\ge 1$.)*
 
-!!! warning "易错点"
-    - SVM 用 **+1 / −1**（本题 (b)），神经网络用 **1 / 0**（本题 (c)，见 L10）；同一张表两种映射，别串。
-    - 负类的约束要整体乘 −1，**$b$ 也要变号**：$-2w_1-b\ge 1$，不是 $-2w_1+b\ge 1$。
-    - 目标写 $w_1^2+w_2^2$ 或 $\frac{1}{2}(w_1^2+w_2^2)$ 都可以（最优解相同），但不要写成 $\frac{2}{\sqrt{w_1^2+w_2^2}}$ 再"minimize"。
-    - 别漏了 "$w_1$, $w_2$ and $b$ are real numbers"，官方答案每次都写。
-
 ### ✍️ 练习 · 历年作业 HW2 Q10 · SVM 目标函数改写与约束个数 { #PHW2-Q10 }
 
 <span class="src src-hwpast">历年作业 HW2 Q10</span> <span class="ans ans-official">有官方解答</span> 知识点：[优化问题：在约束下最大化间隔](#s15)、[等价改写：最大化间隔 = 最小化它的倒数](#s16)、[最小化 w1²+w2²：二次规划 (Quadratic Programming)](#s17)

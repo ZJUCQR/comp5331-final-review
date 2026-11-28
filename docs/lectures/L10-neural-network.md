@@ -702,9 +702,6 @@ $$
 
     **考场标准答法（English）**：*After (c)(i), the desired outputs are 0, 0, 1, 1, 0. With net = x1·w1 + x2·w2 + b, y = 1 if net ≥ 0 (else 0), w_i ← w_i + α(d − y)x_i and b ← b + α(d − y): the net values are 0.9, 0.3, −6.3, 3.9, 2.7, and the parameters (b, w1, w2) become (−0.3, −0.9, 0.3), (−0.9, −0.9, −0.9), (−0.3, 1.5, 0.3), (−0.3, 1.5, 0.3), (−0.9, 0.3, 0.3). Final values: w1 = 0.3, w2 = 0.3, b = −0.9.*
 
-!!! warning "易错点"
-    本题 (b) 用 +1 / −1（SVM），(c) 用 **1 / 0**（神经网络），训练时一定要用 (c)(i) 的 0/1 标签；Iteration 4 答对了，参数不变也要写出来。
-
 ## 单个神经元的局限：线性可分 { #sec-1-limitation }
 
 ### 局限：只能解决线性可分问题 { #s28 }
