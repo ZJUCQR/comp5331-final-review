@@ -119,7 +119,7 @@ nav:
     - "9 高级专题":
       - "L19 高级专题": lectures/L19-advanced-topics.md
   - 历年 Final:
-    - "总览与速查": papers/index.md
+    - "总览": papers/index.md
     - "Final 2022": papers/final-2022.md
     - "Final 2020": papers/final-2020.md
     - "Final 2019": papers/final-2019.md

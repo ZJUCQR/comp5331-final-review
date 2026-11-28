@@ -6,23 +6,23 @@
 
 **题目总览**
 
-| 题号 | 分值 | 考点 | 用到的知识点（链接） |
+| 题号 | 分值 | 考点 | 知识点 |
 |---|---|---|---|
-| [Q1](#q1) | 20 | Apriori + 关联规则（80%） | [L02 s25 Apriori 性质](../lectures/L02-association-rules.md#s25)、[L02 s33 Join](../lectures/L02-association-rules.md#s33)、[L02 s35 Prune](../lectures/L02-association-rules.md#s35)、[L02 s37 Counting](../lectures/L02-association-rules.md#s37)、[L02 s13 置信度](../lectures/L02-association-rules.md#s13) |
-| [Q2](#q2) | 20 | FP-growth 全过程（另有版本 2） | [L03 s5 四步法](../lectures/L03-fp-tree.md#s5)、[L03 s22 FP-tree](../lectures/L03-fp-tree.md#s22)、[L03 s26 条件模式基](../lectures/L03-fp-tree.md#s26)、[L03 s45 条件树](../lectures/L03-fp-tree.md#s45)、[L03 s50 FP-growth](../lectures/L03-fp-tree.md#s50) |
-| [Q3(a)](#q3a) | 20 中的一部分 | sigmoid 单神经元训练 | [L10 s15 Sigmoid](../lectures/L10-neural-network.md#s15)、[L10 s18 学习规则](../lectures/L10-neural-network.md#s18)、[L10 s20 手算例子](../lectures/L10-neural-network.md#s20) |
-| [Q3(b)](#q3b) | 20 中的一部分 | 集成投票反推属性 | [L08 s14 读决策树](../lectures/L08-classification.md#s14)、[L19 s3 Ensemble](../lectures/L19-advanced-topics.md#s3) |
-| [Q4(a)](#q4a) | 20 中的一部分 | 树状图信息是否足够 | [L04 s21 Dendrogram](../lectures/L04-clustering.md#s21)、[L04 s24 Single linkage 例子](../lectures/L04-clustering.md#s24) |
-| [Q4(b)](#q4b) | 20 中的一部分 | 3-NN 分类（欧氏距离） | [L08 s56 k-NN](../lectures/L08-classification.md#s56) |
-| [Q5](#q5) | 20 | GRU 在 t = 3 的前向传播与误差 | [L11 s85–s88 GRU 四个公式](../lectures/L11-rnn.md#s85)、[L11 s103 误差](../lectures/L11-rnn.md#s103) |
-| [Q6](#q6) | 20 | Skyline、子空间 skyline、证明 | [L19 s5 Skyline（仅点名）](../lectures/L19-advanced-topics.md#s5) |
-| [Q7(a)](#q7a) | 20 中的一部分 | 从散点图读 skyline（越大越好） | [L19 s5](../lectures/L19-advanced-topics.md#s5) |
-| [Q7(b)](#q7b) | 20 中的一部分 | Hoeffding tree：ε、分裂条件、Gain(Race)、是否分裂 | [L14 s9 计数器](../lectures/L14-other-data-stream.md#s9)、[L14 s14 分裂条件](../lectures/L14-other-data-stream.md#s14)、[L14 s15 ε 公式](../lectures/L14-other-data-stream.md#s15)、[L08 s12 信息增益](../lectures/L08-classification.md#s12) |
-| [Q8(a)](#q8a) | 20 中的一部分 | 由物化视图推 COUNT / AVG | [L12 s8 group-by 视图](../lectures/L12-data-warehouse.md#s8)、[L12 s10 访问代价](../lectures/L12-data-warehouse.md#s10) |
-| [Q8(b)](#q8b) | 20 中的一部分 | SVM：为什么改成最小化 $w_1^2+w_2^2$；约束个数 | [L09 s15–s17](../lectures/L09-svm.md#s15) |
-| [Q9(a)](#q9a) | 20 中的一部分 | ID3 vs CART 反例 | [L08 s12 ID3](../lectures/L08-classification.md#s12)、[L08 s25–s26 CART Gini](../lectures/L08-classification.md#s25) |
-| [Q9(b)](#q9b) | 20 中的一部分 | 熵子空间聚类（阈值 2.0） | [L07 s37–s38 网格熵](../lectures/L07-subspace-clustering.md#s37)、[L07 s47 引理](../lectures/L07-subspace-clustering.md#s47)、[L07 s51 Apriori](../lectures/L07-subspace-clustering.md#s51) |
-| [Q10](#q10) | 20 | Space-Saving 滑动窗口误差（另有版本 2） | [L13 s39 Space-Saving](../lectures/L13-data-stream.md#s39)、[L13 s40 E ≤ 1/M](../lectures/L13-data-stream.md#s40)、[L13 s45 滑动窗口](../lectures/L13-data-stream.md#s45) |
+| [Q1](#q1) | 20 | Apriori + 关联规则（80%） | [L02 关联规则挖掘](../lectures/L02-association-rules.md) |
+| [Q2](#q2) | 20 | FP-growth 全过程（另有版本 2） | [L03 FP-树](../lectures/L03-fp-tree.md) |
+| [Q3(a)](#q3a) | 20 中的一部分 | sigmoid 单神经元训练 | [L10 神经网络](../lectures/L10-neural-network.md) |
+| [Q3(b)](#q3b) | 20 中的一部分 | 集成投票反推属性 | [L08 分类](../lectures/L08-classification.md)、[L19 高级专题](../lectures/L19-advanced-topics.md) |
+| [Q4(a)](#q4a) | 20 中的一部分 | 树状图信息是否足够 | [L04 聚类](../lectures/L04-clustering.md) |
+| [Q4(b)](#q4b) | 20 中的一部分 | 3-NN 分类（欧氏距离） | [L08 分类](../lectures/L08-classification.md) |
+| [Q5](#q5) | 20 | GRU 在 t = 3 的前向传播与误差 | [L11 循环神经网络](../lectures/L11-rnn.md) |
+| [Q6](#q6) | 20 | Skyline、子空间 skyline、证明 | [L19 高级专题](../lectures/L19-advanced-topics.md) |
+| [Q7(a)](#q7a) | 20 中的一部分 | 从散点图读 skyline（越大越好） | [L19 高级专题](../lectures/L19-advanced-topics.md) |
+| [Q7(b)](#q7b) | 20 中的一部分 | Hoeffding tree：ε、分裂条件、Gain(Race)、是否分裂 | [L14 其他数据流模型](../lectures/L14-other-data-stream.md)、[L08 分类](../lectures/L08-classification.md) |
+| [Q8(a)](#q8a) | 20 中的一部分 | 由物化视图推 COUNT / AVG | [L12 数据仓库](../lectures/L12-data-warehouse.md) |
+| [Q8(b)](#q8b) | 20 中的一部分 | SVM：为什么改成最小化 $w_1^2+w_2^2$；约束个数 | [L09 支持向量机](../lectures/L09-svm.md) |
+| [Q9(a)](#q9a) | 20 中的一部分 | ID3 vs CART 反例 | [L08 分类](../lectures/L08-classification.md) |
+| [Q9(b)](#q9b) | 20 中的一部分 | 熵子空间聚类（阈值 2.0） | [L07 子空间聚类](../lectures/L07-subspace-clustering.md) |
+| [Q10](#q10) | 20 | Space-Saving 滑动窗口误差（另有版本 2） | [L13 数据流](../lectures/L13-data-stream.md) |
 
 ---
 
@@ -32,16 +32,7 @@
 
 类似题：[Final 2022 Q1](final-2022.md#q1)（同样考支持度、置信度与大项集）。
 
-!!! info "用到的知识点"
-    - [L02 · 项与项集](../lectures/L02-association-rules.md#s8)
-    - [L02 · 支持度与大项集](../lectures/L02-association-rules.md#s9)
-    - [L02 · 支持度与置信度](../lectures/L02-association-rules.md#s12)
-    - [L02 · 两步法](../lectures/L02-association-rules.md#s14)
-    - [L02 · Apriori 性质](../lectures/L02-association-rules.md#s25)
-    - [L02 · 整体流程](../lectures/L02-association-rules.md#s29)
-    - [L02 · Join Step](../lectures/L02-association-rules.md#s33)
-    - [L02 · Prune Step](../lectures/L02-association-rules.md#s35)
-    - [L02 · Counting Step](../lectures/L02-association-rules.md#s37)
+**知识点**：[L02 关联规则挖掘](../lectures/L02-association-rules.md)
 
 !!! question "题目（原文）"
     **Q1 (20 Marks)**
@@ -209,14 +200,7 @@
 
 类似题：[Final 2020 Q1](final-2020.md#q1)（由条件 FP-tree 反推）、[Final 2022 Q2](final-2022.md#q2)（就是本题的版本 2，见本节末尾折叠块）。
 
-!!! info "用到的知识点"
-    - [L03 · 四步法、同频字母序](../lectures/L03-fp-tree.md#s5)
-    - [L03 · 有序频繁项](../lectures/L03-fp-tree.md#s9)
-    - [L03 · 插入建树](../lectures/L03-fp-tree.md#s14)
-    - [L03 · FP-tree 与 node-link](../lectures/L03-fp-tree.md#s22)
-    - [L03 · 条件模式基](../lectures/L03-fp-tree.md#s23)
-    - [L03 · 条件 FP-tree](../lectures/L03-fp-tree.md#s45)
-    - [L03 · FP-growth 递归](../lectures/L03-fp-tree.md#s50)
+**知识点**：[L03 FP-树](../lectures/L03-fp-tree.md)
 
 !!! question "题目（原文）"
     **Q2 (20 Marks)**
@@ -435,12 +419,7 @@
 
 类似题：[Final 2020 Q6](final-2020.md#q6)（单个神经元用 tanh 训练 6 次）。
 
-!!! info "用到的知识点"
-    - [L10 · Sigmoid](../lectures/L10-neural-network.md#s15)
-    - [L10 · 单神经元](../lectures/L10-neural-network.md#s17)
-    - [L10 · 学习规则](../lectures/L10-neural-network.md#s18)
-    - [L10 · 手算例子](../lectures/L10-neural-network.md#s19)
-    - [L10 · epoch](../lectures/L10-neural-network.md#s24)
+**知识点**：[L10 神经网络](../lectures/L10-neural-network.md)
 
 !!! question "题目（原文）"
     **Q3 (20 Marks)**
@@ -577,11 +556,7 @@
 
 <span class="src src-final">历年 Final 2019 Q3(b)</span> <span class="ans ans-official">有官方解答</span>
 
-!!! info "用到的知识点"
-    - [L08 · 分类问题](../lectures/L08-classification.md#s2)
-    - [L08 · 读决策树](../lectures/L08-classification.md#s14)
-    - [L19 · Ensemble](../lectures/L19-advanced-topics.md#s3)
-    - 集成 = **多数投票 (majority voting)**（2026-11-27 课堂笔记）
+**知识点**：[L08 分类](../lectures/L08-classification.md)、[L19 高级专题](../lectures/L19-advanced-topics.md)
 
 !!! question "题目（原文）"
     (b) The insurance company is given a table with five input attributes, namely Race, Gender, Married, Income and Child, and one target attribute, namely Insurance. Based on this table, the insurance company constructed three classifiers based on different criteria, namely Classifier 1, Classifier 2 and Classifier 3.
@@ -659,11 +634,7 @@
 
 类似题：[Final 2020 Q5(a)](final-2020.md#q5)（给出的正是 a、b、c、d、e 在 2.0、3.0、4.0、5.0 处合并的树状图）。
 
-!!! info "用到的知识点"
-    - [L04 · 凝聚式 / 分裂式](../lectures/L04-clustering.md#s20)
-    - [L04 · 树状图](../lectures/L04-clustering.md#s21)
-    - [L04 · linkage 定义](../lectures/L04-clustering.md#s22)
-    - [L04 · Single linkage 例子](../lectures/L04-clustering.md#s24)
+**知识点**：[L04 聚类](../lectures/L04-clustering.md)
 
 !!! question "题目（原文）"
     **Q4 (20 Marks)**
@@ -710,10 +681,7 @@
 
 <span class="src src-final">历年 Final 2019 Q4(b)</span> <span class="ans ans-official">有官方解答</span>
 
-!!! info "用到的知识点"
-    - [L08 · 最近邻思想](../lectures/L08-classification.md#s53)
-    - [L08 · 1-NN](../lectures/L08-classification.md#s55)
-    - [L08 · k-NN](../lectures/L08-classification.md#s56)
+**知识点**：[L08 分类](../lectures/L08-classification.md)
 
 !!! question "题目（原文）"
     (b) Consider that we want to conduct an experiment on a particular chemical. We want to test whether this chemical will have any reaction with another chemical of a fixed amount when the temperature is kept to be a certain value and the weight of this chemical is adjusted to be another certain value. The following table shows the experimental results. This table contains 2 numeric attributes, namely temperature and weight, and one binary attribute, namely react. Each record in the following table corresponds to a chemical test.
@@ -827,9 +795,7 @@
 
 同题：历年作业 C10（[PHW3-Q10](../lectures/L19-advanced-topics.md#PHW3-Q10)，数据与问法完全相同）。类似题：[Final 2020 Q10](final-2020.md#q10)、[Final 2022 Q8(a)](final-2022.md#q8)。
 
-!!! info "用到的知识点"
-    - [L19 · 仅提及 skyline](../lectures/L19-advanced-topics.md#s5)
-    - 2026 课件无专门页面，定义见下方「支配与 skyline」
+**知识点**：[L19 高级专题](../lectures/L19-advanced-topics.md)
 
 !!! question "题目（原文）"
     **Q6 (20 Marks)**
@@ -962,9 +928,7 @@
 
 类似题：历年课堂练习 Exercise 12 Q1（[PEX12-Q1](../lectures/L19-advanced-topics.md#PEX12-Q1)，同样是散点图、越大越好）、[Final 2022 Q8(a)](final-2022.md#q8)。
 
-!!! info "用到的知识点"
-    - [L19 · 仅提及 skyline](../lectures/L19-advanced-topics.md#s5)
-    - 定义见 [Q6](#q6)，方向改为越大越好
+**知识点**：[L19 高级专题](../lectures/L19-advanced-topics.md)
 
 !!! question "题目（原文）"
     **Q7 (20 Marks)**
@@ -1077,11 +1041,7 @@
 
 类似题：2026 HW3 Q1（[HW26-3-Q1](../lectures/L12-data-warehouse.md#HW26-3-Q1)，同一张表 T）。
 
-!!! info "用到的知识点"
-    - [L12 · 表 T](../lectures/L12-data-warehouse.md#s6)
-    - [L12 · group-by 视图](../lectures/L12-data-warehouse.md#s8)
-    - [L12 · 视图格](../lectures/L12-data-warehouse.md#s9)
-    - [L12 · 访问代价](../lectures/L12-data-warehouse.md#s10)
+**知识点**：[L12 数据仓库](../lectures/L12-data-warehouse.md)
 
 !!! question "题目（原文）"
     **Q8 (20 Marks)**
@@ -1168,11 +1128,7 @@
 
 同题：历年作业 B10（[PHW2-Q10](../lectures/L09-svm.md#PHW2-Q10)，题目与官方答案完全相同）。类似题：[Final 2020 Q6](final-2020.md#q6)（SVM 是二次规划）、[Final 2022 Q3(b)](final-2022.md#q3)（写出线性 SVM 的二次规划）。
 
-!!! info "用到的知识点"
-    - [L09 · 每点一个约束](../lectures/L09-svm.md#s12)
-    - [L09 · 最大化 margin](../lectures/L09-svm.md#s15)
-    - [L09 · 改写目标](../lectures/L09-svm.md#s16)
-    - [L09 · 二次规划](../lectures/L09-svm.md#s17)
+**知识点**：[L09 支持向量机](../lectures/L09-svm.md)
 
 !!! question "题目（原文）"
     (b) Consider a classification problem for the table with two input attributes, namely A1 and A2, and one target attribute Y, containing 200 records.
@@ -1223,11 +1179,7 @@
 
 同题：历年作业 B07(d)（[PHW2-Q7](../lectures/L08-classification.md#PHW2-Q7)，题目与官方答案相同）。类似题：[Final 2020 Q2](final-2020.md#q2)（CART 建树）。
 
-!!! info "用到的知识点"
-    - [L08 · 熵](../lectures/L08-classification.md#s10)
-    - [L08 · ID3 Gain](../lectures/L08-classification.md#s12)
-    - [L08 · Gini](../lectures/L08-classification.md#s25)
-    - [L08 · CART 例子](../lectures/L08-classification.md#s26)
+**知识点**：[L08 分类](../lectures/L08-classification.md)
 
 !!! question "题目（原文）"
     **Q9 (20 Marks)**
@@ -1333,13 +1285,7 @@
 
 同题：2026 课堂练习 Exercise 4 Q5（[EX26-7Oct-1](../lectures/L07-subspace-clustering.md#EX26-7Oct-1)）。同一组 10 个点：[Final 2020 Q8](final-2020.md#q8)、[Final 2022 Q5](final-2022.md#q5)。
 
-!!! info "用到的知识点"
-    - [L07 · 熵](../lectures/L07-subspace-clustering.md#s30)
-    - [L07 · 联合熵](../lectures/L07-subspace-clustering.md#s32)
-    - [L07 · 网格熵](../lectures/L07-subspace-clustering.md#s35)
-    - [L07 · good clustering](../lectures/L07-subspace-clustering.md#s38)
-    - [L07 · 向下封闭引理](../lectures/L07-subspace-clustering.md#s47)
-    - [L07 · Apriori 逐层](../lectures/L07-subspace-clustering.md#s48)
+**知识点**：[L07 子空间聚类](../lectures/L07-subspace-clustering.md)
 
 !!! question "题目（原文）"
     (b) Consider three dimensions (X, Y, Z). There are the following 10 three-dimensional data points.
@@ -1464,12 +1410,7 @@
 
 类似题：2026 HW3 Q3（[HW26-3-Q3](../lectures/L13-data-stream.md#HW26-3-Q3)，同样是 batch-based 滑动窗口复用 Space-Saving；历年作业 C03 与该题逐字相同，已并入该题）。
 
-!!! info "用到的知识点"
-    - [L13 · 输入 s、M](../lectures/L13-data-stream.md#s37)
-    - [L13 · M = 条目数](../lectures/L13-data-stream.md#s38)
-    - [L13 · 算法](../lectures/L13-data-stream.md#s39)
-    - [L13 · E ≤ 1/M](../lectures/L13-data-stream.md#s40)
-    - [L13 · 按批滑动窗口](../lectures/L13-data-stream.md#s44)
+**知识点**：[L13 数据流](../lectures/L13-data-stream.md)
 
 !!! question "题目（原文）"
     **Q10 (20 Marks)**

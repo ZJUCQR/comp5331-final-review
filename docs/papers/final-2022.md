@@ -6,19 +6,19 @@
 
 **题目总览**
 
-| 题号 | 分值 | 考点 | 用到的知识点（链接） |
+| 题号 | 分值 | 考点 | 知识点 |
 |---|---|---|---|
-| [Q1](#q1) | 25 | 支持度、置信度；反推唯一交易表 | [L02 · 支持度与大项集 / 频繁项集 (Support, Large / Frequent Itemsets)](../lectures/L02-association-rules.md#s9)、[L02 · 规则 \{B, C\} → E 的支持度与置信度](../lectures/L02-association-rules.md#s10) |
-| [Q2](#q2) | 25 | FP-growth：FP-tree、条件 FP-tree、频繁项集 | [L03 · FP-tree 方法的四个步骤](../lectures/L03-fp-tree.md#s5)、[L03 · 逐条插入事务，建出 FP-tree](../lectures/L03-fp-tree.md#s14)、[L03 · 条件 FP-tree on “g”](../lectures/L03-fp-tree.md#s23)、[L03 · 由条件 FP-tree 生成频繁项集](../lectures/L03-fp-tree.md#s45) |
-| [Q3(a)](#q3a) | Q3 共 25 | NN 的“记录独立”假设，为什么需要 RNN | [L11 · NN 的隐含假设：记录相互独立](../lectures/L11-rnn.md#s8)、[L11 · 记录之间有依赖：引出 RNN](../lectures/L11-rnn.md#s9) |
-| [Q3(b)](#q3b) | （同上） | 线性 SVM：±1 标签、二次规划、求 $w_1,w_2,b$ | [L09 · 把两个不等式合并成一个约束](../lectures/L09-svm.md#s13)、[L09 · 最小化 w1²+w2²：二次规划 (Quadratic Programming)](../lectures/L09-svm.md#s17) |
-| [Q4](#q4) | 25 | GRU 前向传播 t = 3 与误差 | [L11 · GRU 第 1 个门：重置门 r_t](../lectures/L11-rnn.md#s85)、[L11 · GRU 例子 t=1：重置门 r1](../lectures/L11-rnn.md#s93) |
-| [Q5](#q5) | 25 | 稠密单元法、熵方法；链式法则 | [L07 · 稠密单元 (Dense Unit) 的定义](../lectures/L07-subspace-clustering.md#s11)、[L07 · 用单元格密度定义子空间的熵](../lectures/L07-subspace-clustering.md#s37)、[L07 · 链式法则 (Chain Rule)](../lectures/L07-subspace-clustering.md#s44) |
-| [Q6](#q6) | 25 | 视图物化 Gain 的三个性质 | [L12 · Gain 的定义与选择性物化问题](../lectures/L12-data-warehouse.md#s13)、[L12 · 贪心算法：benefit 的定义](../lectures/L12-data-warehouse.md#s24) |
-| [Q7(a)–(d)](#q7a) | Q7 共 25 | 随机矩阵、hitting / commute time、嵌入距离 | [L15 · 随机矩阵 (Stochastic matrix)](../lectures/L15-web-databases.md#s22)、[L16 · 方法二：随机游走距离 (Random Walk Distance) 与 Hitting Time](../lectures/L16-graph-advanced.md#s11)、[L16 · 方法三：节点嵌入距离 (Vertex Embedding Distance)](../lectures/L16-graph-advanced.md#s15) |
-| [Q7(e)](#q7e) | （同上） | 一层 GCN 与嵌入距离 | [L17 · GCN：按度数归一化的加权求和](../lectures/L17-gnn.md#s32)、[L17 · 在 GCN 公式上标出两点差别](../lectures/L17-gnn.md#s37) |
-| [Q8(a)](#q8a) | Q8 共 25 | Skyline | [L19 · 决策 (Decision-Making)：基于模式的挖掘——skyline 与周期模式](../lectures/L19-advanced-topics.md#s5) |
-| [Q8(b)](#q8b) | （同上） | Hoeffding tree：ε、分裂条件、信息增益 | [L14 · Hoeffding Tree Algorithm：分裂条件](../lectures/L14-other-data-stream.md#s14)、[L08 · 根节点：Info(T) 与属性 Race 的信息增益](../lectures/L08-classification.md#s12) |
+| [Q1](#q1) | 25 | 支持度、置信度；反推唯一交易表 | [L02 关联规则挖掘](../lectures/L02-association-rules.md) |
+| [Q2](#q2) | 25 | FP-growth：FP-tree、条件 FP-tree、频繁项集 | [L03 FP-树](../lectures/L03-fp-tree.md) |
+| [Q3(a)](#q3a) | Q3 共 25 | NN 的“记录独立”假设，为什么需要 RNN | [L11 循环神经网络](../lectures/L11-rnn.md) |
+| [Q3(b)](#q3b) | （同上） | 线性 SVM：±1 标签、二次规划、求 $w_1,w_2,b$ | [L09 支持向量机](../lectures/L09-svm.md) |
+| [Q4](#q4) | 25 | GRU 前向传播 t = 3 与误差 | [L11 循环神经网络](../lectures/L11-rnn.md) |
+| [Q5](#q5) | 25 | 稠密单元法、熵方法；链式法则 | [L07 子空间聚类](../lectures/L07-subspace-clustering.md) |
+| [Q6](#q6) | 25 | 视图物化 Gain 的三个性质 | [L12 数据仓库](../lectures/L12-data-warehouse.md) |
+| [Q7(a)–(d)](#q7a) | Q7 共 25 | 随机矩阵、hitting / commute time、嵌入距离 | [L15 Web 数据库](../lectures/L15-web-databases.md)、[L16 图：高级专题](../lectures/L16-graph-advanced.md) |
+| [Q7(e)](#q7e) | （同上） | 一层 GCN 与嵌入距离 | [L17 图神经网络](../lectures/L17-gnn.md) |
+| [Q8(a)](#q8a) | Q8 共 25 | Skyline | [L19 高级专题](../lectures/L19-advanced-topics.md) |
+| [Q8(b)](#q8b) | （同上） | Hoeffding tree：ε、分裂条件、信息增益 | [L14 其他数据流模型](../lectures/L14-other-data-stream.md)、[L08 分类](../lectures/L08-classification.md) |
 
 ---
 
@@ -28,13 +28,7 @@
 
 类似题：[Final 2020 Q2](final-2020.md#q2)（(b) 小题）
 
-!!! info "用到的知识点"
-    - [L02 · 交易数据库、项与项集](../lectures/L02-association-rules.md#s8)：二进制交易表
-    - [L02 · 支持度与大项集](../lectures/L02-association-rules.md#s9)：support = 交易个数
-    - [L02 · 规则 B, C → E 的支持度与置信度](../lectures/L02-association-rules.md#s10)：$\text{sup}(X\Rightarrow Y)=\text{sup}(X\cup Y)$，$\text{conf}(X\Rightarrow Y)=\text{sup}(X\cup Y)/\text{sup}(X)$
-    - [L02 · 规则 B → C 的支持度与置信度](../lectures/L02-association-rules.md#s12)：置信度 100%
-    - [L02 · 问题定义：找出所有“有趣”的关联规则](../lectures/L02-association-rules.md#s14)：两个阈值
-    - [L02 · 性质 1：大项集的子集一定是大项集](../lectures/L02-association-rules.md#s23)：支持度单调性
+**知识点**：[L02 关联规则挖掘](../lectures/L02-association-rules.md)
 
 !!! question "题目（根据参考解答还原）"
     具体条件（规则、项集、约束）无法还原。5 个项 A–E、5 笔交易的 binary（0/1）交易表：
@@ -91,16 +85,7 @@
 
 历年同题：[Final 2019 Q2（版本 2）](final-2019.md#q2-v2)（数据与官方解答完全相同）。
 
-!!! info "用到的知识点"
-    - [L03 · FP-tree 的核心思想](../lectures/L03-fp-tree.md#s4)
-    - [L03 · FP-tree 方法的四个步骤](../lectures/L03-fp-tree.md#s5)：同频按字母序
-    - [L03 · Step 1：数频率 → 删不频繁项 → 排序](../lectures/L03-fp-tree.md#s9)
-    - [L03 · Step 2：逐条插入事务，建出 FP-tree](../lectures/L03-fp-tree.md#s14)
-    - [L03 · 最终的 FP-tree 与头表 (header table)](../lectures/L03-fp-tree.md#s21)：node-link
-    - [L03 · 条件 FP-tree on “g”](../lectures/L03-fp-tree.md#s23)：条件树记法
-    - [L03 · 条件 FP-tree 汇总](../lectures/L03-fp-tree.md#s45)
-    - [L03 · 由条件 FP-tree 生成频繁项集](../lectures/L03-fp-tree.md#s45)：输出 $\{x\}$、$\{y,x\}$
-    - [L03 · FP-growth(Tree, α) 伪代码](../lectures/L03-fp-tree.md#s50)
+**知识点**：[L03 FP-树](../lectures/L03-fp-tree.md)
 
 !!! question "题目（根据参考解答还原）"
     数据取自参考解答（= Final 2019 Q2 版本 2），支持度阈值 = 2；英文措辞借用 2019 原题。
@@ -296,12 +281,7 @@
 
 历年同题：[Final 2020 Q6](final-2020.md#q6d) 的 (d) 小题（2020 无官方答案，本题答案通用）。
 
-!!! info "用到的知识点"
-    - [L11 · 回顾：神经网络一条一条地训练记录](../lectures/L11-rnn.md#s3)
-    - [L11 · NN 的隐含假设：记录相互独立](../lectures/L11-rnn.md#s8)：官方答案出处
-    - [L11 · 记录之间有依赖：引出 RNN](../lectures/L11-rnn.md#s9)
-    - [L11 · RNN = 带环的神经网络](../lectures/L11-rnn.md#s13)
-    - [L10 · 学习规则](../lectures/L10-neural-network.md#s18)：只用当前记录
+**知识点**：[L11 循环神经网络](../lectures/L11-rnn.md)、[L10 神经网络](../lectures/L10-neural-network.md)
 
 !!! question "题目（根据参考解答还原）"
     原题措辞未知，应与 Final 2020 Q6(d) 同问：
@@ -332,14 +312,7 @@
 
 类似题：[Final 2020 Q6](final-2020.md#q6) 的 (a)(b) 小题（坐标各大 3）；[Final 2019 Q8(b)](final-2019.md#q8b)；[2026 HW2 Q5(b)](../lectures/L09-svm.md#HW26-2-Q5b)。
 
-!!! info "用到的知识点"
-    - [L09 · 支持向量与间隔](../lectures/L09-svm.md#s10)
-    - [L09 · 用标签 y 写出两类点满足的不等式](../lectures/L09-svm.md#s12)：标签 ±1
-    - [L09 · 把两个不等式合并成一个约束](../lectures/L09-svm.md#s13)：$y(w_1x_1+w_2x_2+b)\ge1$
-    - [L09 · 间隔公式的推导](../lectures/L09-svm.md#s14)：$\text{Margin}=\dfrac{2}{\sqrt{w_1^2+w_2^2}}$
-    - [L09 · 优化问题：在约束下最大化间隔](../lectures/L09-svm.md#s15)
-    - [L09 · 等价改写：最大化间隔 = 最小化它的倒数](../lectures/L09-svm.md#s16)
-    - [L09 · 最小化 w1²+w2²：二次规划](../lectures/L09-svm.md#s17)
+**知识点**：[L09 支持向量机](../lectures/L09-svm.md)
 
 !!! question "题目（根据参考解答还原）"
     8 个点的坐标和类别取自官方答案，确定；类名与措辞为推测。
@@ -466,15 +439,7 @@
 
 历年同题：[Final 2019 Q5](final-2019.md#q5)（逐字相同）。类似题：[2026 课堂练习 Ex.7 Q1(b)](../lectures/L11-rnn.md#EX26-30Oct-2)（另一组参数）。
 
-!!! info "用到的知识点"
-    - [L11 · GRU 的 4 个组件](../lectures/L11-rnn.md#s80)
-    - [L11 · 重置门 r_t](../lectures/L11-rnn.md#s85)：$r_t=\sigma(W_r\cdot[x_t,y_{t-1}]+b_r)$
-    - [L11 · 输入激活门 a_t](../lectures/L11-rnn.md#s86)：$a_t=\tanh(W_a\cdot[x_t,r_t\cdot y_{t-1}]+b_a)$
-    - [L11 · 更新门 u_t](../lectures/L11-rnn.md#s87)：$u_t=\sigma(W_u\cdot[x_t,y_{t-1}]+b_u)$
-    - [L11 · 最终输出 y_t](../lectures/L11-rnn.md#s88)：$y_t=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t$
-    - [L11 · GRU 例子 t = 1：r1、a1、u1、y1 与误差](../lectures/L11-rnn.md#s93)
-    - [L11 · GRU 例子 t = 2](../lectures/L11-rnn.md#s99)
-    - [L10 · Sigmoid 函数](../lectures/L10-neural-network.md#s15)、[L10 · tanh 函数](../lectures/L10-neural-network.md#s16)
+**知识点**：[L11 循环神经网络](../lectures/L11-rnn.md)、[L10 神经网络](../lectures/L10-neural-network.md)
 
 !!! question "题目（根据参考解答还原）"
     官方解答与 Final 2019 Q5 逐字相同，下为 2019 英文原题。
@@ -603,18 +568,7 @@
 
 类似题：[Final 2019 Q9(b)](final-2019.md#q9b)；2026 课堂练习 [Ex.4 Q1](../lectures/L07-subspace-clustering.md#EX26-30Sept-1)、[Ex.4 Q5](../lectures/L07-subspace-clustering.md#EX26-7Oct-1)（同一组点）。
 
-!!! info "用到的知识点"
-    - [L07 · 稠密单元 (Dense Unit) 的定义](../lectures/L07-subspace-clustering.md#s11)：占比 ≥ T
-    - [L07 · 簇 = 最大的连通稠密单元集合](../lectures/L07-subspace-clustering.md#s12)
-    - [L07 · 稠密单元法的两大步骤](../lectures/L07-subspace-clustering.md#s13)
-    - [L07 · 约定 0 log 0 = 0](../lectures/L07-subspace-clustering.md#s29)
-    - [L07 · 熵的正式定义](../lectures/L07-subspace-clustering.md#s30)：以 2 为底
-    - [L07 · 联合熵 (Joint Entropy)](../lectures/L07-subspace-clustering.md#s32)
-    - [L07 · 把每一维切成区间，形成网格](../lectures/L07-subspace-clustering.md#s35)
-    - [L07 · 用单元格密度定义子空间的熵](../lectures/L07-subspace-clustering.md#s37)：$H(X_1,X_2)=-\sum_{x\in A}d(x)\log d(x)$
-    - [L07 · Good clustering 的定义：H ≤ ω](../lectures/L07-subspace-clustering.md#s38)
-    - [L07 · 条件熵的定义](../lectures/L07-subspace-clustering.md#s40)、[L07 · 条件熵的等价公式](../lectures/L07-subspace-clustering.md#s42)
-    - [L07 · 链式法则 (Chain Rule)](../lectures/L07-subspace-clustering.md#s44)
+**知识点**：[L07 子空间聚类](../lectures/L07-subspace-clustering.md)
 
 !!! question "题目（根据参考解答还原）"
     官方答案与 Final 2020 Q8 的 10 个点完全吻合，下为 2020 英文原题。
@@ -758,14 +712,7 @@
 
 相关练习：[2026 课堂练习 Ex.8 Q1](../lectures/L12-data-warehouse.md#EX26-30Oct-3)（计算 Gain）、[2026 课堂练习 Ex.8 Q2](../lectures/L12-data-warehouse.md#EX26-4Nov-1)（贪心选视图）。
 
-!!! info "用到的知识点"
-    - [L12 · 视图格 (Lattice) 与各视图大小](../lectures/L12-data-warehouse.md#s9)
-    - [L12 · 只物化顶层视图](../lectures/L12-data-warehouse.md#s11)、[L12 · 物化顶层视图 + ps](../lectures/L12-data-warehouse.md#s12)：查询代价
-    - [L12 · Gain 的定义与选择性物化问题](../lectures/L12-data-warehouse.md#s13)
-    - [L12 · 贪心算法：benefit 的定义](../lectures/L12-data-warehouse.md#s24)：$B(v,S)=\text{Gain}(S\cup\{v\},S)$
-    - [L12 · 贪心算法伪代码](../lectures/L12-data-warehouse.md#s25)
-    - [L12 · 反例第 2 轮](../lectures/L12-data-warehouse.md#s43)：benefit 递减
-    - [L12 · 贪心 / 最优 ≥ 0.63](../lectures/L12-data-warehouse.md#s46)
+**知识点**：[L12 数据仓库](../lectures/L12-data-warehouse.md)
 
 !!! question "题目（根据参考解答还原）"
     三个命题的式子取自官方答案，确定；英文措辞为补写。
@@ -910,12 +857,7 @@
 
 类似题：[Final 2020 Q9](final-2020.md#q9)（(b) 小题：PageRank 的随机矩阵）。
 
-!!! info "用到的知识点"
-    - [L15 · PageRank 用随机方法 (Stochastic approach)](../lectures/L15-web-databases.md#s21)
-    - [L15 · 随机矩阵 (Stochastic matrix)](../lectures/L15-web-databases.md#s22)：列 = 出发，行 = 到达
-    - [L16 · 随机游走距离与 Hitting Time](../lectures/L16-graph-advanced.md#s11)：期望路径长度
-    - [L16 · Commute Time](../lectures/L16-graph-advanced.md#s13)：$\text{CT}(a,e)=H(a,e)+H(e,a)$
-    - [L16 · 节点嵌入距离 (Vertex Embedding Distance)](../lectures/L16-graph-advanced.md#s15)：欧氏距离
+**知识点**：[L15 Web 数据库](../lectures/L15-web-databases.md)、[L16 图：高级专题](../lectures/L16-graph-advanced.md)
 
 !!! question "题目（根据参考解答还原）"
     *[Reconstructed]* Using the graph and the embeddings above:
@@ -1015,14 +957,7 @@
 
 <span class="src src-final">历年 Final 2022 Q7(e)</span> <span class="ans ans-official">有官方解答</span>
 
-!!! info "用到的知识点"
-    - [L17 · 两个操作：聚合 A(l) 与更新 U(l)](../lectures/L17-gnn.md#s26)
-    - [L17 · 以节点 a 为例：消息 → 聚合 → 更新的通用框架](../lectures/L17-gnn.md#s27)
-    - [L17 · GCN：按度数归一化的加权求和](../lectures/L17-gnn.md#s32)：$M^{(l)}=\frac{1}{\sqrt{\lvert N(j)\rvert\times\lvert N(a)\rvert}}W^{(l)}x_j^{(l-1)}$，$U^{(l)}=\sigma(\text{agg}_a^{(l)})$
-    - [L17 · GCN 的权重固定、对自己没有权重](../lectures/L17-gnn.md#s34)
-    - [L17 · 在 GCN 公式上标出两点差别](../lectures/L17-gnn.md#s37)：不含 a 自己
-    - [L16 · 节点嵌入距离](../lectures/L16-graph-advanced.md#s15)
-    - [L10 · Sigmoid 函数](../lectures/L10-neural-network.md#s15)
+**知识点**：[L17 图神经网络](../lectures/L17-gnn.md)、[L16 图：高级专题](../lectures/L16-graph-advanced.md)、[L10 神经网络](../lectures/L10-neural-network.md)
 
 !!! question "题目（根据参考解答还原）"
     *[Reconstructed]* (e) Consider one layer of the graph convolution network (GCN) model learnt in class, with the learnable parameter
@@ -1155,8 +1090,7 @@
 
 类似题：[Final 2019 Q7(a)](final-2019.md#q7a)（散点图，越大越好）、[Final 2019 Q6](final-2019.md#q6)（子空间 skyline）、[Final 2020 Q10](final-2020.md#q10)（支配图）。
 
-!!! info "用到的知识点"
-    - [L19 · 决策 (Decision-Making)：基于模式的挖掘——skyline 与周期模式](../lectures/L19-advanced-topics.md#s5)：支配与 skyline
+**知识点**：[L19 高级专题](../lectures/L19-advanced-topics.md)
 
 !!! question "题目（根据参考解答还原）"
     原题数据无法还原（官方答案只有一行）：给出一组字母标记的点，求 skyline。同类题见 [Final 2019 Q7(a)](final-2019.md#q7a)。
@@ -1183,14 +1117,7 @@
 
 历年同题：[Final 2019 Q7(b)](final-2019.md#q7b)（完全相同）。相关练习：[2026 课堂练习（11 Nov）· 用计数器表示 Info(T_black)](../lectures/L14-other-data-stream.md#EX26-11Nov-1)。
 
-!!! info "用到的知识点"
-    - [L08 · 熵的定义](../lectures/L08-classification.md#s10)：$\text{Info}(T)=-\sum_j p_j\log_2 p_j$
-    - [L08 · 根节点：Info(T) 与属性 Race 的信息增益](../lectures/L08-classification.md#s12)：计算格式相同
-    - [L14 · 每个叶节点的存储：计数器 n(属性, 取值, 类别)](../lectures/L14-other-data-stream.md#s9)：计数器加 1
-    - [L14 · 只读一部分数据时，估计的增益可能选错属性](../lectures/L14-other-data-stream.md#s11)
-    - [L14 · Hoeffding Tree Algorithm：分裂条件](../lectures/L14-other-data-stream.md#s14)：$\text{Gain}(A,T)-\text{Gain}(B,T)>\epsilon$
-    - [L14 · ε 的公式与 R = log c](../lectures/L14-other-data-stream.md#s15)：$\epsilon=\sqrt{\frac{R^2\ln(1/\delta)}{2N}}$
-    - [L14 · 算法伪代码](../lectures/L14-other-data-stream.md#s16)
+**知识点**：[L08 分类](../lectures/L08-classification.md)、[L14 其他数据流模型](../lectures/L14-other-data-stream.md)
 
 !!! question "题目（根据参考解答还原）"
     官方解答与 Final 2019 Q7(b) 逐字逐数相同，下为 2019 英文原题。

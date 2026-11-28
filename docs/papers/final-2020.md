@@ -8,18 +8,18 @@ Q10（skyline）2026 仅在 [L19 · 决策 (Decision-Making)：基于模式的�
 
 ## 本卷概览 { #overview }
 
-| 题号 | 分值 | 考点 | 用到的知识点（链接） |
+| 题号 | 分值 | 考点 | 知识点 |
 |---|---|---|---|
-| [Q1](#q1) | 20 | FP-growth 条件树递归；反推原始 FP-tree | [L03 s5 同频按字母序](../lectures/L03-fp-tree.md#s5)、[L03 s35–36 条件树重排](../lectures/L03-fp-tree.md#s35)、[L03 s50 FP-growth 伪代码](../lectures/L03-fp-tree.md#s50) |
-| [Q2](#q2) | 20 | CART（Gini）+ 预测；支持度、置信度；Apriori | [L08 s25–27 CART/Gini](../lectures/L08-classification.md#s25)、[L08 s14–18 建树流程](../lectures/L08-classification.md#s14)、[L02 s10–13 支持度/置信度](../lectures/L02-association-rules.md#s10)、[L02 s27–37 Apriori](../lectures/L02-association-rules.md#s27) |
-| [Q3](#q3) | 20 | median linkage 层次聚类 + dendrogram | [L04 s21 dendrogram](../lectures/L04-clustering.md#s21)、[L04 s24–30 合并步骤](../lectures/L04-clustering.md#s24)、[L04 s45 median linkage](../lectures/L04-clustering.md#s45) |
-| [Q4](#q4) | 20 | 贪心选 4 个物化视图（benefit 表） | [L12 s24–25 贪心算法](../lectures/L12-data-warehouse.md#s24)、[L12 s26–37 benefit 表](../lectures/L12-data-warehouse.md#s26)、[L12 s40 不算 none](../lectures/L12-data-warehouse.md#s40) |
-| [Q5](#q5) | 20 | 树状图切 2 簇；DBSCAN；BIRCH 直径 D | [L04 s21](../lectures/L04-clustering.md#s21)、[L05 s10–12 DBSCAN](../lectures/L05-other-clustering.md#s10)、[L05 s19–21 CF 与 D](../lectures/L05-other-clustering.md#s19) |
-| [Q6](#q6) | 20 | SVM 二次规划；tanh 单神经元训练；NN vs RNN | [L09 s12–17 SVM](../lectures/L09-svm.md#s12)、[L10 s16 tanh](../lectures/L10-neural-network.md#s16)、[L10 s18 学习规则](../lectures/L10-neural-network.md#s18)、[L11 s8–9](../lectures/L11-rnn.md#s8) |
-| [Q7](#q7) | 20 | BBN 由后验反推 x、y；BBN 缺点 | [L08 s32 贝叶斯公式](../lectures/L08-classification.md#s32)、[L08 s47 条件独立](../lectures/L08-classification.md#s47)、[L08 s51 带证据的推断](../lectures/L08-classification.md#s51) |
-| [Q8](#q8) | 20 | 稠密单元、熵方法；链式法则证明 | [L07 s11 dense unit](../lectures/L07-subspace-clustering.md#s11)、[L07 s37–38 熵与 good clustering](../lectures/L07-subspace-clustering.md#s37)、[L07 s42–45 条件熵与链式法则](../lectures/L07-subspace-clustering.md#s42) |
-| [Q9](#q9) | 20 | PageRank：随机矩阵、spider trap、总和守恒 | [L15 s12 邻接矩阵](../lectures/L15-web-databases.md#s12)、[L15 s22 随机矩阵](../lectures/L15-web-databases.md#s22)、[L15 s27 spider trap](../lectures/L15-web-databases.md#s27)、[L15 s28 $0.8Mr+c$](../lectures/L15-web-databases.md#s28) |
-| [Q10](#q10) | 20 | Skyline 支配图、最少维数构造 | [L19 s5（仅提及 skyline）](../lectures/L19-advanced-topics.md#s5) |
+| [Q1](#q1) | 20 | FP-growth 条件树递归；反推原始 FP-tree | [L03 FP-树](../lectures/L03-fp-tree.md) |
+| [Q2](#q2) | 20 | CART（Gini）+ 预测；支持度、置信度；Apriori | [L08 分类](../lectures/L08-classification.md)、[L02 关联规则挖掘](../lectures/L02-association-rules.md) |
+| [Q3](#q3) | 20 | median linkage 层次聚类 + dendrogram | [L04 聚类](../lectures/L04-clustering.md) |
+| [Q4](#q4) | 20 | 贪心选 4 个物化视图（benefit 表） | [L12 数据仓库](../lectures/L12-data-warehouse.md) |
+| [Q5](#q5) | 20 | 树状图切 2 簇；DBSCAN；BIRCH 直径 D | [L04 聚类](../lectures/L04-clustering.md)、[L05 其他聚类方法](../lectures/L05-other-clustering.md) |
+| [Q6](#q6) | 20 | SVM 二次规划；tanh 单神经元训练；NN vs RNN | [L09 支持向量机](../lectures/L09-svm.md)、[L10 神经网络](../lectures/L10-neural-network.md)、[L11 循环神经网络](../lectures/L11-rnn.md) |
+| [Q7](#q7) | 20 | BBN 由后验反推 x、y；BBN 缺点 | [L08 分类](../lectures/L08-classification.md) |
+| [Q8](#q8) | 20 | 稠密单元、熵方法；链式法则证明 | [L07 子空间聚类](../lectures/L07-subspace-clustering.md) |
+| [Q9](#q9) | 20 | PageRank：随机矩阵、spider trap、总和守恒 | [L15 Web 数据库](../lectures/L15-web-databases.md) |
+| [Q10](#q10) | 20 | Skyline 支配图、最少维数构造 | [L19 高级专题](../lectures/L19-advanced-topics.md) |
 
 ## Q1 · FP-growth：条件 FP-tree 递归与反推原始 FP-tree (20 分) { #q1 }
 
@@ -27,15 +27,7 @@ Q10（skyline）2026 仅在 [L19 · 决策 (Decision-Making)：基于模式的�
 
 类似题：[Final 2019 Q2](final-2019.md#q2)、[Final 2022 Q2](final-2022.md#q2)（本题反向：从条件树递归、反推原始树）。
 
-!!! info "用到的知识点"
-    - [L03 · 同频按字母序](../lectures/L03-fp-tree.md#s5)
-    - [L03 · 数频率、排序](../lectures/L03-fp-tree.md#s9)
-    - [L03 · 插入建树](../lectures/L03-fp-tree.md#s14)
-    - [L03 · 头表与 node-link](../lectures/L03-fp-tree.md#s21)
-    - [L03 · 条件模式基](../lectures/L03-fp-tree.md#s23)
-    - [L03 · 条件树重排序](../lectures/L03-fp-tree.md#s35)
-    - [L03 · 生成频繁项集](../lectures/L03-fp-tree.md#s45)
-    - [L03 · FP-growth 伪代码](../lectures/L03-fp-tree.md#s50)
+**知识点**：[L03 FP-树](../lectures/L03-fp-tree.md)
 
 !!! question "题目（原文）· 题干"
     **Q1 (20 Marks)**
@@ -291,18 +283,7 @@ Q10（skyline）2026 仅在 [L19 · 决策 (Decision-Making)：基于模式的�
 
 类似题：[2026 HW2 Q3](../lectures/L08-classification.md#HW26-2-Q3)（Income 列与标签列相同，树形与 Gain 值一致）、[Final 2019 Q9](final-2019.md#q9)、[Final 2019 Q1](final-2019.md#q1)、[Final 2022 Q1](final-2022.md#q1)。
 
-!!! info "用到的知识点"
-    - [L08 · ID3 / C4.5 / CART](../lectures/L08-classification.md#s8)
-    - [L08 · 选最大增益分裂](../lectures/L08-classification.md#s14)
-    - [L08 · 递归建子树](../lectures/L08-classification.md#s15)
-    - [L08 · 预测新样本](../lectures/L08-classification.md#s18)
-    - [L08 · 终止条件](../lectures/L08-classification.md#s19)
-    - [L08 · Gini](../lectures/L08-classification.md#s25)
-    - [L08 · CART 例子](../lectures/L08-classification.md#s26)
-    - [L02 · 支持度与大项集](../lectures/L02-association-rules.md#s9)
-    - [L02 · 支持度与置信度](../lectures/L02-association-rules.md#s10)
-    - [L02 · Apriori 两条性质](../lectures/L02-association-rules.md#s23)
-    - [L02 · Apriori 逐层生成](../lectures/L02-association-rules.md#s27)
+**知识点**：[L08 分类](../lectures/L08-classification.md)、[L02 关联规则挖掘](../lectures/L02-association-rules.md)
 
 Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，female ↔ medium），计算一一对应；两版关联规则小题相同，合并在 [(b) / (d)](#q2b)。
 
@@ -534,13 +515,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 <span class="src src-final">历年 Final 2020 Q3</span> <span class="ans ans-site">无官方答案</span>
 
-!!! info "用到的知识点"
-    - [L04 · 凝聚式 / 分裂式](../lectures/L04-clustering.md#s20)
-    - [L04 · 树状图](../lectures/L04-clustering.md#s21)
-    - [L04 · 簇间距离的五种定义](../lectures/L04-clustering.md#s22)
-    - [L04 · 单链接例子](../lectures/L04-clustering.md#s24)
-    - [L04 · Centroid linkage（质心法）](../lectures/L04-clustering.md#s43)
-    - [L04 · Median linkage](../lectures/L04-clustering.md#s45)
+**知识点**：[L04 聚类](../lectures/L04-clustering.md)
 
 !!! note "Median linkage"
     用欧氏距离（答卷写 "Euclidean distance is used"）。簇间距离 = 两中心的距离；合并后新中心 = **两个原簇中心的中点**（不是所有点的平均，那是 centroid linkage）。
@@ -728,15 +703,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 类似题：[Final 2022 Q6](final-2022.md#q6)（Gain 函数的性质）、[Final 2019 Q8](final-2019.md#q8)（由物化视图回答查询）。
 
-!!! info "用到的知识点"
-    - [L12 · 视图格与代价](../lectures/L12-data-warehouse.md#s9)
-    - [L12 · 访问代价](../lectures/L12-data-warehouse.md#s10)
-    - [L12 · Gain 定义](../lectures/L12-data-warehouse.md#s13)
-    - [L12 · 贪心 benefit](../lectures/L12-data-warehouse.md#s24)
-    - [L12 · 贪心算法伪代码](../lectures/L12-data-warehouse.md#s25)
-    - [L12 · 手算第 1 轮 benefit 表](../lectures/L12-data-warehouse.md#s26)
-    - [L12 · 第 2 轮 benefit 表](../lectures/L12-data-warehouse.md#s32)
-    - [L12 · 不计 none](../lectures/L12-data-warehouse.md#s40)
+**知识点**：[L12 数据仓库](../lectures/L12-data-warehouse.md)
 
 !!! question "题目（原文）"
     **Q4 (20 Marks)**
@@ -850,15 +817,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 同题 / 类似题：(a) 类似 [Final 2019 Q4](final-2019.md#q4)；(b) 同 [2026 课堂练习（25 Sept）DBSCAN](../lectures/L05-other-clustering.md#EX26-25Sept-1)；(c) 同 [2026 课堂练习（25 Sept）BIRCH](../lectures/L05-other-clustering.md#EX26-25Sept-2)。
 
-!!! info "用到的知识点"
-    - [L04 · 树状图（同 (a) 图）](../lectures/L04-clustering.md#s21)
-    - [L05 · DBSCAN 的动机](../lectures/L05-other-clustering.md#s9)
-    - [L05 · ε-邻域（含自己）](../lectures/L05-other-clustering.md#s10)
-    - [L05 · 核心点、边界点、噪声点](../lectures/L05-other-clustering.md#s11)
-    - [L05 · 成簇原则](../lectures/L05-other-clustering.md#s12)
-    - [L05 · 均值、R、D](../lectures/L05-other-clustering.md#s16)
-    - [L05 · 聚类特征 CF = ⟨n, LS, SS⟩](../lectures/L05-other-clustering.md#s19)
-    - [L05 · 由 CF 推 R、D](../lectures/L05-other-clustering.md#s20)
+**知识点**：[L04 聚类](../lectures/L04-clustering.md)、[L05 其他聚类方法](../lectures/L05-other-clustering.md)
 
 ### (a) 把树状图切成 2 个簇 { #q5a }
 
@@ -1010,18 +969,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 同题 / 类似题：(d) 同 [Final 2022 Q3(a)](final-2022.md#q3a)；(a)(b) 类似 Final 2022 Q3(b)（点各减 (3, 3)）、[2026 HW2 Q5(b)](../lectures/L09-svm.md#HW26-2-Q5b)；(c) 类似 [Final 2019 Q3](final-2019.md#q3) (a)（sigmoid）。
 
-!!! info "用到的知识点"
-    - [L09 · 标签 ±1 的不等式](../lectures/L09-svm.md#s12)
-    - [L09 · 合并成一个约束](../lectures/L09-svm.md#s13)
-    - [L09 · margin 公式](../lectures/L09-svm.md#s14)
-    - [L09 · 二次规划](../lectures/L09-svm.md#s15)
-    - [L10 · net](../lectures/L10-neural-network.md#s9)
-    - [L10 · tanh](../lectures/L10-neural-network.md#s16)
-    - [L10 · 学习规则](../lectures/L10-neural-network.md#s18)
-    - [L10 · 单神经元训练例子](../lectures/L10-neural-network.md#s20)
-    - [L11 · NN 假设记录独立](../lectures/L11-rnn.md#s8)
-    - [L11 · 引出 RNN](../lectures/L11-rnn.md#s9)
-    - [L11 · RNN 的局限](../lectures/L11-rnn.md#s18)
+**知识点**：[L09 支持向量机](../lectures/L09-svm.md)、[L10 神经网络](../lectures/L10-neural-network.md)、[L11 循环神经网络](../lectures/L11-rnn.md)
 
 !!! question "题目（原文）· 题干"
     **Q6 (20 Marks)**
@@ -1222,14 +1170,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 同题 / 类似题：(b) 同 [2026 HW2 Q4(b)](../lectures/L08-classification.md#HW26-2-Q4)；(a) 与 2026 HW2 Q4 同网络（那题正向求后验，本题由后验反推 x、y）。
 
-!!! info "用到的知识点"
-    - [L08 · 条件概率](../lectures/L08-classification.md#s31)
-    - [L08 · 贝叶斯公式](../lectures/L08-classification.md#s32)
-    - [L08 · NB vs BBN](../lectures/L08-classification.md#s43)
-    - [L08 · 网络与 CPT](../lectures/L08-classification.md#s45)
-    - [L08 · 条件独立性](../lectures/L08-classification.md#s47)
-    - [L08 · 边缘化](../lectures/L08-classification.md#s49)
-    - [L08 · 带证据的推断](../lectures/L08-classification.md#s50)
+**知识点**：[L08 分类](../lectures/L08-classification.md)
 
 ### Version A (a) · 由后验 0.765625 反推 x、y { #q7-va }
 
@@ -1451,14 +1392,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 类似题：[2026 课堂练习（11 Nov）](../lectures/L15-web-databases.md#EX26-11Nov-2)（证明 $r\leftarrow Mr$ 保持总和，(d) 是它加 0.8 和 c 的版本）、[Final 2022 Q7](final-2022.md#q7)。
 
-!!! info "用到的知识点"
-    - [L15 · 邻接矩阵](../lectures/L15-web-databases.md#s12)
-    - [L15 · 总和 = 3](../lectures/L15-web-databases.md#s16)
-    - [L15 · 随机矩阵](../lectures/L15-web-databases.md#s22)
-    - [L15 · 迭代](../lectures/L15-web-databases.md#s23)
-    - [L15 · Microsoft 例子](../lectures/L15-web-databases.md#s25)
-    - [L15 · Spider trap](../lectures/L15-web-databases.md#s27)
-    - [L15 · 0.8Mr + c](../lectures/L15-web-databases.md#s28)
+**知识点**：[L15 Web 数据库](../lectures/L15-web-databases.md)
 
 !!! question "题目（原文）· 题干"
     **Q9 (20 Marks)**
@@ -1599,9 +1533,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 类似题：[Final 2019 Q6](final-2019.md#q6)（skyline 与子空间 skyline）、[Final 2019 Q7](final-2019.md#q7)（二维 skyline）、[Final 2022 Q8](final-2022.md#q8)（skyline 查询）。
 
-!!! info "用到的知识点"
-    - [L19 · 仅提及 skyline](../lectures/L19-advanced-topics.md#s5)
-    - 支配与 skyline 定义见下（同 [Final 2019 Q6](final-2019.md#q6) 官方解答）
+**知识点**：[L19 高级专题](../lectures/L19-advanced-topics.md)
 
 !!! note "支配与 skyline（越小越好）"
     p **支配** q ⇔ p 每一维都 ≤ q，且至少一维 <；两个相同的点互不支配，各有一维更好则**不可比**。**Skyline** = 不被任何点支配的点。支配有传递性，所以简洁图中 p 能走到 q ⇔ p 支配 q。
