@@ -3,17 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2022 Q7(e)](../papers/final-2022.md#q7e)
 
-## 本章导学 { #intro }
-
-**这一章解决什么问题？** 社交网络、分子、网页等数据天生是**图 (graph)**：节点数不固定、节点没有天然顺序、每个节点邻居数不同，普通神经网络无法直接处理。**图神经网络 (Graph Neural Network, GNN)** 给每个节点一个**嵌入 (embedding)** 向量，每层每个节点“**收消息 (M) → 汇总 (A) → 更新自己 (U)**”，重复 $l$ 层后可做节点级 / 边级 / 图级预测；最后用**读出 (readout, R)** 得到整图嵌入 $z_G$。五个模型（MPNN、GCN、GAN、GraphSAGE、RecGNN）的区别只在 M、A、U 怎么选。
-
-!!! tip "考试重要程度"
-    - **2022 Final Q7(e)** 直接考了一层 **GCN** 的计算（给定 $W$、各节点上一层的嵌入、sigmoid，算两个节点的新嵌入，再算二者的欧氏距离），见 [2022 Final](../papers/final-2022.md)。
-    - 2026 课堂板书演示过：readout 的 max / avg、MPNN 的拼接求和、sigmoid 逐元素作用、$W$ 与拼接向量的点积、GraphSAGE 从 100 个邻居里采样 10 个。
-    - 预计题型：**计算题**（GCN / MPNN / GraphSAGE / GAN 一层的 $\text{agg}_a^{(l)}$ 和 $x_a^{(l)}$、softmax、readout）；**简答题**（三类任务各举一例；GCN vs GAN 两点差别；RecGNN vs GCN 两点差别；GraphSAGE 为什么可扩展）。
-
----
-
 ## 预备工具：激活函数、LeakyReLU 与 softmax { #sec-1-leakyrelu-softmax }
 
 ### 回顾：已学过的五种激活函数 { #s3 }

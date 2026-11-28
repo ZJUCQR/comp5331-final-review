@@ -3,15 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2019 Q2](../papers/final-2019.md#q2) · [2019 Q2（版本2）](../papers/final-2019.md#q2-v2) · [2020 Q1(a)](../papers/final-2020.md#q1a) · [2020 Q1(b)](../papers/final-2020.md#q1b) · [2022 Q2](../papers/final-2022.md#q2)
 
-## 本章导学 { #intro }
-
-**本章解决什么问题？** 与 L02 相同：给定事务数据库和支持度阈值，找出**所有**频繁项集 (frequent / "large" itemsets)。方法是 **FP-tree（Frequent Pattern Tree）+ FP-growth**：
-
-1. 只扫描数据库**两次**，把有用信息压缩进一棵前缀树 (prefix tree)，即 FP-tree；
-2. 之后**不再扫描数据库、也不生成候选项集**，对每个项构造条件 FP-tree (conditional FP-tree)，递归地把频繁项集"长"出来。
-
-**考试重要程度：★★★★★（必考大题）。** 历年 Final 每份都有 FP-growth 大题：2019 Q2（阈值 2，画出所有（条件）FP-tree 并列出全部频繁项集）、2020 Q1（从给定的 {b} 条件 FP-tree 继续递归，并反推原始 FP-tree）、2022 Q2（完整建树 + 每个项的条件 FP-tree + 频繁项集）；课堂练习考 "Apply FP-growth(T, NULL)"；HW1 考"改造 FP-growth 求闭项集 (closed itemsets)"。每一步都要会手算、会画图、会按官方格式写。
-
 ## 问题回顾与动机：为什么需要 FP-tree { #sec-1-motivation }
 
 ### 频繁项集挖掘问题回顾 (Large Itemset Mining) { #s2 }
@@ -237,9 +228,6 @@ $$
 \text{sup}(x)=\sum_{v\in\text{node-link}(x)}\text{count}(v)
 $$
 
-!!! info "直观理解：FP-tree 为什么不丢信息"
-    每条事务的有序频繁项序列对应一条从根出发的路径，计数记录"多少条事务走过这里"。20 个项出现只需 14 个结点，任何项集的支持度都能从树上算出，挖掘不再需要原数据库。
-
 !!! warning "易错点"
     - **只有"从根开始完全相同的前缀"才能共享**。TID 300 以 b 开头，即使 a 下面已有 b，也必须在 root 下新开 b:1。
     - 共享前缀时**沿途每个结点都要加 1**（TID 400 一次加了 a、b、d 三个结点）。
@@ -262,9 +250,6 @@ $$
 建好树后**原数据库就不再需要**，后面所有计算只用头表 + FP-tree。
 
 **挖掘顺序**：从头表**最下面**往上，g → f → e → d → b → a（频率最低的先处理）。
-
-!!! info "直观理解：为什么从下往上、每个项只看它上面的部分"
-    把所有频繁项集按"其中排得最靠后的项"分类（含 g 的；含 f 不含 g 的；……；只含 a 的），各类互不重叠且覆盖全部。处理 x 时只取 x 结点**上方**的前缀路径，排在 x 后面的项不会出现，所以每个频繁项集恰好被找到一次——**分而治之 (divide-and-conquer)**。
 
 ### 条件 FP-tree on “g” { #s23 }
 <span id="s24"></span><span id="s25"></span><span id="s26"></span>
@@ -558,10 +543,6 @@ $$
 **为什么**：每条从根出发的路径都是某条事务的有序频繁项序列（或其前缀），长度不超过 $\lvert t'\rvert$。
 
 **本例**：$\max\{6,3,4,3,4\}=6$（TID 100），实际高度 = 6，恰好取到上界。
-
-!!! info "直观理解：这两个上界有什么用"
-    - 大小上界保证 FP-tree **不会比（删掉不频繁项后的）数据库更大**，所以通常能放进内存。
-    - 高度上界保证挖掘时沿 node-link 向上取前缀路径的代价不大：每条前缀路径最多 $\max\lvert t'\rvert$ 个结点。
 
 !!! quote "2026 课上老师补充（12 Sept）：FP-tree 的术语与树高"
     - **header table**（头表）；**horizontal link**：老师对 node-link 的叫法，把树里所有同名结点横着串起来。

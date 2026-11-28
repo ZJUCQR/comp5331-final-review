@@ -3,34 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2019 Q3(b)](../papers/final-2019.md#q3b) · [2019 Q4(b)](../papers/final-2019.md#q4b) · [2019 Q7(b)](../papers/final-2019.md#q7b) · [2019 Q9(a)](../papers/final-2019.md#q9a) · [2020 Q2(a) Version A](../papers/final-2020.md#q2-va) · [2020 Q2(c) Version B](../papers/final-2020.md#q2-vb) · [2020 Q7(a) Version A](../papers/final-2020.md#q7-va) · [2020 Q7(a) Version B](../papers/final-2020.md#q7-vb) · [2020 Q7(b)](../papers/final-2020.md#q7b) · [2022 Q8(b)](../papers/final-2022.md#q8b)
 
-## 本章导学 { #intro }
-
-分类 (classification)：从带已知**类标签 (class label)** 的训练记录（若干**属性 (attribute)** + 标签）学出一个**模型 (model)**，再预测只知道属性的新记录的标签，属于**有监督学习 (supervised learning)**（聚类没有标签，是无监督）。决策树和朴素贝叶斯部分都用同一张 8 行表：
-
-| # | Race | Income | Child | Insurance（类标签） |
-|---|---|---|---|---|
-| 1 | black | high | no | yes |
-| 2 | white | high | yes | yes |
-| 3 | white | low | yes | yes |
-| 4 | white | low | yes | yes |
-| 5 | black | low | no | no |
-| 6 | black | low | no | no |
-| 7 | black | low | no | no |
-| 8 | white | low | no | no |
-
-新人 (Race=white, Income=high, Child=no) 会不会买保险？决策树和朴素贝叶斯的结论都是 **yes**。
-
-**常考**：CART / C4.5 手工建树（2020 Final Q2、2026 HW2 Q3、历年 HW2 Q7）；ID3 与 CART 排序不一定一致的反例（2019 Final Q9a）；读树预测（2019 Final Q3b 三棵树投票）；BBN 推断 + 缺点（2020 Final Q7、2026 HW2 Q4）；k-NN（2019 Final Q4b、2026 HW2 Q5a）；信息增益在 L14 Hoeffding Tree 再考（2019 Final Q7b、2022 Final Q8b）。
-
-| | 决策树 | 朴素贝叶斯 | 贝叶斯信念网络 | k-NN |
-|---|---|---|---|---|
-| 学到的"模型" | 一棵 if-then 树 | 先验 $P(C)$ + 每个属性的 $P(x_i\mid C)$ | 有向无环图 + 每个节点的条件概率表 | 没有模型，存下全部训练数据 |
-| 怎么预测 | 从根走到叶子，取叶子里的多数类 | 选后验概率最大的类 | 用概率规则算后验，选大的 | 找最近的 $k$ 个邻居投票 |
-| 关键公式 | 熵、Gain、SplitInfo、Gini | 贝叶斯公式 + 条件独立假设 | 条件独立性质 + 全概率公式 + 贝叶斯公式 | 距离 |
-| 典型考法 | 手工建树、比较三种度量 | 手算后验 | 手算后验、说缺点 | 算距离、投票 |
-
----
-
 ## 分类问题入门 { #sec-1-classification-intro }
 
 ### 什么是分类：用一棵决策树预测 { #s2 }
@@ -1887,12 +1859,6 @@ $$
 - **Step 2:** Use the majority of the labels of the neighbors（用这 $k$ 个邻居标签中的**多数**作为预测）。
 
 **为什么用 k 个**：只看 1 个邻居容易被**噪声**带偏（例如右下团里孤立的 "+"），$k$ 个邻居投票可稀释单个异常点。
-
-!!! example "k 取多大有讲究"
-    如果只用表中能看到的 3 条记录、取 $k=3$，三个邻居的标签是 −、+、+，多数票是 **Yes**，与 1-NN 的结论相反。原因是 $k=3$ 时把距离 96.05 的 (20, 95) 也拉进来投票了，它和新人根本不像。这说明：
-
-    - $k$ 太小，对噪声敏感；$k$ 太大，会把远处、不相似的点也算进来，极端情况下 $k=n$ 就退化成"永远预测训练集里的多数类"；
-    - 两类问题通常取**奇数** $k$，避免平票。
 
 !!! tip "考点"
     - 2019 Final Q4b："use a 3-nearest neighbor classifier and adopt the Euclidean distance ... write down the prediction and the record IDs of the corresponding 3 nearest neighbors."

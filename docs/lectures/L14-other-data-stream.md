@@ -3,17 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2019 Q7(b)](../papers/final-2019.md#q7b) · [2022 Q8(b)](../papers/final-2022.md#q8b)
 
-## 本章导学 { #intro }
-
-**本章解决什么问题？** 把聚类和分类搬到**数据流 (data stream)** 上（L13 讲的是数据流上的频繁项）：
-
-1. **聚类 (clustering)**：直接用 L05 的 **BIRCH**，因为它本来就是 **incremental（增量）**、**scalable（可扩展）**。
-2. **分类 (classification)**（本章主体）：静态 ID3 决策树要反复扫描整张表；数据流只能看一遍、也存不下。解决方案是 **Hoeffding 树 (Hoeffding Tree)**：
-    - 每个叶节点只存一组**计数器** $n(\text{attribute},\text{value},\text{class})$，用它们算**信息增益 (information gain)** 的估计值 $\overline{\text{Gain}}$；
-    - 只有当“最好属性 $A$”与“第二好属性 $B$”的估计增益之差大于 $\epsilon=\sqrt{\frac{R^2\ln(1/\delta)}{2N}}$ 时才分裂节点，这样能以至少 $1-\delta$ 的概率保证 $A$ 真的比 $B$ 好。
-
-**考试**：2019 Final Q7(b) / 2022 Final Q8(b)（两题数据相同）给出根节点的 12 个计数器，先用一条新记录更新计数器，然后 (i) 算 $\epsilon$；(ii) 写出分裂条件；(iii) 用计数器算某属性的信息增益；(iv) 判断要不要分裂。2026 课堂练习（11 Nov）：只用计数器写出 $\text{Info}(T_{black})$。BIRCH 只要求会说出它适合数据流的原因（incremental、scalable）。
-
 ## 开场与数据流上的聚类 { #sec-1-stream-clustering }
 
 ### 数据流上的聚类：直接用 BIRCH { #s3 }

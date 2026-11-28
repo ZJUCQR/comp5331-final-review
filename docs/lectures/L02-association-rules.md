@@ -3,26 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2019 Q1](../papers/final-2019.md#q1) · [2020 Q2(b) / Q2(d)](../papers/final-2020.md#q2b) · [2022 Q1](../papers/final-2022.md#q1)
 
-## 本章导学 { #intro }
-
-从交易数据库（每笔交易 transaction 是一组项 item，只看买没买 0/1）中找**大项集 / 频繁项集 (large / frequent itemset)** 和**关联规则** $X\Rightarrow Y$：
-
-- 支持度 (support)：同时包含这些项的交易数；置信度 (confidence)：包含 $X$ 的交易中也包含 $Y$ 的比例。
-- 两步法：**Step 1 找所有大项集（难点，NP-hard）→ Step 2 由大项集生成高置信度规则（不用再扫库）**。
-- **Apriori**：利用"大项集的子集一定大 / 非大项集的超集一定不大"，逐层 (level-wise) 做 Join → Prune → Counting。
-
-**典型考法**：给交易表算 support / confidence（Final 2020 Q2、2022 Q1）；手算 Apriori，逐层写出 $C_k$（Join 后、Prune 后）、计数和 $L_k$，再生成规则（Final 2019 Q1）；证明 Property 1/2、两步法正确性、NP-hard 归约；判断某种"支持度"变体能否套用 Apriori（看是否反单调）。
-
-**全章公共数据**：5 笔交易、5 个项 A–E。
-
-| TID | 购买的项 | 0/1 表示 (A B C D E) |
-|---|---|---|
-| t1 | A, D | 1 0 0 1 0 |
-| t2 | A, B, D, E | 1 1 0 1 1 |
-| t3 | B, C | 0 1 1 0 0 |
-| t4 | A, B, C, D, E | 1 1 1 1 1 |
-| t5 | B, C, E | 0 1 1 0 1 |
-
 ## 引言：购物篮分析与"尿布和啤酒" { #sec-1-introduction }
 
 ### 超市应用：项 (Item) 与交易 (Transaction) { #s2 }
@@ -437,9 +417,6 @@ We can transform the graph problem into itemset problem。构造规则如下：
 
 **由此推出 NP-hard**：转换是多项式时间的（[归约：把图问题变成项集问题](#s19)），答案又完全相同。如果有人能在多项式时间内解 Finding Large K-itemsets，就能在多项式时间内解已知 NP-complete 的 Balanced Complete Bipartite Subgraph，从而 P = NP。所以 Finding Large K-itemsets 是 NP-hard。再加上它属于 NP（[判定问题：Finding Large J-itemsets](#s17)），它其实是 **NP-complete**。
 
-!!! info "意义"
-    - 不存在（除非 P = NP）在最坏情况下也能多项式时间找出所有大项集的算法。Apriori 及后面的 FP-growth 在**最坏情况**下都是指数级的，它们的价值在于**实际数据上**通过剪枝大幅减少工作量。
-
 ### 证明一个问题 P 是 NP-hard 的通用三步法 { #s21 }
 
 ![L02 Slide 21](../assets/slides/L02/s021.jpg){ .slide loading=lazy }
@@ -482,9 +459,6 @@ $$
 $$
 
 若 $S$ 是大项集，$\text{sup}(S)\ge\text{minsup}$，则 $\text{sup}(T)\ge\text{sup}(S)\ge\text{minsup}$，$T$ 也是大项集。
-
-!!! info "直观理解"
-    **项集越大，支持度只会越小或不变**：反单调性 (anti-monotonicity)，也叫向下封闭 (downward closure) 或 Apriori property。
 
 ### 性质 2：非大项集的（真）超集一定不是大项集 { #s24 }
 
@@ -543,9 +517,6 @@ $$
     五个项全部 ≥ 3，所以 $L_1=\{\{A\},\{B\},\{C\},\{D\},\{E\}\}$。
 
 **记号**：$L_k$ 是**所有大 k-项集组成的集合**，它是"集合的集合"，所以写成 {{A}, {B}, …}，有两层大括号。后面 $C_k$ 表示**候选 k-项集 (candidate k-itemsets)** 的集合。
-
-!!! info "直观理解"
-    若某项计数 < 阈值，它不进 $L_1$；由性质 2，以后各层都不会再出现含它的项集。
 
 ### Apriori 的整体流程：候选生成 → 计数 → 下一层 { #s29 }
 <span id="s30"></span>
@@ -625,13 +596,6 @@ where  p.item1 = q.item1,
     | B | BC, BE | (BC, BE)：C < E ✓；(BE, BC)：E < C ✗ | BCE |
 
     所以 Join 之后 $C_3=\{BCE\}$。
-
-!!! example "例子：k = 4（Join 与 Prune 的配合）"
-    设 $L_3=\{ABC, ABD, ACD, ACE, BCD\}$。
-
-    - **Join**：前缀 AB 的组：ABC + ABD 得 **ABCD**；前缀 AC 的组：ACD + ACE 得 **ACDE**；其他前缀（BC）只有一个成员。Join 结果为 {ABCD, ACDE}。
-    - **Prune**：ABCD 的 3-子集 ABC、ABD、ACD、BCD 都在 $L_3$ 中，保留；ACDE 的 3-子集中 ADE（以及 CDE）不在 $L_3$ 中，删除。
-    - 最终 $C_4=\{ABCD\}$。
 
 **为什么 Join 不会漏掉任何大 k-项集（正确性 / 完备性证明）**：设 $c=\{i_1\lt i_2\lt\cdots\lt i_k\}$ 是大 k-项集。由性质 1，它的两个 (k−1)-子集
 

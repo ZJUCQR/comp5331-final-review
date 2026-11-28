@@ -3,15 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2019 Q3(b)](../papers/final-2019.md#q3b) · [2019 Q6](../papers/final-2019.md#q6) · [2019 Q7(a)](../papers/final-2019.md#q7a) · [2020 Q10(a)](../papers/final-2020.md#q10a) · [2020 Q10(b)](../papers/final-2020.md#q10b) · [2020 Q10(c)](../papers/final-2020.md#q10c) · [2022 Q8(a)](../papers/final-2022.md#q8a)
 
-## 本章导学 { #intro }
-
-**本章内容**：最后一讲，没有新算法。按课程主题（关联、聚类、分类、数据仓库、数据流、Web 数据库）各提一个前沿问题，再列出热门方向（社交网络、隐私、图数据、深度学习、聊天机器人、看图说话）。可能考概念简答（如 “What is a chatbot?”、“Why is removing names not enough to protect privacy?”）。
-
-**真正有计算量的考点**：
-
-1. **Skyline**：2026 课件只在 [决策 (Decision-Making)：基于模式的挖掘——skyline 与周期模式](#s5) 点名，但历年 Final 每年都考（2019 Q6、2019 Q7(a)、2020 Q10、2022 Q8(a)），历年作业 HW3 Q10–Q12、课堂练习 EX12 也有。[决策 (Decision-Making)：基于模式的挖掘——skyline 与周期模式](#s5) 下整理了定义、手算、子空间 skyline、证明、算法和支配图。
-2. **Ensemble 多数投票反推**：2019 Final Q3(b)，见 [分类与数据仓库的进阶问题](#s3)。
-
 ## 课程主题的前沿问题 (Topics) { #sec-1-course-topic-frontiers }
 
 ### 关联分析与聚类的进阶问题 { #s2 }
@@ -363,15 +354,6 @@ BBS 快的原因：一个 MBR 的左下角如果已经被某个 skyline 点支�
 #### 周期模式 (periodic patterns)
 
 在按时间排列的事件序列里，**每隔固定周期就重复出现**的模式。例如“每周一早上都买咖啡”的周期是 7 天。
-
-!!! example "周期为 3 的部分周期模式"
-    序列 a b c a d c a b c，按周期 3 切成 3 段：[a b c]、[a d c]、[a b c]。用 `*` 表示“该位置任意”：
-
-    - 模式 “a \* c”：3 段都匹配 → 出现比例 $3/3=100\%$；
-    - 模式 “a b c”：第 1、3 段匹配 → $2/3\approx66.7\%$；
-    - 模式 “\* b \*”：同样是 $2/3$。
-
-    给定比例阈值（如 60%），这些都算“周期模式”。它和频繁项集类似，只是计数单位换成了“周期段”。
 
 !!! tip "考点（skyline，历年 Final 高频）"
     1. **求 skyline**：逐点检查是否被支配；先确认题目是 *smaller* 还是 *larger is more preferable*。答案写成集合，如 “Skyline = {a, c}”。

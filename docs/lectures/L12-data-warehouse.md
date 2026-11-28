@@ -3,26 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2019 Q8(a)](../papers/final-2019.md#q8a) · [2020 Q4](../papers/final-2020.md#q4) · [2022 Q6](../papers/final-2022.md#q6)
 
-## 本章导学 { #intro }
-
-**问题**：对大表（课件例子：约 6M 条“零件–供应商–客户–售价”记录）做**聚合查询 (aggregate query)**，现算要扫描全部数据（1 天到 1 周）。**数据仓库 (data warehouse) / OLAP** 把一些 group-by 结果提前算好存起来（**物化, materialize**），查询直接读。核心问题：
-
-> **最多只能物化 $k$ 个视图 (view) 时，选哪 $k$ 个，能让所有查询的总代价下降得最多？**
-
-1. **建模**：三个维度 part / supplier / customer 构成**数据立方体 (data cube)**，它的 $2^3=8$ 种 group-by 组合构成一个**视图格 (lattice of views)**。用“访问代价 = 所用物化视图的大小”来衡量查询代价，并定义 **Gain**（物化后总代价下降了多少）。
-2. **难度**：“选 $k$ 个视图使 Gain 最大”（Selective Materialization Problem）是 **NP-hard** 的，证明方法是从 Exact Cover by 3-Sets 归约过来。
-3. **算法**：**贪心算法 (greedy algorithm)**。每一轮选当前 **benefit** $B(v,S)$ 最大的视图。
-4. **性能**：贪心不一定最优。课件反例中贪心得 6241，最优是 8200，比值 0.7611。但已被证明贪心至少能拿到最优值的 **0.63**（约 $1-1/e$）。
-
-**常考题型**（历年几乎每份 Final 都有一道 20–25 分大题）：
-
-- 由物化的 SUM / COUNT / AVG 结果推出其他查询 + 最小访问代价：2019 Final Q8(a)、往年 HW3 Q7、2026 HW3 Q1。
-- 视图格上跑贪心，**画出每轮的 benefit 表**：2020 Final Q4、Ex.8 Q2。
-- 计算 Gain：Ex.8 Q1；Gain 的性质（边际收益递减 / 次模性；父视图不一定更有益）：2022 Final Q6。
-- 物化的优缺点：往年 HW3 Q5；空间上限 $X$ + 查询概率不均的推广：往年 HW3 Q6。
-
----
-
 ## 数据仓库与 OLAP 基本概念 { #sec-1-dw-basics }
 
 ### 数据仓库 = OLAP { #s2 }

@@ -1,20 +1,5 @@
 # L06 · 离群点检测 (Outlier)
 
-## 本章导学 { #intro }
-
-离群点检测 (outlier detection)：**Problem: to find all outliers.** 三种模型层层推进：
-
-| 模型 | 判定 | 优点 | 缺点 |
-|---|---|---|---|
-| 统计模型 (Statistical) | 假设分布（如正态），出现概率很小的值是离群点 | — | 必须假设特定分布 |
-| 基于距离 (Distance-based) | $\lvert N(p)\rvert\le N_o$（$N(p)$ 含 $p$ 自己） | 不假设分布 | 全局参数，抓不到局部离群点 |
-| 基于密度 (Density-based, LOF) | $N_k(p)$ → reach_dist → lrd → LOF，LOF $\gg 1$ 为离群 | 能找到一些局部离群点 | — |
-
-**考法**：简答比较三种模型的思想与优缺点、为什么密度模型能找到局部离群点；小计算 $\lvert N(p)\rvert$、$N_k(p)$、reach_dist、lrd、LOF。
-
-!!! warning "易错点：本课程的 LOF 是简化版"
-    课件的 reach_dist 用 **$p$ 自己**的第 k 近邻距离（原论文 / Han 教材用 $o$ 的），因此 $\operatorname{lrd}_k(p)=1/\varepsilon$。考试按**课件定义**；题目另给定义则按题目。
-
 ## 引入：什么是离群点 { #sec-1-outlier-intro }
 
 ### 从聚类的角度看离群点：成绩例子 { #s2 }
@@ -108,23 +93,6 @@ $$
 
 - "within $\varepsilon$" 即 $\le\varepsilon$（边界上的点算在内）。
 - 含 $p$ 自己，所以"$\lvert N(p)\rvert\le N_o$"等价于"**除自己以外**的邻居个数 $\le N_o-1$"（$N_o=2$：除自己外最多 1 个邻居 → 离群）。
-
-!!! example "例子 / 手算演示：参数不同，结果不同"
-    一维数据 $D=\lbrace 20,25,30,60,90,95,100\rbrace$。
-
-    **情形 A：$\varepsilon=10$，$N_o=1$**
-
-    | $p$ | $N(p)$（距离 $\le 10$，含自己） | $\lvert N(p)\rvert$ | $\le 1$？ |
-    |---|---|---|---|
-    | 20 | $\lbrace 20,25,30\rbrace$ | 3 | 否 |
-    | 25 | $\lbrace 20,25,30\rbrace$ | 3 | 否 |
-    | 30 | $\lbrace 20,25,30\rbrace$ | 3 | 否 |
-    | 60 | $\lbrace 60\rbrace$（最近的 30、90 都差 30） | 1 | **是 → 离群** |
-    | 90 | $\lbrace 90,95,100\rbrace$ | 3 | 否 |
-    | 95 | $\lbrace 90,95,100\rbrace$ | 3 | 否 |
-    | 100 | $\lbrace 90,95,100\rbrace$ | 3 | 否 |
-
-    结果：只有 60 是离群点（$\lvert 30-20\rvert=10\le 10$，20 和 30 互在对方邻域里）。若改为 $\varepsilon=5$，$N_o=2$，则 20、30、60、90、100 共 5 个被判离群——结果对 $\varepsilon$、$N_o$ 很敏感。
 
 !!! tip "考点"
     - 英文定义：*Given a non-negative real number ε, the ε-neighborhood of a point p, N(p), is the set of points q (including p itself) such that dist(p, q) ≤ ε. Given a non-negative integer N_o, p is a (distance-based) outlier if |N(p)| ≤ N_o.*
@@ -315,30 +283,6 @@ $$
 \operatorname{lrd}_k(p)=\frac{1}{\text{平均可达距离}}=\frac{1}{\varepsilon_k(p)}
 $$
 
-!!! example "例子 / 手算演示：正方形 + 一个远点，$k=2$"
-    数据（欧氏距离）：正方形四个顶点 $A=(1,0)$、$B=(0,0)$、$C=(0,1)$、$E=(1,1)$，外加远点 $O=(4,0)$。
-
-    **第 1 步：每个点到其他点的距离、$\varepsilon_2$、$N_2$**
-
-    | 点 | 到其他点的距离（从小到大） | $\varepsilon_2(\cdot)$ | $N_2(\cdot)$ |
-    |---|---|---|---|
-    | $A=(1,0)$ | $B$:1，$E$:1，$C$:$\sqrt{2}\approx 1.414$，$O$:3 | 1 | $\lbrace B,E\rbrace$ |
-    | $B=(0,0)$ | $A$:1，$C$:1，$E$:$\sqrt{2}$，$O$:4 | 1 | $\lbrace A,C\rbrace$ |
-    | $C=(0,1)$ | $B$:1，$E$:1，$A$:$\sqrt{2}$，$O$:$\sqrt{17}\approx 4.123$ | 1 | $\lbrace B,E\rbrace$ |
-    | $E=(1,1)$ | $A$:1，$C$:1，$B$:$\sqrt{2}$，$O$:$\sqrt{10}\approx 3.162$ | 1 | $\lbrace A,C\rbrace$ |
-    | $O=(4,0)$ | $A$:3，$E$:$\sqrt{10}\approx 3.162$，$B$:4，$C$:$\sqrt{17}\approx 4.123$ | $\sqrt{10}\approx 3.162$ | $\lbrace A,E\rbrace$ |
-
-    **第 2 步：验证"平均可达距离 = $\varepsilon$"（以 $O$ 为例）**
-
-    - $\text{reach\_dist}_2(O,A)=\max\lbrace 3,\sqrt{10}\rbrace=\sqrt{10}$
-    - $\text{reach\_dist}_2(O,E)=\max\lbrace \sqrt{10},\sqrt{10}\rbrace=\sqrt{10}$
-    - 平均 $=(\sqrt{10}+\sqrt{10})/2=\sqrt{10}=\varepsilon_2(O)$ ✓
-
-    **第 3 步：lrd**
-
-    - 正方形四点：$\operatorname{lrd}_2=1/1=1$。
-    - $O$：$\operatorname{lrd}_2(O)=1/\sqrt{10}\approx 0.316$。
-
 !!! tip "考点"
     - 极可能考 "Why?"：*For every o in N_k(p), dist(p, o) ≤ ε, so Reach_dist_k(p, o) = max{dist(p, o), ε} = ε. Hence the average reachability distance of p over its k nearest neighbors is ε, and lrd_k(p) = 1/ε.*
     - $\operatorname{lrd}_k(p)=1/\varepsilon_k(p)$ **只在本课程定义下成立**。
@@ -367,21 +311,6 @@ $$
 
 课件只说 "ratio is large → outlier"，没给具体阈值。
 
-!!! example "例子 / 手算演示：接正方形例子，$k=2$"
-    已知：$\operatorname{lrd}_2(A)=\operatorname{lrd}_2(B)=\operatorname{lrd}_2(C)=\operatorname{lrd}_2(E)=1$，$\operatorname{lrd}_2(O)=1/\sqrt{10}$。
-
-    - $O$：$N_2(O)=\lbrace A,E\rbrace$
-
-        $$
-        \operatorname{LOF}_2(O)=\frac{1}{2}\left(\frac{1}{1/\sqrt{10}}+\frac{1}{1/\sqrt{10}}\right)=\frac{1}{2}(\sqrt{10}+\sqrt{10})=\sqrt{10}\approx 3.16
-        $$
-
-        用化简式核对：$\frac{\varepsilon_2(O)}{2}\left(\frac{1}{\varepsilon_2(A)}+\frac{1}{\varepsilon_2(E)}\right)=\frac{\sqrt{10}}{2}(1+1)=\sqrt{10}$ ✓
-
-    - $A$：$N_2(A)=\lbrace B,E\rbrace$，$\operatorname{LOF}_2(A)=\frac{1}{2}\left(\frac{1}{1}+\frac{1}{1}\right)=1$。同理 $B$、$C$、$E$ 的 LOF 都是 1。
-
-    结论：$O$ 的 LOF $\approx 3.16\gg 1$ → 离群点；正方形四点 LOF $=1$ → 正常。
-
 !!! warning "易错点"
     - 比值是 $\frac{\operatorname{lrd}(o)}{\operatorname{lrd}(p)}$（邻居 ÷ 自己），不要倒过来。
     - 课件分母是 $k$，不是 $\lvert N_k(p)\rvert$（有并列时按课件除以 $k$）。
@@ -395,56 +324,6 @@ $$
 ![L06 Slide 24](../assets/slides/L06/s024.jpg){ .slide loading=lazy }
 
 邻居 **Local reachability density is high**，$b$ **Local reachability density is low** → **The ratio of these densities is large → outlier**：$\operatorname{lrd}_k(\text{邻居})$ 大、$\operatorname{lrd}_k(b)$ 小 → $\operatorname{LOF}_k(b)$ 大 → $b$ 是离群点。
-
-!!! example "综合手算：同一份数据，距离模型失败、LOF 成功"
-    一维数据，模仿 [反例：局部离群点 b 抓不到](#s13) 的布局：
-
-    - 密集簇 $C_1=\lbrace 0,1,2,3\rbrace$（间距 1）；
-    - 局部离群点 $b=10$（离 $C_1$ 最近的点 3 有 7）；
-    - 稀疏簇 $C_2=\lbrace 100,120,140,160,180\rbrace$（间距 20）。
-
-    **(1) 距离模型（$N_o=2$）为什么无论 $\varepsilon$ 取多少都不行**
-
-    - 要让 $C_2$ 的点都不被误判：内部点（如 140）至少需要 $\varepsilon\ge 20$ 才有 $N(140)=\lbrace 120,140,160\rbrace$，大小 $3>2$；端点 100 需要 $\varepsilon\ge 40$ 才有 $\lbrace 100,120,140\rbrace$。
-    - 但只要 $\varepsilon\ge 8$，就有 $N(10)\supseteq\lbrace 10,3,2\rbrace$，大小 $\ge 3>2$ → $b$ **不是**离群点。
-    - 要抓住 $b$ 必须 $\varepsilon<8$；此时 $C_2$ 的每个点圆内只剩自己（间距 20 > 8），$\lvert N\rvert=1\le 2$ → **$C_2$ 的 5 个点全部被误判**。
-    - 结论：不存在一个 $\varepsilon$ 能"只抓 $b$、不误伤 $C_2$"（$b$ 的绝对密度 $1/8$ 比 $C_2$ 内部点的 $1/20$ 还**高**）。
-
-    **(2) LOF（$k=2$，课件定义）**
-
-    第 1 步，求每个点的 $\varepsilon_2$、$N_2$、lrd：
-
-    | $p$ | 最近的几个点（距离） | $\varepsilon_2(p)$ | $N_2(p)$ | $\operatorname{lrd}_2(p)$ |
-    |---|---|---|---|---|
-    | 0 | 1 (1)，2 (2)，3 (3) | 2 | $\lbrace 1,2\rbrace$ | $1/2$ |
-    | 1 | 0 (1)，2 (1)，3 (2) | 1 | $\lbrace 0,2\rbrace$ | $1$ |
-    | 2 | 1 (1)，3 (1)，0 (2) | 1 | $\lbrace 1,3\rbrace$ | $1$ |
-    | 3 | 2 (1)，1 (2)，0 (3) | 2 | $\lbrace 1,2\rbrace$ | $1/2$ |
-    | 10 | 3 (7)，2 (8)，1 (9) | 8 | $\lbrace 2,3\rbrace$ | $1/8$ |
-    | 100 | 120 (20)，140 (40) | 40 | $\lbrace 120,140\rbrace$ | $1/40$ |
-    | 120 | 100 (20)，140 (20)，160 (40) | 20 | $\lbrace 100,140\rbrace$ | $1/20$ |
-    | 140 | 120 (20)，160 (20)，100 (40) | 20 | $\lbrace 120,160\rbrace$ | $1/20$ |
-    | 160 | 140 (20)，180 (20)，120 (40) | 20 | $\lbrace 140,180\rbrace$ | $1/20$ |
-    | 180 | 160 (20)，140 (40) | 40 | $\lbrace 140,160\rbrace$ | $1/40$ |
-
-    第 2 步，用化简式 $\operatorname{LOF}_2(p)=\frac{\varepsilon_2(p)}{2}\sum_{o\in N_2(p)}\frac{1}{\varepsilon_2(o)}$ 求 LOF：
-
-    | $p$ | 计算 | $\operatorname{LOF}_2(p)$ |
-    |---|---|---|
-    | 0 | $\frac{2}{2}\left(\frac{1}{1}+\frac{1}{1}\right)$ | 2 |
-    | 1 | $\frac{1}{2}\left(\frac{1}{2}+\frac{1}{1}\right)$ | 0.75 |
-    | 2 | $\frac{1}{2}\left(\frac{1}{1}+\frac{1}{2}\right)$ | 0.75 |
-    | 3 | $\frac{2}{2}\left(\frac{1}{1}+\frac{1}{1}\right)$ | 2 |
-    | **10 ($b$)** | $\frac{8}{2}\left(\frac{1}{1}+\frac{1}{2}\right)=4\times 1.5$ | **6** |
-    | 100 | $\frac{40}{2}\left(\frac{1}{20}+\frac{1}{20}\right)=20\times 0.1$ | 2 |
-    | 120 | $\frac{20}{2}\left(\frac{1}{40}+\frac{1}{20}\right)=10\times 0.075$ | 0.75 |
-    | 140 | $\frac{20}{2}\left(\frac{1}{20}+\frac{1}{20}\right)=10\times 0.1$ | 1 |
-    | 160 | $\frac{20}{2}\left(\frac{1}{20}+\frac{1}{40}\right)$ | 0.75 |
-    | 180 | $\frac{40}{2}\left(\frac{1}{20}+\frac{1}{20}\right)$ | 2 |
-
-    以 $b=10$ 为例用原式核对：$\operatorname{LOF}_2(10)=\frac{1}{2}\left(\frac{\operatorname{lrd}(2)}{\operatorname{lrd}(10)}+\frac{\operatorname{lrd}(3)}{\operatorname{lrd}(10)}\right)=\frac{1}{2}\left(\frac{1}{1/8}+\frac{1/2}{1/8}\right)=\frac{1}{2}(8+4)=6$ ✓
-
-    **结论**：$b$ 的 LOF $=6$，远高于其他所有点（都 $\le 2$）→ 被找出来；$C_2$ 内部点 LOF 在 1 附近，**尽管绝对密度比 $b$ 还低**，也不会被误判。
 
 !!! tip "考点"
     综合简答题："*Why can the density-based model (LOF) detect local outliers while the distance-based model cannot?*" 英文答法：*The distance-based model uses a global ε and N_o, so it cannot adapt to clusters of different densities. The density-based model compares the local reachability density of p with those of its k nearest neighbors (LOF). Since the comparison is relative to the local neighborhood, a point near a dense cluster but much sparser than its neighbors gets a large LOF and is reported, while points in a sparse cluster have densities similar to their neighbors (LOF ≈ 1) and are not reported.*

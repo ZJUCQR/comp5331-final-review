@@ -1,18 +1,5 @@
 # L01 · 课程概览 (KDD Overview)
 
-## 本章导学 { #intro }
-
-本学期共 **8 大主题 (Major Topics)**，每个主题用一个迷你例子说明它要解决什么问题。
-
-**8 大主题分三类**：
-
-| 类别 | 主题 | 一句话 |
-|---|---|---|
-| 挖什么（挖掘任务） | 1. Association、2. Clustering、3. Classification | 找“一起出现”的规律 / 无标签分组 / 有标签预测 |
-| 怎么快速查（系统） | 4. Data Warehouse | 预先算好汇总结果，查询立刻返回 |
-| 在什么数据上挖（数据类型） | 5. Data Streams、6. Web Databases、7. Graph Databases、8. Vector Database | 无限流数据 / 网页 / 图 / 高维向量 |
-
-
 ## 主题 1 · 关联分析 (Association) { #sec-1-association }
 
 ### 频繁模式 (Frequent Pattern) { #s14 }

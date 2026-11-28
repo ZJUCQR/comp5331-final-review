@@ -3,21 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2020 Q9(a)](../papers/final-2020.md#q9a) · [2020 Q9(b)](../papers/final-2020.md#q9b) · [2020 Q9(c)](../papers/final-2020.md#q9c) · [2020 Q9(d)](../papers/final-2020.md#q9d) · [2022 Q7(a)-(d)](../papers/final-2022.md#q7a)
 
-## 本章导学 { #intro }
-
-**问题**：搜索 “Raymond Wong” 约有 35.4 万个网页包含关键词，怎么排序？利用**超链接 (hyperlink)** 做**链接分析 (link analysis)**：网页 A 链接 B 相当于 A 给 B “投一票”，被很多（重要的）网页链接的网页更重要。两种算法：
-
-1. **HITS 算法**：每个网页有两个分数，**hub（枢纽）权重**和 **authority（权威）权重**，二者互相加强。先从查询词“采样”出一个小网页集合 (base set)，再用矩阵迭代求出两个分数。
-2. **PageRank 算法**（Google）：每个网页只有一个分数，用随机矩阵 (stochastic matrix) 迭代 $r=Mr$。**spider trap（蜘蛛陷阱）**会吸走全部重要性，解决办法是改用 $r=0.8Mr+c$。
-
-**常考题型**（几乎每年都有计算题）：
-
-- **HITS 计算**：小图 → 邻接矩阵 → $MM^T$、$M^TM$ → 迭代出归一化的 hub / authority → 按 hub + authority 排序（2026 HW3 Q4、历年 HW3 Q9、EX11 Q1）。
-- **HITS 采样**：判断 root set、link pages、base set（历年 HW3 Q8(b)、2026 板书 11 Nov）。
-- **PageRank**：写随机矩阵，判断 spider trap，写带 0.8 的更新方程，**证明迭代后各分量之和仍为 3**（2020 Final Q9、2022 Final Q7(a)、历年 HW3 Q8、EX11 Q2、2026 课堂练习 11 Nov）。
-
----
-
 ## HITS 算法：Hub 与 Authority { #sec-1-hits-hub-authority }
 
 ### HITS 给 hubs 和 authorities 排序 { #s5 }
@@ -571,9 +556,6 @@ $$
     \mathbf{h}=\begin{bmatrix}2.472136\\0\\0\\1.527864\end{bmatrix},\qquad
     \mathbf{a}=\begin{bmatrix}0\\1.527864\\2.472136\\0\end{bmatrix}
     $$
-
-    !!! info "直观理解：为什么 D 的 authority、C 的 hub 最后都是 0？"
-        C↔D 小环“互相捧”的增长速度（每轮约乘 1）比 A→{B, C} 这一块（每轮约乘 2.618）慢，每次归一化后份额被压小一截，D 的 authority 每轮约缩小为 $1/2.618$，最终趋于 0。所以**必须迭代到收敛**。
 
     **Step 5：(b) 计算 score = authority + hub 并排名**
 

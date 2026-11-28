@@ -3,16 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2019 Q9(b)](../papers/final-2019.md#q9b) · [2020 Q8(a)(i)](../papers/final-2020.md#q8ai) · [2020 Q8(a)(ii)](../papers/final-2020.md#q8aii) · [2020 Q8(b)](../papers/final-2020.md#q8b) · [2022 Q5](../papers/final-2022.md#q5)
 
-## 本章导学 { #intro }
-
-**本章解决什么问题**：全空间 (full space) 聚类在高维数据上失灵——簇常常只在**一部分维度**上紧凑，而且维度一多任意两点距离几乎相同（**维度灾难**）。**子空间聚类 (subspace clustering)** 要回答：哪些维度组合（子空间）里有簇？簇是什么？
-
-**三类方法**：① 稠密单元法（单元密度 $\ge T$，Apriori 逐层找稠密单元，再把相邻稠密单元连成簇）；② 熵方法（子空间的熵 $\le\omega$ 即 good clustering，Apriori 逐层找好子空间，再用 k-means 等找簇）；③ KL 变换（协方差矩阵特征分解，与 PCA 同一套数学，但保留**最小**特征值方向）。方法一、二都依赖 L02 Apriori 的向下封闭性质。
-
-**常考**：稠密单元法 / 熵方法手算找子空间（2019 Q9(b)、2020 Q8(a)、2022 Q5 用同一组 10 个三维点）；证明链式法则 $H(X,Y)=H(X)+H(Y\mid X)$（2020 Q8(b)、2022 Q5）和"good clustering 向下封闭"引理；KL 变换 6 步手算；为什么子空间聚类取最小特征值。
-
----
-
 ## 引入：从全空间聚类到子空间聚类 { #sec-1-motivation-subspace }
 
 ### 传统聚类只看全空间 (Full Space) { #s2 }
@@ -156,11 +146,6 @@ T = 20% 时：(A3, I3) 与 (A4, I3) 左右相邻（共用一条边）→ 连通�
 1. **The problem is to find which sub-spaces contain dense units.**（第一个问题：哪些子空间含有稠密单元？）
 2. **The second problem is to find clusters from each sub-space containing dense units.**（第二个问题：在每个含稠密单元的子空间里把簇找出来。）
 
-!!! info "'连通 (connected)' 和 '最大 (maximal)' 的精确含义"
-    - **直接相连**：两个 $k$ 维单元有一个**公共面 (common face)**——在其中 $k-1$ 个维度上区间完全相同，在剩下那 1 个维度上区间相邻。二维里就是"上下或左右挨着、共用一条边"。只在角上碰到（对角相邻）**不算**直接相连。
-    - **最大 (maximal)**：不能再往这个集合里加入任何与之连通的稠密单元。
-    - 等价的图论说法：把稠密单元当作图的节点，"共用一个面"连一条边，那么**每个簇 = 图的一个连通分量 (connected component)**，可用 DFS/BFS 找出。
-
 !!! tip "考点"
     英文定义要会默写：
     
@@ -193,9 +178,6 @@ $$
 即：**$k$ 维单元稠密 $\Rightarrow$ 它的每个 $(k-1)$ 维投影单元都稠密**。
 
 再看簇：$S$ 由相连的稠密单元组成，投影后仍是相连的稠密单元，落在同一个簇里；说 **part of** 是因为投影后的簇可能还包含别的点。
-
-!!! info "直观理解：这就是 Apriori 性质的翻版"
-    更有用的是它的**逆否命题**（用来剪枝）：**只要某个 $(k-1)$ 维投影单元不稠密，这个 $k$ 维单元就不可能稠密**，根本不用去数它里面的点。
 
 !!! warning "易错点"
     这个性质**只能往下推，不能往上推**：所有投影都稠密，$k$ 维单元**不一定**稠密。例：A3 稠密、I1 也稠密，但 (A3, I1) 一个点也没有。所以候选单元最后**一定要去数点**确认。
@@ -342,20 +324,6 @@ $$
     **第 3 层**：本例只有 Age、Income 两个维度，不存在三维单元，$C_3=\varnothing$，算法结束。
     
     **回答"哪些子空间含有稠密单元"**：$\{\text{Age}\}$（A3、A4）、$\{\text{Income}\}$（I1、I2、I3）、$\{\text{Age},\text{Income}\}$（A3I3、A4I1、A4I3）。
-
-!!! example "三维时 Join / Prune 怎么做"
-    设还有第三个维度 Height（区间 H1、H2…），维度顺序固定为 Age < Income < Height，并假设
-    
-    $L_2=\{A3I3,\ A4I3,\ A3H2,\ I3H2,\ A4H1\}$。
-    
-    - **Join**：两个二维单元的**第一个（维度, 区间）相同**、最后一个维度不同时才连接。
-        - A3I3 与 A3H2：首项都是 A3，末维 Income ≠ Height → 得到 **A3I3H2**；
-        - A4I3 与 A4H1：首项都是 A4 → 得到 **A4I3H1**；
-        - A3I3 与 A4I3 首项不同（A3 ≠ A4），不连接。
-    - **Prune**：检查每个候选的全部 3 个二维投影是否都在 $L_2$：
-        - A3I3H2 → A3I3 ✓、A3H2 ✓、I3H2 ✓ → **保留**；
-        - A4I3H1 → A4I3 ✓、A4H1 ✓、I3H1 ✗ → **剪掉**（不用数点就知道它不可能稠密）。
-    - 所以 $C_3=\{A3I3H2\}$，再扫描数据数点决定它是否进入 $L_3$。
 
 !!! tip "考点"
     计算题常见问法："Given the grid and $T$, find all dense units using the Apriori approach. Show $L_1$, $C_2$, $L_2$, …"。答题要点：
@@ -730,12 +698,6 @@ $$
 
 熵衡量**不确定性**：熵小 = 结果好预测，描述只需很少比特；熵大 = 结果难预测。
 
-!!! info "直观理解：和聚类的联系"
-    把"马"换成"网格里的格子"，"获胜概率"换成"落在这个格子里的数据比例"：
-    
-    - 数据集中在少数几个格子（像有一匹马几乎必赢）→ 熵小 → **有明显的簇**；
-    - 数据均匀摊在所有格子（像所有马机会均等）→ 熵大 → **没有簇**。
-
 ### 均匀分布：熵 = 3 比特 { #s28 }
 
 ![L07 Slide 28](../assets/slides/L07/s028.jpg){ .slide loading=lazy }
@@ -747,9 +709,6 @@ H(X)=-\Big(\frac{1}{8}\log_2\frac{1}{8}\Big)\times 8=-\frac{1}{8}\times(-3)\time
 $$
 
 **对比**：同样是 8 匹马，前面那种"偏向明显"的分布熵 = 2，均匀分布熵 = 3。**越均匀，熵越大。**
-
-!!! info "熵的上界"
-    $n$ 种结果的随机变量，熵最大为 $\log_2 n$，当且仅当均匀分布时取到。8 匹马：$\log_2 8=3$。后面网格例子里，24 个格子的熵最大是 $\log_2 24\approx 4.585$。
 
 ### 确定分布：熵 = 0；约定 0 log 0 = 0 { #s29 }
 
@@ -1418,15 +1377,6 @@ $$
 H(X_1,\dots,X_k)=H(X_1)+H(X_2\mid X_1)+H(X_3\mid X_1,X_2)+\cdots+H(X_k\mid X_1,\dots,X_{k-1})
 $$
 
-!!! info "直观理解：多一个维度，熵只增不减"
-    因为 $H(Y\mid X)\ge 0$，链式法则立刻给出
-    
-    $$
-    H(X,Y)=H(X)+H(Y\mid X)\ge H(X)
-    $$
-    
-    即**往子空间里加维度，熵不会变小**；反过来，**从子空间里删掉维度，熵不会变大**。下一页的引理就是这句话。
-
 !!! tip "考点"
     *Chain rule: $H(X,Y)=H(X)+H(Y\mid X)$; more generally $H(X_1,\dots,X_k)=H(X_1,\dots,X_{k-1})+H(X_k\mid X_1,\dots,X_{k-1})$.* 计算题可以用它"由两个量求第三个"，例如已知 $H(X,Y)$ 和 $H(X)$ 求 $H(Y\mid X)$。
 
@@ -1795,9 +1745,6 @@ $$
 - **The two previous approaches find the sub-space in the original dimensions.** 前两种方法找的子空间都由**原始维度**组成，例如 $\{\text{Age}\}$、$\{\text{Age},\text{Income}\}$。
 - **KL-Transform "transforms" the data points from the original dimensions into other dimensions.** KL 变换先把数据点从原始维度**变换到另一组新维度**，再在新维度里找子空间。
 
-!!! info "KL 变换和 PCA"
-    KL 变换在数学上和**主成分分析 (PCA, Principal Component Analysis)** 是同一套计算：对协方差矩阵做特征分解，用特征向量当新坐标轴。区别只在最后一步保留哪些方向。PCA（降维）保留**最大**特征值对应的方向；本课的子空间聚类保留**最小**特征值对应的方向。
-
 !!! tip "考点"
     *Q: What is the difference between the KL-transform method and the other two subspace clustering methods?*
 
@@ -1859,14 +1806,6 @@ $$
     $$
 
     就称 $\lambda$ 是**特征值 (eigenvalue)**，$\mathbf{v}$ 是对应的**特征向量 (eigenvector)**。直观上，$A$ 作用在 $\mathbf{v}$ 上不改变方向，只把长度放大 $\lambda$ 倍。对协方差矩阵来说，特征向量是数据云的"自然方向"，特征值等于数据沿这个方向的方差。
-
-!!! info "直观理解：6 步各自在干什么"
-    1. **Step 1** 把坐标原点挪到数据中心；
-    2. **Step 2** 量出数据在各方向上散得多开、各维之间怎样相关；
-    3. **Step 3** 找出数据云的"自然坐标轴"（特征向量）和沿每根轴的散开程度（特征值）；
-    4. **Step 4** 按散开程度从大到小给这些轴排序；
-    5. **Step 5** 把坐标系旋转到这些新轴上，算出每个点的新坐标；
-    6. **Step 6** 只保留散开程度**最小**的 $K$ 根轴。在这些轴上点挤得最紧，所以最容易看出簇。
 
 !!! warning "易错点"
     - Step 4 是**降序**（大 → 小），Step 6 却要保留**最小**的 $K$ 个特征值对应的分量。所以保留的是排序后**最后** $K$ 个分量。课件写成 $\{y_1,\dots,y_K\}$ 只是表示"K 个值"，并不是指前 $K$ 个分量。
@@ -2180,14 +2119,6 @@ $$
 !!! note "前置知识：行列式与特征方程"
     - $2\times 2$ **行列式 (determinant)**：$\det\begin{bmatrix}a&b\\c&d\end{bmatrix}=ad-bc$。
     - 对一般的 $2\times 2$ 矩阵 $\begin{bmatrix}a&b\\c&d\end{bmatrix}$，特征方程是 $\lambda^2-(a+d)\lambda+(ad-bc)=0$。
-
-!!! info "形如 [[a, b], [b, a]] 的矩阵有现成答案"
-    如果协方差矩阵两个对角元素相等，即 $\Sigma=\begin{bmatrix}a&b\\b&a\end{bmatrix}$，那么特征值一定是 $a+b$ 和 $a-b$：
-
-    - $a+b$ 对应的特征向量方向是 $(1,1)$；
-    - $a-b$ 对应的特征向量方向是 $(1,-1)$。
-
-    本例 $a=\frac{5}{2}$、$b=\frac{3}{2}$，所以特征值是 $4$（方向 $(1,1)$）和 $1$（方向 $(1,-1)$）。2026 HW2 Q2(b) 中 $b=-\frac{3}{2}$，于是 $a+b=1$ 对应 $(1,1)$，$a-b=4$ 对应 $(1,-1)$，大小顺序正好反过来。考试时仍要写出完整推导，这个结论只用来核对。
 
 ### Step 3（中）：λ = 4 的单位特征向量 { #s69 }
 <span id="s70"></span>
@@ -2714,21 +2645,6 @@ $$
 数据：一条从左下到右上的斜窄带。**e1** 沿带子方向：**Eigenvector with a large eigenvalue**；**e2** 垂直于带子：**Eigenvector with a small eigenvalue**。
 
 数据沿 e1 散得开、沿 e2 几乎挤成一条线；特征值 = 数据沿该方向的方差。
-
-!!! info "证明：特征值 = 数据沿该特征向量方向的方差"
-    设 $\mathbf{u}$ 是单位向量，中心化后的点为 $\mathbf{z}_n=\mathbf{x}^{(n)}-\mathbf{e}$。每个点在 $\mathbf{u}$ 方向上的坐标是 $\mathbf{u}^{T}\mathbf{z}_n$，这些坐标的均值是 0，方差是
-
-    $$
-    \frac{1}{N}\sum_{n}\big(\mathbf{u}^{T}\mathbf{z}_n\big)^2=\frac{1}{N}\sum_{n}\mathbf{u}^{T}\mathbf{z}_n\mathbf{z}_n^{T}\mathbf{u}=\mathbf{u}^{T}\Big(\frac{1}{N}\sum_{n}\mathbf{z}_n\mathbf{z}_n^{T}\Big)\mathbf{u}=\mathbf{u}^{T}\Sigma\mathbf{u}
-    $$
-
-    如果 $\mathbf{u}=\boldsymbol{\phi}$ 是单位特征向量，$\Sigma\boldsymbol{\phi}=\lambda\boldsymbol{\phi}$，于是
-
-    $$
-    \boldsymbol{\phi}^{T}\Sigma\boldsymbol{\phi}=\lambda\,\boldsymbol{\phi}^{T}\boldsymbol{\phi}=\lambda\lVert\boldsymbol{\phi}\rVert^2=\lambda
-    $$
-
-    在课件算例里，沿 $\boldsymbol{\phi}_1$ 的方差是 4 $=\lambda_1$，沿 $\boldsymbol{\phi}_2$ 的方差是 1 $=\lambda_2$。进一步可以证明：最大特征值的特征向量是方差**最大**的方向，最小特征值的特征向量是方差**最小**的方向。
 
 ### 两种情况：投影到 e1 还是投影到 e2 { #s87 }
 

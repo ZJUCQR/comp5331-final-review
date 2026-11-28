@@ -3,18 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2022 Q7(a)-(d)](../papers/final-2022.md#q7a) · [2022 Q7(e)](../papers/final-2022.md#q7e)
 
-## 本章导学 { #intro }
-
-**本章解决什么问题？** 图 (graph) 数据（社交网络、蛋白质相互作用、分子、网页链接）比表格数据多了**对象之间的关系（边）**。本章是图专题的概念导论，三部分：
-
-1. **相似度 (similarity)**：
-    - **节点–节点**（同一张图中）：最短距离 (shortest distance)、随机游走距离 (random walk distance：hitting time / commute time / personalized PageRank)、节点嵌入距离 (vertex embedding distance)。
-    - **图–图**：最大公共子图 (maximum common subgraph, MCS)、图编辑距离 (graph edit distance, GED)、图嵌入距离 (graph embedding distance)。
-2. **图划分 (graph partitioning)**：按被切断的边数和/或每块的工作量 (workload) 来切。
-3. **图神经网络 (GNN)**：只预告，见 [L17](L17-gnn.md)（GNN 产生节点/图嵌入向量）。
-
-**考法**：2022 Final Q7(a)–(d) 在**有向图**上写随机矩阵（L15）、算 a 到 e 的 **hitting time**（2.5）、**commute time**（2.5 + 3 = 5.5）、**vertex embedding distance**（0.721110），(e) 接着用 GCN（L17）更新嵌入再算距离。另需会列举并解释节点/图相似度的三类方法、会算简单的 GED。
-
 ## 图的基本概念与应用 { #sec-1-graph-basics }
 
 ### 什么是图：节点、边、关键词 { #s3 }
@@ -391,19 +379,6 @@ $$
     课件把 **Graph Edit Distance** 和 **Graph Embedding Distance** 都缩写成 “GED”（第 21 页同时出现）。答题时请**写全称**，避免歧义。一般文献里 GED 指 Graph **Edit** Distance。
 
 图嵌入：先用 GNN 得到每个节点的嵌入，再用**读出操作 (readout)** $R$ 汇总成一个图向量（逐维 avg 或 max）：$\mathbf{z}_G=R(\{\mathbf{x}_i\mid i\text{ is a node}\})$（见 L17）。
-
-!!! example "小例子：avg 读出 + 欧氏距离"
-    设 $G_1$ 有 3 个节点，嵌入为 $(1,0)$、$(0,1)$、$(1,1)$；$G_2$ 有 2 个节点，嵌入为 $(1,0)$、$(1,1)$。用 avg 读出：
-
-    $$
-    \mathbf{z}_{G_1}=\left(\tfrac{1+0+1}{3},\tfrac{0+1+1}{3}\right)=\left(\tfrac{2}{3},\tfrac{2}{3}\right),\qquad \mathbf{z}_{G_2}=\left(\tfrac{1+1}{2},\tfrac{0+1}{2}\right)=(1,0.5)
-    $$
-
-    $$
-    \text{dist}(G_1,G_2)=\sqrt{\left(\tfrac{2}{3}-1\right)^2+\left(\tfrac{2}{3}-0.5\right)^2}=\sqrt{\tfrac{1}{9}+\tfrac{1}{36}}=\sqrt{\tfrac{5}{36}}\approx 0.3727
-    $$
-
-    即使两张图节点数不同，读出后也都是同样维度的向量，可以直接比较。
 
 **图相似度三种方法对比**
 

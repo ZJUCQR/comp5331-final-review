@@ -3,19 +3,6 @@
 !!! abstract "历年 Final 考到本章"
     [2019 Q10](../papers/final-2019.md#q10) · [2019 Q10（版本2）](../papers/final-2019.md#q10-v2)
 
-## 本章导学 { #intro }
-
-数据流 (data stream) **无界 (unbounded)**、**高速 (high speed)**、内存有限，只能边来边处理（one pass、**实时 (real-time)**）。本章在数据流上挖掘**频繁项 (frequent items)**：
-
-1. **问题**：频率 $\ge sN$ 的项是频繁项。内存有限，只能给**近似答案 (approximate answer)**，好坏用**误报 (false positive)/漏报 (false negative)** 和 **ε-deficient synopsis（ε-亏损摘要）** 的三个条件衡量。
-2. **整个数据流 (entire data stream) 上的三个频繁项算法**：
-    - **Sticky Sampling**：随机算法，输入 $s,\varepsilon,\delta$。它以至少 $1-\delta$ 的概率满足 ε-deficient，平均内存与流长 $N$ 无关。
-    - **Lossy Counting**：确定性算法，输入 $s,\varepsilon$。它 100% 满足 ε-deficient，内存随 $N$ 按对数增长。
-    - **Space-Saving**：确定性算法，输入 $s,M$。内存固定为 $M$ 个 entry，最大误差 $E\le 1/M$。
-3. **滑动窗口 (sliding window)**：只关心最近一段数据，按批 (batch) 存摘要，旧批整批过期、整批删除。
-
-**考法**：2019 Final Q10（20 分）Space-Saving + 按批滑动窗口，求最大误差（1/85）；2026 HW3 Q2 证明 Sticky Sampling 以 $\ge 1-\delta$ 概率 ε-deficient 并比较三算法，Q3 按批滑动窗口 + Space-Saving；作业/课堂练习：判断误报漏报、判定 ε-deficient、手算三个算法每一步的存储与输出。要会：**英文定义**、**三算法逐步手算**、**公式（$t$、$w$、内存、$E\le 1/M$）代数**。
-
 ## 从静态数据到数据流 { #sec-1-static-to-stream }
 
 ### 数据流上的数据挖掘 (Data Mining over Data Streams) { #s3 }
@@ -184,9 +171,6 @@ $I_3$ 实际不频繁却被判为频繁，即误报 (false positive)。
 
 $I_2$ 的 $D=4$ **恰好等于** $\varepsilon N$，条件是"$\le$"，仍满足。三个项误差都 $\le\varepsilon N$，即 [ε-deficient synopsis（ε-亏损摘要）的三个条件](#s18) 条件 2。
 
-!!! info "直观理解：为什么估计值都偏小？"
-    Sticky Sampling 和 Lossy Counting 只会**少数**，估计值是真实频率的**下界**，$D=f_0-f\ge 0$。Space-Saving 则用 $f+\Delta$ 作为**上界**（[Space-Saving 算法步骤](#s39)）。
-
 ### ε-deficient synopsis（ε-亏损摘要）的三个条件 { #s18 }
 
 ![L13 Slide 18](../assets/slides/L13/s018.jpg){ .slide loading=lazy }
@@ -218,28 +202,6 @@ $$
 
 - 灰色地带 $[(s-\varepsilon)N,\ sN)$ 的误报是**允许的**；"deficient" 指每个计数最多"亏" $\varepsilon N$。
 - 隐含要求 $\varepsilon<s$（否则条件 3 无意义），常取 ε 远小于 s。
-
-!!! example "例子 / 手算演示"
-    $N=20$，$s=0.3$，$\varepsilon=0.1$。先算三个门槛：$sN=6$，$\varepsilon N=2$，$(s-\varepsilon)N=0.2\times 20=4$。
-    真实频率：A = 7，B = 5，C = 3。所以 A 真频繁；B 在灰色地带 $[4,6)$；C 低于 4，必须判不频繁。
-
-    | 算法 | 估计 (A, B, C) | 输出 frequent | C1 无漏报 | C2 误差 $\le 2$ | C3 | 结论 |
-    |---|---|---|---|---|---|---|
-    | X | 6, 5, 2 | A, B | A 已报 ✓ | 1, 0, 1 ✓ | C 判不频繁 ✓ | **是** ε-deficient |
-    | Y | 7, 5, 3 | A, C | ✓ | 0, 0, 0 ✓ | C（3 < 4）被报 ✗ | 不是 |
-    | Z | 3, 5, 3 | A, B | ✓ | A 误差 4 > 2 ✗ | ✓ | 不是 |
-    | W | 7, 5, 3 | B | A 漏报 ✗ | ✓ | ✓ | 不是 |
-
-    算法 X 把 B 报成频繁是误报，但 B 在灰色地带，**允许**。
-
-!!! info "直观理解：一个统一的输出规则同时满足三个条件"
-    假设估计值 $\hat f$ 满足 $f_0-\varepsilon N\le\hat f\le f_0$（只少数、最多少 $\varepsilon N$）。规定输出规则为"$\hat f+\varepsilon N\ge sN$ 就判为频繁"，则：
-
-    - C1：若 $f_0\ge sN$，则 $\hat f+\varepsilon N\ge f_0\ge sN$，一定输出；
-    - C2：由假设，误差 $\le\varepsilon N$；
-    - C3：若 $f_0<(s-\varepsilon)N$，则 $\hat f+\varepsilon N\le f_0+\varepsilon N<sN$，一定不输出。
-
-    这正是 Sticky Sampling 和 Lossy Counting 的输出规则 $f+\varepsilon N\ge sN$（[Sticky Sampling 算法步骤](#s24)、[Lossy Counting 算法步骤](#s29)）：门槛降低 $\varepsilon N$ 以补偿"少数"。
 
 !!! tip "考点"
     1. **英文定义**：*"An algorithm maintains an ε-deficient synopsis if its output satisfies: (1) there is no false negative, i.e., all true frequent items are classified as frequent items; (2) the difference between the estimated frequency and the true frequency is at most εN; (3) all items whose true frequencies are less than (s−ε)N are classified as infrequent items."*
@@ -634,7 +596,7 @@ $$
 - 例：$s=0.02,\varepsilon=0.01,\delta=0.1$ 时为 $\lceil 200\times\ln 500\rceil=\lceil 1242.92\rceil=1243$（[内存比较：N = 10³、10⁶、10⁹](#s31) 用到）；$s=0.5,\varepsilon=0.35,\delta=0.5$ 时为 $\lceil\frac{2}{0.35}\ln 4\rceil=\lceil 7.92\rceil=8$。
 - $\lceil 2x\rceil\ne 2\lceil x\rceil$：$\lceil 2\times 621.46\rceil=1243$，而 $2t=1244$。按公式 $\lceil\frac{2}{\varepsilon}\ln(\cdot)\rceil$ 算。
 
-!!! info "直观理解：为什么平均只要约 2t 个条目（课堂推导）"
+!!! info "课堂推导：为什么平均只要约 2t 个条目"
     各段长度依次为 $2t,2t,4t,8t,\ldots$，采样率依次为 $1,2,4,8,\ldots$：
 
     | 时刻 | 估计 | 存储量（平均）上界 |
