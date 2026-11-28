@@ -88,30 +88,38 @@ extra_javascript:
 
 nav:
   - 首页: index.md
-  - 考试指南: guide.md
   - 课件精讲:
-    - "L01 课程概览": lectures/L01-overview.md
-    - "L02 关联规则挖掘": lectures/L02-association-rules.md
-    - "L03 FP-树": lectures/L03-fp-tree.md
-    - "L04 聚类": lectures/L04-clustering.md
-    - "L05 其他聚类方法": lectures/L05-other-clustering.md
-    - "L06 离群点检测": lectures/L06-outlier.md
-    - "L07 子空间聚类": lectures/L07-subspace-clustering.md
-    - "L08 分类": lectures/L08-classification.md
-    - "L09 支持向量机": lectures/L09-svm.md
-    - "L10 神经网络": lectures/L10-neural-network.md
-    - "L11 循环神经网络": lectures/L11-rnn.md
-    - "L12 数据仓库": lectures/L12-data-warehouse.md
-    - "L13 数据流": lectures/L13-data-stream.md
-    - "L14 其他数据流模型": lectures/L14-other-data-stream.md
-    - "L15 Web 数据库": lectures/L15-web-databases.md
-    - "L16 图：高级专题": lectures/L16-graph-advanced.md
-    - "L17 图神经网络": lectures/L17-gnn.md
-    - "L18 向量数据库": lectures/L18-vector-db.md
-    - "L19 高级专题": lectures/L19-advanced-topics.md
+    - "0 总览":
+      - "L01 课程概览": lectures/L01-overview.md
+    - "1 关联规则 Association":
+      - "L02 关联规则挖掘": lectures/L02-association-rules.md
+      - "L03 FP-树": lectures/L03-fp-tree.md
+    - "2 聚类 Clustering":
+      - "L04 聚类": lectures/L04-clustering.md
+      - "L05 其他聚类方法": lectures/L05-other-clustering.md
+      - "L06 离群点检测": lectures/L06-outlier.md
+      - "L07 子空间聚类": lectures/L07-subspace-clustering.md
+    - "3 分类 Classification":
+      - "L08 分类": lectures/L08-classification.md
+      - "L09 支持向量机": lectures/L09-svm.md
+      - "L10 神经网络": lectures/L10-neural-network.md
+      - "L11 循环神经网络": lectures/L11-rnn.md
+    - "4 数据仓库 Data Warehouse":
+      - "L12 数据仓库": lectures/L12-data-warehouse.md
+    - "5 数据流 Data Stream":
+      - "L13 数据流": lectures/L13-data-stream.md
+      - "L14 其他数据流模型": lectures/L14-other-data-stream.md
+    - "6 Web 数据库":
+      - "L15 Web 数据库": lectures/L15-web-databases.md
+    - "7 图数据库 Graph":
+      - "L16 图：高级专题": lectures/L16-graph-advanced.md
+      - "L17 图神经网络": lectures/L17-gnn.md
+    - "8 向量数据库 Vector DB":
+      - "L18 向量数据库": lectures/L18-vector-db.md
+    - "9 高级专题":
+      - "L19 高级专题": lectures/L19-advanced-topics.md
   - 历年 Final:
-    - papers/index.md
+    - "总览与速查": papers/index.md
     - "Final 2022": papers/final-2022.md
     - "Final 2020": papers/final-2020.md
     - "Final 2019": papers/final-2019.md
-  - 考前速查: cheatsheet.md

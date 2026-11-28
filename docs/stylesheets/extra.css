@@ -74,7 +74,6 @@
   padding: 0.8rem 1.1rem;
   margin: 1rem 0 1.4rem;
 }
-.exam-card .countdown { font-size: 1.15rem; font-weight: 700; color: var(--md-accent-fg-color); }
 
 /* Wide tables scroll instead of overflowing */
 .md-typeset__table { max-width: 100%; }
