@@ -14,8 +14,7 @@ hide:
 
 </div>
 
-**范围**：Lecture Notes 1–19、所有 In-class Exercises、所有 HWs。  
-**题型参考**：2022 线下卷 8 题 × 25 分（2019、2020 为线上 10 题 × 20 分）。高频考点见 [历年 Final](papers/index.md#topics)。
+**范围**：Lecture Notes 1–19、所有 In-class Exercises、所有 HWs。
 
 ## 答题要点
 
