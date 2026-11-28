@@ -82,3 +82,8 @@
 
 /* Wider layout: sidebars to the edges, more room for content */
 .md-grid { max-width: none; }
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--secondary { width: 10rem; }
+  .md-sidebar--secondary .md-sidebar__scrollwrap { margin-right: 0; }
+  .md-content__inner { margin-right: .6rem; }
+}
