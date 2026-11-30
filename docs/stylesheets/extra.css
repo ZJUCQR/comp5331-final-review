@@ -88,3 +88,6 @@
   .md-content__inner { margin-right: .6rem; }
   .md-sidebar--primary { margin-left: 2rem; }
 }
+
+/* Phones: keep KaTeX's hidden MathML inside scrollable tables/formulas so they don't widen the page */
+.md-typeset .katex { position: relative; }

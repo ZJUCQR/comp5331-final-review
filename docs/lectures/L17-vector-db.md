@@ -565,7 +565,11 @@ $$
 
     **考场标准答法（English）**
 
-    (a) Initial centroids (8, 16) and (18, 8). After assignment, cluster 1 = {a, b, e, h} and cluster 2 = {c, d, f, g}. The updated centroids are (5.50, 16.00) and (18.00, 5.50), and reassignment does not change the clusters, so k-means converges. (b) Initial centroids (6, 6) and (16, 16). Cluster 1 = {e, f, g, h} with centroid (4.50, 4.00) and cluster 2 = {a, b, c, d} with centroid (16.00, 16.00), which is stable. (c) a, b: (0, 1); c, d: (1, 1); e, h: (0, 0); f, g: (1, 0), using ID 0 for the first cluster and ID 1 for the second. (d) Each vector takes 4 × 4 bytes = 128 bits and each PQ code takes 2 × log₂2 = 2 bits, so the compression ratio is 64. (e)(i) $\sqrt{184}=13.56$. (ii) $\sqrt{(14-5.5)^2+(6-16)^2+(10-4.5)^2+(4-4)^2}=\sqrt{202.5}=14.23$. (iii) |14.23 − 13.56|/13.56 = 4.91% (computed with unrounded values).
+    (a) Initial centroids (8, 16) and (18, 8). After assignment, cluster 1 = {a, b, e, h} and cluster 2 = {c, d, f, g}. The updated centroids are (5.50, 16.00) and (18.00, 5.50), and reassignment does not change the clusters, so k-means converges. (b) Initial centroids (6, 6) and (16, 16). Cluster 1 = {e, f, g, h} with centroid (4.50, 4.00) and cluster 2 = {a, b, c, d} with centroid (16.00, 16.00), which is stable. (c) a, b: (0, 1); c, d: (1, 1); e, h: (0, 0); f, g: (1, 0), using ID 0 for the first cluster and ID 1 for the second. (d) Each vector takes 4 × 4 bytes = 128 bits and each PQ code takes 2 × log₂2 = 2 bits, so the compression ratio is 64. (e)(i) $\sqrt{184}=13.56$. (ii)
+
+    $$\sqrt{(14-5.5)^2+(6-16)^2+(10-4.5)^2+(4-4)^2}=\sqrt{202.5}=14.23.$$
+
+    (iii) |14.23 − 13.56|/13.56 = 4.91% (computed with unrounded values).
 
 !!! warning "易错点"
     - **"Please show your steps"**：写出初始质心、每轮分配与更新，说明"分配不变 → 收敛"。

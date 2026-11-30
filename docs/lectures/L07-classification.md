@@ -1065,7 +1065,11 @@ $$
 
 ![L07 Slide 41](../assets/slides/L07/s041.jpg){ .slide loading=lazy }
 
-> Since $P(\text{Yes}\mid\text{Race=white, Income=high, Child=no})>P(\text{No}\mid\text{Race=white, Income=high, Child=no})$, we predict the following new person will buy an insurance.
+> Since
+>
+> $$P(\text{Yes}\mid\text{Race=white, Income=high, Child=no})>P(\text{No}\mid\text{Race=white, Income=high, Child=no}),$$
+>
+> we predict the following new person will buy an insurance.
 
 $\frac{0.046875}{P(X)}>\frac{0}{P(X)}$，**预测会买保险**。
 
