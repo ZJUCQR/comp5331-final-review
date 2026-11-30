@@ -9,9 +9,9 @@
 
 ![L06 Slide 2](../assets/slides/L06/s002.jpg){ .slide loading=lazy }
 
-传统聚类只考虑**全空间 (full space)**：同时用 Computer、History 两个维度算距离，找出 Cluster 1（Computer 高、History 低，如 Raymond (100, 40)、Louis (90, 45)）和 Cluster 2（History 高、Computer 低，如 Wyman (20, 95)）。
+传统聚类只考虑**全空间 (full space)**，即用所有维度算距离。
 
-**子空间 (subspace)**：维度的一个非空子集。$d$ 个维度有 $2^d-1$ 个非空子空间（$d=10$ 时就有 1023 个），所以后面必须用 Apriori 式剪枝。
+**子空间 (subspace)**：维度的非空子集，$d$ 维共 $2^d-1$ 个，所以要用 Apriori 式剪枝。
 
 ### 子空间聚类的例子：簇只和 Computer 有关 { #s3 }
 <span id="s4"></span><span id="s5"></span>
@@ -23,36 +23,26 @@
     ![L06 Slide 4](../assets/slides/L06/s004.jpg){ .slide loading=lazy }
     ![L06 Slide 5](../assets/slides/L06/s005.jpg){ .slide loading=lazy }
 
-数据：Raymond (50, 40)、Louis (60, 45)、Wyman (40, 95)……所有点的 Computer 都挤在中间一小段，History 从低到高铺开。簇的描述是 "Middle Score in Computer"，"Any Score in History" 被划掉——History 是与簇**无关的维度**。
-
-| 点对 | 全空间距离 | 只看 Computer | 只看 History |
-|---|---|---|---|
-| Raymond–Louis | $\sqrt{10^2+5^2}\approx 11.18$ | $10$ | $5$ |
-| Raymond–Wyman | $\sqrt{10^2+55^2}=\sqrt{3125}\approx 55.90$ | $10$ | $55$ |
-| Louis–Wyman | $\sqrt{20^2+50^2}=\sqrt{2900}\approx 53.85$ | $20$ | $50$ |
-
-只看 Computer 时三人很紧凑；加上 History 后 Raymond–Wyman 从 10 被拉到约 55.9——**无关维度只会往距离里加噪声**，让全空间聚类误以为这些点不在一起。
+簇是 "Middle Score in Computer"，"Any Score in History" 被划掉：History 是与簇**无关的维度**，只会给距离加噪声，全空间找不到这个簇。
 
 ### 投影到 Computer 维度：有簇 { #s6 }
 
 ![L06 Slide 6](../assets/slides/L06/s006.jpg){ .slide loading=lazy }
 
-把所有点**投影 (project)** 到 Computer 维度：Raymond → 50，Louis → 60，Wyman → 40，……都落在 40–60 的窄区间 → 子空间 $\{\text{Computer}\}$ 里有簇（Middle Score in Computer）。
+**投影 (project)** 到 Computer：点都落在 40–60 的窄区间 → 子空间 $\{\text{Computer}\}$ 有簇。
 
-- **投影**：只保留该子空间里的坐标，丢掉其他坐标（如 $(a,b,c)$ 投影到前两维得 $(a,b)$）。
-- $k$ 维子空间去掉一个维度，得到它的一个 **$(k-1)$ 维投影**，共 $k$ 个。后面的向下封闭性质都用这个说法。
+$k$ 维子空间去掉一个维度得到一个 **$(k-1)$ 维投影**，共 $k$ 个。
 
 ### 投影到 History 维度：没有簇 { #s7 }
 
 ![L06 Slide 7](../assets/slides/L06/s007.jpg){ .slide loading=lazy }
 
-投影到 History：点从低分铺到高分（40、45、95……），**No Cluster!**——子空间 $\{\text{History}\}$ 里没有簇。
+投影到 History：点铺开，**No Cluster!**
 
 > **Problem: to find all clusters in the subspace (i.e. some of the dimensions)**
-> 找出所有存在于子空间（即部分维度）中的簇。
 
 !!! tip "考点"
-    简答题"What is subspace clustering? How is it different from traditional clustering?" 标准答法：
+    "What is subspace clustering? How is it different from traditional clustering?"：
     
     - *Traditional clustering finds clusters in the **full space**, i.e., using all dimensions.*
     - *Subspace clustering finds clusters that exist in **subspaces**, i.e., in a subset of the dimensions. A cluster may be compact in some dimensions (e.g., Computer) but spread out in the other dimensions (e.g., History), so it cannot be found in the full space.*
@@ -62,12 +52,12 @@
 
 ![L06 Slide 9](../assets/slides/L06/s009.jpg){ .slide loading=lazy }
 
-**When the number of dimensions increases, the distance between any two points is nearly the same.**（维度增加时，任意两点之间的距离几乎一样。）This is the reason why we need to study subspace clustering.
+**When the number of dimensions increases, the distance between any two points is nearly the same.** This is the reason why we need to study subspace clustering.
 
-聚类靠"簇内近、簇间远"；所有点对距离都差不多时，基于距离的聚类（k-means 等）就失效。子空间聚类只在少数相关维度上算距离，"近"和"远"的对比又回来了。
+距离都差不多时，基于距离的聚类失效；只在相关维度上算距离，远近对比才恢复。
 
 !!! tip "考点"
-    "Why do we need subspace clustering?" 标准答法：
+    "Why do we need subspace clustering?"：
     
     *Curse of dimensionality: when the number of dimensions increases, the distance between any two points becomes nearly the same, so clustering in the full space is not meaningful. Besides, clusters may exist only in some of the dimensions (a subspace), while the other dimensions are irrelevant and spread the points out. Therefore we find clusters in subspaces.*
 
@@ -88,7 +78,7 @@
     \text{dist(Ray, Mary)}=\sqrt{(100-40)^2+(70-71)^2+\cdots}=\text{large}\ (=10{,}005)
     $$
 
-    - 列一多，每对学生总会在某些科目上差很多，所有距离都"很大"且**几乎一样大**（10,000 vs 10,005，示意数字），分不出谁离 Ray 近，全空间聚类失效；只看 Computer，Ray（100）和 Peter（95）只差 5，簇又出现了。
+    列多时所有距离都很大且几乎一样（示意数字）；只看 Computer，Ray 与 Peter 只差 5。
 
     **英文表述**：*When the number of dimensions is large, the distance between any two points becomes large and nearly the same (e.g., 10,000 vs 10,005), so we cannot tell which points are close. Clustering in the full space becomes meaningless, which is why we study subspace clustering.*
 
@@ -100,18 +90,11 @@
 
 ![L06 Slide 11](../assets/slides/L06/s011.jpg){ .slide loading=lazy }
 
-**Dense unit: a unit if the fraction of data points contained in it is at least a threshold, T.**——单元里的点占全部数据的比例（即**密度 density**）$\ge T$ 就是稠密单元。例：Age（6 个区间）× Income（4 个区间）共 24 个单元，T = 20% 时有三个稠密单元。
+**Dense unit: a unit if the fraction of data points contained in it is at least a threshold, T.** 每维切成等长区间，$k$ 维子空间中各维各取一个区间构成**单元 (unit)**：
 
-!!! note "前置知识：网格与单元 (grid, unit)"
-    - 把每个维度的取值范围切成若干个**等长区间**（例如 Age 切成 6 段、Income 切成 4 段）。
-    - 在一个 $k$ 维子空间里，每一维各取一个区间，它们的"交叉格子"叫一个 **单元 (unit)**，也叫 cell。二维里就是一个小方格，一维里就是一个区间。
-    - 单元的密度：
-    
-    $$
-    \text{density}(u)=\frac{\text{number of points in }u}{N}
-    $$
-    
-    其中 $N$ 是数据点总数。$u$ 是稠密单元 $\iff\text{density}(u)\ge T$。
+$$
+\text{density}(u)=\frac{\text{number of points in }u}{N}\ge T
+$$
 
 **手算核对**（Age 从左到右 A1–A6，Income 从上到下 I1–I4）：
 
@@ -123,28 +106,22 @@
 | I4（最下） | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 列合计 | 1 | 0 | 2 | 5 | 1 | 1 | **10** |
 
-- 总点数 $N=10$，$T=20\%$，所以稠密要求点数 $\ge 0.2\times 10=2$。
-- 达到 2 个点的格子：(A4, I1) 有 2 点 → 20%；(A3, I3) 有 2 点 → 20%；(A4, I3) 有 3 点 → 30%。**正好三个**。
-- 其余非空格子都只有 1 个点（10%），不稠密。
+$N=10$，$T=20\%$ → 需 $\ge 2$ 点：(A4, I1) 20%、(A3, I3) 20%、(A4, I3) 30%，共三个稠密单元。
 
 !!! warning "易错点"
-    - 定义是 **at least**，即 $\ge T$：恰好 20% 的 (A4, I1)、(A3, I3) 也算稠密。
-    - 阈值是**比例**不是个数：总点数 $N$ 变了，需要的点数 $T\times N$ 也跟着变。
+    - **at least** 即 $\ge T$：恰好 20% 也算稠密。
+    - 阈值是**比例**，所需点数为 $T\times N$。
 
 ### 簇 (Cluster) = 最大的连通稠密单元集合 { #s12 }
 
 ![L06 Slide 12](../assets/slides/L06/s012.jpg){ .slide loading=lazy }
 
-定义：**Cluster: a maximal set of connected dense units in k-dimensions.**——在 $k$ 维子空间里，一个簇是**相互连通的稠密单元**组成的**最大**集合。
+**Cluster: a maximal set of connected dense units in k-dimensions.**
 
-T = 20% 时：(A3, I3) 与 (A4, I3) 左右相邻（共用一条边）→ 连通，构成**一个簇**；(A4, I1) 与其他稠密单元都不相邻（下面的 (A4, I2) 不稠密）→ 单独构成**另一个簇**。
+T = 20% 时 $\{\text{Age},\text{Income}\}$ 有 **2 个簇**：$\{(A3,I3),(A4,I3)\}$（共边相邻）和 $\{(A4,I1)\}$（与其他稠密单元不相邻）。
 
-所以二维子空间 $\{\text{Age},\text{Income}\}$ 里有 **2 个簇**：$\{(A3,I3),(A4,I3)\}$ 和 $\{(A4,I1)\}$。
-
-两个问题：
-
-1. **The problem is to find which sub-spaces contain dense units.**（第一个问题：哪些子空间含有稠密单元？）
-2. **The second problem is to find clusters from each sub-space containing dense units.**（第二个问题：在每个含稠密单元的子空间里把簇找出来。）
+1. **The problem is to find which sub-spaces contain dense units.**
+2. **The second problem is to find clusters from each sub-space containing dense units.**
 
 !!! tip "考点"
     英文定义要会默写：
@@ -156,68 +133,42 @@ T = 20% 时：(A3, I3) 与 (A4, I3) 左右相邻（共用一条边）→ 连通�
 
 ![L06 Slide 13](../assets/slides/L06/s013.jpg){ .slide loading=lazy }
 
-- **Step 1: Identify sub-spaces that contain dense units.**（找出含有稠密单元的子空间——实际做法是找出所有子空间里的所有稠密单元。）
-- **Step 2: Identify clusters in each sub-spaces that contain dense units.**（在每个这样的子空间里，把稠密单元连成簇。）
-
-Step 1 是难点（子空间个数是指数级的，靠 Apriori）；Step 2 只是找连通分量。
+- **Step 1: Identify sub-spaces that contain dense units.**（找出所有子空间里的稠密单元，靠 Apriori。）
+- **Step 2: Identify clusters in each sub-spaces that contain dense units.**（把稠密单元连成簇。）
 
 ### Step 1 的关键性质：向下封闭 { #s14 }
 
 ![L06 Slide 14](../assets/slides/L06/s014.jpg){ .slide loading=lazy }
 
-**Property（性质）**：**If a set S of points is a cluster in a k-dimensional space, then S is also part of a cluster in any (k−1)-dimensional projections of the space.**——如果点集 $S$ 在某个 $k$ 维空间里是一个簇，那么在这个空间的**任何一个** $(k-1)$ 维投影里，$S$ 也是某个簇的**一部分**。
+**Property**：**If a set S of points is a cluster in a k-dimensional space, then S is also part of a cluster in any (k−1)-dimensional projections of the space.**
 
-**为什么成立（推导）**
-
-先看最基本的一块——稠密单元。设 $u=I_1\times I_2\times\cdots\times I_k$ 是一个 $k$ 维单元（$I_j$ 是第 $j$ 维上的一个区间），把它投影到前 $k-1$ 维得到单元 $u'=I_1\times\cdots\times I_{k-1}$。任何落在 $u$ 里的点 $(p_1,\dots,p_k)$ 一定满足 $p_1\in I_1,\dots,p_{k-1}\in I_{k-1}$，所以也落在 $u'$ 里。因此
+**推导**：$k$ 维单元 $u=I_1\times\cdots\times I_k$ 中的点都落在投影单元 $u'=I_1\times\cdots\times I_{k-1}$ 中，所以
 
 $$
 \text{count}(u')\ge\text{count}(u)\quad\Rightarrow\quad\frac{\text{count}(u')}{N}\ge\frac{\text{count}(u)}{N}\ge T
 $$
 
-即：**$k$ 维单元稠密 $\Rightarrow$ 它的每个 $(k-1)$ 维投影单元都稠密**。
-
-再看簇：$S$ 由相连的稠密单元组成，投影后仍是相连的稠密单元，落在同一个簇里；说 **part of** 是因为投影后的簇可能还包含别的点。
+即 **$k$ 维单元稠密 ⇒ 每个 $(k-1)$ 维投影单元都稠密**；相连的稠密单元投影后仍相连，故 $S$ 是投影中某簇的 **part of**（该簇可能还含别的点）。
 
 !!! warning "易错点"
-    这个性质**只能往下推，不能往上推**：所有投影都稠密，$k$ 维单元**不一定**稠密。例：A3 稠密、I1 也稠密，但 (A3, I1) 一个点也没有。所以候选单元最后**一定要去数点**确认。
+    **只能往下推**：投影都稠密，$k$ 维单元不一定稠密（A3、I1 都稠密，(A3, I1) 却没有点），候选单元一定要数点确认。
 
 ### 把点投影到每一维：一维稠密单元 { #s15 }
 
 ![L06 Slide 15](../assets/slides/L06/s015.jpg){ .slide loading=lazy }
 
-把点投影到 Age、Income 两条数轴上（T = 20%）：Age 上 2 个稠密区间，Income 上 3 个稠密区间。
+T = 20%（列合计 / 行合计）：
 
-Age 方向（列合计）：
+- Age：A1–A6 点数 1、0、2、5、1、1 → A3（20%）、A4（50%）稠密。
+- Income：I1–I4 点数 2、2、6、0 → I1（20%）、I2（20%）、I3（60%）稠密。
 
-| Age 区间 | A1 | A2 | A3 | A4 | A5 | A6 | 合计 |
-|---|---|---|---|---|---|---|---|
-| 点数 | 1 | 0 | 2 | 5 | 1 | 1 | 10 |
-| 密度 | 10% | 0% | 20% | 50% | 10% | 10% | 100% |
-| 稠密？ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | |
-
-Income 方向（行合计）：
-
-| Income 区间 | I1 | I2 | I3 | I4 | 合计 |
-|---|---|---|---|---|---|
-| 点数 | 2 | 2 | 6 | 0 | 10 |
-| 密度 | 20% | 20% | 60% | 0% | 100% |
-| 稠密？ | ✓ | ✓ | ✓ | ✗ | |
-
-**反过来不成立的例子**：I2 在一维里是稠密的（2 个点，20%），但这两个点在二维里分别落在 (A1, I2) 和 (A6, I2)，各只有 10%，所以 I2 这一行没有任何二维稠密单元。这正是"一维稠密 ⇏ 二维稠密"。
+I2 一维稠密，但其两点落在 (A1, I2)、(A6, I2)，各 10%：一维稠密 ⇏ 二维稠密。
 
 ### 用 Apriori 思路求解 Step 1 { #s16 }
 
 ![L06 Slide 16](../assets/slides/L06/s016.jpg){ .slide loading=lazy }
 
-**We can make use of apriori approach to solve the problem.**——先找一维稠密单元，再拼出二维候选、数点筛出二维稠密单元，逐层往上。
-
-!!! note "前置知识：Apriori 算法"
-    - **Apriori 性质**：频繁项集的所有子集都频繁 ⇔ 只要有一个子集不频繁，它本身就不频繁。
-    - 逐层算法：$L_1\to C_2\to L_2\to C_3\to L_3\to\cdots$
-        - **候选生成 (candidate generation)** = **连接 (join)** + **剪枝 (prune)**：把两个前 $k-2$ 项相同的 $(k-1)$ 项频繁集连接成 $k$ 项候选；若候选的某个 $(k-1)$ 子集不在 $L_{k-1}$ 中，就剪掉。
-        - **计数 (counting)**：扫描数据库，数每个候选的支持度，留下频繁的得到 $L_k$。
-    - 直到 $L_k$ 为空为止。
+**We can make use of apriori approach to solve the problem.**
 
 **对应关系表（核心）**
 
@@ -232,16 +183,10 @@ Income 方向（行合计）：
 | $L_k$ / $C_k$ | $k$ 维稠密单元集合 / $k$ 维候选单元集合 |
 
 !!! warning "易错点"
-    和购物篮不同的一点：**同一维度的两个区间不能连接**。例如 A3 和 A4 都是 Age 的区间，一个点的年龄不可能既在 A3 又在 A4，"A3A4"根本不是一个合法单元。连接时必须来自不同维度。
+    **同一维度的两个区间不能连接**（"A3A4" 不是合法单元），连接时必须来自不同维度。
 
 !!! quote "2026 课上老师补充（30 Sept）"
-    **子空间聚类背后的 Apriori 性质：**
-
-    > if X (itemset of size k) is freq.
-    >
-    > X' (any proper subset of X) is freq.
-
-    旁注："**proper itemset of X with size k−1**"——剪枝时只需检查大小为 $k-1$ 的子集（更小的子集在上一层已保证）。
+    **Apriori 性质**：if X (itemset of size k) is freq., X' (any proper subset of X) is freq.；剪枝只需检查大小为 $k-1$ 的子集。
 
     三种方法的对应：
 
@@ -257,12 +202,8 @@ Income 方向（行合计）：
 
 ![L06 Slide 17](../assets/slides/L06/s017.jpg){ .slide loading=lazy }
 
-Age 区间从左到右命名为 **A1–A6**，Income 从上到下命名为 **I1–I4**：
-
 - **With respect to dimension Age, A3 and A4 are dense units.**
 - **With respect to dimension Income, I1, I2 and I3 are dense units.**
-
-这就是 Apriori 的第一层：
 
 $$
 L_1=\{A3,\ A4,\ I1,\ I2,\ I3\}
@@ -277,58 +218,27 @@ $$
     ![L06 Slide 18](../assets/slides/L06/s018.jpg){ .slide loading=lazy }
     ![L06 Slide 19](../assets/slides/L06/s019.jpg){ .slide loading=lazy }
 
-**Candidate Generation** = 1. Join Step + 2. Prune Step；**Dense Unit Generation** = Counting Step。
+**Candidate Generation** = 1. Join Step + 2. Prune Step；**Dense Unit Generation** = Counting Step。$L_1\to C_2\to L_2\to C_3\to\cdots$，直到 $L_k$ 为空。
 
-```text
- L1 (1维稠密单元)
-   |  Candidate Generation = Join + Prune
-   v
- C2 (2维候选单元)
-   |  Dense Unit Generation = Counting (扫描数据数点)
-   v
- L2 (2维稠密单元)
-   |  Candidate Generation = Join + Prune
-   v
- C3 (3维候选单元)
-   |  Counting
-   v
- L3 ... 直到 Lk 为空
-```
-
-!!! example "手算演示：用本例数据跑一遍 Apriori（T = 20%，N = 10，需 ≥ 2 点）"
-    **第 1 层**：$L_1=\{A3,A4,I1,I2,I3\}$。
-    
-    **Join（生成 $C_2$）**：两个一维单元只要来自**不同维度**就可以连接。$L_1$ 中任取两个共 $\binom{5}{2}=10$ 对，去掉同维的 A3–A4（1 对）以及 I1–I2、I1–I3、I2–I3（3 对），剩 $10-1-3=6$ 个候选：
+!!! example "手算演示：本例数据（T = 20%，N = 10，需 ≥ 2 点）"
+    **Join**：$L_1=\{A3,A4,I1,I2,I3\}$ 中来自不同维度的两两连接：
     
     $$
     C_2=\{A3I1,\ A3I2,\ A3I3,\ A4I1,\ A4I2,\ A4I3\}
     $$
     
-    **Prune**：每个候选的一维投影（如 A3I1 → A3、I1）都在 $L_1$ 中，所以一个也剪不掉。
-    
-    **Counting**：扫描数据，数每个候选格子里的点：
-    
-    | 候选 | 点数 | 密度 | 稠密？ |
-    |---|---|---|---|
-    | A3I1 | 0 | 0% | ✗ |
-    | A3I2 | 0 | 0% | ✗ |
-    | A3I3 | 2 | 20% | ✓ |
-    | A4I1 | 2 | 20% | ✓ |
-    | A4I2 | 0 | 0% | ✗ |
-    | A4I3 | 3 | 30% | ✓ |
+    **Prune**：一维投影都在 $L_1$ 中，剪不掉。**Counting**：A3I1 0、A3I2 0、A3I3 2、A4I1 2、A4I2 0、A4I3 3 个点：
     
     $$
     L_2=\{A3I3,\ A4I1,\ A4I3\}
     $$
     
-    **第 3 层**：本例只有 Age、Income 两个维度，不存在三维单元，$C_3=\varnothing$，算法结束。
-    
-    **回答"哪些子空间含有稠密单元"**：$\{\text{Age}\}$（A3、A4）、$\{\text{Income}\}$（I1、I2、I3）、$\{\text{Age},\text{Income}\}$（A3I3、A4I1、A4I3）。
+    只有两维，$C_3=\varnothing$。含稠密单元的子空间：$\{\text{Age}\}$、$\{\text{Income}\}$、$\{\text{Age},\text{Income}\}$。
 
 !!! tip "考点"
-    计算题常见问法："Given the grid and $T$, find all dense units using the Apriori approach. Show $L_1$, $C_2$, $L_2$, …"。答题要点：
+    "Given the grid and $T$, find all dense units using the Apriori approach. Show $L_1$, $C_2$, $L_2$, …"：
     
-    1. 先分别对每一维投影，数每个区间的点，得 $L_1$；
+    1. 各维投影数点得 $L_1$；
     2. Candidate generation: *join* dense units from **different** dimensions, then *prune* candidates having a non-dense $(k-1)$-dimensional projection；
     3. Counting step: scan the data, count the points in each candidate, keep those with density $\ge T$；
     4. 重复直到没有新的候选。
@@ -337,12 +247,10 @@ $$
 
 ![L06 Slide 21](../assets/slides/L06/s021.jpg){ .slide loading=lazy }
 
-在二维子空间 $\{\text{Age},\text{Income}\}$ 里，$L_2=\{A3I3,A4I1,A4I3\}$ 被分成两个簇：
+- **Cluster 1: (A3 or A4) and I3**（A3I3、A4I3 共边相邻）。取 A3 = 16–20、A4 = 21–25、I3 = 20k–25k：**Age = 16–25 and Income = 20k–25k**。
+- **Cluster 2: A4 and I1**（中间 A4I2 不稠密，单独成簇）：**Age = 21–25 and Income = 10k–15k**。
 
-- **Cluster 1: (A3 or A4) and I3**。A3I3 和 A4I3 左右相邻、共用一条边 → 连通 → 同一个簇。举例取值 A3 = 16–20 岁、A4 = 21–25 岁、I3 = 20k–25k，于是 **Cluster 1: Age = 16–25 and Income = 20k–25k**（两个相邻 Age 区间合并成 16–25）。
-- **Cluster 2: A4 and I1**。A4I1 与另外两个都不相邻（中间 A4I2 不稠密），单独成簇。举例 A4 = 21–25、I1 = 10k–15k，于是 **Cluster 2: Age = 21–25 and Income = 10k–15k**。
-
-簇写成区间条件，英文：*Cluster 1: $(16\le\text{Age}\le 25)\wedge(20\text{k}\le\text{Income}\le 25\text{k})$*。
+簇写成区间条件：*Cluster 1: $(16\le\text{Age}\le 25)\wedge(20\text{k}\le\text{Income}\le 25\text{k})$*。
 
 !!! example "按定义补全：每个含稠密单元的子空间里的簇"
     一维里相邻 = 区间首尾相接：
@@ -354,7 +262,7 @@ $$
     | $\{\text{Age},\text{Income}\}$ | A3I3, A4I3, A4I1 | A3I3–A4I3 相邻；A4I1 孤立 | 2 个：$\{A3I3,A4I3\}$、$\{A4I1\}$ |
 
 !!! warning "易错点"
-    - A4I1 和 A4I3 在同一列，但中间隔着**不稠密**的 A4I2，所以**不连通**，是两个簇。
+    A4I1、A4I3 同列但隔着不稠密的 A4I2，**不连通**。
 
 ---
 
@@ -623,53 +531,32 @@ $$
 
 ![L06 Slide 24](../assets/slides/L06/s024.jpg){ .slide loading=lazy }
 
-有一场 8 匹马参加的比赛，各匹马获胜的概率分别为
+8 匹马获胜概率：
 
 $$
 \frac{1}{2},\ \frac{1}{4},\ \frac{1}{8},\ \frac{1}{16},\ \frac{1}{64},\ \frac{1}{64},\ \frac{1}{64},\ \frac{1}{64}
 $$
 
-熵的直观意义：**平均要用多少比特才能把结果告诉别人**（平均描述长度）。
+熵 = 平均描述长度（平均要用多少比特传达结果）。
 
 ### 方法一：定长 3 比特编码 { #s25 }
 
 ![L06 Slide 25](../assets/slides/L06/s025.jpg){ .slide loading=lazy }
 
-定长编码：3 比特有 $2^3=8$ 种组合，正好给 8 匹马各分一个，平均长度 **3 bits**（不管概率如何）。
+定长编码平均 **3 bits**。
 
 ### 方法二：变长编码，平均只要 2 比特 { #s26 }
 
 ![L06 Slide 26](../assets/slides/L06/s026.jpg){ .slide loading=lazy }
 
-- 另一种方法是用**变长编码**：0, 10, 110, 1110, 111100, 111101, 111110, 111111 分别代表 8 匹马。
-- **平均描述长度 (average description length)** 为
+- **变长编码**：0, 10, 110, 1110, 111100, 111101, 111110, 111111。
+- **平均描述长度 (average description length)**：
 
 $$
 -\frac{1}{2}\log\frac{1}{2}-\frac{1}{4}\log\frac{1}{4}-\frac{1}{8}\log\frac{1}{8}-\frac{1}{16}\log\frac{1}{16}-4\times\frac{1}{64}\log\frac{1}{64}=2\text{ bits}
 $$
 
-!!! note "前置知识：以 2 为底的对数"
-    - 定义：$\log_2 a=b\iff 2^b=a$。本章的 $\log$ **一律以 2 为底**，单位 bit。
-    - 常用值：$\log_2 1=0$，$\log_2\frac{1}{2}=-1$，$\log_2\frac{1}{4}=-2$，$\log_2\frac{1}{8}=-3$，$\log_2\frac{1}{16}=-4$，$\log_2\frac{1}{64}=-6$。
-    - 计算器上没有 $\log_2$ 时：$\log_2 x=\frac{\ln x}{\ln 2}$。常用：$\log_2 3\approx 1.585$，$\log_2 5\approx 2.322$，$\log_2 7\approx 2.807$。
-
-**手算演示：两种算法都得 2**
-
-| 马 | 概率 $p$ | $-\log_2 p$ | 编码 | 码长 $\ell$ | $p\times\ell=-p\log_2 p$ |
-|---|---|---|---|---|---|
-| 1 | $1/2$ | 1 | `0` | 1 | $1/2=0.5$ |
-| 2 | $1/4$ | 2 | `10` | 2 | $2/4=0.5$ |
-| 3 | $1/8$ | 3 | `110` | 3 | $3/8=0.375$ |
-| 4 | $1/16$ | 4 | `1110` | 4 | $4/16=0.25$ |
-| 5 | $1/64$ | 6 | `111100` | 6 | $6/64=0.09375$ |
-| 6 | $1/64$ | 6 | `111101` | 6 | $0.09375$ |
-| 7 | $1/64$ | 6 | `111110` | 6 | $0.09375$ |
-| 8 | $1/64$ | 6 | `111111` | 6 | $0.09375$ |
-| 合计 | 1 | | | | $0.5+0.5+0.375+0.25+0.375=\mathbf{2}$ |
-
-两者恰好相等，是因为每匹马的码长**正好等于** $-\log_2 p$（概率都是 2 的负整数次幂）。
-
-变长编码更省：常赢的马用短码、少赢的马用长码，平均 2 位 < 定长 3 位。
+本章 $\log$ 以 2 为底。每匹马码长恰为 $-\log_2 p$，故平均码长 = 熵 = 2 bits。
 
 !!! info "常用 −p·log₂p 速查（考试手算很有用）"
     | $p$ | $1/2$ | $1/4$ | $1/8$ | $1/16$ | $1/64$ | $3/4$ | $1/3$ | $2/3$ | $3/8$ | $5/8$ |
@@ -677,78 +564,57 @@ $$
     | $-p\log_2 p$ | 0.5 | 0.5 | 0.375 | 0.25 | 0.09375 | 0.3113 | 0.5283 | 0.3900 | 0.5306 | 0.4238 |
 
 !!! quote "2026 课上老师补充（30 Sept）"
-    **赛马例子：期望长度 = 2 bits。**
-
-    $$
-    \text{expected length of string}=\tfrac12\times 1+\tfrac14\times 2+\tfrac18\times 3+\tfrac1{16}\times 4+\left(\tfrac1{64}\times 6\right)\times 4=2\text{ bits}
-    $$
-
     **英文表述**：*With the variable-length code, the code length of each horse equals $-\log_2 p$. The expected length is $\frac12(1)+\frac14(2)+\frac18(3)+\frac1{16}(4)+4\cdot\frac1{64}(6)=2$ bits, which equals the entropy, compared with 3 bits for the fixed-length code.*
 
 ### 熵的含义：越小越"有信息量" { #s27 }
 
 ![L06 Slide 27](../assets/slides/L06/s027.jpg){ .slide loading=lazy }
 
-- **The entropy is a way to measure the amount of information.**（熵是衡量信息量的一种方式。）
-- **The smaller the entropy (viewed as the average length of description length in the above example), the more informative we have.**（熵越小——在上例中可看作平均描述长度越短——我们掌握的信息就越多。）
+- **The entropy is a way to measure the amount of information.**
+- **The smaller the entropy (viewed as the average length of description length in the above example), the more informative we have.**
 
-熵衡量**不确定性**：熵小 = 结果好预测，描述只需很少比特；熵大 = 结果难预测。
+熵小 = 不确定性小、结果好预测。
 
 ### 均匀分布：熵 = 3 比特 { #s28 }
 
 ![L06 Slide 28](../assets/slides/L06/s028.jpg){ .slide loading=lazy }
 
-如果 8 匹马获胜概率都是 $1/8$，那么
-
 $$
 H(X)=-\Big(\frac{1}{8}\log_2\frac{1}{8}\Big)\times 8=-\frac{1}{8}\times(-3)\times 8=3\text{ bits}
 $$
 
-**对比**：同样是 8 匹马，前面那种"偏向明显"的分布熵 = 2，均匀分布熵 = 3。**越均匀，熵越大。**
+越均匀，熵越大（偏斜分布 2 bits，均匀 3 bits）。
 
 ### 确定分布：熵 = 0；约定 0 log 0 = 0 { #s29 }
 
 ![L06 Slide 29](../assets/slides/L06/s029.jpg){ .slide loading=lazy }
 
-如果概率是 $(1,0,0,0,0,0,0,0)$——第 1 匹马必赢——那么
+概率 $(1,0,0,0,0,0,0,0)$：
 
 $$
 H(X)=-1\log_2 1-7\times(0\log_2 0)=-1\times 0-7\times 0=0\text{ bits}
 $$
 
-- **We use the convention that $0\log 0=0$**（约定 $0\log 0=0$）；
-- **justified by continuity since $x\log x\to 0$ as $x\to 0$**（因为 $x\to 0$ 时 $x\log x\to 0$，按连续性补定义）。
-
-结果完全确定 → 没有不确定性 → 熵为 0。
+- **We use the convention that $0\log 0=0$**；
+- **justified by continuity since $x\log x\to 0$ as $x\to 0$**。
 
 !!! warning "易错点"
-    算熵时遇到概率为 0 的项（空格子），**直接当 0 跳过**，不要写成"无穷大"或报错。网格里大部分格子是空的，这一约定让我们只需对**非空格子**求和。
+    概率为 0 的项（空格子）直接当 0，只对**非空格子**求和。
 
 !!! quote "2026 课上老师补充（2 Oct）"
-    **为什么约定 $0\log 0=0$。** 老师的板书：
-
-    - $\log 0\leftarrow$ undefined
-    - $0\cdot\log 0\leftarrow$ undefined
-    - $\displaystyle\lim_{x\to 0}(x\log x)=0$
-
     **英文表述**：*$\log 0$ is undefined, but $\lim_{x\to 0}x\log x=0$, so by continuity we use the convention $0\log 0=0$; cells with zero probability contribute 0 to the entropy.*
 
 ### 熵的正式定义 { #s30 }
 
 ![L06 Slide 30](../assets/slides/L06/s030.jpg){ .slide loading=lazy }
 
-- 设 $A$ 是随机变量 $X$ 所有可能结果的集合；
-- $p(x)$ 是 $X$ 的**概率质量函数 (probability mass function, PMF)**；
-- 离散随机变量 $X$ 的熵定义为
+$A$：$X$ 的所有可能结果；$p(x)$：$X$ 的 PMF。
 
 $$
 H(X)=-\sum_{x\in A}p(x)\log p(x)
 $$
 
-- **Unit: bit. If the base of log is 2, the unit for entropy is bit.**（以 2 为底时单位是比特。）
-
-!!! note "前置知识：随机变量与概率质量函数"
-    - **PMF** $p(x)=P(X=x)$：满足 $p(x)\ge 0$ 且 $\sum_{x\in A}p(x)=1$。
+**Unit: bit. If the base of log is 2, the unit for entropy is bit.**
 
 !!! tip "考点"
     *The entropy of a discrete random variable $X$ with outcome set $A$ and probability mass function $p(x)$ is $H(X)=-\sum_{x\in A}p(x)\log_2 p(x)$ (in bits). It measures the uncertainty of $X$; $0\log 0$ is taken as $0$.*
@@ -757,44 +623,30 @@ $$
 
 ![L06 Slide 31](../assets/slides/L06/s031.jpg){ .slide loading=lazy }
 
-$H(X)\ge 0$，因为 $0\le p(x)\le 1$。
+$H(X)\ge 0$，因为 $0\le p(x)\le 1$ ⇒ 每项 $-p(x)\log_2 p(x)\ge 0$。等号当且仅当某个结果概率为 1。
 
-**证明**：对每个 $x$，$0\le p(x)\le 1\Rightarrow\log_2 p(x)\le 0\Rightarrow -p(x)\log_2 p(x)\ge 0$（$p(x)=0$ 的项按约定为 0）。每一项都 $\ge 0$，加起来也 $\ge 0$。
-
-**等号何时成立**：只有当每一项都是 0，即每个 $p(x)$ 要么是 0 要么是 1——也就是某个结果的概率为 1。
-
-**用途**：条件熵是熵的加权平均，所以也 $\ge 0$——引理证明要用。
+条件熵是熵的加权平均，所以也 $\ge 0$（引理证明要用）。
 
 ### 多个变量：联合熵 (Joint Entropy) { #s32 }
 
 ![L06 Slide 32](../assets/slides/L06/s032.jpg){ .slide loading=lazy }
 
-- 有多个随机变量时，可以算它们的**联合熵 (joint entropy)** 来衡量它们**整体**的不确定性；
-- $X_i$：第 $i$ 个随机变量；$A_i$：$X_i$ 的可能结果集合；
-- 联合熵：
+**联合熵 (joint entropy)**（$A_i$ 为 $X_i$ 的结果集合）：
 
 $$
 H(X_1,\dots,X_n)=-\sum_{x_1\in A_1}\cdots\sum_{x_n\in A_n}p(x_1,\dots,x_n)\log p(x_1,\dots,x_n)
 $$
 
-!!! note "前置知识：联合概率与边缘概率"
-    - **联合概率** $p(x_1,\dots,x_n)=P(X_1=x_1,\dots,X_n=x_n)$：几个变量**同时**取某组值的概率。所有组合的联合概率之和为 1。
-    - **边缘概率**：从联合概率里"把别的变量加掉"。两个变量时 $p(x)=\sum_{y}p(x,y)$，即对联合分布表的一行求和。
-
-**和子空间聚类的联系**：一个 $k$ 维子空间里，$X_i$ = "数据点在第 $i$ 维落在哪个区间"，元组 $(x_1,\dots,x_k)$ = 一个网格单元，$p(x_1,\dots,x_k)$ = 该单元里数据所占的比例。**子空间的熵就是这些维度的联合熵**。
+子空间中 $X_i$ = 点在第 $i$ 维落在哪个区间，$(x_1,\dots,x_k)$ = 一个单元：**子空间的熵就是这些维度的联合熵**。
 
 ### 联合熵例子：1.5 比特 { #s33 }
 
 ![L06 Slide 33](../assets/slides/L06/s033.jpg){ .slide loading=lazy }
 
-两个变量 $X_1$、$X_2$ 各取值 1 或 2，联合分布表（行 = $X_1$，列 = $X_2$）：
-
 | $X_1$ 行 / $X_2$ 列 | $X_2=1$ | $X_2=2$ |
 |---|---|---|
 | $X_1=1$ | $1/4$ | $1/2$ |
 | $X_1=2$ | $0$ | $1/4$ |
-
-即 $p(1,1)=\frac{1}{4}$，$p(1,2)=\frac{1}{2}$，$p(2,1)=0$，$p(2,2)=\frac{1}{4}$（合计 1 ✓）。
 
 $$
 \begin{aligned}
@@ -803,21 +655,8 @@ H(X_1,X_2)&=-\frac{1}{4}\log_2\frac{1}{4}-\frac{1}{2}\log_2\frac{1}{2}-0\log_2 0
 \end{aligned}
 $$
 
-（$p(2,1)=0$ 那一项按约定为 0。）
-
-!!! example "延伸手算：两个边缘熵"
-    行和：$p(X_1=1)=\frac{1}{4}+\frac{1}{2}=\frac{3}{4}$，$p(X_1=2)=0+\frac{1}{4}=\frac{1}{4}$。
-    
-    $$
-    H(X_1)=-\frac{3}{4}\log_2\frac{3}{4}-\frac{1}{4}\log_2\frac{1}{4}\approx 0.3113+0.5=0.8113\text{ bits}
-    $$
-    
-    列和：$p(X_2=1)=\frac{1}{4}+0=\frac{1}{4}$，$p(X_2=2)=\frac{1}{2}+\frac{1}{4}=\frac{3}{4}$，所以同样 $H(X_2)\approx 0.8113$ bits。
-    
-    观察：$H(X_1,X_2)=1.5\ge\max\{H(X_1),H(X_2)\}=0.8113$。**多加一个维度，熵不会变小**（引理的核心，由链式法则证明）。
-
 !!! warning "易错点"
-    联合熵要对**表中每一个格子**的联合概率求 $-p\log_2 p$，不是先求行和再算。$H(X_1,X_2)$ 一般不等于 $H(X_1)+H(X_2)$（这里 $1.5\ne 1.6226$），只有两个变量独立时才相等。
+    联合熵对**每一个格子**求 $-p\log_2 p$，不是先求行和再算。
 
 ---
 
@@ -876,37 +715,32 @@ $$
     ![L06 Slide 35](../assets/slides/L06/s035.jpg){ .slide loading=lazy }
     ![L06 Slide 36](../assets/slides/L06/s036.jpg){ .slide loading=lazy }
 
-**We divide each dimension into intervals of equal length $\Delta$, so the subspace is partitioned into a grid.**——每维切成长度为 $\Delta$ 的区间，子空间被划分成网格。
+**We divide each dimension into intervals of equal length $\Delta$, so the subspace is partitioned into a grid.**
 
-**为什么要切网格**：熵只对离散随机变量有定义。切成区间后，点的 Age 落在第几个区间就是离散随机变量 $X_1$，一个格子就是 $(X_1,X_2)$ 的一个取值组合。
+切网格把每一维变成离散随机变量（落在第几个区间），一个格子即 $(X_1,X_2)$ 的一个取值。
 
 ### 用单元格密度定义子空间的熵 { #s37 }
 
 ![L06 Slide 37](../assets/slides/L06/s037.jpg){ .slide loading=lazy }
 
-- 令 $A$ 为所有单元格 (cells) 的集合；
-- $d(x)$ 为单元格 $x$ 的**密度**：$x$ 中数据占全部数据的百分比（比例）；
-- 定义熵为
+$A$：所有单元格 (cells)；$d(x)$：格子 $x$ 中数据占全部数据的比例（$X_1$ = Age，$X_2$ = Income）：
 
 $$
 H(X_1,X_2)=-\sum_{x\in A}d(x)\log d(x)
 $$
 
-$X_1$ 是 Age，$X_2$ 是 Income。
-
-**它就是联合熵**：把"随机抽一个数据点、看它落在哪个格子"当成随机变量，落在格子 $x$ 的概率就是 $d(x)$。于是联合熵公式里的 $p(x_1,x_2)$ 换成 $d(x)$ 即可。
+即联合熵中 $p(x_1,x_2)$ 换成 $d(x)$。
 
 !!! warning "易错点"
-    $d(x)$ 课件说是 "percentage"，代入公式时必须用**小数/分数**（如 0.25），不能用 25。否则 $\log_2 25$ 是正数，结果完全错。
+    $d(x)$ 课件称 "percentage"，代入时用**小数/分数**（0.25），不能用 25。
 
 ### Good clustering 的定义：H ≤ ω { #s38 }
 
 ![L06 Slide 38](../assets/slides/L06/s038.jpg){ .slide loading=lazy }
 
 > **Given a parameter $\omega$, k dimensions (or random variables) are said to have good clustering if $H(X_1,X_2,\dots,X_k)\le\omega$.**
-> 给定参数 $\omega$，若 $k$ 个维度（随机变量）的联合熵不超过 $\omega$，就称这 $k$ 个维度**聚类良好 (good clustering)**。
 
-低熵 ⇔ 数据集中在少数格子 ⇔ 有高密度区域 ⇔ 有簇；$\omega$ 是用户给的阈值。
+低熵 ⇔ 数据集中在少数格子 ⇔ 有簇。
 
 !!! tip "考点"
     *Given a parameter $\omega$, $k$ dimensions $X_1,\dots,X_k$ have **good clustering** if $H(X_1,\dots,X_k)\le\omega$, where $H(X_1,\dots,X_k)=-\sum_{x\in A}d(x)\log_2 d(x)$, $A$ is the set of all cells of the subspace, and $d(x)$ is the fraction of data in cell $x$.*
@@ -996,13 +830,13 @@ $X_1$ 是 Age，$X_2$ 是 Income。
 
 ![L06 Slide 39](../assets/slides/L06/s039.jpg){ .slide loading=lazy }
 
-- **Problem: We want to find all subspaces with good clustering.**（找出所有聚类良好的子空间。）
-- 例：**e.g., we want to find sub-spaces with entropy <= 0.2**，即 $\omega=0.2$。注意是 **<=**：熵越**小**越好，与密度的 $\ge$ 方向相反。
+- **Problem: We want to find all subspaces with good clustering.**
+- **e.g., we want to find sub-spaces with entropy <= 0.2**（$\omega=0.2$）。熵是 **<=**，与密度的 $\ge$ 方向相反。
 
-**为什么这是个难题**：$d$ 个维度有 $2^d-1$ 个子空间，每个都要扫描数据算一次熵，暴力法是指数级的。好在低熵也有"向下封闭"的性质，可以用 Apriori 剪枝。
+$2^d-1$ 个子空间暴力枚举是指数级；低熵向下封闭，可用 Apriori 剪枝。
 
 !!! warning "易错点"
-    - 维度越多熵越大，所以高维子空间更难满足 $H\le\omega$——这也是可以从低维往高维逐层搜索、一路剪枝的原因。
+    维度越多熵越大，高维子空间更难满足 $H\le\omega$。
 
 ---
 
@@ -1024,26 +858,11 @@ $$
 H(Y\mid X=x)=-\sum_{y\in B}p(y\mid x)\log_2 p(y\mid x)
 $$
 
-（$B$ 是 $Y$ 的结果集合。）
-
-!!! note "前置知识：条件概率"
-    已知 $X=x$ 发生的前提下 $Y=y$ 的概率：
-    
-    $$
-    p(y\mid x)=\frac{p(x,y)}{p(x)},\qquad p(x)=\sum_{y\in B}p(x,y)
-    $$
-    
-    在联合分布表里，就是**把第 $x$ 行的每个数除以这一行的和**，让这一行重新加起来等于 1。
-
-**含义**：已知 $X$ 后 $Y$ 还剩多少不确定性 = 每行（每个 $x$）里 $Y$ 的熵按 $p(x)$ **加权平均**。
-
-**性质**：$H(Y\mid X=x)\ge 0$，权重 $p(x)\ge 0$，所以 $H(Y\mid X)\ge 0$（引理证明要用）。
+（$B$ 是 $Y$ 的结果集合。）即每行 $Y$ 的熵按 $p(x)$ 加权平均，故 $H(Y\mid X)\ge 0$（引理证明要用）。
 
 ### 条件熵例子：0.25 比特 { #s41 }
 
 ![L06 Slide 41](../assets/slides/L06/s041.jpg){ .slide loading=lazy }
-
-联合分布表（行 = $X$，列 = $Y$）：
 
 | $X$ 行 / $Y$ 列 | $Y=1$ | $Y=2$ | 行和 $p(x)$ |
 |---|---|---|---|
@@ -1052,41 +871,26 @@ $$
 
 课件结果：$H(Y\mid X=1)=0$ bit，$H(Y\mid X=2)=1$ bit，$H(Y\mid X)=\frac{3}{4}\times H(Y\mid X=1)+\frac{1}{4}\times H(Y\mid X=2)=0.25$ bit。
 
-!!! example "手算演示：逐步算条件熵"
-    **Step 1：求 $p(x)$（行和）。** $p(X=1)=0+\frac{3}{4}=\frac{3}{4}$；$p(X=2)=\frac{1}{8}+\frac{1}{8}=\frac{1}{4}$。
+!!! example "手算演示"
+    条件分布：$X=1$ 行 $(0,1)$，$X=2$ 行 $(\frac{1}{2},\frac{1}{2})$。
     
-    **Step 2：每行除以行和，得条件分布。**
-    
-    - $X=1$：$p(Y=1\mid X=1)=\frac{0}{3/4}=0$，$p(Y=2\mid X=1)=\frac{3/4}{3/4}=1$；
-    - $X=2$：$p(Y=1\mid X=2)=\frac{1/8}{1/4}=\frac{1}{2}$，$p(Y=2\mid X=2)=\frac{1}{2}$。
-    
-    **Step 3：每行的熵。**
-    
-    - $H(Y\mid X=1)=-0\log_2 0-1\log_2 1=0$（知道 $X=1$ 就确定 $Y=2$）；
-    - $H(Y\mid X=2)=-\frac{1}{2}\log_2\frac{1}{2}-\frac{1}{2}\log_2\frac{1}{2}=0.5+0.5=1$（知道 $X=2$ 后 $Y$ 仍是五五开）。
-    
-    **Step 4：按 $p(x)$ 加权平均。**
-    
-    $$
-    H(Y\mid X)=\frac{3}{4}\times 0+\frac{1}{4}\times 1=0.25\text{ bit}
-    $$
+    - $H(Y\mid X=1)=-0\log_2 0-1\log_2 1=0$；
+    - $H(Y\mid X=2)=-\frac{1}{2}\log_2\frac{1}{2}-\frac{1}{2}\log_2\frac{1}{2}=0.5+0.5=1$。
 
 !!! warning "易错点"
-    - Step 2 必须**先把行归一化**：第 2 行原始数字是 $(\frac{1}{8},\frac{1}{8})$，如果直接拿来算 $-\frac{1}{8}\log_2\frac{1}{8}\times 2=0.75$ 就错了，正确的条件分布是 $(\frac{1}{2},\frac{1}{2})$，熵为 1。
-    - 加权用的是 $X$ 的**边缘概率** $p(x)$（$\frac{3}{4}$ 和 $\frac{1}{4}$），不是某个格子的值。
+    - **先把行归一化**：第 2 行直接用 $(\frac{1}{8},\frac{1}{8})$ 算得 $0.75$ 是错的。
+    - 权重是**边缘概率** $p(x)$（$\frac{3}{4}$、$\frac{1}{4}$）。
 
 ### 条件熵的等价公式 { #s42 }
 
 ![L06 Slide 42](../assets/slides/L06/s042.jpg){ .slide loading=lazy }
-
-$A$ 是 $X$ 的结果集合，$B$ 是 $Y$ 的结果集合，条件熵还可以写成
 
 $$
 H(Y\mid X)=-\sum_{x\in A}\sum_{y\in B}p(x,y)\log p(y\mid x)
 $$
 
 !!! warning "易错点"
-    这个公式里**权重是联合概率** $p(x,y)$，**对数里是条件概率** $p(y\mid x)$——两者不同！最常见的错误是写成 $-\sum\sum p(x,y)\log p(x,y)$，那是联合熵 $H(X,Y)$，不是条件熵。
+    权重是**联合概率** $p(x,y)$，对数里是**条件概率** $p(y\mid x)$；写成 $\log p(x,y)$ 就成了联合熵 $H(X,Y)$。
 
 ### ✍️ 练习 · 2026 课堂练习（2 Oct）· 证明 H(Y|X) = −ΣΣ p(x,y) log p(y|x) { #EX26-2Oct-4 }
 
@@ -1148,30 +952,14 @@ $$
 
 ![L06 Slide 43](../assets/slides/L06/s043.jpg){ .slide loading=lazy }
 
-同一张表，先列出四个条件概率：
-
-- $p(Y=1\mid X=1)=0$，$p(Y=2\mid X=1)=1$；
-- $p(Y=1\mid X=2)=\frac{1}{2}$，$p(Y=2\mid X=2)=\frac{1}{2}$。
-
-代入等价公式：
+$p(Y=1\mid X=1)=0$，$p(Y=2\mid X=1)=1$；$p(Y=1\mid X=2)=\frac{1}{2}$，$p(Y=2\mid X=2)=\frac{1}{2}$：
 
 $$
 H(Y\mid X)=-0\log 0-\frac{3}{4}\log 1-\frac{1}{8}\log\frac{1}{2}-\frac{1}{8}\log\frac{1}{2}=0.25\text{ bit}
 $$
 
-!!! example "手算演示：逐项核对"
-    | $(x,y)$ | $p(x,y)$ | $p(y\mid x)$ | $-p(x,y)\log_2 p(y\mid x)$ |
-    |---|---|---|---|
-    | $(1,1)$ | $0$ | $0$ | $0$（约定 $0\log 0=0$） |
-    | $(1,2)$ | $3/4$ | $1$ | $-\frac{3}{4}\times 0=0$ |
-    | $(2,1)$ | $1/8$ | $1/2$ | $-\frac{1}{8}\times(-1)=0.125$ |
-    | $(2,2)$ | $1/8$ | $1/2$ | $0.125$ |
-    | 合计 | 1 | | **0.25** |
-    
-    与定义法结果一致。
-
 !!! warning "易错点"
-    **条件熵不对称：$H(Y\mid X)\ne H(X\mid Y)$。** 同一张表 $H(X\mid Y)\approx 0.518$ bit $\ne 0.25$。题目问哪个就按哪个变量分组。
+    **条件熵不对称**：同一张表 $H(X\mid Y)\approx 0.518$ bit $\ne 0.25$，问哪个就按哪个变量分组。
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.4 Q4 · 条件熵 H(X|Y) 的两种算法 { #EX26-2Oct-3 }
 
@@ -1349,28 +1137,22 @@ $$
     ![L06 Slide 44](../assets/slides/L06/s044.jpg){ .slide loading=lazy }
     ![L06 Slide 45](../assets/slides/L06/s045.jpg){ .slide loading=lazy }
 
-- 两个变量：
-
 $$
 H(X,Y)=H(X)+H(Y\mid X)
 $$
-
-- $k$ 个变量：
 
 $$
 H(X_1,\dots,X_{k-1},X_k)=H(X_1,\dots,X_{k-1})+H(X_k\mid X_1,\dots,X_{k-1})
 $$
 
-**含义**："同时知道 $X$ 和 $Y$ 需要的信息" = "先知道 $X$ 需要的信息" + "知道 $X$ 后再知道 $Y$ 还需要的信息"。
-
-**$k$ 个变量的版本**：把 $(X_1,\dots,X_{k-1})$ 整体看成一个"大变量" $X$，$X_k$ 看成 $Y$，直接套用两变量版本即可。反复使用还能完全展开：
+$k$ 变量版即把 $(X_1,\dots,X_{k-1})$ 看成一个变量套两变量版；反复展开：
 
 $$
 H(X_1,\dots,X_k)=H(X_1)+H(X_2\mid X_1)+H(X_3\mid X_1,X_2)+\cdots+H(X_k\mid X_1,\dots,X_{k-1})
 $$
 
 !!! tip "考点"
-    *Chain rule: $H(X,Y)=H(X)+H(Y\mid X)$; more generally $H(X_1,\dots,X_k)=H(X_1,\dots,X_{k-1})+H(X_k\mid X_1,\dots,X_{k-1})$.* 计算题可以用它"由两个量求第三个"，例如已知 $H(X,Y)$ 和 $H(X)$ 求 $H(Y\mid X)$。
+    *Chain rule: $H(X,Y)=H(X)+H(Y\mid X)$; more generally $H(X_1,\dots,X_k)=H(X_1,\dots,X_{k-1})+H(X_k\mid X_1,\dots,X_{k-1})$.* 可由两个量求第三个（如 $H(Y\mid X)=H(X,Y)-H(X)$）。
 
 ---
 
@@ -1440,13 +1222,8 @@ $$
 ![L06 Slide 47](../assets/slides/L06/s047.jpg){ .slide loading=lazy }
 
 > **Lemma: If a k-dimensional subspace $X_1,\dots,X_k$ has good clustering, then each of the (k−1)-dimensional projections of this space has also good clustering.**
-> 引理：若 $k$ 维子空间 $X_1,\dots,X_k$ 聚类良好，则它的**每一个** $(k-1)$ 维投影也聚类良好。
 
-**证明**
-
-**第 1 步**：因为子空间 $X_1,\dots,X_k$ good clustering，所以 $H(X_1,\dots,X_k)\le\omega$。
-
-**第 2 步**：考虑一个 $(k-1)$ 维投影，比如 $X_1,\dots,X_{k-1}$（去掉 $X_k$）：
+**证明**：已知 $H(X_1,\dots,X_k)\le\omega$。对投影 $X_1,\dots,X_{k-1}$：
 
 $$
 \begin{aligned}
@@ -1456,9 +1233,7 @@ H(X_1,\dots,X_{k-1})&\le H(X_1,\dots,X_{k-1})+H(X_k\mid X_1,\dots,X_{k-1})\quad(
 \end{aligned}
 $$
 
-**第 3 步**：所以 $X_1,\dots,X_{k-1}$ 也 good clustering。证毕。
-
-去掉任意一个 $X_j$ 时，把 $X_j$ 改名放到最后即可（联合熵与变量顺序无关）。
+所以 $X_1,\dots,X_{k-1}$ 也 good clustering。去掉其他 $X_j$ 时把它换到最后即可（联合熵与顺序无关）。
 
 !!! tip "考点"
     **证明题标准答法（English）：**
@@ -1471,11 +1246,10 @@ $$
     
     *Hence $X_1,\dots,X_{k-1}$ also has good clustering.* $\blacksquare$
     
-    关键两步缺一不可：①**条件熵非负**（解释第一个 $\le$）；②**链式法则**（解释等号）。
+    两步缺一不可：*conditional entropy is non-negative*（第一个 $\le$）；*chain rule*（等号）。
 
 !!! warning "易错点"
-    - 引理方向是"**高维好 ⇒ 低维好**"，反过来不成立：两个一维都低熵，合起来的二维熵可能超过 $\omega$（例如 $H(X)=H(Y)=0.15$，若 $X$、$Y$ 独立则 $H(X,Y)=0.3>0.2$）。所以 Apriori 的候选仍要真的去算熵。
-    - 证明里第一个 $\le$ 的理由要明确写成 *conditional entropy is non-negative*（它是各个 $H(Y\mid X=x)\ge 0$ 以 $p(x)$ 为权的加权平均），不要只含糊地写"熵非负"；等号的理由要写 *chain rule*。
+    方向是**高维好 ⇒ 低维好**，反之不成立（$H(X)=H(Y)=0.15$ 且独立时 $H(X,Y)=0.3>0.2$），候选仍要真的算熵。
 
 ### ✍️ 练习 · 历年作业 HW2 Q3 (B03) · 子空间越大，越不容易有好聚类（证明） { #PHW2-Q3 }
 
@@ -1561,9 +1335,9 @@ $$
 
 ![L06 Slide 48](../assets/slides/L06/s048.jpg){ .slide loading=lazy }
 
-**Suppose we want to find sub-spaces with entropy <= 0.2**（$\omega=0.2$）；**We can make use of apriori approach to solve the problem.**（依据：引理的向下封闭性质。）
+**Suppose we want to find sub-spaces with entropy <= 0.2**；**We can make use of apriori approach to solve the problem.**（依据：引理。）
 
-**对应关系表（注意和稠密单元法的区别）**
+**对应关系表**
 
 | Apriori（关联规则） | 熵方法 | 稠密单元法（对比） |
 |---|---|---|
@@ -1575,30 +1349,22 @@ $$
 
 **算法步骤**：
 
-1. 对每个维度 $X_i$ 算 $H(X_i)$，保留 $H(X_i)\le\omega$ 的，得 $L_1$；
-2. **候选生成** $C_k$：**Join**——两个 good 的 $(k-1)$ 维子空间若前 $k-2$ 个维度相同，就合并成一个 $k$ 维候选；**Prune**——若候选的某个 $(k-1)$ 维投影不在 $L_{k-1}$ 中，就剪掉；
-3. **计数**：对每个剩下的候选扫描数据、数格子、算联合熵，保留 $H\le\omega$ 的，得 $L_k$；
-4. 重复直到 $L_k$ 为空。最终所有 $L_1\cup L_2\cup\cdots$ 就是全部聚类良好的子空间。之后再在这些子空间里用 k-means 等现有方法找出真正的簇。
+1. $H(X_i)\le\omega$ 的维度得 $L_1$；
+2. 逐层 Candidate Generation（Join + Prune）+ Counting 得 $L_k$，直到为空；
+3. 输出 $L_1\cup L_2\cup\cdots$，再在这些子空间里用 k-means 等找簇。
 
 !!! warning "易错点"
-    - 熵方法里的"项"是**整个维度**，没有"同一维度两个区间不能连接"的问题；稠密单元法里的"项"是**区间**。两种 Apriori 的粒度不同，考试别混。
-    - 熵方法的输出是"**哪些子空间**聚类良好"，并不直接给出簇；簇要在这些子空间里再用聚类算法找。稠密单元法则在 Step 2 直接把稠密单元连成簇。
+    - 熵方法的"项"是**整个维度**，稠密单元法是**区间**。
+    - 熵方法只输出**哪些子空间**聚类良好，不直接给簇。
 
 ### 熵方法的 Apriori 例子：先算一维子空间的熵 { #s49 }
 
 ![L06 Slide 49](../assets/slides/L06/s049.jpg){ .slide loading=lazy }
 
-示例（$\omega=0.2$，与稠密单元法同一份 10 个点）：**H(Age) = 0.12，H(Income) = 0.08**（示意值）。Apriori 第一层：对每个维度单独切区间、算 $H=-\sum d\log_2 d$，与 $\omega$ 比较。
-
-| 一维子空间 | 熵 | 与 $\omega=0.2$ 比较 | good clustering？ |
-|---|---|---|---|
-| $\{\text{Age}\}$ | 0.12 | $0.12\le 0.2$ | ✓ |
-| $\{\text{Income}\}$ | 0.08 | $0.08\le 0.2$ | ✓ |
-
-所以 $L_1=\{\{\text{Age}\},\{\text{Income}\}\}$，两个维度都进入下一层。下一层唯一的候选是 $\{\text{Age},\text{Income}\}$。
+$\omega=0.2$：**H(Age) = 0.12，H(Income) = 0.08**（示意值），都 $\le 0.2$ → $L_1=\{\{\text{Age}\},\{\text{Income}\}\}$，下一层候选为 $\{\text{Age},\text{Income}\}$。
 
 !!! warning "易错点"
-    - 算一维熵之前，必须先把每个坐标值映射到区间。2019 Final 的区间是 [1,10]、[11,20]、[21,30]、[31,40]，例如 11 属于第 2 个区间、21 属于第 3 个区间，边界值最容易放错。
+    先把坐标映射到区间：[1,10]、[11,20]、[21,30]、[31,40] 中 11 属第 2 个、21 属第 3 个区间。
 
 ### 熵方法的 Apriori 流程：候选生成 + 好子空间生成 { #s50 }
 <span id="s51"></span>
@@ -1609,36 +1375,14 @@ $$
     ![L06 Slide 50](../assets/slides/L06/s050.jpg){ .slide loading=lazy }
     ![L06 Slide 51](../assets/slides/L06/s051.jpg){ .slide loading=lazy }
 
-流程与稠密单元法相同，只是名字换了（Candidate Generation = Join + Prune；Good Subspace Generation = Counting）：
+Size $k$ subspace Generation = **Candidate Generation**（Join + Prune）+ **Good Subspace Generation**（Counting）：
 
-```text
- L1  (所有熵 <= ω 的 1 维子空间，例如 {Age}, {Income})
-  |   ┐
-  |   │  Size 2 subspace Generation
-  |   │    Candidate Generation
-  v   │
- C2  (2 维候选子空间)
-  |   │    Good Subspace Generation
-  v   ┘
- L2  (所有熵 <= ω 的 2 维子空间)
-  |   ┐
-  |   │  Size 3 subspace Generation
-  |   │    Candidate Generation
-  v   │
- C3  (3 维候选子空间)
-  |   │    Good Subspace Generation
-  v   ┘
- L3  ……  直到 Lk 为空
-```
-
-**三个步骤**（维度按固定顺序排好，例如 Age < Income < …）
-
-1. **Join**：从 $L_{k-1}$ 里取两个子空间，如果它们前 $k-2$ 个维度完全相同、只有最后一个维度不同，就合并成一个 $k$ 维候选。例如 $\{A,B\}$ 和 $\{A,C\}$ 合并成 $\{A,B,C\}$。
-2. **Prune**：候选的**每一个** $(k-1)$ 维子集（投影）都必须在 $L_{k-1}$ 里，否则删掉。依据是引理的逆否命题：只要有一个投影的熵 $>\omega$，整个子空间的熵也 $>\omega$，不用算就知道它不好。
-3. **Counting**：剩下的每个候选都要扫描一遍数据：把每个点映射到这个子空间的格子，数出每个格子的点数，得到 $d(x)$，再算联合熵。熵 $\le\omega$ 的候选进入 $L_k$。
+1. **Join**：$L_{k-1}$ 中前 $k-2$ 维相同的两个子空间合并，如 $\{A,B\}$、$\{A,C\}$ → $\{A,B,C\}$。
+2. **Prune**：有一个 $(k-1)$ 维投影不在 $L_{k-1}$ 就删（引理逆否：投影熵 $>\omega$ ⇒ 整体熵 $>\omega$）。
+3. **Counting**：扫描数据数每个格子得 $d(x)$，算联合熵，$\le\omega$ 进入 $L_k$。
 
 !!! tip "考点：历年 Final 的标准题型（2019 Final Q9(b)，2020、2022 Final 也有同类题）"
-    题目给 10 个三维点 $(X,Y,Z)$，每一维 [1,40] 切成 4 个区间，$\omega=2.0$，要求 "Find all subspaces containing good clusters. Please show your steps."。官方解答的骨架如下：
+    10 个三维点 $(X,Y,Z)$，每维 [1,40] 切 4 个区间，$\omega=2.0$，"Find all subspaces containing good clusters. Please show your steps."。官方骨架：
 
     1. 把每个点映射到格子，例如 $(12,11,21)\to(X2,Y2,Z3)$。
     2. **Size 1**：$H(X)=H(Y)=H(Z)=-0.4\log 0.4-0.4\log 0.4-0.2\log 0.2=1.52\le 2.0$，所以 $L_1=\{\{X\},\{Y\},\{Z\}\}$。
@@ -1646,16 +1390,14 @@ $$
     4. **Size 3**：$C_3=\varnothing$。$L_2$ 只有一个元素，无法 join；即使硬造出 XYZ，它的投影 XZ、YZ 也不在 $L_2$ 里，会被 prune。
     5. 答案：$\{X\},\{Y\},\{Z\},\{X,Y\}$。
 
-    核对数字：$-0.4\log_2 0.4=0.5288$，$-0.2\log_2 0.2=0.4644$，所以 $2(0.5288)+0.4644\approx 1.522\approx 1.52$；$-0.1\log_2 0.1=0.3322$，所以 $4(0.3322)+3(0.4644)\approx 2.722\approx 2.72$ ✓。
-
-    注意 $H(XY)=H(X)=1.52$：这份数据里，知道 X 的区间就能确定 Y 的区间（X2↔Y2、X3↔Y4、X4↔Y1），所以 $H(Y\mid X)=0$，由链式法则 $H(X,Y)=H(X)+0$。
+    核对：$-0.4\log_2 0.4=0.5288$，$-0.2\log_2 0.2=0.4644$，$-0.1\log_2 0.1=0.3322$；$2(0.5288)+0.4644\approx 1.52$，$4(0.3322)+3(0.4644)\approx 2.72$。$H(XY)=H(X)$ 因为 X 的区间决定 Y 的区间，$H(Y\mid X)=0$。
 
     **English answer template**：*"For size 1, H(X) = …, H(Y) = …, H(Z) = …, all ≤ ω, so L1 = {…}. Candidate generation (join and prune): C2 = {…}. Counting step: H(XY) = … ≤ ω, H(XZ) = … > ω, … Thus L2 = {…}. C3 = ∅. Therefore, the subspaces with good clustering are …"*
 
 !!! warning "易错点"
-    - 熵方法的 Counting step 不是数"支持度"，而是对候选子空间**每一个格子**都数点，再算熵。
-    - $\log$ 以 2 为底；小数位数按题目要求（2019 要求保留 2 位）。
-    - 课件定义 good clustering 是 $H\le\omega$。如果题目写的是 "entropy < threshold"，以题目为准；刚好等于阈值时，要写明你用的是哪种比较。
+    - Counting 对候选子空间**每个格子**数点再算熵。
+    - 小数位按题目要求（2019 保留 2 位）。
+    - 题目写 "entropy < threshold" 时以题目为准，等于阈值时写明比较方式。
 
 ### 找到低熵子空间后，再用现有方法找真正的簇 { #s52 }
 
@@ -1664,13 +1406,10 @@ $$
 - **After finding the subspaces with entropy <= 0.2,**
 - **We can find the real clusters by existing methods (e.g., k-mean) in each of the subspaces found.**
 
-熵只说明这个子空间里的数据很集中，不告诉你簇在哪、有几个，所以熵方法是**两阶段**的：
-
-1. **选子空间**：用熵 + Apriori 找出所有 good clustering 的子空间；
-2. **找簇**：把数据投影到每个选中的子空间（只保留这些维度），在里面跑 k-means（[L03](L03-clustering.md)）、DBSCAN（[L04](L04-other-clustering.md)）等算法。
+两阶段：① 熵 + Apriori 选子空间；② 投影到每个选中的子空间，跑 k-means 等找簇。
 
 !!! tip "考点"
-    简答题可能问 "How can we obtain the clusters after finding the subspaces with good clustering?"。
+    "How can we obtain the clusters after finding the subspaces with good clustering?"
 
     *Answer: The entropy-based method only identifies the subspaces with good clustering (entropy ≤ ω). After that, we project the data points onto each subspace found and apply an existing clustering algorithm (e.g., k-means) in that subspace to find the real clusters.*
 
@@ -1733,9 +1472,9 @@ $$
 
 ![L06 Slide 54](../assets/slides/L06/s054.jpg){ .slide loading=lazy }
 
-- KL 全称：**Karhunen-Loeve Transform**（Karhunen–Loève 变换，两个人名）。
-- **The two previous approaches find the sub-space in the original dimensions.** 前两种方法找的子空间都由**原始维度**组成，例如 $\{\text{Age}\}$、$\{\text{Age},\text{Income}\}$。
-- **KL-Transform "transforms" the data points from the original dimensions into other dimensions.** KL 变换先把数据点从原始维度**变换到另一组新维度**，再在新维度里找子空间。
+- **Karhunen-Loeve Transform**。
+- **The two previous approaches find the sub-space in the original dimensions.**
+- **KL-Transform "transforms" the data points from the original dimensions into other dimensions.**
 
 !!! tip "考点"
     *Q: What is the difference between the KL-transform method and the other two subspace clustering methods?*
@@ -1743,7 +1482,7 @@ $$
     *A: The dense unit-based method and the entropy-based method find subspaces formed by the **original dimensions**. The KL-transform **transforms** the data points from the original dimensions into **other (new) dimensions**, each of which is a linear combination of the original dimensions, and then finds the subspace in the transformed space.*
 
 !!! quote "2026 课上老师补充（7 Oct）"
-    **为什么要变换坐标轴**：点带是斜的时，投影到任何原始维度都散开；把坐标轴转到沿点带 ($Y_1$) 和垂直点带 ($Y_2$) 的方向，投影到 $Y_2$ 上点挤在一起（有簇），对应**最小特征值**。
+    点带斜着时原始维度都看不出簇；转轴后投影到垂直点带的 $Y_2$（**最小特征值**）上点挤在一起。
 
     **英文表述**：*The dense unit-based and entropy-based methods only find subspaces formed by the original dimensions. If the data points lie along a slanted line, no original dimension shows a cluster. The KL-transform transforms the points into new dimensions; after projecting onto the new axis perpendicular to the line (the direction with the smallest spread), the points become very close and form a cluster.*
 
@@ -1756,55 +1495,34 @@ $$
     ![L06 Slide 55](../assets/slides/L06/s055.jpg){ .slide loading=lazy }
     ![L06 Slide 56](../assets/slides/L06/s056.jpg){ .slide loading=lazy }
 
-**L-dimensional vectors** → **K-L transform** → **K-dimensional vectors**（例：$L=2\to K=1$）
-
-- $L$：原始空间的维数（每个数据点有 $L$ 个属性）；
-- $K$：变换后保留的维数，$K<L$；
-- 每个数据点进去时是一个 $L$ 维向量，出来时是一个 $K$ 维向量。
+**L-dimensional vectors** → **K-L transform** → **K-dimensional vectors**（$L$：原维数，$K<L$：保留维数；例 $L=2\to K=1$）。
 
 !!! warning "易错点"
-    "K-L transform" 里的 K 和 L 是 **Karhunen** 和 **Loève** 两个人名的首字母，和这里表示维数的 $K$、$L$ 没有关系，只是碰巧同字母。
+    "K-L" 是人名首字母，与维数 $K$、$L$ 无关。
 
 ### KL 变换的 6 个步骤 { #s57 }
 
 ![L06 Slide 57](../assets/slides/L06/s057.jpg){ .slide loading=lazy }
 
-6 个步骤（**必须能默写**）：
+**必须能默写**：
 
-| 步骤 | 课件原文 | 中文 | 数学写法 |
-|---|---|---|---|
-| Step 1 | For each dimension $i$, calculate the mean $e_i$ (expected value). For each L-dimensional data $\{x_1,\dots,x_L\}$, find $\{x_1-e_1,\dots,x_L-e_L\}$ | 求每一维的均值；每个点减去均值向量（中心化） | $e_i=\frac{1}{N}\sum_{n=1}^{N}x_i^{(n)}$ |
-| Step 2 | Obtain the covariance matrix $\Sigma$ | 求协方差矩阵 | $\Sigma=\frac{1}{N}YY^{T}$ |
-| Step 3 | Find the eigenvalues and eigenvectors of $\Sigma$. Choose the eigenvectors of unit lengths | 求 $\Sigma$ 的特征值和特征向量，取单位长度的特征向量 | $\det(\Sigma-\lambda I)=0$，$\lVert\boldsymbol{\phi}\rVert=1$ |
-| Step 4 | Arrange the eigenvectors in descending order of the eigenvalues | 按特征值**从大到小**排列特征向量 | $\Phi=[\boldsymbol{\phi}_1\ \cdots\ \boldsymbol{\phi}_L]$，$\lambda_1\ge\cdots\ge\lambda_L$ |
-| Step 5 | Transform the given L-dimensional vectors by eigenvector matrix | 用特征向量矩阵变换每个向量 | $\mathbf{y}=\Phi^{T}\mathbf{x}$ |
-| Step 6 | For each "transformed" L-dimensional vector, keep only the K values $\{y_1,\dots,y_K\}$ corresponding to the smallest K eigenvalues | 每个变换后的向量只保留**最小 K 个特征值**对应的 K 个分量 | 保留 $y_{L-K+1},\dots,y_L$ |
+| 步骤 | 课件原文 | 数学写法 |
+|---|---|---|
+| Step 1 | For each dimension $i$, calculate the mean $e_i$ (expected value). For each L-dimensional data $\{x_1,\dots,x_L\}$, find $\{x_1-e_1,\dots,x_L-e_L\}$ | $e_i=\frac{1}{N}\sum_{n=1}^{N}x_i^{(n)}$ |
+| Step 2 | Obtain the covariance matrix $\Sigma$ | $\Sigma=\frac{1}{N}YY^{T}$ |
+| Step 3 | Find the eigenvalues and eigenvectors of $\Sigma$. Choose the eigenvectors of unit lengths | $\det(\Sigma-\lambda I)=0$，$\lVert\boldsymbol{\phi}\rVert=1$ |
+| Step 4 | Arrange the eigenvectors in **descending** order of the eigenvalues | $\Phi=[\boldsymbol{\phi}_1\ \cdots\ \boldsymbol{\phi}_L]$，$\lambda_1\ge\cdots\ge\lambda_L$ |
+| Step 5 | Transform the given L-dimensional vectors by eigenvector matrix | $\mathbf{y}=\Phi^{T}\mathbf{x}$ |
+| Step 6 | For each "transformed" L-dimensional vector, keep only the K values $\{y_1,\dots,y_K\}$ corresponding to the **smallest** K eigenvalues | 保留 $y_{L-K+1},\dots,y_L$ |
 
-其中 $N$ 是数据点个数，$x_i^{(n)}$ 是第 $n$ 个点的第 $i$ 维；$Y$ 是 $L\times N$ 矩阵，每一**列**是一个中心化后的点。
-
-!!! note "前置知识：均值、方差、协方差与协方差矩阵"
-    - **均值 (mean / expected value)**：$e_i=\frac{1}{N}\sum_n x_i^{(n)}$，是第 $i$ 维的平均值。
-    - **方差 (variance)**：$\operatorname{Var}(x_i)=\frac{1}{N}\sum_n\big(x_i^{(n)}-e_i\big)^2$，衡量第 $i$ 维的数值**散得多开**。
-    - **协方差 (covariance)**：$\operatorname{Cov}(x_i,x_j)=\frac{1}{N}\sum_n\big(x_i^{(n)}-e_i\big)\big(x_j^{(n)}-e_j\big)$，衡量两维**是否一起变化**。$>0$ 表示一个大另一个也倾向于大（点沿右上方向分布）；$<0$ 表示一个大另一个倾向于小；$\approx 0$ 表示没有线性关系。
-    - **协方差矩阵 (covariance matrix)** $\Sigma$：$L\times L$ 矩阵，第 $(i,j)$ 个元素是 $\operatorname{Cov}(x_i,x_j)$。对角线是各维的方差，非对角线是协方差。因为 $\operatorname{Cov}(x_i,x_j)=\operatorname{Cov}(x_j,x_i)$，它一定是**对称矩阵**。
-
-    把中心化后的点排成矩阵 $Y$（每列一个点），所有协方差可以一次算出：$\Sigma=\frac{1}{N}YY^{T}$。
-
-!!! note "前置知识：特征值与特征向量（先有个印象）"
-    对方阵 $A$，如果非零向量 $\mathbf{v}$ 和数 $\lambda$ 满足
-
-    $$
-    A\mathbf{v}=\lambda\mathbf{v}
-    $$
-
-    就称 $\lambda$ 是**特征值 (eigenvalue)**，$\mathbf{v}$ 是对应的**特征向量 (eigenvector)**。直观上，$A$ 作用在 $\mathbf{v}$ 上不改变方向，只把长度放大 $\lambda$ 倍。对协方差矩阵来说，特征向量是数据云的"自然方向"，特征值等于数据沿这个方向的方差。
+$x_i^{(n)}$：第 $n$ 个点的第 $i$ 维；$Y$：$L\times N$，每**列**一个中心化后的点。$\Sigma$ 对称，对角线为各维方差，非对角线为协方差。
 
 !!! warning "易错点"
-    - Step 4 是**降序**（大 → 小），Step 6 却要保留**最小**的 $K$ 个特征值对应的分量。所以保留的是排序后**最后** $K$ 个分量。课件写成 $\{y_1,\dots,y_K\}$ 只是表示"K 个值"，并不是指前 $K$ 个分量。
-    - PCA 降维保留最大的特征值，这里正好相反。考试时最容易写反。
+    - Step 4 **降序**，Step 6 保留**最小** $K$ 个特征值的分量，即排序后**最后** $K$ 个（课件 $\{y_1,\dots,y_K\}$ 只表示 K 个值）。
+    - 与 PCA（保留最大特征值）相反。
 
 !!! tip "考点"
-    答 KL 手算题（如 2026 HW2 Q2(b)）时先把 6 个步骤（英文原文）写出来，再逐步代数字，官方解答也是这样。
+    KL 手算题先写出 6 步英文原文，再逐步代数字（官方解答也如此）。
 
 ---
 
@@ -1965,31 +1683,16 @@ $$
 
 ![L06 Slide 58](../assets/slides/L06/s058.jpg){ .slide loading=lazy }
 
-$L=2$、$K=1$ 的完整算例：
+$L=2$、$K=1$：
 
-| 输入（左边方框，2 维） | 输出（右边方框同一位置，1 维） |
+| 输入（2 维） | 输出（1 维） |
 |---|---|
 | (3, 3) | (0) |
 | (0, 2) | (−1.41) |
 | (−1, −1) | (0) |
 | (2, 0) | (1.41) |
 
-**数据形状**（A、B、C、D 为记号）：
-
-```text
- x2
-  3               |                 * A(3,3)
-  2               * B(0,2)
-  1               |     o mean(1,1)
-  0     ----------+-----------* D(2,0) ----->  x1
- -1         * C(-1,-1)
-           -1     0     1     2     3
-```
-
-- A(3,3)、C(−1,−1) 和均值点 (1,1) 都在直线 $x_1=x_2$（↗ 方向）上，A、C 相距 $\sqrt{4^2+4^2}=4\sqrt{2}\approx 5.66$；
-- B(0,2)、D(2,0) 都在直线 $x_1+x_2=2$（↘ 方向）上，这条线也经过均值点 (1,1)，并且和上一条线垂直。B、D 相距 $\sqrt{2^2+2^2}=2\sqrt{2}\approx 2.83$。
-
-数据在 ↗ 方向散得开、↘ 方向散得窄：↗ 是特征值 4 的方向，↘ 是特征值 1 的方向；输出的一维值就是每个点在 ↘ 方向上的坐标（A、C 都是 0，B、D 分别是 −1.41 和 +1.41）。
+(3,3)、(−1,−1) 与均值 (1,1) 在 ↗ 直线 $x_1=x_2$ 上（特征值 4，散得开）；(0,2)、(2,0) 在与之垂直的 ↘ 直线 $x_1+x_2=2$ 上（特征值 1，散得窄）。输出即各点在 ↘ 方向的坐标。
 
 ### Step 1（上）：求每一维的均值 { #s59 }
 <span id="s60"></span>
@@ -2000,22 +1703,11 @@ $L=2$、$K=1$ 的完整算例：
     ![L06 Slide 59](../assets/slides/L06/s059.jpg){ .slide loading=lazy }
     ![L06 Slide 60](../assets/slides/L06/s060.jpg){ .slide loading=lazy }
 
-**Step 1**：按维度求均值（expected value）：
+**Step 1**：
 
 $$
-\text{dimension 1: mean}=\frac{3+0+(-1)+2}{4}=\frac{4}{4}=1
+\text{mean vector}=\Big(\frac{3+0+(-1)+2}{4},\ \frac{3+2+(-1)+0}{4}\Big)=(1,\,1)
 $$
-
-$$
-\text{dimension 2: mean}=\frac{3+2+(-1)+0}{4}=\frac{4}{4}=1
-$$
-
-$$
-\text{mean vector}=(1,\,1)
-$$
-
-!!! warning "易错点"
-    均值是**按维度（按列）**求的：第 1 维用所有点的第 1 个坐标，第 2 维用所有点的第 2 个坐标。不要把一个点的两个坐标加起来求平均。
 
 ### Step 1（下）：每个点减去均值向量 { #s61 }
 <span id="s62"></span>
@@ -2026,18 +1718,16 @@ $$
     ![L06 Slide 61](../assets/slides/L06/s061.jpg){ .slide loading=lazy }
     ![L06 Slide 62](../assets/slides/L06/s062.jpg){ .slide loading=lazy }
 
-Step 1 的第二部分 "find $\{x_1-e_1,\dots,x_L-e_L\}$"，即每个点减去均值向量 (1, 1)：
+Step 1 后半 "find $\{x_1-e_1,\dots,x_L-e_L\}$"：
 
-| 数据 | 原坐标 | 减均值 | 差 (difference from mean vector) |
-|---|---|---|---|
-| data 1 | (3, 3) | (3−1, 3−1) | **(2, 2)** |
-| data 2 | (0, 2) | (0−1, 2−1) | **(−1, 1)** |
-| data 3 | (−1, −1) | (−1−1, −1−1) | **(−2, −2)** |
-| data 4 | (2, 0) | (2−1, 0−1) | **(1, −1)** |
+| 数据 | 原坐标 | difference from mean vector |
+|---|---|---|
+| data 1 | (3, 3) | **(2, 2)** |
+| data 2 | (0, 2) | **(−1, 1)** |
+| data 3 | (−1, −1) | **(−2, −2)** |
+| data 4 | (2, 0) | **(1, −1)** |
 
-**自查小技巧**：中心化后所有点的每一维加起来一定是 0。第 1 维 $2-1-2+1=0$ ✓，第 2 维 $2+1-2-1=0$ ✓。如果不是 0，说明均值或减法算错了。
-
-**为什么要中心化**：协方差衡量偏离平均值的程度，先把原点挪到数据中心。
+自查：每一维之和为 0。
 
 ### Step 2：协方差矩阵 Σ { #s63 }
 <span id="s64"></span><span id="s65"></span><span id="s66"></span>
@@ -2060,21 +1750,12 @@ $$
 \Sigma=\frac{1}{4}YY^{T}=\frac{1}{4}\begin{bmatrix}2&-1&-2&1\\2&1&-2&-1\end{bmatrix}\begin{bmatrix}2&2\\-1&1\\-2&-2\\1&-1\end{bmatrix}=\begin{bmatrix}5/2&3/2\\3/2&5/2\end{bmatrix}
 $$
 
-**逐个元素手算 $YY^{T}$**（$Y$ 的第 1 行是 $(2,-1,-2,1)$，第 2 行是 $(2,1,-2,-1)$）：
-
-| 元素 | 计算 | 结果 | 除以 4 | 含义 |
-|---|---|---|---|---|
-| (1,1) | $2\cdot 2+(-1)(-1)+(-2)(-2)+1\cdot 1=4+1+4+1$ | 10 | 5/2 | 第 1 维的方差 |
-| (1,2) | $2\cdot 2+(-1)\cdot 1+(-2)(-2)+1\cdot(-1)=4-1+4-1$ | 6 | 3/2 | 两维的协方差 |
-| (2,1) | $2\cdot 2+1\cdot(-1)+(-2)(-2)+(-1)\cdot 1=4-1+4-1$ | 6 | 3/2 | 同上（对称） |
-| (2,2) | $2\cdot 2+1\cdot 1+(-2)(-2)+(-1)(-1)=4+1+4+1$ | 10 | 5/2 | 第 2 维的方差 |
-
-**读懂**：两维方差都是 $2.5$；协方差 $1.5>0$，数据沿 ↗ 方向分布。
+$YY^{T}$：对角 $4+1+4+1=10$，非对角 $4-1+4-1=6$，除以 4 得 5/2、3/2。协方差 $>0$，数据沿 ↗ 分布。
 
 !!! warning "易错点"
-    - **除以 $N$ 还是 $N-1$**：统计学里的"样本协方差"除以 $N-1$，但课件（以及 2026 HW2 官方解答）都除以 $N$（本例 $\frac{1}{4}$）。考试**按课件除以 $N$**。如果除以 $N-1=3$，会得到 $\begin{bmatrix}10/3&2\\2&10/3\end{bmatrix}$，特征值变成 $16/3$ 和 $4/3$（同比例放大），特征向量和最终变换结果都**不变**，但中间数字会和官方答案对不上。
-    - $Y$ 是"每**列**一个点"（$L\times N$），所以用 $YY^{T}$（得到 $L\times L$）。如果你把点按**行**排成 $N\times L$ 的矩阵 $Z$，就要用 $\frac{1}{N}Z^{T}Z$。写成 $\frac{1}{N}ZZ^{T}$ 会得到 $N\times N$ 的错误矩阵。
-    - 用的是 Step 1 **中心化后**的差向量，不是原始坐标。
+    - **按课件除以 $N$**（2026 HW2 官方同），不是 $N-1$；除以 $N-1$ 特征向量不变但中间数字对不上。
+    - $Y$ 每**列**一个点，用 $YY^{T}$；若点按行排成 $Z$，用 $\frac{1}{N}Z^{T}Z$。
+    - 用**中心化后**的差向量，不是原始坐标。
 
 ### Step 3（上）：解特征方程求特征值 { #s67 }
 <span id="s68"></span>
@@ -2085,7 +1766,7 @@ $$
     ![L06 Slide 67](../assets/slides/L06/s067.jpg){ .slide loading=lazy }
     ![L06 Slide 68](../assets/slides/L06/s068.jpg){ .slide loading=lazy }
 
-**Step 3**：Find the eigenvalues and eigenvectors of $\Sigma$. Choose the eigenvectors of unit lengths. 先解特征方程：
+**Step 3**：Find the eigenvalues and eigenvectors of $\Sigma$. Choose the eigenvectors of unit lengths.
 
 $$
 \begin{vmatrix}5/2-\lambda&3/2\\3/2&5/2-\lambda\end{vmatrix}=0
@@ -2101,16 +1782,7 @@ $$
 \end{aligned}
 $$
 
-**更快的做法**：推导的第一行 $(5/2-\lambda)^2-(3/2)^2=0$ 是平方差，可以直接分解：$\big(5/2-\lambda-3/2\big)\big(5/2-\lambda+3/2\big)=(1-\lambda)(4-\lambda)=0$。
-
-**两个检验**：
-
-- 特征值之和 = 矩阵的迹（对角线之和）：$4+1=5=\frac{5}{2}+\frac{5}{2}$ ✓
-- 特征值之积 = 行列式：$4\times 1=4=\frac{5}{2}\cdot\frac{5}{2}-\frac{3}{2}\cdot\frac{3}{2}=\frac{25-9}{4}$ ✓
-
-!!! note "前置知识：行列式与特征方程"
-    - $2\times 2$ **行列式 (determinant)**：$\det\begin{bmatrix}a&b\\c&d\end{bmatrix}=ad-bc$。
-    - 对一般的 $2\times 2$ 矩阵 $\begin{bmatrix}a&b\\c&d\end{bmatrix}$，特征方程是 $\lambda^2-(a+d)\lambda+(ad-bc)=0$。
+检验：$4+1=5$ = 迹，$4\times 1=4$ = 行列式。
 
 ### Step 3（中）：λ = 4 的单位特征向量 { #s69 }
 <span id="s70"></span>
@@ -2131,20 +1803,15 @@ $$
 \begin{bmatrix}-1&1\\1&-1\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\begin{bmatrix}0\\0\end{bmatrix}
 $$
 
-由此 $x_1=x_2$（两行是同一个方程，$\det=0$ 的结果），通解 $(a,a)$。**We choose the eigenvector of unit length**：$\sqrt{a^2+a^2}=1\Rightarrow 2a^2=1\Rightarrow a=\sqrt{1/2}$，得
+$x_1=x_2$，通解 $(a,a)$。**We choose the eigenvector of unit length**：$a=\sqrt{1/2}$（$=\frac{\sqrt{2}}{2}$，官方写法）：
 
 $$
 \boldsymbol{\phi}_1=\begin{bmatrix}\sqrt{1/2}\\\sqrt{1/2}\end{bmatrix}\approx\begin{bmatrix}0.7071\\0.7071\end{bmatrix}
 $$
 
-**代回验证**：$\Sigma\boldsymbol{\phi}_1=\begin{bmatrix}\frac{5}{2}\sqrt{1/2}+\frac{3}{2}\sqrt{1/2}\\\frac{3}{2}\sqrt{1/2}+\frac{5}{2}\sqrt{1/2}\end{bmatrix}=\begin{bmatrix}4\sqrt{1/2}\\4\sqrt{1/2}\end{bmatrix}=4\boldsymbol{\phi}_1$ ✓
-
-!!! note "前置知识：向量长度与单位向量"
-    - 同一个数的三种写法：$\sqrt{1/2}=\frac{1}{\sqrt{2}}=\frac{\sqrt{2}}{2}\approx 0.7071$。课件写 $\sqrt{1/2}$，2026 HW2 官方解答写 $\frac{\sqrt{2}}{2}$，都对。
-
 !!! warning "易错点"
-    - $(-\sqrt{1/2},-\sqrt{1/2})$ 也是长度为 1 的特征向量。选它的话，最终结果里对应分量的**符号全部翻转**，簇的结构不变。课件和官方解答的习惯是让第一个分量取正，考试照此写最不容易和标准答案冲突。
-    - 不要漏掉单位化：$(1,1)$ 虽然是特征向量，但不是单位长度，用它做变换会把所有坐标放大 $\sqrt{2}$ 倍。
+    - $(-\sqrt{1/2},-\sqrt{1/2})$ 也可，但结果符号翻转；按课件习惯让第一个分量取正。
+    - 必须单位化：用 $(1,1)$ 会把坐标放大 $\sqrt{2}$ 倍。
 
 ### Step 3（下）：λ = 1 的单位特征向量 { #s71 }
 <span id="s72"></span><span id="s73"></span>
@@ -2166,17 +1833,13 @@ $$
 \begin{bmatrix}1&1\\1&1\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\begin{bmatrix}0\\0\end{bmatrix}
 $$
 
-方程是 $x_1+x_2=0$，即 $x_1=-x_2$；通解 $\begin{bmatrix}a\\-a\end{bmatrix}$，$a\in\mathbb{R}$。单位化：$\sqrt{a^2+(-a)^2}=1\Rightarrow a=\sqrt{1/2}$，得
+$x_1=-x_2$，通解 $(a,-a)$，单位化 $a=\sqrt{1/2}$：
 
 $$
 \boldsymbol{\phi}_2=\begin{bmatrix}\sqrt{1/2}\\-\sqrt{1/2}\end{bmatrix}\approx\begin{bmatrix}0.7071\\-0.7071\end{bmatrix}
 $$
 
-**代回验证**：$\Sigma\boldsymbol{\phi}_2=\begin{bmatrix}\frac{5}{2}\sqrt{1/2}-\frac{3}{2}\sqrt{1/2}\\\frac{3}{2}\sqrt{1/2}-\frac{5}{2}\sqrt{1/2}\end{bmatrix}=\begin{bmatrix}\sqrt{1/2}\\-\sqrt{1/2}\end{bmatrix}=1\cdot\boldsymbol{\phi}_2$ ✓
-
-**两个特征向量互相垂直**：$\boldsymbol{\phi}_1\cdot\boldsymbol{\phi}_2=\sqrt{1/2}\sqrt{1/2}+\sqrt{1/2}\big(-\sqrt{1/2}\big)=\frac{1}{2}-\frac{1}{2}=0$ ✓。（对称矩阵不同特征值的特征向量一定正交。协方差矩阵是对称的，所以新坐标轴总是互相垂直，KL 变换就是对坐标系做旋转（可能附带一次翻转）。）
-
-几何上，$\boldsymbol{\phi}_1$ 指向 ↗（A–C 方向），$\boldsymbol{\phi}_2$ 指向 ↘（B–D 方向）。
+$\boldsymbol{\phi}_1\perp\boldsymbol{\phi}_2$（$\Sigma$ 对称），KL 变换即坐标系旋转（可能带一次翻转）。$\boldsymbol{\phi}_1$ 指向 ↗，$\boldsymbol{\phi}_2$ 指向 ↘。
 
 ### Step 4：按特征值从大到小排列特征向量 { #s74 }
 <span id="s75"></span>
@@ -2187,17 +1850,14 @@ $$
     ![L06 Slide 74](../assets/slides/L06/s074.jpg){ .slide loading=lazy }
     ![L06 Slide 75](../assets/slides/L06/s075.jpg){ .slide loading=lazy }
 
-**Step 4: Arrange the eigenvectors in descending order of the eigenvalues.**
-
-$\lambda=4$ 的放第 1 列，$\lambda=1$ 的放第 2 列：
+**Step 4: Arrange the eigenvectors in descending order of the eigenvalues.**（$\lambda=4$ 第 1 列，$\lambda=1$ 第 2 列）
 
 $$
 \Phi=\begin{bmatrix}\sqrt{1/2}&\sqrt{1/2}\\\sqrt{1/2}&-\sqrt{1/2}\end{bmatrix}
 $$
 
 !!! warning "易错点"
-    - 特征向量放在 $\Phi$ 的**列**上，不是行。
-    - 必须按特征值**降序**排；Step 6 再根据"最小特征值"取**最后**几个分量。顺序排错，Step 6 就会取错分量。
+    特征向量放在 $\Phi$ 的**列**上，按特征值**降序**；排错则 Step 6 取错分量。
 
 ### Step 5（上）：用特征向量矩阵做变换 Y = ΦᵀX { #s76 }
 <span id="s77"></span><span id="s78"></span>
@@ -2215,21 +1875,15 @@ $$
 Y=\Phi^{T}X,\qquad Y=\begin{bmatrix}\sqrt{1/2}&\sqrt{1/2}\\\sqrt{1/2}&-\sqrt{1/2}\end{bmatrix}X
 $$
 
-本例 $\Phi$ 恰好对称，所以 $\Phi^{T}=\Phi$（巧合，一般要转置）。
-
-$\Phi^{T}$ 的**每一行**是一个单位特征向量，所以
+本例 $\Phi^{T}=\Phi$ 只是巧合。$\Phi^{T}$ 每**行**是一个单位特征向量，$y_i$ 即 $\mathbf{x}$ 在 $\boldsymbol{\phi}_i$ 上的投影坐标：
 
 $$
 y_1=\boldsymbol{\phi}_1\cdot\mathbf{x}=\sqrt{1/2}\,x_1+\sqrt{1/2}\,x_2,\qquad y_2=\boldsymbol{\phi}_2\cdot\mathbf{x}=\sqrt{1/2}\,x_1-\sqrt{1/2}\,x_2
 $$
 
-!!! note "前置知识：点积与投影"
-    - **点积 (dot product)**：$\mathbf{u}\cdot\mathbf{x}=u_1x_1+u_2x_2$。
-    - 如果 $\mathbf{u}$ 是**单位向量**，$\mathbf{u}\cdot\mathbf{x}$ 就是点 $\mathbf{x}$ 在 $\mathbf{u}$ 方向上的**投影坐标**（带正负号的投影长度）：从 $\mathbf{x}$ 向这条方向线作垂线，垂足到原点的有向距离。
-
 !!! warning "易错点"
-    - **一定要转置**。一般情况下 $\Phi^{T}\neq\Phi$。例如 2026 HW2 Q2(b) 中 $\lambda=4$ 的特征向量是 $(\frac{\sqrt2}{2},-\frac{\sqrt2}{2})$，$\lambda=1$ 的是 $(\frac{\sqrt2}{2},\frac{\sqrt2}{2})$，于是 $\Phi=\begin{bmatrix}\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\\-\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\end{bmatrix}$，而 $\Phi^{T}=\begin{bmatrix}\frac{\sqrt2}{2}&-\frac{\sqrt2}{2}\\\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\end{bmatrix}$。忘了转置，结果就错了。
-    - 这里的 $X$ 是**原始**数据向量（如 (3,3)），不是 Step 1 中心化后的向量。课件和官方解答都这样做。
+    - **一定要转置**：如 2026 HW2 Q2(b) 中 $\Phi=\begin{bmatrix}\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\\-\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\end{bmatrix}$，$\Phi^{T}=\begin{bmatrix}\frac{\sqrt2}{2}&-\frac{\sqrt2}{2}\\\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\end{bmatrix}$。
+    - $X$ 是**原始**数据向量（如 (3,3)），不是中心化后的（课件和官方都如此）。
 
 ### Step 5（下）：逐点计算变换结果 { #s79 }
 <span id="s80"></span><span id="s81"></span>
@@ -2241,23 +1895,17 @@ $$
     ![L06 Slide 80](../assets/slides/L06/s080.jpg){ .slide loading=lazy }
     ![L06 Slide 81](../assets/slides/L06/s081.jpg){ .slide loading=lazy }
 
-**逐点手算**（记 $s=\sqrt{1/2}\approx 0.7071$，注意 $2s=\sqrt{2}\approx 1.41$，$6s=3\sqrt{2}\approx 4.24$）：
+记 $s=\sqrt{1/2}$：
 
-| 数据 | $X$ | $y_1=s\,x_1+s\,x_2$ | $y_2=s\,x_1-s\,x_2$ | 结果 |
-|---|---|---|---|---|
-| data 1 | (3, 3) | $3s+3s=6s=3\sqrt{2}\approx 4.24$ | $3s-3s=0$ | (4.24, 0) |
-| data 2 | (0, 2) | $0+2s=\sqrt{2}\approx 1.41$ | $0-2s=-\sqrt{2}\approx -1.41$ | (1.41, −1.41) |
-| data 3 | (−1, −1) | $-s-s=-\sqrt{2}\approx -1.41$ | $-s+s=0$ | (−1.41, 0) |
-| data 4 | (2, 0) | $2s+0=\sqrt{2}\approx 1.41$ | $2s-0=\sqrt{2}\approx 1.41$ | (1.41, 1.41) |
-
-用矩阵写 data 1 的计算：
-
-$$
-Y=\begin{bmatrix}\sqrt{1/2}&\sqrt{1/2}\\\sqrt{1/2}&-\sqrt{1/2}\end{bmatrix}\begin{bmatrix}3\\3\end{bmatrix}=\begin{bmatrix}3\sqrt{1/2}+3\sqrt{1/2}\\3\sqrt{1/2}-3\sqrt{1/2}\end{bmatrix}=\begin{bmatrix}4.24\\0\end{bmatrix}
-$$
+| $X$ | $y_1=s(x_1+x_2)$ | $y_2=s(x_1-x_2)$ | 结果 |
+|---|---|---|---|
+| (3, 3) | $6s=3\sqrt{2}\approx 4.24$ | $0$ | (4.24, 0) |
+| (0, 2) | $2s=\sqrt{2}\approx 1.41$ | $-2s=-\sqrt{2}\approx -1.41$ | (1.41, −1.41) |
+| (−1, −1) | $-2s=-\sqrt{2}\approx -1.41$ | $0$ | (−1.41, 0) |
+| (2, 0) | $2s=\sqrt{2}\approx 1.41$ | $2s=\sqrt{2}\approx 1.41$ | (1.41, 1.41) |
 
 !!! info "对中心化后的数据做变换会怎样？"
-    只会让结果整体平移常数向量 $\Phi^{T}\mathbf{e}$（本例 $y_2$ 完全不变，$y_1$ 平移 $\sqrt{2}\approx 1.41$），簇结构不变。**考试按课件和官方解答：对原始 $X$ 做变换。**
+    结果整体平移 $\Phi^{T}\mathbf{e}$（本例 $y_2$ 不变，$y_1$ 平移 $\sqrt{2}$），簇结构不变。**考试按课件对原始 $X$ 变换。**
 
 ### Step 6：只保留最小特征值对应的分量 { #s82 }
 
@@ -2265,21 +1913,9 @@ $$
 
 **Step 6: For each "transformed" L-dimensional vector, keep only the K values $\{y_1,\dots,y_K\}$ corresponding to the smallest k eigenvalues.**
 
-本例 $K=1$，最小的特征值是 $\lambda=1$，它对应 $\Phi$ 的**第 2 列**，也就是变换结果的**第 2 个分量** $y_2$：
+$K=1$，最小特征值 $\lambda=1$ 对应 $\Phi$ 第 2 列，即保留 $y_2$：(3, 3) → **(0)**，(0, 2) → **(−1.41)**，(−1, −1) → **(0)**，(2, 0) → **(1.41)**。
 
-| 数据 | Step 5 结果 $(y_1,y_2)$ | Step 6 只留 $y_2$ |
-|---|---|---|
-| data 1 (3, 3) | (4.24, **0**) | **(0)** |
-| data 2 (0, 2) | (1.41, **−1.41**) | **(−1.41)** |
-| data 3 (−1, −1) | (−1.41, **0**) | **(0)** |
-| data 4 (2, 0) | (1.41, **1.41**) | **(1.41)** |
-
-**为什么留下的这一维像一个簇**（方差）：
-
-- $y_2$ 的均值为 0，方差 $=\frac{0^2+(-\sqrt2)^2+0^2+(\sqrt2)^2}{4}=\frac{4}{4}=1=\lambda_2$；
-- $y_1$ 的均值为 $\frac{3\sqrt2+\sqrt2-\sqrt2+\sqrt2}{4}=\sqrt2$，偏差为 $2\sqrt2,0,-2\sqrt2,0$，方差 $=\frac{8+0+8+0}{4}=4=\lambda_1$。
-
-**每个特征值正好等于数据沿对应特征向量方向的方差**。保留最小特征值的方向，就是保留数据"最挤"的方向，变换后的点彼此靠得最近，形成簇。再看 A(3,3) 和 C(−1,−1)：它们在原空间相距 5.66，在保留的这一维里却**重合**（都是 0），因为它们在同一条 ↗ 直线上。在这个变换后的子空间里，它们就属于同一个簇。
+**特征值 = 数据沿该特征向量方向的方差**：$y_2$ 方差 $=\frac{0^2+(-\sqrt2)^2+0^2+(\sqrt2)^2}{4}=1=\lambda_2$；$y_1$ 方差 $=\frac{8+0+8+0}{4}=4=\lambda_1$。保留最小特征值方向，点最挤，形成簇（(3,3) 与 (−1,−1) 都变成 0）。
 
 !!! tip "考点：KL 变换完整答题模板（照此写，L=2，K=1）"
     ```text
@@ -2299,16 +1935,16 @@ $$
             (3,3) -> (0)   (0,2) -> (-1.41)   (-1,-1) -> (0)   (2,0) -> (1.41)
     ```
 
-    2026 HW2 Q2(b) 还要求画图："show your results in a diagram indicating all the points in the original coordinate system and the two transformed axes"。做法：在原坐标系里画出所有点，再画两条**过原点**、方向分别为两个单位特征向量的直线，标明哪条是最小特征值的轴（保留的那条）。
+    要求画图时（2026 HW2 Q2(b)）：原坐标系画出所有点，再画两条**过原点**、沿两个单位特征向量的直线，标明保留的最小特征值轴。
 
 !!! warning "易错点"
-    - 保留的是**最小**特征值对应的分量。本例是第 2 个分量，不是第 1 个。
-    - $\sqrt{2}$ 保留两位小数是 1.41，$3\sqrt{2}$ 是 4.24。题目要求几位就保留几位，并且最好先写精确值（如 $-\sqrt{2}$）再写近似值。
+    - 保留**最小**特征值的分量（本例第 2 个）。
+    - 先写精确值（如 $-\sqrt{2}$）再按要求保留小数（1.41、4.24）。
 
 ---
 
 !!! quote "2026 课上老师补充（7 Oct）"
-    **课件 KL 例子的几何图**：新轴 $Y_1$ 沿 $x_2=x_1$（λ = 4），$Y_2$ 与之垂直、指向右下（λ = 1）。投影到两根轴上：
+    $Y_1$ 沿 $x_2=x_1$（λ = 4），$Y_2$ 垂直、指向右下（λ = 1）：
 
     ```text
     Y1 轴：   ③(-1.41)        ②④(1.41)                ①(4.24)       → 散开
@@ -2388,8 +2024,6 @@ $$
     $$
 
     We choose the eigenvector of unit length：$\begin{bmatrix}x_1\\x_2\end{bmatrix}=\begin{bmatrix}\frac{\sqrt2}{2}\\\frac{\sqrt2}{2}\end{bmatrix}$。
-
-    （单位化：由 $a^2+a^2=1$ 得 $a=\frac{\sqrt2}{2}$。）
 
     **Step 4：按特征值降序排成 $\Phi$**（$\lambda=4$ 放第 1 列，$\lambda=1$ 放第 2 列）
 
@@ -2611,13 +2245,8 @@ $$
 
 ![L06 Slide 83](../assets/slides/L06/s083.jpg){ .slide loading=lazy }
 
-- **Why do we need to do this KL-transform?** 为什么要做 KL 变换？
-- **Why do we choose the eigenvectors with the smallest eigenvalues?** 为什么要选**最小**特征值对应的特征向量？
-
-结论：
-
-1. 簇可能沿着**斜方向**分布，原始维度的任何子集都看不出来，所以要把坐标系旋转到数据自己的方向上（KL 变换）；
-2. 特征值 = 数据沿该特征向量方向的方差。最小特征值的方向上点最挤，投影后点靠得最近，正好形成簇。与之相对，降维 (PCA) 选最大特征值，目的是尽量保留信息。
+- **Why do we need to do this KL-transform?** 簇可能沿斜方向分布，原始维度看不出，要旋转坐标系。
+- **Why do we choose the eigenvectors with the smallest eigenvalues?** 最小特征值方向上方差最小，投影后点最挤，形成簇（PCA 则选最大）。
 
 ### 一个数据集和它的两个特征向量 { #s84 }
 <span id="s85"></span><span id="s86"></span>
@@ -2629,106 +2258,69 @@ $$
     ![L06 Slide 85](../assets/slides/L06/s085.jpg){ .slide loading=lazy }
     ![L06 Slide 86](../assets/slides/L06/s086.jpg){ .slide loading=lazy }
 
-数据：一条从左下到右上的斜窄带。**e1** 沿带子方向：**Eigenvector with a large eigenvalue**；**e2** 垂直于带子：**Eigenvector with a small eigenvalue**。
-
-数据沿 e1 散得开、沿 e2 几乎挤成一条线；特征值 = 数据沿该方向的方差。
+**e1** 沿斜窄带：**Eigenvector with a large eigenvalue**；**e2** 垂直于带子：**Eigenvector with a small eigenvalue**。
 
 ### 两种情况：投影到 e1 还是投影到 e2 { #s87 }
 
 ![L06 Slide 87](../assets/slides/L06/s087.jpg){ .slide loading=lazy }
 
-**Consider two cases**
-
-- **Case 1**：Consider that the data points are projected on **e1**：**It corresponds to dimension reduction.**（对应**降维**。）
-- **Case 2**：Consider that the data points are projected on **e2**：**It corresponds to subspace clustering.**（对应**子空间聚类**。）
-
-| | Case 1 | Case 2 |
-|---|---|---|
-| 投影到 | e1（大特征值） | e2（小特征值） |
-| Step 6 保留 | 最大特征值的分量 | 最小特征值的分量 |
-| 对应的任务 | 降维 (dimension reduction) / PCA | 子空间聚类 (subspace clustering) |
+- **Case 1**：projected on **e1**：**It corresponds to dimension reduction.**
+- **Case 2**：projected on **e2**：**It corresponds to subspace clustering.**
 
 ### 投影到 e1 时，每个点的信息损失 { #s89 }
 
 ![L06 Slide 89](../assets/slides/L06/s089.jpg){ .slide loading=lazy }
 
-**Suppose all data points are projected on vector e1.**
-
-每个点到投影点的距离 = 该点的**信息损失 (information loss)**（丢掉的 e2 方向坐标）。数据带紧贴 e1，每个点的损失都很小。
+**Suppose all data points are projected on vector e1.** 点到投影点的距离 = **信息损失 (information loss)**，此时每个点都很小。
 
 ### 投影到 e1 之后：总信息损失最小 { #s90 }
 
 ![L06 Slide 90](../assets/slides/L06/s090.jpg){ .slide loading=lazy }
 
-**After all data points are projected on vector e1.**
-
-- 点全部落在 e1 上，沿线分得很开。
 - **Thus, the total information loss is small.**
-- **It can be shown that the total information loss is minimized if we project to the eigenvector with a large eigenvalue. (The proof is not shown here.)** 可以证明，投影到大特征值的特征向量上时，总信息损失**最小**。
+- **It can be shown that the total information loss is minimized if we project to the eigenvector with a large eigenvalue. (The proof is not shown here.)**
 
 ### 降维的目标 { #s91 }
 
 ![L06 Slide 91](../assets/slides/L06/s091.jpg){ .slide loading=lazy }
 
-**Objective of Dimension Reduction**
-
-- The objective of Dimension Reduction（降维的目标）：
-    - To **reduce** the total number of dimensions：**减少**维数；
-    - At the same time, we want to keep information as much as possible (i.e., **minimize** the information loss)：同时尽量保留信息，即**最小化**信息损失。
+**Objective of Dimension Reduction**：To **reduce** the total number of dimensions; at the same time, keep information as much as possible (i.e., **minimize** the information loss).
 
 !!! tip "考点"
     *Objective of dimension reduction: to reduce the number of dimensions while keeping as much information as possible, i.e., to **minimize** the information loss. Therefore, we project the data points onto the eigenvector(s) with the **largest** eigenvalue(s).*
 
 !!! quote "2026 课上老师补充（9 Oct）"
-    **Principal Component Analysis (PCA)**：投影到大特征值方向、信息损失最小的用法就是 PCA；KL 变换与 PCA 计算相同，子空间聚类改为保留最小特征值方向。
-
     **英文表述**：*Projecting the data onto the eigenvectors with the largest eigenvalues is Principal Component Analysis (PCA), used for dimension reduction because it minimizes the information loss. For subspace clustering, the KL-transform keeps the eigenvectors with the smallest eigenvalues, so that the transformed points are very close and form a cluster.*
 
 ### 投影到 e2 时，每个点的信息损失 { #s93 }
 
 ![L06 Slide 93](../assets/slides/L06/s093.jpg){ .slide loading=lazy }
 
-**Suppose all data points are projected on vector e2.**
-
-丢掉的是每个点在 e1 方向的坐标；带子两端的点离 e2 线很远，所以总损失很大。
+**Suppose all data points are projected on vector e2.** 丢掉 e1 方向坐标，带子两端的点损失很大。
 
 ### 投影到 e2 之后：总信息损失最大，但点挤成一团 { #s94 }
 
 ![L06 Slide 94](../assets/slides/L06/s094.jpg){ .slide loading=lazy }
 
-**After all data points are projected on vector e2.**
+- **Thus, the total information loss is large.**
+- **It can be shown that the total information loss is maximized if we project to the eigenvector with a small eigenvalue. (The proof is not shown here.)**
+- **Note that the data points are very close (which form a cluster).**
 
-- 所有点都落到了 e2 线上，而且**挤在原点附近的一小段里**，几乎叠在一起。
-- **Thus, the total information loss is large.**（总信息损失很**大**。）
-- **It can be shown that the total information loss is maximized if we project to the eigenvector with a small eigenvalue. (The proof is not shown here.)** 投影到小特征值的特征向量上时，总信息损失**最大**。
-- **Note that the data points are very close (which form a cluster).** 注意此时数据点非常靠近，形成了一个簇。
-
-**关键**：从降维角度看信息损失最大是最坏选择；从**找簇**角度看恰恰最好——留下的是所有点都差不多的方向，点与点距离都很小，簇就显现出来。
+对降维最坏，对找簇最好。
 
 ### 子空间聚类（KL 变换）的目标 { #s95 }
 
 ![L06 Slide 95](../assets/slides/L06/s095.jpg){ .slide loading=lazy }
 
-**Objective of Subspace Clustering (KL-Transform)**
+**Objective of Subspace Clustering (KL-Transform)**：To **reduce** the total number of dimensions; at the same time, find a cluster — a group of "close" data points, i.e., after transformation the points are very close. In KL-transform the information loss is **maximized**.
 
-- The objective of Subspace clustering（子空间聚类的目标）：
-    - To **reduce** the total number of dimensions：同样要**减少**维数；
-    - At the same time, we want to find a cluster：同时要**找到一个簇**：
-        - A cluster is a group of "close" data points：簇就是一组"靠得近"的数据点；
-        - This means that, after the data points are transformed, the data points are very close：也就是说，变换之后这些点要非常接近；
-        - In KL-transform, you can see that the information loss is **maximized**：在 KL 变换中，这相当于让信息损失**最大化**。
-
-**降维 vs 子空间聚类**
-
-| | 降维 (Dimension Reduction, PCA) | 子空间聚类 (KL-Transform) |
+| | 降维 (PCA) | 子空间聚类 (KL-Transform) |
 |---|---|---|
-| 共同点 | 减少维数 | 减少维数 |
-| 另一个目标 | 尽量保留信息 | 找到簇（点要靠得近） |
+| 另一个目标 | 尽量保留信息 | 找到簇（点靠得近） |
 | 信息损失 | **最小化** | **最大化** |
-| 保留的特征向量 | **最大**特征值对应的 | **最小**特征值对应的 |
+| 保留的特征向量 | **最大**特征值 | **最小**特征值 |
 | 本课例子 | 投影到 e1 | 投影到 e2 |
-| 投影后的点 | 沿新轴分得很开 | 挤在一起，形成簇 |
-| KL 步骤 Step 6 | 保留前 $K$ 个分量 | 保留最后 $K$ 个分量 |
+| Step 6 | 保留前 $K$ 个分量 | 保留最后 $K$ 个分量 |
 
 !!! tip "考点：两个“为什么”的标准答法"
     **Q1: Why do we need the KL-transform?**
@@ -2740,9 +2332,9 @@ $$
     *A: The eigenvalue of an eigenvector equals the variance of the data points along that eigenvector. If we project the data points onto the eigenvectors with the smallest eigenvalues, the transformed data points are very close to one another (i.e., the information loss is maximized), so they form a cluster in the transformed subspace. This is opposite to dimension reduction, which keeps the eigenvectors with the largest eigenvalues to minimize the information loss.*
 
 !!! warning "易错点"
-    - **最常见的错误：把子空间聚类和 PCA 搞混，保留最大特征值。** 记住：降维要"信息损失最小"，所以取**大**特征值；子空间聚类要"点挤在一起"，所以取**小**特征值。
-    - 课件 "large/small eigenvector" 是笔误，应为 eigen**value**。答题时写 "the eigenvector with the smallest eigenvalue"。
-    - "信息损失最大化"不是目的，而是"让点靠近形成簇"的**等价说法**。答题时两句都写上更稳。
+    - 最常见错误：与 PCA 搞混而保留最大特征值。
+    - 课件 "large/small eigenvector" 是笔误，写 "the eigenvector with the smallest eigenvalue"。
+    - "信息损失最大化"是"点靠近形成簇"的等价说法，两句都写更稳。
 
 ---
 
@@ -2814,18 +2406,13 @@ $$
 
 | 名称 | 公式 |
 |---|---|
-| 熵 | $H(X)=-\sum_{x\in A}p(x)\log_2 p(x)$，单位 bit |
-| 约定与性质 | $0\log 0=0$；$H(X)\ge 0$ |
-| 联合熵 | $H(X_1,\dots,X_n)=-\sum_{x_1\in A_1}\cdots\sum_{x_n\in A_n}p(x_1,\dots,x_n)\log_2 p(x_1,\dots,x_n)$ |
-| 子空间（网格）熵 | $H(X_1,\dots,X_k)=-\sum_{x\in A}d(x)\log_2 d(x)$，$d(x)$ = 格子 $x$ 中点的比例 |
-| good clustering | $H(X_1,\dots,X_k)\le\omega$ |
-| 条件熵（定义） | $H(Y\mid X)=\sum_{x\in A}p(x)\,H(Y\mid X=x)$ |
-| 条件熵（等价式） | $H(Y\mid X)=-\sum_{x\in A}\sum_{y\in B}p(x,y)\log_2 p(y\mid x)$ |
-| 链式法则 | $H(X,Y)=H(X)+H(Y\mid X)$；$H(X_1,\dots,X_k)=H(X_1,\dots,X_{k-1})+H(X_k\mid X_1,\dots,X_{k-1})$ |
 | 稠密单元 | density = 单元内点数 / 总点数 $\ge T$ |
-| 均值 | $e_i=\frac{1}{N}\sum_n x_i^{(n)}$ |
+| 熵 | $H(X)=-\sum_{x\in A}p(x)\log_2 p(x)$，bit；$0\log 0=0$；$H(X)\ge 0$ |
+| 子空间（网格）熵 | $H(X_1,\dots,X_k)=-\sum_{x\in A}d(x)\log_2 d(x)$（即联合熵），$d(x)$ = 格子 $x$ 中点的比例 |
+| good clustering | $H(X_1,\dots,X_k)\le\omega$ |
+| 条件熵 | $H(Y\mid X)=\sum_{x\in A}p(x)\,H(Y\mid X=x)=-\sum_{x\in A}\sum_{y\in B}p(x,y)\log_2 p(y\mid x)$ |
+| 链式法则 | $H(X,Y)=H(X)+H(Y\mid X)$；$H(X_1,\dots,X_k)=H(X_1,\dots,X_{k-1})+H(X_k\mid X_1,\dots,X_{k-1})$ |
 | 协方差矩阵 | $\Sigma=\frac{1}{N}YY^{T}$（$Y$ 每列一个中心化后的点） |
-| 特征方程 | $\det(\Sigma-\lambda I)=0$；$(\Sigma-\lambda I)\mathbf{v}=\mathbf{0}$；$\lVert\mathbf{v}\rVert=1$ |
 | KL 变换 | $Y=\Phi^{T}X$，$\Phi$ 的列为按特征值降序排列的单位特征向量 |
 | 特征值含义 | $\operatorname{Var}(\boldsymbol{\phi}^{T}\mathbf{x})=\boldsymbol{\phi}^{T}\Sigma\boldsymbol{\phi}=\lambda$ |
 
@@ -2833,25 +2420,23 @@ $$
 
 **方法一：稠密单元法**
 
-1. Step 1：用 Apriori 找出所有含稠密单元的子空间。各维投影数点得 $L_1$ → join（不同维度的单元才能连接）+ prune（有 $(k-1)$ 维投影不稠密就删掉）→ counting（数点，density $\ge T$）→ 得到 $L_k$，直到 $L_k$ 为空。
-2. Step 2：在每个子空间里，把**相邻**（共享一条边/面）的稠密单元连成簇；簇 = maximal set of connected dense units，写成区间条件（如 Age = 16–25 and Income = 20k–25k）。
+1. Step 1（Apriori）：各维投影数点得 $L_1$ → join（不同维度）+ prune（有 $(k-1)$ 维投影不稠密则删）→ counting（density $\ge T$）→ $L_k$，直到为空。
+2. Step 2：**相邻**稠密单元连成簇，写成区间条件（如 Age = 16–25 and Income = 20k–25k）。
 
 **方法二：熵方法**
 
-1. 每维切成等长区间，算每个一维子空间的熵，$H\le\omega$ 的进入 $L_1$；
-2. Candidate generation（join + prune）得 $C_k$；
-3. Counting：对每个候选数每个格子的点、算联合熵，$H\le\omega$ 的进入 $L_k$；
-4. 重复直到 $L_k$ 为空；输出 $L_1\cup L_2\cup\cdots$；
-5. 在每个选出的子空间里用 k-means 等方法找真正的簇。
+1. 一维子空间 $H\le\omega$ 的进入 $L_1$；
+2. join + prune 得 $C_k$；counting：数每个格子、算联合熵，$H\le\omega$ 进入 $L_k$；
+3. 直到 $L_k$ 为空，输出 $L_1\cup L_2\cup\cdots$；再用 k-means 等找簇。
 
 **方法三：KL 变换**
 
-1. 求每维均值，每个点减去均值向量；
+1. 每维均值，各点减均值；
 2. $\Sigma=\frac{1}{N}YY^{T}$；
-3. 解 $\det(\Sigma-\lambda I)=0$ 得特征值，对每个特征值解 $(\Sigma-\lambda I)\mathbf{v}=\mathbf{0}$ 并单位化；
-4. 按特征值**降序**把特征向量排成 $\Phi$ 的**列**；
-5. $Y=\Phi^{T}X$（对原始向量 $X$）；
-6. 只保留**最小** $K$ 个特征值对应的 $K$ 个分量（排序后的最后 $K$ 个）。
+3. $\det(\Sigma-\lambda I)=0$ 求特征值，解 $(\Sigma-\lambda I)\mathbf{v}=\mathbf{0}$ 并单位化；
+4. 按特征值**降序**排成 $\Phi$ 的**列**；
+5. $Y=\Phi^{T}X$（原始 $X$）；
+6. 保留**最小** $K$ 个特征值的分量（最后 $K$ 个）。
 
 ### 课件例子的关键数字 { #summary-numbers }
 
@@ -2859,16 +2444,12 @@ $$
 |---|---|
 | 稠密单元（$T=20\%$，10 个点） | Age：A3、A4 稠密；Income：I1、I2、I3 稠密 |
 | 稠密单元的簇 | Cluster 1：(A3 or A4) and I3；Cluster 2：A4 and I1 |
-| 赛马变长编码 | 平均描述长度 = 熵 = 2 bits（定长编码要 3 bits） |
-| 八匹马均匀分布 | 3 bits |
-| (1, 0, …, 0) | 0 bits |
+| 赛马 | 变长编码 = 熵 = 2 bits（定长 3）；均匀 3 bits；(1, 0, …, 0) 0 bits |
 | 联合熵表 (1/4, 1/2, 0, 1/4) | 1.5 bits |
-| 条件熵表 | $H(Y\mid X)=0.25$ bit（两种算法结果相同） |
-| KL 算例：均值 | (1, 1) |
-| KL 算例：协方差矩阵 | $\begin{bmatrix}5/2&3/2\\3/2&5/2\end{bmatrix}$ |
+| 条件熵表 | $H(Y\mid X)=0.25$ bit |
+| KL 算例：均值、$\Sigma$ | (1, 1)；$\begin{bmatrix}5/2&3/2\\3/2&5/2\end{bmatrix}$ |
 | KL 算例：特征值/特征向量 | $\lambda=4$：$(\sqrt{1/2},\sqrt{1/2})$；$\lambda=1$：$(\sqrt{1/2},-\sqrt{1/2})$ |
-| KL 算例：Step 5 | (4.24, 0)、(1.41, −1.41)、(−1.41, 0)、(1.41, 1.41) |
-| KL 算例：Step 6 | (0)、(−1.41)、(0)、(1.41) |
+| KL 算例：Step 5 → Step 6 | (4.24, 0)、(1.41, −1.41)、(−1.41, 0)、(1.41, 1.41) → (0)、(−1.41)、(0)、(1.41) |
 
 ### 关键英文定义（考场直接写） { #summary-definitions }
 
@@ -2884,14 +2465,11 @@ $$
 
 ### 常见陷阱 { #summary-traps }
 
-1. **比较方向**：稠密单元是 density $\ge T$；熵方法是 $H\le\omega$。一个越大越好，一个越小越好。
-2. **Apriori 的"项"**：稠密单元法是"某维的某个区间"（同一维的两个区间不能连接）；熵方法是"整个维度"。
-3. **引理方向**：高维 good ⇒ 低维 good；反过来不成立。两个一维都 good，二维仍要真的算熵。
-4. **证明两步**：条件熵非负（解释 $\le$）+ 链式法则（解释 $=$），缺一不可。
-5. **熵的计算**：$\log$ 以 2 为底；$0\log 0=0$；$d(x)$ 用小数不用百分数；区间边界（11 属于 [11, 20]）。
-6. **稠密单元的簇**：同一列的两个稠密单元中间隔着不稠密的单元，就**不连通**，是两个簇。
-7. **熵方法本身不直接给出簇**，要再跑 k-means 等。
-8. **KL 协方差**：除以 $N$（不是 $N-1$）；用中心化后的差向量；$Y$ 每列一个点，所以是 $YY^{T}$。
-9. **KL 特征向量**：一定要单位化；按特征值**降序**放进 $\Phi$ 的**列**；$Y=\Phi^{T}X$ 要**转置**（本例 $\Phi$ 对称只是巧合）；作用在**原始** $X$ 上。
-10. **KL 第 6 步保留最小特征值**的分量，与 PCA 相反。
-11. **K-L transform 的 K、L** 是人名首字母，不是维数 $K$、$L$。
+1. **比较方向**：density $\ge T$；$H\le\omega$。
+2. **Apriori 的"项"**：稠密单元法是区间（同维不能连接）；熵方法是整个维度。
+3. **引理方向**：高维 good ⇒ 低维 good，反之不成立；证明需条件熵非负 + 链式法则。
+4. **熵的计算**：$\log_2$；$0\log 0=0$；$d(x)$ 用小数；区间边界（11 属于 [11, 20]）。
+5. **稠密单元的簇**：中间隔着不稠密单元就**不连通**。
+6. **KL 协方差**：除以 $N$；用中心化后的差向量；$YY^{T}$。
+7. **KL 特征向量**：单位化；降序放进 $\Phi$ 的**列**；$Y=\Phi^{T}X$ 要**转置**，作用在**原始** $X$ 上。
+8. **KL 第 6 步保留最小特征值**的分量，与 PCA 相反。

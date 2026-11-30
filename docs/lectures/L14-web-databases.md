@@ -9,44 +9,39 @@
 
 ![L14 Slide 5](../assets/slides/L14/s005.jpg){ .slide loading=lazy }
 
-“HITS is a ranking algorithm which ranks ‘hubs’ and ‘authorities’.” 同时给出两种角色的排名：
+“HITS is a ranking algorithm which ranks ‘hubs’ and ‘authorities’.”
 
-- **Authority（权威页）**：内容本身权威、**被很多网页链接**的页面。
-- **Hub（枢纽页 / 导航页）**：自己的内容不一定多，但**链接到很多权威页**。
+- **Authority**：**被很多网页链接**的权威页。
+- **Hub**：**链接到很多权威页**的导航页。
 
 ### 每个网页有两个权重 { #s6 }
 
 ![L14 Slide 6](../assets/slides/L14/s006.jpg){ .slide loading=lazy }
 
-!!! note "前置知识：有向图 (directed graph)"
-    - Web 图：节点 = 网页，边 = 超链接。$u\to v$ 表示“网页 $u$ 里有一个指向网页 $v$ 的链接”。
-    - 指向 $v$ 的边叫**入边 (incoming edge)**，从 $v$ 指出的边叫**出边 (outgoing edge)**；出边条数 = **出度 (out-degree)**，入边条数 = **入度 (in-degree)**。
-    - **自环 (self-loop)** $v\to v$ 也算一条出边、一条入边（本章 Netscape 有自环）。
-
-“Each page has two weights: 1. Authority weight $a(v)$；2. Hub weight $h(v)$”。Authority：很多入边指向 $v$；Hub：$v$ 有很多出边。每个网页**同时**拥有 $a(v)$ 和 $h(v)$，可以两个都高或都低。
+每个网页**同时**有 authority 权重 $a(v)$（看入边）和 hub 权重 $h(v)$（看出边）。Web 图中 $u\to v$ 表示 $u$ 链接到 $v$；自环（Netscape）同时算出边和入边。
 
 ### Hub 与 authority 互相定义 { #s7 }
 
 ![L14 Slide 7](../assets/slides/L14/s007.jpg){ .slide loading=lazy }
 
-- “**A good authority has many edges from good hubs**”：好的权威页会被很多好的 hub 链接。
-- “**A good hub has many outgoing edges to good authorities**”：好的 hub 会链接到很多好的权威页。
+- “**A good authority has many edges from good hubs**”
+- “**A good hub has many outgoing edges to good authorities**”
 
 $$
 a(v)=\sum_{u\to v}h(u),\qquad h(v)=\sum_{v\to u}a(u)
 $$
 
-**为什么要迭代？** 两个定义互相循环（算 $a$ 要用 $h$，算 $h$ 要用 $a$），只能先给所有网页初值（课件全是 1），反复更新到数值稳定（[邻接矩阵 M 与 h = Ma](#s12)）。这种“互相加强 (mutual reinforcement)”是 HITS 的核心思想。
+两式互相依赖，所以从全 1 初值出发反复更新到稳定（mutual reinforcement）。
 
 !!! tip "考点"
-    简答题可能问 “What is a hub / an authority in HITS?”，标准答法：
+    “What is a hub / an authority in HITS?”：
 
     - *A good authority is a page that is pointed to by many good hubs: $a(v)=\sum_{u\to v}h(u)$.*
     - *A good hub is a page that points to many good authorities: $h(v)=\sum_{v\to u}a(u)$.*
 
 !!! warning "易错点"
-    - authority 看**入边**，加的是源网页的 **hub** 值；hub 看**出边**，加的是目标网页的 **authority** 值。很多人把这两个对调。
-    - 只有在第一轮、所有值都是 1 的时候，$a(v)$ 才恰好等于入度、$h(v)$ 才恰好等于出度。之后加的是带权重的值，不是边数。
+    - authority 看**入边**、加源网页的 **hub** 值；hub 看**出边**、加目标网页的 **authority** 值，别对调。
+    - 只有第一轮（全为 1）时 $a(v)$ = 入度、$h(v)$ = 出度；之后加的是权重，不是边数。
 
 ---
 
@@ -56,59 +51,42 @@ $$
 
 ![L14 Slide 8](../assets/slides/L14/s008.jpg){ .slide loading=lazy }
 
-“HITS involves two major steps”：**Step 1: Sampling Step（采样）**；**Step 2: Iteration Step（迭代）**。
-
-先采样是因为全 Web 太大且大部分网页与查询无关，只在一小批相关网页上迭代。所以 HITS **依赖查询**：每来一个查询都要重新采样、重新迭代。
+**Step 1: Sampling Step**；**Step 2: Iteration Step**。HITS **依赖查询**：每个查询都要重新采样、迭代。
 
 ### 采样：root set → link pages → base set { #s9 }
 
 ![L14 Slide 9](../assets/slides/L14/s009.jpg){ .slide loading=lazy }
 
-“Given a user query with several terms, collect a set of pages that are very relevant – called the **base set**.” 找 base set 分三步：
+“Given a user query with several terms, collect a set of pages that are very relevant – called the **base set**.”
 
-1. 取回**所有包含查询词的网页**，叫 **root set（根集）**。
-2. 找 **link pages（链接页）**：有超链接**指向** root set 中某网页的网页，**或者**被 root set 中某网页**指向**的网页。
-3. “All pages found form the base set”：base set = root set ∪ link pages。
-
-用集合写就是：
+1. **Root set**：所有包含查询词的网页。
+2. **Link pages**：指向 root set 中某网页，**或**被 root set 中某网页指向的网页。
+3. **Base set** = root set ∪ link pages。
 
 $$
 \text{base set}=\text{root set}\cup\{p : p\to q\text{ or }q\to p\text{ for some }q\in\text{root set}\}
 $$
 
-**为什么要加 link pages？** 好的 authority 不一定包含查询词，但很多包含查询词的网页会链接到它；把和 root set **相邻一跳**的网页加进来，就能收进这类网页。
-
 !!! tip "考点"
-    给出网页内容、查询词和链接，要求写出 root set、link pages、base set，再用 base set 内部的链接建邻接矩阵做 Step 2。英文答法：
+    给网页内容、查询词和链接，写 root set、link pages、base set，再在 base set 上建邻接矩阵做 Step 2。
 
     - *Root set: all pages containing the query terms.*
     - *Link pages: pages that have a hyperlink to some page in the root set, or pages that some page in the root set links to.*
     - *Base set = root set ∪ link pages.*
 
 !!! warning "易错点"
-    - 扩展**只走一跳**，而且必须和 **root set** 直接相连。和 link page 相连的网页（例中的 Taylor Swift）不算。
-    - 两个方向都要看：指向 root 页的、被 root 页指向的，都是 link pages。
-    - root set 只需包含**任一**查询词（板书例子中只含一个词的网页也算）。
+    - 只扩展**一跳**且两个方向都算；只和 link page 相连的网页（Taylor Swift）不算。
+    - root set 只需含**任一**查询词。
 
 ---
 
 !!! quote "2026 课上老师补充（11 Nov）"
     Sampling Step 例子：查询词 $t_1$ = “Raymond”，$t_2$ = “Wong”。7 个网页，链接：Peter Wong → Black Pink；UST → Raymond Chen，UST → Raymond Wong；Raymond Wong → Lady Gaga；Lady Gaga → Taylor Swift。
 
-    | 网页 | 含有的查询词 | 归属 |
-    |---|---|---|
-    | Peter Wong | “Wong” | **root set** |
-    | Raymond Chen | “Raymond” | **root set** |
-    | Raymond Wong | “Raymond”、“Wong” | **root set** |
-    | Black Pink | 无（被 Peter Wong 指向） | **link pages** |
-    | UST | 无（指向 Raymond Chen 和 Raymond Wong） | **link pages** |
-    | Lady Gaga | 无（被 Raymond Wong 指向） | **link pages** |
-    | Taylor Swift | 无（只被 Lady Gaga 指向） | 不在 base set 里 |
-
-    - **Root set**：只含**一个**查询词也算（Peter Wong、Raymond Chen）。
-    - **Link pages**：和根集**直接相连**，两个方向都算（Black Pink、Lady Gaga 被根集指向；UST 指向根集）。
-    - **Base set** = root set ∪ link pages = {Peter Wong, Raymond Chen, Raymond Wong, Black Pink, UST, Lady Gaga}。
-    - **Taylor Swift 不在 base set**：只和 link page Lady Gaga 相连，与根集隔两步；扩展只走**一步**。之后 Iteration Step 只在 base set 上建邻接矩阵迭代。同类题见 [历年作业 HW3 Q8(b)](#PHW3-Q8)。
+    - **Root set**：Peter Wong、Raymond Chen（各含一个词）、Raymond Wong。
+    - **Link pages**：Black Pink、Lady Gaga（被根集指向）、UST（指向根集）。
+    - **Base set** = {Peter Wong, Raymond Chen, Raymond Wong, Black Pink, UST, Lady Gaga}。
+    - **Taylor Swift 不在 base set**：只和 link page Lady Gaga 相连，与根集隔两步。同类题见 [历年作业 HW3 Q8(b)](#PHW3-Q8)。
 
 ## HITS Step 2：迭代 (Iteration Step) { #sec-1-hits-iteration-step }
 
@@ -116,21 +94,19 @@ $$
 
 ![L14 Slide 11](../assets/slides/L14/s011.jpg){ .slide loading=lazy }
 
-“**Goal:** to find the base pages that are good hubs and good authorities.” 迭代只在 base set 上进行，即把 [Hub 与 authority 互相定义](#s7) 的两个循环公式解出来。下面用 3 个网页的例子演示。
+“**Goal:** to find the base pages that are good hubs and good authorities.” 只在 base set 上迭代。
 
 ### 邻接矩阵 M 与 h = Ma { #s12 }
 
 ![L14 Slide 12](../assets/slides/L14/s012.jpg){ .slide loading=lazy }
 
-**例子**：3 个网页 N = Netscape，MS = Microsoft，A = Amazon.com，6 条有向边：N → N（自环）、N → MS、N → A、MS → A、A → N、A → MS。
+**例子**：N = Netscape，MS = Microsoft，A = Amazon.com；边 N → N（自环）、N → MS、N → A、MS → A、A → N、A → MS。
 
-**邻接矩阵 (adjacency matrix)**：
+**邻接矩阵**（**行 = from，列 = to**）：
 
 $$
 M_{ij}=\begin{cases}1 & \text{if page } i \text{ links to page } j\\ 0 & \text{otherwise}\end{cases}
 $$
-
-**行 = 链接的出发网页，列 = 被链接的目标网页**。按 N、MS、A 的顺序：
 
 | $M$ | N | MS | A |
 |---|---|---|---|
@@ -138,22 +114,7 @@ $$
 | **MS** | 0 | 0 | 1 |
 | **A** | 1 | 1 | 0 |
 
-共 6 个 1，对应 6 条边。
-
-**按 hub 公式逐个写出**（$h(v)=\sum_{v\to u}a(u)$）：
-
-- $h(N)=a(N)+a(MS)+a(A)$：N 指向 N、MS、A；
-- $h(MS)=a(A)$：MS 只指向 A；
-- $h(A)=a(N)+a(MS)$：A 指向 N、MS。
-
-!!! note "前置知识：矩阵乘向量"
-    $(Mx)_i=\sum_j M_{ij}x_j$：结果第 $i$ 个数 = 矩阵第 $i$ 行与向量对应相乘再相加。例如
-
-    $$
-    \begin{bmatrix}1&1&1\\0&0&1\\1&1&0\end{bmatrix}\begin{bmatrix}x\\y\\z\end{bmatrix}=\begin{bmatrix}1x+1y+1z\\0x+0y+1z\\1x+1y+0z\end{bmatrix}=\begin{bmatrix}x+y+z\\z\\x+y\end{bmatrix}
-    $$
-
-三条式子合并成矩阵式：
+按 $h(v)=\sum_{v\to u}a(u)$ 逐行写出，如 $h(N)=a(N)+a(MS)+a(A)$：
 
 $$
 \begin{bmatrix}h(N)\\h(MS)\\h(A)\end{bmatrix}=\begin{bmatrix}1&1&1\\0&0&1\\1&1&0\end{bmatrix}\begin{bmatrix}a(N)\\a(MS)\\a(A)\end{bmatrix}\quad\Longrightarrow\quad h=Ma
@@ -163,31 +124,21 @@ $$
 
 ![L14 Slide 13](../assets/slides/L14/s013.jpg){ .slide loading=lazy }
 
-同一张图、同一个邻接矩阵，这次写 authority（$a(v)=\sum_{u\to v}h(u)$，即把**指向 $v$** 的网页的 hub 加起来）：
-
-- $a(N)=h(N)+h(A)$：指向 N 的是 N（自环）和 A；
-- $a(MS)=h(N)+h(A)$：指向 MS 的是 N 和 A；
-- $a(A)=h(N)+h(MS)$：指向 A 的是 N 和 MS。
-
-**转置 (transpose)**：$(M^T)_{ij}=M_{ji}$，$M$ 的第 $j$ 列变成 $M^T$ 的第 $j$ 行。
-
-$M$ 的第 $j$ 列标出“谁指向 $j$”：N 列是 $(1,0,1)^T$，表示 N 和 A 指向 N；MS 列是 $(1,0,1)^T$；A 列是 $(1,1,0)^T$。把它们变成行，就得到
+按 $a(v)=\sum_{u\to v}h(u)$，如 $a(N)=h(N)+h(A)$；$M$ 的第 $j$ 列标出“谁指向 $j$”，转置后变成行：
 
 $$
 \begin{bmatrix}a(N)\\a(MS)\\a(A)\end{bmatrix}=\begin{bmatrix}1&0&1\\1&0&1\\1&1&0\end{bmatrix}\begin{bmatrix}h(N)\\h(MS)\\h(A)\end{bmatrix}\quad\Longrightarrow\quad a=M^Th
 $$
 
 !!! warning "易错点"
-    - hub 用 $M$（看出边，按**行**），authority 用 $M^T$（看入边，按**列**）。记法：$h=Ma$ 中 $h$ 在左边，$M$ 不转置；$a=M^Th$ 要转置。
-    - 写邻接矩阵时必须**行 = from、列 = to**（课件约定），并标明行列顺序（如 N, MS, A）。行列写反，后面全错。
+    - hub 用 $M$（出边，按**行**），authority 用 $M^T$（入边，按**列**）。
+    - 邻接矩阵**行 = from、列 = to**，并标明行列顺序（如 N, MS, A）。
 
 ### 消元：h = MM^T h，a = M^T M a { #s14 }
 
 ![L14 Slide 14](../assets/slides/L14/s014.jpg){ .slide loading=lazy }
 
 “We have $h=Ma$, $a=M^Th$. We derive $h=MM^Th$, $a=M^TMa$.”
-
-**推导**（代入消元）：
 
 $$
 \begin{aligned}
@@ -196,91 +147,38 @@ a&=M^Th=M^T(Ma)=(M^TM)a
 \end{aligned}
 $$
 
-用了结合律 $M(M^Th)=(MM^T)h$。
-
-**好处**：hub 只和 hub 有关，authority 只和 authority 有关，可以**分开**迭代：
-
-- hub：$h\leftarrow MM^Th$，反复做；
-- authority：$a\leftarrow M^TMa$，反复做。
-
-严格地说成立的是“方向不变”：$MM^Th=\lambda h$（$\lambda$ 为特征值），每乘一次数值都会放大，所以每轮要**归一化**，只保留比例。
-
-!!! note "前置知识：矩阵乘矩阵"
-    $(XY)_{ij}=\sum_k X_{ik}Y_{kj}$（$X$ 第 $i$ 行 · $Y$ 第 $j$ 列）。满足结合律，一般**不满足交换律**：$MM^T\neq M^TM$。
+hub、authority 可**分开**迭代：$h\leftarrow MM^Th$，$a\leftarrow M^TMa$。数值每轮放大，所以每轮要**归一化**，只保留比例。注意 $MM^T\neq M^TM$。
 
 ### 计算 M^T、MM^T、M^T M { #s15 }
 
 ![L14 Slide 15](../assets/slides/L14/s015.jpg){ .slide loading=lazy }
 
-四个矩阵（行列顺序 N, MS, A）：
+行列顺序 N, MS, A：
 
 $$
 M=\begin{bmatrix}1&1&1\\0&0&1\\1&1&0\end{bmatrix},\quad M^T=\begin{bmatrix}1&0&1\\1&0&1\\1&1&0\end{bmatrix},\quad MM^T=\begin{bmatrix}3&1&2\\1&1&0\\2&0&2\end{bmatrix},\quad M^TM=\begin{bmatrix}2&2&1\\2&2&1\\1&1&2\end{bmatrix}
 $$
 
-!!! example "手算：逐项算 $MM^T$ 和 $M^TM$"
-    **$MM^T$**：$(MM^T)_{ij}=$ $M$ 的第 $i$ 行 · $M$ 的第 $j$ 行（因为 $M^T$ 的第 $j$ 列就是 $M$ 的第 $j$ 行）。$M$ 的三行分别是 N = (1,1,1)，MS = (0,0,1)，A = (1,1,0)。
-
-    | 位置 | 计算 | 结果 |
-    |---|---|---|
-    | (N,N) | $1\cdot1+1\cdot1+1\cdot1$ | 3 |
-    | (N,MS) | $1\cdot0+1\cdot0+1\cdot1$ | 1 |
-    | (N,A) | $1\cdot1+1\cdot1+1\cdot0$ | 2 |
-    | (MS,MS) | $0+0+1\cdot1$ | 1 |
-    | (MS,A) | $0\cdot1+0\cdot1+1\cdot0$ | 0 |
-    | (A,A) | $1+1+0$ | 2 |
-
-    矩阵对称，(MS,N) = 1，(A,N) = 2，(A,MS) = 0。
-
-    **$M^TM$**：$(M^TM)_{ij}=$ $M$ 的第 $i$ 列 · $M$ 的第 $j$ 列。三列分别是 N = (1,0,1)，MS = (1,0,1)，A = (1,1,0)。
-
-    | 位置 | 计算 | 结果 |
-    |---|---|---|
-    | (N,N) | $1+0+1$ | 2 |
-    | (N,MS) | $1\cdot1+0\cdot0+1\cdot1$ | 2 |
-    | (N,A) | $1\cdot1+0\cdot1+1\cdot0$ | 1 |
-    | (MS,MS) | $1+0+1$ | 2 |
-    | (MS,A) | $1+0+0$ | 1 |
-    | (A,A) | $1+1+0$ | 2 |
-
-**验算技巧**：$(MM^T)_{ij}$ = $i$ 和 $j$ **共同指向**的网页数，对角线 = 出度 (3, 1, 2)；$(M^TM)_{ij}$ = **同时指向** $i$ 和 $j$ 的网页数，对角线 = 入度 (2, 2, 2)；两者都是**对称矩阵**。
+**验算**：$(MM^T)_{ij}$ = $M$ 第 $i$、$j$ 行点积 = $i$、$j$ **共同指向**的网页数，对角线 = 出度 (3, 1, 2)；$(M^TM)_{ij}$ = 第 $i$、$j$ 列点积 = **同时指向** $i$、$j$ 的网页数，对角线 = 入度 (2, 2, 2)；两者都对称。
 
 ### Hub 的迭代表 { #s16 }
 
 ![L14 Slide 16](../assets/slides/L14/s016.jpg){ .slide loading=lazy }
 
-!!! note "前置知识：归一化与幂迭代"
-    - **归一化 (normalization)**：把向量整体乘一个数，使总量等于固定值。课件规则 “The sum of all elements in the vector = 3”，即各分量之和 = 网页个数。只改总量、不改**比例**，排序只看比例。
-    - **幂迭代 (power iteration)**：反复“乘矩阵 → 归一化”，向量收敛到**最大特征值**对应的特征向量（$Xv=\lambda v$）。hub 向量是 $MM^T$ 的主特征向量，authority 向量是 $M^TM$ 的主特征向量。
+课件归一化规则：“The sum of all elements in the vector = 3”（= 网页数），只改总量不改比例。
 
-最终结果 Hub (N, MS, A) = (1.5, 0.402, 1.098)。**迭代规则**：
-
-1. Iteration 1 是**初始值** $h=(1,1,1)^T$（不是“乘了一次之后”）；
-2. 第 $k$ 列的未归一化值 = $MM^T\times$（第 $k-1$ 列的**归一化**值）；
-3. 第 $k$ 列的归一化值 = 未归一化值 $\times\dfrac{3}{S}$，其中 $S$ 是未归一化值各分量之和。
+1. Iteration 1 是**初始值** $h=(1,1,1)^T$；
+2. 第 $k$ 列未归一化值 = $MM^T\times$（第 $k-1$ 列**归一化**值）；
+3. 第 $k$ 列归一化值 = 未归一化值 $\times\dfrac{3}{S}$，$S$ 为未归一化值各分量之和。
 
 !!! example "手算：Hub 迭代第 2–4 列"
     $MM^T$ 的三行：N = (3,1,2)，MS = (1,1,0)，A = (2,0,2)。
 
-    **Iteration 2**：$MM^T(1,1,1)^T$ = 各行之和：N $=3+1+2=6$，MS $=1+1+0=2$，A $=2+0+2=4$ → **(6, 2, 4)**，和 = 12。归一化：$\times\frac{3}{12}$ → **(1.5, 0.5, 1)**。
+    **Iteration 2**：$MM^T(1,1,1)^T$ = 各行之和 → **(6, 2, 4)**，和 = 12，$\times\frac{3}{12}$ → **(1.5, 0.5, 1)**。
 
-    **Iteration 3**：用 (1.5, 0.5, 1)：
+    **Iteration 3**：N $=3(1.5)+1(0.5)+2(1)=7$，MS $=1(1.5)+1(0.5)=2$，A $=2(1.5)+2(1)=5$ → **(7, 2, 5)**，和 = 14，$\times\frac{3}{14}$ → $(1.5,\ \frac{6}{14},\ \frac{15}{14})$ = **(1.5, 0.429, 1.071)**。
 
-    - N：$3(1.5)+1(0.5)+2(1)=4.5+0.5+2=7$
-    - MS：$1(1.5)+1(0.5)+0(1)=2$
-    - A：$2(1.5)+0(0.5)+2(1)=3+2=5$
-
-    → **(7, 2, 5)**，和 = 14，归一化 $\times\frac{3}{14}$ → $(1.5,\ \frac{6}{14},\ \frac{15}{14})$ = **(1.5, 0.429, 1.071)**。
-
-    **Iteration 4**：用 (1.5, 0.4286, 1.0714)：
-
-    - N：$4.5+0.4286+2.1429=7.0714$
-    - MS：$1.5+0.4286=1.9286$
-    - A：$3+2.1429=5.1429$
-
-    → **(7.071, 1.929, 5.143)**，和 = 14.143，归一化 → **(1.5, 0.409, 1.091)**。
-
-完整的表：
+    **Iteration 4**：用 (1.5, 0.4286, 1.0714)：N $=7.0714$，MS $=1.9286$，A $=5.1429$ → 和 = 14.143，归一化 → **(1.5, 0.409, 1.091)**。
 
 | Iteration | 未归一化 (N, MS, A) | 分量之和 | 归一化 (N, MS, A) |
 |---|---|---|---|
@@ -292,36 +190,28 @@ $$
 | 6 | (7.096, 1.904, 5.192) | 14.192 | (1.5, 0.402, 1.098) |
 | 7 | (7.098, 1.902, 5.195) | 14.195 | (1.5, 0.402, 1.098) |
 
-**收敛结果**：Hub (N, MS, A) = **(1.5, 0.402, 1.098)**。N 是最好的 hub，因为它指向全部 3 个网页；MS 只指向 A，hub 值最低。
+**收敛结果**：Hub (N, MS, A) = **(1.5, 0.402, 1.098)**。
 
 !!! tip "考点"
-    考题：给小图问 normalized hub weights。步骤：(1) 写邻接矩阵 $M$（行 = from，列 = to）；(2) 算 $MM^T$；(3) 从 $(1,\dots,1)^T$ 出发反复 $h\leftarrow MM^Th$，每轮归一化使**分量之和 = 网页数**；(4) 迭代到稳定，按要求的小数位作答。英文：*The hub vector is obtained by repeatedly computing $h=MM^Th$ and normalizing so that the sum of all elements equals the number of pages, until convergence.*
+    给小图求 normalized hub weights：写 $M$ → 算 $MM^T$ → 从 $(1,\dots,1)^T$ 反复 $h\leftarrow MM^Th$ 并归一化到**和 = 网页数** → 迭代到稳定，按要求小数位作答。*The hub vector is obtained by repeatedly computing $h=MM^Th$ and normalizing so that the sum of all elements equals the number of pages, until convergence.*
 
 !!! warning "易错点"
-    - 归一化的目标是“**和 = 网页个数**”（3 个网页就是 3，4 个网页就是 4），不是和 = 1，也不是长度 = 1。
-    - 表里的 Iteration 1 是初始值，Iteration 2 才是乘了一次以后的结果。
-    - 一定要迭代到收敛：有的网页即使有入链，authority 也可能收敛到 0（见 2026 HW3 Q4），只迭代几轮会得到错误的非零小数。
+    - 归一化是“**和 = 网页个数**”，不是和 = 1 或长度 = 1。
+    - Iteration 1 是初始值。
+    - 要迭代到收敛：有入链的网页 authority 也可能收敛到 0（2026 HW3 Q4）。
 
 ### Authority 的迭代表 { #s17 }
 
 ![L14 Slide 17](../assets/slides/L14/s017.jpg){ .slide loading=lazy }
 
-同样格式，$a=M^TMa$，结果 Authority (N, MS, A) = **(1.098, 1.098, 0.804)**。初值 $(1,1,1)$，每轮乘 $M^TM$，再归一化到和为 3。
+同样格式，$a\leftarrow M^TMa$，每轮归一化到和为 3。
 
 !!! example "手算：Authority 迭代第 2–3 列"
     $M^TM$ 的三行：N = (2,2,1)，MS = (2,2,1)，A = (1,1,2)。
 
-    **Iteration 2**：各行之和：N $=5$，MS $=5$，A $=1+1+2=4$ → **(5, 5, 4)**，和 = 14，归一化 $\times\frac{3}{14}$ → $(\frac{15}{14},\frac{15}{14},\frac{12}{14})$ = **(1.071, 1.071, 0.857)**。
+    **Iteration 2**：各行之和 → **(5, 5, 4)**，和 = 14，$\times\frac{3}{14}$ → $(\frac{15}{14},\frac{15}{14},\frac{12}{14})$ = **(1.071, 1.071, 0.857)**。
 
-    **Iteration 3**：用 $(\frac{15}{14},\frac{15}{14},\frac{12}{14})$：
-
-    - N：$\dfrac{2\cdot15+2\cdot15+1\cdot12}{14}=\dfrac{72}{14}=5.143$
-    - MS：同 N，$5.143$
-    - A：$\dfrac{15+15+2\cdot12}{14}=\dfrac{54}{14}=3.857$
-
-    → **(5.143, 5.143, 3.857)**，和 $=\frac{198}{14}=14.143$。归一化：$\frac{72}{14}\times\frac{3}{198/14}=\frac{216}{198}=1.091$，$\frac{54\cdot3}{198}=0.818$ → **(1.091, 1.091, 0.818)**。
-
-完整的表：
+    **Iteration 3**：N = MS $=\dfrac{2\cdot15+2\cdot15+1\cdot12}{14}=\dfrac{72}{14}=5.143$，A $=\dfrac{15+15+2\cdot12}{14}=\dfrac{54}{14}=3.857$，和 $=\frac{198}{14}=14.143$。归一化：$\frac{216}{198}=1.091$，$\frac{54\cdot3}{198}=0.818$ → **(1.091, 1.091, 0.818)**。
 
 | Iteration | 未归一化 (N, MS, A) | 分量之和 | 归一化 (N, MS, A) |
 |---|---|---|---|
@@ -333,10 +223,7 @@ $$
 | 6 | (5.195, 5.195, 3.805) | 14.195 | (1.098, 1.098, 0.804) |
 | 7 | (5.196, 5.196, 3.804) | 14.196 | (1.098, 1.098, 0.804) |
 
-**收敛结果**：Authority (N, MS, A) = **(1.098, 1.098, 0.804)**。
-
-- **$a(N)=a(MS)$ 始终相等**：指向 N 和指向 MS 的都是 {N, A}，$M$ 中两列相同，所以 $M^TM$ 的 N、MS 行相同。
-- A 被 N 和 MS 指向，其中 MS 是最差的 hub（0.402），所以 A 的 authority 最低。
+**收敛结果**：Authority (N, MS, A) = **(1.098, 1.098, 0.804)**。$a(N)=a(MS)$ 始终相等，因为指向两者的都是 {N, A}（$M$ 两列相同）。
 
 ---
 
@@ -445,11 +332,11 @@ $$
 
 ![L14 Slide 18](../assets/slides/L14/s018.jpg){ .slide loading=lazy }
 
-“Many ways”，排序有很多种方式：
+“Many ways”：
 
-1. “Rank in descending order of hub only”：只按 hub 值从大到小；
-2. “Rank in descending order of authority only”：只按 authority 值从大到小；
-3. “Rank in descending order of the value computed from both hub and authority (e.g., the sum of the hub value and the authority value)”：按一个综合两者的值排序，例如 hub + authority。
+1. “Rank in descending order of hub only”
+2. “Rank in descending order of authority only”
+3. “Rank in descending order of the value computed from both hub and authority (e.g., the sum of the hub value and the authority value)”
 
 !!! example "三种排序（课件例子）"
     | 网页 | hub | authority | hub + authority |
@@ -458,15 +345,15 @@ $$
     | MS | 0.402 | 1.098 | 1.500 |
     | A | 1.098 | 0.804 | 1.902 |
 
-    - 只按 hub：N (1.5) > A (1.098) > MS (0.402)
-    - 只按 authority：N = MS (1.098) > A (0.804)，N 和 MS **并列**
-    - 按 hub + authority：N (2.598) > A (1.902) > MS (1.500)
+    - 只按 hub：N > A > MS
+    - 只按 authority：N = MS > A（并列）
+    - 按 hub + authority：N > A > MS
 
 !!! tip "考点"
-    标准问法：“Suppose that each site is given a score which is defined to be the sum of its authority weight and its hub weight. Please rank the sites in descending order of the scores. (If there are any ties, rank the sites according to the alphabetical order.)” 用**收敛后的归一化** hub 与 authority 相加，从大到小排；并列按题目规则（如字母序）。
+    “Suppose that each site is given a score which is defined to be the sum of its authority weight and its hub weight. Please rank the sites in descending order of the scores. (If there are any ties, rank the sites according to the alphabetical order.)” 用**收敛后的归一化**值相加，从大到小排；并列按题目规则。
 
 !!! warning "易错点"
-    - 要用**归一化**后的值相加，不要用未归一化的值。
+    - 用**归一化**后的值相加。
     - 三种排序结果可能不同，这正是 HITS 的缺点（[HITS 的缺点与 PageRank 的优点](#s20)）。
 
 ---
@@ -598,57 +485,37 @@ $$
 
 ![L14 Slide 20](../assets/slides/L14/s020.jpg){ .slide loading=lazy }
 
-- **Disadvantage of HITS**：“Since there are two concepts, namely hubs and authorities, we do not know which concept is more important for ranking.”（[How to Rank](#s18) 的三种排法结果不同。）
+- **Disadvantage of HITS**：“Since there are two concepts, namely hubs and authorities, we do not know which concept is more important for ranking.”
 - **Advantage of PageRank**：“PageRank involves only one concept for ranking.”
 
 !!! tip "考点"
-    简答题 “What is the disadvantage of HITS compared with PageRank?”：*HITS has two concepts (hubs and authorities), so we do not know which one is more important for ranking; PageRank involves only one concept for ranking.*
+    “What is the disadvantage of HITS compared with PageRank?”：*HITS has two concepts (hubs and authorities), so we do not know which one is more important for ranking; PageRank involves only one concept for ranking.*
 
 ### PageRank 用随机方法 (Stochastic approach) { #s21 }
 
 ![L14 Slide 21](../assets/slides/L14/s021.jpg){ .slide loading=lazy }
 
-“PageRank Algorithm makes use of **Stochastic approach** to rank the pages.”
-
-!!! note "前置知识：随机游走 (random walk)"
-    - **随机冲浪者 (random surfer)**：每一步从当前网页的所有出链中**等概率**随机点一个（2 个出链各 $1/2$，1 个出链概率 1）。
-    - 走很久以后停在各网页的**长期概率**反映网页重要性，PageRank 就是这个长期概率（课件把总和放大到网页个数 3，而不是 1）。
+“PageRank Algorithm makes use of **Stochastic approach** to rank the pages.” 随机冲浪者每步在当前网页出链中**等概率**选一个；PageRank = 长期停留概率，课件把总和放大到网页数 3。
 
 ### 随机矩阵 (Stochastic matrix) { #s22 }
 
 ![L14 Slide 22](../assets/slides/L14/s022.jpg){ .slide loading=lazy }
 
-**例子**：仍是 N、MS、A，但**和 HITS 的图不同**（没有 N → MS），共 5 条边：
-
-| 网页 | 出链 | 出度 |
-|---|---|---|
-| N | N → N（自环），N → A | 2 |
-| MS | MS → A | 1 |
-| A | A → N，A → MS | 2 |
-
-**随机矩阵的定义**：
+**例子**：N、MS、A，但**和 HITS 的图不同**（没有 N → MS）：N → N（自环）、N → A；MS → A；A → N、A → MS。
 
 $$
 M_{ij}=\begin{cases}\dfrac{1}{\text{out-degree}(j)} & \text{if page } j \text{ links to page } i\\ 0 & \text{otherwise}\end{cases}
 $$
 
-**列 = 出发网页 $j$，行 = 目标网页 $i$**。$M_{ij}$ 是随机冲浪者“从 $j$ 走到 $i$ 的概率”。
+**列 = 出发网页 $j$，行 = 目标网页 $i$**；$M_{ij}$ = 从 $j$ 走到 $i$ 的概率。
 
-!!! example "手算：按列构造随机矩阵"
-    - **N 列**：N 有 2 个出链（N、A），各得 $1/2$ → N 行 0.5，MS 行 0，A 行 0.5；
-    - **MS 列**：MS 只有 1 个出链（A）→ A 行 1，其余 0；
-    - **A 列**：A 有 2 个出链（N、MS），各得 $1/2$ → N 行 0.5，MS 行 0.5，A 行 0。
+| $M$（行 = to，列 = from） | N | MS | A |
+|---|---|---|---|
+| **N** | 0.5 | 0 | 0.5 |
+| **MS** | 0 | 0 | 0.5 |
+| **A** | 0.5 | 1 | 0 |
 
-    | $M$（行 = to，列 = from） | N | MS | A |
-    |---|---|---|---|
-    | **N** | 0.5 | 0 | 0.5 |
-    | **MS** | 0 | 0 | 0.5 |
-    | **A** | 0.5 | 1 | 0 |
-
-    检查：每一**列**之和都是 1。
-
-!!! note "前置知识：列随机矩阵 (column-stochastic matrix)"
-    所有元素非负、且**每一列之和为 1**（第 $j$ 列是从 $j$ 出发的概率分布）。**行和没有要求**（如 MS 行和 0.5，A 行和 1.5）。随机矩阵 = **邻接矩阵的转置**，再把每列除以出发网页的出度。
+**每列之和为 1**，行和无要求（MS 行 0.5，A 行 1.5）。随机矩阵 = 邻接矩阵转置后每列除以出发网页出度。
 
 !!! warning "易错点：两个 “M” 不是同一种矩阵"
     | | HITS 的 $M$（[邻接矩阵 M 与 h = Ma](#s12)） | PageRank 的 $M$（本页） |
@@ -658,15 +525,13 @@ $$
     | 方向 | **行** = from，列 = to | **列** = from，行 = to |
     | 求和性质 | 行和 = 出度 | **列和 = 1** |
 
-    考试常同时问 adjacency matrix 和 stochastic matrix（如 2020 Final Q9(a)(b)），按各自约定写，并标出行列顺序。
+    2020 Final Q9(a)(b) 同时问两者，按各自约定写并标出行列顺序。
 
 ### r = Mr 的迭代 { #s23 }
 
 ![L14 Slide 23](../assets/slides/L14/s023.jpg){ .slide loading=lazy }
 
-公式 **$r=Mr$**（$M$ 为上一页随机矩阵），从 $(1,1,1)$ 迭代到第 33 次。
-
-**含义**：$r_i\leftarrow\sum_j M_{ij}r_j=\sum_{j\to i}\dfrac{r_j}{\text{out-degree}(j)}$。每个网页把当前重要性**平均分给**它链接的网页，新值 = 收到的份额之和：
+**$r=Mr$**，从 $(1,1,1)$ 迭代到第 33 次。$r_i\leftarrow\sum_{j\to i}\dfrac{r_j}{\text{out-degree}(j)}$：每个网页把重要性**平均分给**它链接的网页。
 
 $$
 \begin{aligned}
@@ -689,27 +554,20 @@ $$
     | 33 | 1.20 | 0.60 | 1.20 | 3 |
 
 !!! warning "课件勘误"
-    课件标为 Iteration 5 的那一列 (1.156, 0.531, 1.313) 其实是**第 6 次**迭代；真正的第 5 列是 **(1.25, 0.6875, 1.0625)**。第 1–4 列和第 33 列正确。考试按正确的迭代顺序写。
+    课件标为 Iteration 5 的列 (1.156, 0.531, 1.313) 其实是**第 6 次**；真正的第 5 列是 **(1.25, 0.6875, 1.0625)**。
 
-**收敛值的精确解**：在 $r=Mr$ 中令新旧值相等：
+**精确解**：N 式 ⇒ $r(N)=r(A)$；MS 式 ⇒ $r(MS)=0.5r(A)$；A 式自动成立。加总和约束 $r(N)+r(MS)+r(A)=3$：$2.5r(A)=3\Rightarrow r(A)=1.2$，所以 **$r=(1.2,\ 0.6,\ 1.2)$**，与第 33 列一致。“Microsoft is quite upset”。
 
-- 由 N 式：$r(N)=0.5r(N)+0.5r(A)\Rightarrow r(N)=r(A)$；
-- 由 MS 式：$r(MS)=0.5r(A)$；
-- A 式 $r(A)=0.5r(N)+r(MS)=0.5r(A)+0.5r(A)$ 自动成立，提供不了新信息；
-- 加上总和约束 $r(N)+r(MS)+r(A)=3$：$r(A)+0.5r(A)+r(A)=2.5r(A)=3\Rightarrow r(A)=1.2$。
-
-所以 **$r=(1.2,\ 0.6,\ 1.2)$**，与第 33 列一致。MS 只被 A 指向且只拿到 A 的一半，所以分数最低（0.6），“Microsoft is quite upset”。
-
-**为什么每一列的和永远是 3？** 因为 $M$ 每列之和为 1，迭代总量守恒（证明见下方 [11 Nov 练习](#EX26-11Nov-2)），所以 PageRank **不需要**像 HITS 那样每轮归一化。
+$M$ 每列之和为 1，所以每列总和恒为 3（证明见 [11 Nov 练习](#EX26-11Nov-2)），PageRank **不需要**每轮归一化。
 
 !!! tip "考点"
-    - 计算题：给图 → 写随机矩阵 → 从 $(1,1,1)$ 迭代 $r=Mr$ 若干轮，或直接解方程组 $r=Mr$ 加上 $\sum r=n$。
-    - 证明题：“Prove that the sum of the values in $r_n$ equals the sum of the values in $r_0$.” 关键一句：*Each column of the stochastic matrix sums to 1.* 然后按列归并。
-    - 英文描述：*Each page distributes its PageRank equally among the pages it links to; a page's new PageRank is the sum of the shares it receives.*
+    - 计算：写随机矩阵 → 从 $(1,1,1)$ 迭代 $r=Mr$，或解 $r=Mr$ 加 $\sum r=n$。
+    - 证明 “the sum of the values in $r_n$ equals the sum of the values in $r_0$”：关键句 *Each column of the stochastic matrix sums to 1.* 然后按列归并。
+    - *Each page distributes its PageRank equally among the pages it links to; a page's new PageRank is the sum of the shares it receives.*
 
 !!! warning "易错点"
-    - 只解 $r=Mr$ 会有无穷多组解（任何倍数都满足），必须加上“总和 = 网页数”这个条件才能定出唯一值。
-    - 证明时是按**列**求和（列和 = 1），不是按行。行和不一定是 1。
+    - 只解 $r=Mr$ 有无穷多解（任何倍数都满足），必须加“总和 = 网页数”。
+    - 证明按**列**求和，不是按行。
 
 ---
 
@@ -853,31 +711,19 @@ $$
     ![L14 Slide 24](../assets/slides/L14/s024.jpg){ .slide loading=lazy }
     ![L14 Slide 25](../assets/slides/L14/s025.jpg){ .slide loading=lazy }
 
-**第 24 页**（原随机矩阵）：
+“Microsoft decides to link only to itself”：删掉 MS → A，MS 加自环，只有 **MS 列**改变：
 
 $$
-M_{\text{old}}=\begin{bmatrix}0.5&0&0.5\\0&0&0.5\\0.5&1&0\end{bmatrix}
+M_{\text{old}}=\begin{bmatrix}0.5&0&0.5\\0&0&0.5\\0.5&1&0\end{bmatrix}\quad\Longrightarrow\quad M_{\text{new}}=\begin{bmatrix}0.5&0&0.5\\0&1&0.5\\0.5&0&0\end{bmatrix}
 $$
 
-**第 25 页**：“Microsoft decides to link only to itself”：删掉 MS → A，MS 加自环。随机矩阵只有 **MS 列**改变：
-
-| | N | MS（旧 → 新） | A |
-|---|---|---|---|
-| **N** | 0.5 | 0 → 0 | 0.5 |
-| **MS** | 0 | 0 → **1** | 0.5 |
-| **A** | 0.5 | 1 → **0** | 0 |
-
-$$
-M_{\text{new}}=\begin{bmatrix}0.5&0&0.5\\0&1&0.5\\0.5&0&0\end{bmatrix}
-$$
-
-MS 唯一出链是自己（出度 1），$M_{MS,MS}=1$；每列之和仍为 1，总和守恒仍成立。
+每列之和仍为 1，总和守恒仍成立。
 
 ### 迭代结果：Microsoft 吸走全部重要性 { #s26 }
 
 ![L14 Slide 26](../assets/slides/L14/s026.jpg){ .slide loading=lazy }
 
-仍用 $r=Mr$（新的 $M$）。“Microsoft (MS) is happy. It is the most important now. Others is not happy.” 更新式：
+仍用 $r=Mr$。“Microsoft (MS) is happy. It is the most important now. Others is not happy.”
 
 $$
 \begin{aligned}
@@ -898,7 +744,7 @@ $$
     | … | … | … | … | 3 |
     | 40 | ≈ 0 | ≈ 3 | ≈ 0 | 3 |
 
-**为什么 MS 会吸走一切？** MS 的值**只进不出**（全部给自己，每轮还从 A 收 $0.5r(A)$）；N、A 之间互传，但每轮 A 有一半漏给 MS，最终衰减到 0。精确解：$r(MS)=r(MS)+0.5r(A)\Rightarrow r(A)=0$；代入 $r(A)=0.5r(N)\Rightarrow r(N)=0$；由总和 3 得 $r(MS)=3$。极限就是 **(0, 3, 0)**。
+MS **只进不出**。精确解：$r(MS)=r(MS)+0.5r(A)\Rightarrow r(A)=0$；$r(A)=0.5r(N)\Rightarrow r(N)=0$；由总和 3 得 $r(MS)=3$，极限 **(0, 3, 0)**。
 
 ### Spider trap 的定义 { #s27 }
 
@@ -907,21 +753,19 @@ $$
 - “**Spider trap**: a group of one or more pages that have no links out of the group will eventually accumulate all the importance of the web.”
 - “Microsoft has become a spider trap.” “How to solve it?”
 
-**含义**：spider trap 是**一组**网页（1 个或多个），组内网页的链接**都不指向组外**（组内互链、链接自己都可以）。随机冲浪者进去就出不来，这组网页吸走全部重要性，组外网页的 PageRank 趋于 0。
+**判断**：找网页集合 $S$，使 $S$ 中所有出链都落在 $S$ 内（组内互链、自环都可以），组外 PageRank 趋于 0。
 
-**判断方法**：找网页集合 $S$，使 $S$ 中所有网页的出链都落在 $S$ 内。
-
-- 本例右图：$S=\{MS\}$，MS 唯一的出链指向自己 → 是 spider trap。
-- 本例左图：任取一个真子集，都有指向组外的链接（如 $\{MS\}$ 有 MS → A，$\{N,A\}$ 有 A → MS，$\{MS,A\}$ 有 A → N），所以没有 spider trap。
-- 多网页的陷阱例子（历年 HW3 Q8 的类型）：若 Q → S、S → Q，且 Q、S 都不链接其他网页，那么 $\{Q,S\}$ 就是一个 spider trap。
+- 右图：$\{MS\}$ 是 spider trap。
+- 左图：任一真子集都有指向组外的链接（$\{MS\}$ 有 MS → A，$\{N,A\}$ 有 A → MS，$\{MS,A\}$ 有 A → N），没有 spider trap。
+- 多网页：若 Q ⇄ S 且都不链接其他网页，$\{Q,S\}$ 是 spider trap（历年 HW3 Q8）。
 
 !!! tip "考点"
-    - “Is there any spider trap? If yes, give the set of pages that form it.” 找出没有向外链接的网页集合。
-    - “Site x would like to become a spider trap. List the operations x has to do.”（2020 Final Q9(c)）思路：仿照课件里 MS 的做法，x 必须**删除所有指向其他网页的链接**，让自己的出链只留在组内。课件例子是只保留 / 加上一条指向自己的链接（自环）。
-    - 英文定义原句要会写：*A spider trap is a group of one or more pages that have no links out of the group; it will eventually accumulate all the importance of the web.*
+    - “Is there any spider trap? If yes, give the set of pages that form it.”
+    - “Site x would like to become a spider trap. List the operations x has to do.”（2020 Final Q9(c)）：仿照 MS，x **删除所有指向其他网页的链接**，只保留 / 加上指向自己的链接（自环）。
+    - *A spider trap is a group of one or more pages that have no links out of the group; it will eventually accumulate all the importance of the web.*
 
 !!! warning "易错点"
-    - Spider trap 是“**组外**没有出链”，组内可以有链接，不要求“完全没有出链”。
+    - Spider trap 是“**组外**没有出链”，组内可以有链接。
 
 ---
 
@@ -931,22 +775,13 @@ $$
 
 ![L14 Slide 28](../assets/slides/L14/s028.jpg){ .slide loading=lazy }
 
-新公式：
-
 $$
 r=0.8\times Mr+c,\qquad c=\begin{bmatrix}0.2\\0.2\\0.2\end{bmatrix}
 $$
 
-**直观解释**：随机冲浪者每一步
+随机冲浪者以概率 **0.8** 点出链（$0.8\times Mr$），以概率 **0.2** 随机跳到任一网页（$c$）。总重要性 3 中每轮 $0.2\times3=0.6$ 被“收税”(taxation)，平均分给 3 个网页，各 0.2；陷阱不能再独占。
 
-- 以概率 **0.8** 按原来的方式，随机点当前网页的一个出链（对应 $0.8\times Mr$）；
-- 以概率 **0.2** 不点链接，而是**随机跳到任意一个网页**（每个网页概率相同）（对应 $c$）。
-
-**$c$ 为什么是 0.2？** 总重要性 3，每轮 $0.2\times3=0.6$ 被“收走”，再平均分给 3 个网页，各 $0.6/3=0.2$。
-
-**为什么能解决 spider trap？** 掉进 MS 陷阱后每步仍有 20% 概率跳出；MS 每轮必须交出 20% 的重要性平均分给所有网页（像交“税” taxation），不能独占。
-
-**新公式下总和仍保持为 3**（2020 Final Q9(d) 的考法）：设 $r_n=0.8Mr_0+c$，$\sum_j r_{0,j}=3$，
+**总和仍为 3**（2020 Final Q9(d)）：设 $r_n=0.8Mr_0+c$，$\sum_j r_{0,j}=3$，
 
 $$
 \begin{aligned}
@@ -957,21 +792,21 @@ $$
 $$
 
 !!! tip "考点"
-    - 历年 HW3 Q8：“What equation will be solved to decide on the ranking, taking into consideration the possibility of the spider trap problem? Please use the equation taught in the lecture.” 答：$r=0.8Mr+c$，其中 $c=(0.2,0.2,\dots,0.2)^T$，$M$ 是随机矩阵；然后把它展开成每个网页一条方程。
-    - 2020 Final Q9(d)：证明总和保持为 3，按上面的步骤写，并说明关键理由：*each column of M sums to 1*。
+    - 历年 HW3 Q8：“What equation will be solved to decide on the ranking, taking into consideration the possibility of the spider trap problem?” 答 $r=0.8Mr+c$，$c=(0.2,0.2,\dots,0.2)^T$，$M$ 是随机矩阵，再展开成每个网页一条方程。
+    - 2020 Final Q9(d)：证明总和保持为 3，关键理由 *each column of M sums to 1*。
 
 !!! warning "易错点"
-    - $c$ 是**向量**，3 个分量各为 0.2，加总是 **0.6**，不是 0.2。
-    - 0.8 只乘在 $Mr$ 上，不要写成 $0.8(Mr+c)$。
+    - $c$ 是**向量**，分量各 0.2，加总 **0.6**。
+    - 0.8 只乘 $Mr$，不是 $0.8(Mr+c)$。
 
 ### 新公式的迭代结果 { #s29 }
 
 ![L14 Slide 29](../assets/slides/L14/s029.jpg){ .slide loading=lazy }
 
-“We have a more reasonable distribution of importance than before.”（$M$ 仍是 spider trap 情形的矩阵。）
+“We have a more reasonable distribution of importance than before.”（$M$ 为 spider trap 情形。）
 
 !!! example "逐列计算"
-    每一步先算 $Mr$：N $=0.5N+0.5A$，MS $=MS+0.5A$，A $=0.5N$；再乘 0.8，最后每个分量加 0.2。
+    先算 $Mr$（N $=0.5N+0.5A$，MS $=MS+0.5A$，A $=0.5N$），再 ×0.8 + 0.2。
 
     **Iteration 2**：$Mr_1=(1,\ 1.5,\ 0.5)$ → $\times0.8=(0.8,\ 1.2,\ 0.4)$ → $+0.2$ = **(1.0, 1.4, 0.6)**
 
@@ -981,7 +816,7 @@ $$
 
     **Iteration 5**：$Mr_4=(0.388+0.268,\ 1.688+0.268,\ 0.388)=(0.656,\ 1.956,\ 0.388)$ → $\times0.8=(0.5248,\ 1.5648,\ 0.3104)$ → **(0.725, 1.765, 0.510)**
 
-    每一列之和都是 3（例如 $0.776+1.688+0.536=3$）。
+    每列之和都是 3。
 
 | Iteration | 1 | 2 | 3 | 4 | 5 | … | 20 |
 |---|---|---|---|---|---|---|---|
@@ -989,7 +824,7 @@ $$
 | MS | 1 | 1.4 | 1.56 | 1.688 | 1.765 | … | 1.909 |
 | A | 1 | 0.6 | 0.6 | 0.536 | 0.510 | … | 0.455 |
 
-**收敛值的精确解**：令 $r=0.8Mr+c$ 新旧值相等：
+**精确解**：
 
 $$
 \begin{aligned}
@@ -999,26 +834,18 @@ r(A)&=0.8\big(0.5r(N)\big)+0.2=0.4r(N)+0.2
 \end{aligned}
 $$
 
-把第三式代入第一式：$0.6r(N)=0.4(0.4r(N)+0.2)+0.2=0.16r(N)+0.28\Rightarrow0.44r(N)=0.28\Rightarrow r(N)=\frac{7}{11}\approx0.636$。
+第三式代入第一式：$0.6r(N)=0.16r(N)+0.28\Rightarrow r(N)=\frac{7}{11}\approx0.636$；$r(A)=0.4\times\frac{7}{11}+0.2=\frac{5}{11}\approx0.455$；由第二式 $0.2r(MS)=\frac{4.2}{11}\Rightarrow r(MS)=\frac{21}{11}\approx1.909$。和 $=\frac{33}{11}=3$。
 
-于是 $r(A)=0.4\times\frac{7}{11}+0.2=\frac{2.8+2.2}{11}=\frac{5}{11}\approx0.455$。
-
-由第二式：$0.2r(MS)=0.4\times\frac{5}{11}+0.2=\frac{4.2}{11}\Rightarrow r(MS)=\frac{21}{11}\approx1.909$。
-
-检查：$\frac{7+21+5}{11}=\frac{33}{11}=3$，与第 20 列 (0.636, 1.909, 0.455) 一致。和 $r=Mr$ 不同，这个方程组**有唯一解**，不需要额外加总和约束，因为常数项 $c$ 已经把总量固定了。
-
-**对比**
+与 $r=Mr$ 不同，此方程组**有唯一解**，无需总和约束。排序：MS > N > A，N、A 不再是 0。
 
 | 方法 | N | MS | A |
 |---|---|---|---|
 | 原图，$r=Mr$（[r = Mr 的迭代](#s23)） | 1.2 | 0.6 | 1.2 |
 | MS 成为陷阱，$r=Mr$（[迭代结果：Microsoft 吸走全部重要性](#s26)） | 0 | 3 | 0 |
-| MS 成为陷阱，$r=0.8Mr+c$（本页） | 0.636 | 1.909 | 0.455 |
-
-MS 仍最高（每轮只交出 20%），但 N、A 不再是 0：“a more reasonable distribution of importance”。排序：MS > N > A。
+| MS 成为陷阱，$r=0.8Mr+c$ | 0.636 | 1.909 | 0.455 |
 
 !!! tip "考点"
-    给一个带 spider trap 的图，要求写 $r=0.8Mr+c$ 的方程，迭代几轮或解出收敛值，再排序。手算套路：先写 $Mr$ 的每个分量，再“×0.8 + 0.2”。解方程时，先用只含一两个未知数的式子（如本例的 A 式）代入消元。
+    带 spider trap 的图：写 $r=0.8Mr+c$ 的方程，迭代几轮或解出收敛值，再排序。手算：先写 $Mr$ 各分量，再 ×0.8 + 0.2；解方程先用未知数少的式子（如 A 式）代入消元。
 
 ---
 
@@ -1182,17 +1009,14 @@ MS 仍最高（每轮只交出 20%），但 N、A 不再是 0：“a more reason
 
 | 内容 | 公式 / 规则 |
 |---|---|
-| authority 定义 | $a(v)=\sum_{u\to v}h(u)$（指向 $v$ 的网页的 hub 之和） |
-| hub 定义 | $h(v)=\sum_{v\to u}a(u)$（$v$ 指向的网页的 authority 之和） |
-| 邻接矩阵 | $M_{ij}=1$ 当且仅当 $i\to j$（行 = from，列 = to） |
-| HITS 矩阵式 | $h=Ma$，$a=M^Th$ |
-| HITS 迭代式 | $h=MM^Th$，$a=M^TMa$ |
-| HITS 归一化 | 每轮把向量缩放到“各分量之和 = 网页个数” |
-| 随机矩阵 | $M_{ij}=1/\text{out-degree}(j)$ 当 $j\to i$（列 = from，行 = to），每列和为 1 |
-| 基本 PageRank | $r=Mr$，初值 $(1,1,1)^T$，总和自动保持为 3 |
-| 带 taxation 的 PageRank | $r=0.8Mr+c$，$c=(0.2,0.2,0.2)^T$，总和仍为 $0.8\times3+0.6=3$ |
+| HITS 定义 | $a(v)=\sum_{u\to v}h(u)$，$h(v)=\sum_{v\to u}a(u)$ |
+| 邻接矩阵 | $M_{ij}=1$ 当且仅当 $i\to j$（行 = from） |
+| HITS 迭代 | $h=Ma$，$a=M^Th$ ⇒ $h=MM^Th$，$a=M^TMa$；每轮归一化到和 = 网页数 |
+| 随机矩阵 | $M_{ij}=1/\text{out-degree}(j)$ 当 $j\to i$（列 = from），每列和为 1 |
+| PageRank | $r=Mr$，初值 $(1,1,1)^T$，总和保持为 3 |
+| 带 taxation | $r=0.8Mr+c$，$c=(0.2,0.2,0.2)^T$，总和 $0.8\times3+0.6=3$ |
 
-**二、课件例子的答案（背下来用于自查）**
+**二、课件例子的答案**
 
 | 例子 | N | MS | A |
 |---|---|---|---|
@@ -1212,25 +1036,20 @@ Step 1 Sampling:
   link pages = pages linking to a root page, or linked from a root page (one hop only)
   base set   = root set ∪ link pages
 Step 2 Iteration (on the base set):
-  1. adjacency matrix M (row = from, column = to)
-  2. compute MM^T and M^T M
-  3. h = a = (1, ..., 1)
-  4. repeat: h <- MM^T h ; a <- M^T M a ;
-             scale each vector so that its elements sum to n (number of pages)
-     until convergence
-  5. rank by hub, by authority, or by hub + authority
+  1. adjacency matrix M (row = from, column = to); compute MM^T, M^T M
+  2. h = a = (1, ..., 1)
+  3. repeat h <- MM^T h ; a <- M^T M a ; scale each to sum n, until convergence
+  4. rank by hub, by authority, or by hub + authority
 
 PageRank
   1. stochastic matrix M: column j = out-links of page j, each 1/out-degree(j)
-  2. r = (1, ..., 1)
-  3. repeat r <- M r   (or r <- 0.8 M r + c, c = (0.2, ..., 0.2)) until convergence
-  4. rank pages in descending order of r
-  (fixed point: solve r = Mr together with sum(r) = n, or solve r = 0.8Mr + c directly)
+  2. from r = (1, ..., 1), repeat r <- M r (or r <- 0.8 M r + c) until convergence
+     (or solve r = Mr with sum(r) = n; r = 0.8Mr + c directly)
+  3. rank pages in descending order of r
 ```
 
-**四、关键英文定义（考场原句）**
+**四、关键英文定义**
 
-- *HITS is a ranking algorithm which ranks hubs and authorities. Each page has an authority weight $a(v)$ and a hub weight $h(v)$.*
 - *A good authority has many edges from good hubs; a good hub has many outgoing edges to good authorities.*
 - *Root set: all webpages that contain the query terms. Link pages: pages with a hyperlink to some page in the root set, or pages that some page in the root set links to. Base set: all pages found.*
 - *Disadvantage of HITS: there are two concepts (hubs and authorities), so we do not know which one is more important for ranking. PageRank involves only one concept.*
@@ -1239,13 +1058,11 @@ PageRank
 
 **五、常见陷阱**
 
-1. 邻接矩阵是**行 = from**，随机矩阵是**列 = from**。两个都叫 $M$，但不是同一个矩阵。
-2. HITS：hub 用 $MM^T$，authority 用 $M^TM$，不要对调。
-3. HITS 归一化是“**和 = 网页数**”，不是和 = 1。
-4. 迭代表里 Iteration 1 = 初始值 $(1,1,1)$。
-5. 要迭代到收敛。有的网页即使有入链，最终值也可能是 0（2026 HW3 Q4）。
-6. $r=Mr$ 要加上“总和 = 网页数”才能解出唯一值；$r=0.8Mr+c$ 本身就有唯一解。
-7. 证明总和守恒的关键是 **每列之和为 1**，要按列归并；$c$ 的分量之和是 0.6。
-8. HITS 例子的图（有 N → MS）和 PageRank 例子的图（没有 N → MS）不同。
-9. 课件 $r=Mr$ 迭代表标为 Iteration 5 的列实际是第 6 次迭代，真正的第 5 列是 (1.25, 0.6875, 1.0625)。
-10. Spider trap 是“组外没有出链”，可以是多个网页组成的一组。
+1. 邻接矩阵**行 = from**，随机矩阵**列 = from**。
+2. hub 用 $MM^T$，authority 用 $M^TM$；归一化到“**和 = 网页数**”。
+3. Iteration 1 = 初始值；要迭代到收敛，有入链的网页也可能收敛到 0（2026 HW3 Q4）。
+4. $r=Mr$ 要加“总和 = 网页数”才有唯一解；$r=0.8Mr+c$ 本身唯一。
+5. 总和守恒证明靠**每列之和为 1**；$c$ 分量和为 0.6。
+6. HITS 例子的图有 N → MS，PageRank 例子没有。
+7. 课件 $r=Mr$ 表标为 Iteration 5 的列实为第 6 次，真正第 5 列是 (1.25, 0.6875, 1.0625)。
+8. Spider trap 是“组外没有出链”，可以是多个网页。

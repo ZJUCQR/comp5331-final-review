@@ -9,44 +9,35 @@
 
 ![L03 Slide 2](../assets/slides/L03/s002.jpg){ .slide loading=lazy }
 
-学生成绩表：每个学生有 Computer、History 两门分数，画成二维平面上的点，如 Raymond (100, 40)、Louis (90, 45) 属于 Cluster 1（Computer 高、History 低），Wyman (20, 95) 属于 Cluster 2。**Problem: to find all clusters.**
-
-!!! note "前置知识：数据点 = 向量，欧氏距离"
-    - $p$ 个数值属性的记录 = $p$ 维**特征向量** (feature vector) $\mathbf{x}=(x_1,x_2,\dots,x_p)$；相似度常用**欧氏距离** (Euclidean distance)，越小越相似：
-
-    $$
-    d(\mathbf{x},\mathbf{y})=\sqrt{\sum_{j=1}^{p}(x_j-y_j)^2}
-    $$
-
-聚类目标：**簇内相似度高、簇间相似度低**；“Cluster 1 = 计算机好历史差”这类含义是聚类后人去解读的，不是事先给定的标签（无监督）。
+**Problem: to find all clusters.** 目标：**簇内相似度高、簇间相似度低**；无监督，簇的含义是聚类后人去解读的。
 
 !!! tip "考点"
-    - 简答 “What is clustering?” 标准答法：*Clustering is to group a set of data objects into clusters such that objects in the same cluster are similar to one another (high intra-cluster similarity) and objects in different clusters are dissimilar (low inter-cluster similarity). It is unsupervised: no class labels are given.*
-    - 和分类对比：*Classification is supervised (training data have class labels); clustering is unsupervised.*
+    - *What is clustering?* → *Clustering is to group a set of data objects into clusters such that objects in the same cluster are similar to one another (high intra-cluster similarity) and objects in different clusters are dissimilar (low inter-cluster similarity). It is unsupervised: no class labels are given.*
+    - *Classification is supervised (training data have class labels); clustering is unsupervised.*
 
 !!! warning "易错点"
-    距离要在**同一量纲**下才有意义：若一个属性是“身高（米）”、另一个是“收入（元）”，收入会完全主导欧氏距离，通常先做标准化。
+    属性量纲不同时（如米 vs 元），大量纲属性主导欧氏距离，通常先标准化。
 
 !!! quote "2026 课上老师补充（16 Sept）"
-    Human $(\text{N},2,0)$、Dog $(\text{Y},4,1)$、Cat $(\text{Y},4,1)$、King Kong $(\text{N},2,0)$（特征：Pet, No. of legs, No. of tails）→ 簇 {Human, King Kong}、{Dog, Cat}：*Objects whose feature values are similar are grouped into the same cluster.* Pet 是**类别型**特征，不能求平均，k-means 要求数值特征（类别型数据见 [历年作业 HW1 Q8](#PHW1-Q8)）。
+    Human $(\text{N},2,0)$、Dog $(\text{Y},4,1)$、Cat $(\text{Y},4,1)$、King Kong $(\text{N},2,0)$（特征：Pet, No. of legs, No. of tails）→ 簇 {Human, King Kong}、{Dog, Cat}：*Objects whose feature values are similar are grouped into the same cluster.* Pet 是**类别型**特征，不能求平均，k-means 要求数值特征（见 [历年作业 HW1 Q8](#PHW1-Q8)）。
 
 ### 为什么要聚类：实用目的 (Clustering for Utility) { #s3 }
 
 ![L03 Slide 3](../assets/slides/L03/s003.jpg){ .slide loading=lazy }
 
-**Clustering for Utility**：把聚类当成处理数据的**工具**。
+**Clustering for Utility**：聚类作为处理数据的工具。
 
-- **Summarization（概括）**：用少数几个簇的代表（均值 + 人数）描述整体数据。
-- **Compression（压缩）**：每个点只存“它属于第几个簇”，另存一份各簇中心的表（码本，codebook）；有损（点被簇中心近似），L17 乘积量化 (PQ) 就是这个思路。
+- **Summarization**：用少数簇代表（均值 + 人数）描述整体数据。
+- **Compression**：每个点只存簇编号，另存簇中心表（codebook）；有损，L17 乘积量化 (PQ) 即此思路。
 
 ### 为什么要聚类：理解数据 (Clustering for Understanding) { #s4 }
 
 ![L03 Slide 4](../assets/slides/L03/s004.jpg){ .slide loading=lazy }
 
-**Clustering for Understanding**：簇本身就是要发现的**知识**。应用：Biology (group different species)、Psychology and Medicine (group medicine)、Business (group different customers for marketing，客户分群)、Network (group different types of traffic patterns)、Software (group different programs for data analysis)。
+**Clustering for Understanding**：簇本身就是要发现的知识。
 
 !!! tip "考点"
-    可能考简答 “Give some applications of clustering”。挑 2–3 个领域，各写一句英文即可，如 *In business, clustering groups customers with similar purchasing behaviour for targeted marketing.*
+    *Give some applications of clustering*：挑 2–3 个领域各写一句，如 *In business, clustering groups customers with similar purchasing behaviour for targeted marketing.*
 
 ## K-means 聚类 { #sec-1-k-means }
 
@@ -54,50 +45,28 @@
 
 ![L03 Slide 6](../assets/slides/L03/s006.jpg){ .slide loading=lazy }
 
-1. 有 $n$ 个样本特征向量 $\mathbf{x}_1,\mathbf{x}_2,\dots,\mathbf{x}_n$，并且**已知**它们落在 $k$ 个紧凑的簇 (compact clusters) 里，$k<n$。
-2. 记 $\mathbf{m}_i$ 为第 $i$ 个簇中所有向量的**均值** (mean)。
-3. 判定规则：如果 $\mathbf{x}$ 到 $\mathbf{m}_i$ 的距离是它到 $k$ 个均值的距离中最小的，就说 $\mathbf{x}$ 属于簇 $i$（“最近均值”规则）。
-
-!!! note "前置知识：均值向量（质心）"
-    均值 = **逐个坐标分别求平均**。簇 $C_i$ 的均值（质心 centroid、簇中心 cluster center）：
-
-    $$
-    \mathbf{m}_i=\frac{1}{\lvert C_i\rvert}\sum_{\mathbf{x}\in C_i}\mathbf{x}
-    $$
-
-    例：$(100,40)$ 与 $(90,45)$ 的均值是 $\left(\frac{100+90}{2},\frac{40+45}{2}\right)=(95,42.5)$。
-
-用公式写判定规则：
+$n$ 个样本向量落在**已知**的 $k$ 个紧凑簇里（$k<n$）；$\mathbf{m}_i$ 为簇 $i$ 的均值（质心，逐坐标平均 $\mathbf{m}_i=\frac{1}{\lvert C_i\rvert}\sum_{\mathbf{x}\in C_i}\mathbf{x}$）。最近均值规则：
 
 $$
 \mathbf{x}\in C_i\iff d(\mathbf{x},\mathbf{m}_i)=\min_{1\le j\le k}d(\mathbf{x},\mathbf{m}_j)
 $$
 
-“鸡生蛋”问题：**知道簇才能算均值，知道均值才能分簇** → 先猜均值，再在“分簇”和“算均值”之间迭代。
+知道簇才能算均值、知道均值才能分簇 → 先猜均值再迭代。
 
-- “$k$ 已知”是 k-means 最大的前提（也是缺点之一）。
-- “compact”：k-means 适合大致球形、大小相近的簇；细长、弯曲的簇效果差（要用 L04 DBSCAN 等基于密度的方法）。
+- “$k$ 已知”是前提（也是缺点之一）。
+- “compact”：适合大致球形、大小相近的簇；细长、弯曲的簇效果差（用 L04 DBSCAN 等）。
 
 !!! tip "考点"
-    英文表述：*Given $n$ data points and the number of clusters $k$, k-means represents each cluster by its mean, and assigns each point to the cluster whose mean is nearest to it.*
+    *Given $n$ data points and the number of clusters $k$, k-means represents each cluster by its mean, and assigns each point to the cluster whose mean is nearest to it.*
 
 ### K-means 算法流程 (Procedure for finding k-means) { #s7 }
 
 ![L03 Slide 7](../assets/slides/L03/s007.jpg){ .slide loading=lazy }
 
-```text
-Make initial guesses for the means m1, m2, ..., mk
-Until there is no change in any mean:
-    Assign each data point to the cluster whose mean is the nearest     # 分配步
-    Calculate the mean of each cluster                                  # 更新步
-    For i from 1 to k:
-        Replace mi with the mean of all examples for cluster i
-```
-
-1. **初始化**：猜 $k$ 个初始均值 $\mathbf{m}_1,\dots,\mathbf{m}_k$。
-2. **分配步 (assignment)**：对每个点，算它到 $k$ 个均值的距离，归入最近的那个簇。
-3. **更新步 (update)**：对每个簇，用簇内所有点的均值替换原来的 $\mathbf{m}_i$。
-4. **停止条件**：重复 2–3，直到某一轮所有均值都不再变化（等价于：分配结果不再变化）。
+1. **初始化**：猜 $k$ 个初始均值。
+2. **分配步**：每个点归入最近均值的簇。
+3. **更新步**：每个 $\mathbf{m}_i$ 换成簇内点的均值。
+4. 重复 2–3 直到均值不再变化（即分配不再变化）。
 
 !!! example "手算演示（一维小例子）"
     数据：$1,2,4,7,9$；$k=2$；初始均值取两个样本 $m_1=1$，$m_2=4$。
@@ -110,38 +79,23 @@ Until there is no change in any mean:
     - 结果：$\{1,2,4\}$（均值 2.33）和 $\{7,9\}$（均值 8）。
 
 !!! tip "考点（2026 HW1 Q3 这类题的答题规范）"
-    - 每一轮都写清楚：各簇包含哪些点、新的均值是多少；最后写 “The means do not change, so the algorithm stops.”
-    - 最终答案要列出 **each final cluster: its mean and all its data points**（官方答案就是这个格式）。
-    - 省时技巧：比较距离时可以只比**平方距离**（不开根号），大小关系不变。
+    - 每轮写出各簇的点和新均值；最后写 “The means do not change, so the algorithm stops.”
+    - 最终答案列出 **each final cluster: its mean and all its data points**（官方格式）。
+    - 比较距离只需比**平方距离**。
 
 !!! warning "易错点"
-    - 分配步必须用**本轮开始时**的旧均值给**所有**点分配完，再统一更新均值；分一个点就改一次均值是 sequential k-means。
-    - 均值保留分数或足够的小数位，过早四舍五入可能把边界点分错。
-    - 平局（到两个均值距离相等）：考试没说明规则时写出自己的约定（例如分给编号小的簇）。
+    - 用本轮旧均值给**所有**点分配完再统一更新；分一个点改一次均值是 sequential k-means。
+    - 均值保留分数或足够小数位，过早四舍五入可能分错边界点。
+    - 平局时写明自己的约定（如分给编号小的簇）。
 
 ### K-means 图解：k=2 的完整迭代 { #s8 }
 
 ![L03 Slide 8](../assets/slides/L03/s008.jpg){ .slide loading=lazy }
 
-10 个二维点、$k=2$ 的演示：$(3,8),(4,7),(3,6),(4,5),(3,4),(5,1),(5,5),(7,4),(8,5),(7,3)$（左上图有一点画在 $(7,5)$，后四幅图均为 $(7,4)$，按 $(7,4)$ 计算）；初始均值约 $(1,3.2)$、$(8.9,4.2)$。过程：分配 → 更新均值 → 重新分配（$(5,5)$、$(5,1)$ 换簇）→ 更新 → … 直到均值不变。
+10 个点 $(3,8),(4,7),(3,6),(4,5),(3,4),(5,1),(5,5),(7,4),(8,5),(7,3)$（左上图有一点画在 $(7,5)$，后四幅图均为 $(7,4)$，按 $(7,4)$ 计算），初始均值约 $(1,3.2)$、$(8.9,4.2)$。
 
 !!! example "手算演示：把整张图完整算一遍"
-    **第 1 轮分配**（初始均值 $\mathbf{m}_1\approx(1,3.2)$，$\mathbf{m}_2\approx(8.9,4.2)$，表中为欧氏距离）：
-
-    | 点 | 到 $\mathbf{m}_1$ | 到 $\mathbf{m}_2$ | 归入 |
-    |---|---|---|---|
-    | (3,8) | 5.20 | 7.02 | C1 |
-    | (4,7) | 4.84 | 5.64 | C1 |
-    | (3,6) | 3.44 | 6.17 | C1 |
-    | (4,5) | 3.50 | 4.96 | C1 |
-    | (3,4) | 2.15 | 5.90 | C1 |
-    | (5,1) | 4.57 | 5.04 | C1 |
-    | (5,5) | 4.39 | 3.98 | C2 |
-    | (7,4) | 6.05 | 1.91 | C2 |
-    | (8,5) | 7.23 | 1.20 | C2 |
-    | (7,3) | 6.00 | 2.25 | C2 |
-
-    得 $C_1=\{(3,8),(4,7),(3,6),(4,5),(3,4),(5,1)\}$，$C_2=\{(5,5),(7,4),(8,5),(7,3)\}$。
+    **第 1 轮分配**：$C_1=\{(3,8),(4,7),(3,6),(4,5),(3,4),(5,1)\}$，$C_2=\{(5,5),(7,4),(8,5),(7,3)\}$（如 (5,1) 到两均值 4.57 / 5.04，(5,5) 为 4.39 / 3.98）。
 
     **第 1 轮更新**：
 
@@ -153,25 +107,7 @@ Until there is no change in any mean:
     \mathbf{m}_2=\left(\frac{5+7+8+7}{4},\frac{5+4+5+3}{4}\right)=\left(\frac{27}{4},\frac{17}{4}\right)=(6.75,4.25)
     $$
 
-    **第 2 轮分配**（均值 $(3.67,5.17)$、$(6.75,4.25)$）：
-
-    | 点 | 到 $\mathbf{m}_1$ | 到 $\mathbf{m}_2$ | 归入 |
-    |---|---|---|---|
-    | (3,8) | 2.91 | 5.30 | C1 |
-    | (4,7) | 1.86 | 3.89 | C1 |
-    | (3,6) | 1.07 | 4.14 | C1 |
-    | (4,5) | 0.37 | 2.85 | C1 |
-    | (3,4) | 1.34 | 3.76 | C1 |
-    | **(5,1)** | 4.37 | **3.69** | **C2（变了）** |
-    | **(5,5)** | **1.34** | 1.90 | **C1（变了）** |
-    | (7,4) | 3.53 | 0.35 | C2 |
-    | (8,5) | 4.34 | 1.46 | C2 |
-    | (7,3) | 3.98 | 1.27 | C2 |
-
-    用平方距离精确核对两个“换簇”的点：
-
-    - $(5,5)$：到 $\mathbf{m}_1$ 为 $\left(5-\frac{11}{3}\right)^2+\left(5-\frac{31}{6}\right)^2=\frac{16}{9}+\frac{1}{36}=\frac{65}{36}\approx 1.81$；到 $\mathbf{m}_2$ 为 $1.75^2+0.75^2=3.625$。$1.81<3.625$，归 C1。
-    - $(5,1)$：到 $\mathbf{m}_1$ 为 $\frac{16}{9}+\left(\frac{25}{6}\right)^2=\frac{689}{36}\approx 19.14$；到 $\mathbf{m}_2$ 为 $1.75^2+3.25^2=13.625$。$13.625<19.14$，归 C2。
+    **第 2 轮分配**（均值 $(3.67,5.17)$、$(6.75,4.25)$）：其余点不变，两点换簇——$(5,5)$ 平方距离 $\frac{65}{36}\approx 1.81<3.625$ → C1；$(5,1)$ 为 $\frac{689}{36}\approx 19.14>13.625$ → C2。
 
     **第 2 轮更新**：$C_1=\{(3,8),(4,7),(3,6),(4,5),(3,4),(5,5)\}$，$C_2=\{(5,1),(7,4),(8,5),(7,3)\}$。
 
@@ -190,22 +126,17 @@ Until there is no change in any mean:
 
 ![L03 Slide 9](../assets/slides/L03/s009.jpg){ .slide loading=lazy }
 
-1. 初始均值的流行选法：**从样本中随机挑 $k$ 个**。
-2. 结果**依赖初始值**，而且经常得到**次优划分** (suboptimal partitions)。标准对策是**多试几组不同的起点** (try a number of different starting points)。
-
-k-means 每步只做局部改进（SSE 不增），可能停在**局部最优**（存在 SSE 更小的划分）而非全局最优。
+常用初值：从样本随机挑 $k$ 个。每步 SSE 不增，可能停在局部最优（suboptimal partition）→ 多试几组起点。
 
 !!! tip "考点"
-    - 简答：*k-means is sensitive to the initial guess of the means; it may converge to a suboptimal (local optimum) partition. Solution: run k-means several times with different sets of initial means and keep the best result (e.g., the one with the smallest sum of squared errors).*
+    *k-means is sensitive to the initial guess of the means; it may converge to a suboptimal (local optimum) partition. Solution: run k-means several times with different sets of initial means and keep the best result (e.g., the one with the smallest sum of squared errors).*
 
 ### K-means 的缺点 (Disadvantages of k-means) { #s10 }
 
 ![L03 Slide 10](../assets/slides/L03/s010.jpg){ .slide loading=lazy }
 
-1. **坏的初值会导致空簇**：初始均值 $\mathbf{m}_i$ 猜得很差时，可能**没有任何点**被分配给簇 $i$，无法求均值（除以 0），实际得到少于 $k$ 个簇。
-2. **$k$ 值不友好 (not user-friendly)**：用户必须事先给出簇数 $k$，可是在聚类之前我们往往根本不知道数据里有几个簇。
-
-层次聚类**不需要事先指定 $k$**：建好整棵树状图后在相应高度“切一刀”即可，弥补缺点 2。
+1. **坏初值 → 空簇**：没有点分给 $\mathbf{m}_i$，无法求均值，实际少于 $k$ 个簇。
+2. **$k$ not user-friendly**：须事先给出 $k$。层次聚类不需要 $k$（建好树状图后切一刀）。
 
 !!! tip "考点（2026 HW1 Q3(b) 官方答案的写法）"
     *Advantages:* (1) It is easy to implement. (2) It is easy to understand.
@@ -215,10 +146,10 @@ k-means 每步只做局部改进（SSE 不增），可能停在**局部最优**�
     *Suggestions:* (i) Try different values of $k$ and adopt the most suitable value of $k$. (ii) Try different possible sets of initial guesses.
 
 !!! warning "易错点"
-    $k$ 越大，点到最近中心的总距离越小，$k=n$ 时为 0，所以“误差最小”不能单独作为选 $k$ 的标准（见 [2026 HW1 Q5(a)](#HW26-1-Q5a)）。
+    $k$ 越大总距离越小（$k=n$ 时为 0），误差最小不能单独作为选 $k$ 的标准（见 [2026 HW1 Q5(a)](#HW26-1-Q5a)）。
 
 !!! quote "2026 课上老师补充（16 Sept）"
-    **goodness of clustering** = avg. dist. bet. a point and its nearest mean（越小越好）。同一份数据（左右两团）三组初始均值：e.g. 1 得左团/右团，goodness **7.2**（正确）；e.g. 2 得上半/下半两个横条，**19.9**（收敛但次优，suboptimal partition）；e.g. 3 一个均值远离数据、**一个点都没有**（空簇），**20.1**。所以要多试几组初始均值，选 goodness 最小的那次。
+    **goodness of clustering** = avg. dist. bet. a point and its nearest mean（越小越好）。同一份数据（左右两团）三组初始均值：e.g. 1 得左团/右团，**7.2**（正确）；e.g. 2 得上下两横条，**19.9**（suboptimal partition）；e.g. 3 一个均值没分到点（空簇），**20.1**。故多试几组初始均值，取 goodness 最小者。
 
 ### ✍️ 练习 · 2026 HW1 Q3 · k-means 手算（不同 k 与初始均值）与优缺点 { #HW26-1-Q3 }
 
@@ -509,10 +440,7 @@ k-means 每步只做局部改进（SSE 不增），可能停在**局部最优**�
 
 ![L03 Slide 12](../assets/slides/L03/s012.jpg){ .slide loading=lazy }
 
-1. 修改 k-means 的另一种方式：**每次只用一个样本更新均值** (update the means one example at a time)，而不是像原始版那样所有样本分配完后一起更新 (all at once)。
-2. 这在样本**随时间陆续到达**、而我们想在**看到全部样本之前**就开始聚类的场景下特别有吸引力。
-
-原始 k-means 是**批处理** (batch)，每轮都要扫描全部数据；对**数据流** (data stream) 顺序版每来一个点处理一个，只需保存 $k$ 个均值和 $k$ 个计数（内存与数据量无关，见 L12）。
+**每次用一个样本更新均值**（而非全部分配完一起更新），适合样本陆续到达、想在看到全部样本前就聚类的场景。只需保存 $k$ 个均值和 $k$ 个计数（见 L12 数据流）。
 
 ### 顺序 K-means 算法 (Sequential k-Means Clustering) { #s13 }
 
@@ -528,18 +456,7 @@ Until interrupted:
         Replace mi by mi + (1/ni) * (x - mi)
 ```
 
-- $n_i$ 记录目前为止有几个样本被分到簇 $i$，初始为 0。
-- “Until interrupted”：没有收敛条件，数据来一个处理一个，直到外部叫停。
-- 每个新样本 $\mathbf{x}$ **只被分配一次**：找到离它最近的 $\mathbf{m}_i$，计数加 1，然后只更新这一个均值。
-
-!!! note "前置知识：平均数的增量更新"
-    设前 $n-1$ 个数的平均为 $\mu_{n-1}$，第 $n$ 个数 $x$ 到来后的新平均是
-
-    $$
-    \mu_n=\frac{(n-1)\mu_{n-1}+x}{n}=\mu_{n-1}+\frac{1}{n}(x-\mu_{n-1})
-    $$
-
-    只需保存“当前平均 + 个数”。课件更新式 $\mathbf{m}_i\leftarrow\mathbf{m}_i+\frac{1}{n_i}(\mathbf{x}-\mathbf{m}_i)$ 就是这个公式（$n_i$ 是**已经加 1 之后**的计数）：均值朝新样本挪动偏差的 $\frac{1}{n_i}$，簇里点越多，单个新点影响越小。
+无收敛条件；每个样本**只分配一次**，只更新最近的那个均值。更新式是平均数的增量形式（$n_i$ 为加 1 后的计数），$\mathbf{m}_i$ 恰为已分到簇 $i$ 的样本的平均。
 
 !!! example "手算演示（一维）"
     $k=2$，初值 $m_1=1$，$m_2=9$，$n_1=n_2=0$。样本依次到达：$2,10,4,6,8$。
@@ -554,25 +471,20 @@ Until interrupted:
 
     核对：$m_1=4$ 正是 $\{2,4,6\}$ 的平均，$m_2=9$ 正是 $\{10,8\}$ 的平均。
 
-    计数从 0 开始，**第一个分到簇 $i$ 的样本会把初值整个覆盖**（步长 $\frac{1}{1}=1$，$\mathbf{m}_i=\mathbf{x}$）：初值只影响“早期样本被分给谁”，之后 $\mathbf{m}_i$ 永远等于分到该簇所有样本的普通平均。
-
 !!! tip "考点：original 与 sequential 的结果一定相同吗？（历年 HW A06(c)）"
-    答案：**No.** 两点本质区别：sequential 里每个样本**只在到达时分配一次、以后不再重新分配**，而且结果**依赖样本到达的顺序**；original 会反复重新分配所有点直到稳定。
+    **No.** sequential 每个样本只在到达时分配一次、不再重新分配，结果依赖到达顺序；original 反复重新分配所有点直到稳定。
 
-    最小反例：一维，$k=2$，两种方法初值都是 $m_1=0$、$m_2=10$，数据 $6,4$（按此顺序到达）。
+    最小反例：一维，$k=2$，初值 $m_1=0$、$m_2=10$，数据按 $6,4$ 到达。
 
-    - Original：6 归 $m_2$（4<6），4 归 $m_1$（4<6），得 $\{4\},\{6\}$，均值 4、6；再分配不变，所以 $O_1=\{\{4\},\{6\}\}$。
-    - Sequential：6 先到，归 $m_2$，$m_2=6$；4 到达时 $\lvert 4-0\rvert=4>\lvert 4-6\rvert=2$，归 $m_2$，$m_2=6+\frac{1}{2}(4-6)=5$。$O_2$：簇 1 为空，簇 2 $=\{4,6\}$。
-
-    所以 $O_1\neq O_2$。
+    - Original：6 归 $m_2$，4 归 $m_1$，$O_1=\{\{4\},\{6\}\}$。
+    - Sequential：6 归 $m_2$，$m_2=6$；4 到达时 $\lvert 4-0\rvert=4>\lvert 4-6\rvert=2$，归 $m_2$，$m_2=6+\frac{1}{2}(4-6)=5$。$O_2$：簇 1 为空，簇 2 $=\{4,6\}$。
 
 !!! warning "易错点"
-    - $\frac{1}{n_i}$ 里的 $n_i$ 用的是**加 1 之后**的值（先 Increment 再 Replace）。如果用加 1 之前的值，第一次更新会除以 0。
-    - 顺序 k-means 每来一个样本只更新**一个**均值，其他均值不动。
+    $\frac{1}{n_i}$ 用**加 1 之后**的 $n_i$（先 Increment 再 Replace），否则第一次更新除以 0。
 
 !!! quote "2026 课上老师补充（16 Sept）"
-    - 原始 k-means 每来一个新点都要对全部数据从头迭代（Org. k-means “~10 mins”）；顺序 k-means 只把新点分给最近的均值并更新**这一个**均值（Seq. k-means “1 sec”）。每个簇只需记住当前均值 $m_i$ 和点数 $n_i$。
-    - $n_1$ 从 0 开始，先加 1 再更新：第一个点 $m_1\leftarrow m_1+\frac{1}{1}(x_1-m_1)=x_1$（初值被整个覆盖）；第二个点 $m_1\leftarrow x_1+\frac{1}{2}(x_2-x_1)=\frac{x_1+x_2}{2}$，正好是普通平均。
+    - 原始 k-means 每来一个新点要对全部数据重新迭代（“~10 mins”）；顺序 k-means 只更新最近的**一个**均值（“1 sec”），每簇只记 $m_i$ 和 $n_i$。
+    - $n_1$ 从 0 开始，先加 1 再更新：第一个点 $m_1\leftarrow m_1+\frac{1}{1}(x_1-m_1)=x_1$（初值被覆盖）；第二个点 $m_1\leftarrow x_1+\frac{1}{2}(x_2-x_1)=\frac{x_1+x_2}{2}$。
 
 ### ✍️ 练习 · 2026 课堂练习（18 Sept）· 证明顺序 k-means 的均值更新式 { #EX26-18Sept-1 }
 
@@ -626,8 +538,8 @@ Until interrupted:
     *Hence the sequential update keeps $m_i$ equal to the exact mean of the examples assigned to cluster i so far.*
 
 !!! warning "易错点"
-    - $\frac{1}{t}$ 里的 $t$ 是**加上新点之后**的点数（课件先 Increment $n_i$ 再 Replace）。用加之前的 $t-1$ 会算错，第一次更新还会除以 0。
-    - 证明的核心一步是“$x_1+\dots+x_{t-1}=(t-1)\,m_i(t-1)$”，一定要写出来并注明“by definition / by $(*)$”。
+    - $\frac{1}{t}$ 里的 $t$ 是**加上新点之后**的点数。
+    - 核心一步“$x_1+\dots+x_{t-1}=(t-1)\,m_i(t-1)$”要写出并注明 “by definition / by $(*)$”。
 
 ### ✍️ 练习 · 历年作业 HW1 Q6(c) · 原始 k-means 与顺序 k-means 的结果一定相同吗？ { #PHW1-Q6 }
 
@@ -676,8 +588,8 @@ Until interrupted:
     *No. Original k-means repeatedly reassigns all data points and recomputes all means until no mean changes, while sequential k-means assigns each point only once, when it arrives, updates only the nearest mean, and never reassigns earlier points; its result also depends on the arrival order. Example: k = 2, initial means 0 and 20, and the points 9, 11, 1, 19 arrive in this order. Original k-means gives {1, 9} and {11, 19} (means 5 and 15). Sequential k-means assigns 9, 11 and 1 to the first mean (which moves 0 → 9 → 10 → 7) and 19 to the second, giving {1, 9, 11} and {19}. Hence O<sub>1</sub> ≠ O<sub>2</sub>.*
 
 !!! warning "易错点"
-    - 不要答 “Yes, because the sequential update gives the exact mean”。更新式确实给出精确均值（上一题），但那只是“已经分进来的点的平均”，**分配本身**可能和 original 不同。
-    - 题目要求 “give an example … and illustrate it”：光说理由不够，必须给出具体例子并写出两种方法各自的结果。
+    - 不要答 “Yes, because the sequential update gives the exact mean”：均值精确，但**分配本身**可能不同。
+    - 必须给出具体例子并写出两种方法各自的结果。
 
 ## 遗忘式顺序 K-means { #sec-1-forgetful-k-means }
 
@@ -685,72 +597,45 @@ Until interrupted:
 
 ![L03 Slide 15](../assets/slides/L03/s015.jpg){ .slide loading=lazy }
 
-**把计数换成常数** $a$（$0<a<1$）：
-
-```text
-Make initial guesses for the means m1, m2, ..., mk
-Until interrupted:
-    Acquire the next example x
-    If mi is closest to x, replace mi by mi + a(x - mi)
-```
-
-与 sequential 唯一区别是步长：sequential 用 $\frac{1}{n_i}$（递减），forgetful 用**固定的** $a$，**不需要计数** $n_i$。
+步长 $\frac{1}{n_i}$ 换成**常数** $a$（$0<a<1$），不需要计数：
 
 $$
 \mathbf{m}_i\leftarrow\mathbf{m}_i+a(\mathbf{x}-\mathbf{m}_i)=(1-a)\mathbf{m}_i+a\,\mathbf{x}
 $$
 
-即“旧均值占 $1-a$，新样本占 $a$”的加权平均。
-
-**$a$ 的含义**：$a$ 越大，均值越“追新”（$a=1$ 时 $\mathbf{m}_i$ 直接等于最新样本，完全不记得过去）；$a$ 越小，均值移动越慢、越“念旧”（$a\to 0$ 时几乎不动）。
+$a$ 越大越“追新”（$a=1$ 时等于最新样本），越小越“念旧”。
 
 ### 均值是指数衰减的加权平均 (Forgetful Sequential k-means) { #s16 }
 
 ![L03 Slide 16](../assets/slides/L03/s016.jpg){ .slide loading=lazy }
 
-“forgetful（遗忘式）” sequential k-means 的 $\mathbf{m}_i$ 是**最近分到它的那些样本的加权平均**，权重随样本“年龄” (age) **指数衰减**。设 $m_0$ 是初值，$x_k$ 是形成 $\mathbf{m}_i$ 的 $n$ 个样本中的第 $k$ 个：
+$\mathbf{m}_i$ 是分到它的样本的加权平均，权重随年龄 (age) **指数衰减**。$m_0$ 为初值，$x_k$ 为第 $k$ 个样本：
 
 $$
 m_n=(1-a)^n m_0+a\sum_{k=1}^{n}(1-a)^{n-k}x_k
 $$
 
 !!! warning "记号说明"
-    $m_n$ 的下标 $n$ 是**时间**（被更新 $n$ 次之后），不是“第 $n$ 个簇”；求和下标 $k$ 是样本编号，与“簇数 $k$”无关。
+    $m_n$ 的下标 $n$ 是**时间**（更新 $n$ 次后），不是第 $n$ 个簇；求和下标 $k$ 是样本编号，不是簇数。
 
-权重（第 $k$ 个样本的年龄是 $n-k$）：
+$x_k$ 年龄 $n-k$，权重 $a(1-a)^{n-k}$（最新 $x_n$ 为 $a$）；$m_0$ 权重 $(1-a)^n$。全部权重和为 1：
 
-| 项 | 年龄 | 权重 |
-|---|---|---|
-| $x_n$（最新） | 0 | $a$ |
-| $x_{n-1}$ | 1 | $a(1-a)$ |
-| $x_{n-2}$ | 2 | $a(1-a)^2$ |
-| … | … | … |
-| $x_1$（最旧样本） | $n-1$ | $a(1-a)^{n-1}$ |
-| $m_0$（初值） | — | $(1-a)^n$ |
-
-每老一步，权重就乘一次 $(1-a)<1$，这就是“指数衰减”。
-
-!!! note "权重和为 1（等比数列求和 $1+q+\dots+q^{n-1}=\frac{1-q^n}{1-q}$，$q=1-a$）"
-    $$
-    (1-a)^n+a\sum_{k=1}^{n}(1-a)^{n-k}=(1-a)^n+a\cdot\frac{1-(1-a)^n}{1-(1-a)}=(1-a)^n+1-(1-a)^n=1
-    $$
+$$
+(1-a)^n+a\sum_{k=1}^{n}(1-a)^{n-k}=(1-a)^n+a\cdot\frac{1-(1-a)^n}{1-(1-a)}=(1-a)^n+1-(1-a)^n=1
+$$
 
 !!! example "代入数值核对"
-    - 沿用上一页：$a=0.5$，$m_0=2$，$x_1=4$，$x_2=8$，$n=2$：
-
-        $(1-0.5)^2\cdot 2+0.5\left[(0.5)^{1}\cdot 4+(0.5)^{0}\cdot 8\right]=0.5+0.5\times(2+8)=5.5$，与逐步计算的 $m_2=5.5$ 一致。权重分别是 $m_0:0.25$，$x_1:0.25$，$x_2:0.5$，和为 1。
-
-    - $a=0.2$、$n=3$ 时的权重：$m_0$ 为 $0.8^3=0.512$，$x_1$ 为 $0.2\times 0.8^2=0.128$，$x_2$ 为 $0.2\times 0.8=0.16$，$x_3$ 为 $0.2$；和为 $0.512+0.128+0.16+0.2=1$。$a$ 小时初值“忘得慢”。
+    - $a=0.5$，$m_0=2$，$x_1=4$，$x_2=8$，$n=2$：$(1-0.5)^2\cdot 2+0.5\left[(0.5)^{1}\cdot 4+(0.5)^{0}\cdot 8\right]=0.5+0.5\times(2+8)=5.5$；权重 $m_0:0.25$，$x_1:0.25$，$x_2:0.5$。
+    - $a=0.2$、$n=3$：$m_0$ 为 $0.8^3=0.512$，$x_1$ 为 $0.2\times 0.8^2=0.128$，$x_2$ 为 $0.2\times 0.8=0.16$，$x_3$ 为 $0.2$；和为 1。
 
 !!! tip "考点"
-    - 可能要求推导这条公式，或给定 $a$、$m_0$ 和样本序列，算 $m_n$ 并说明每个样本的权重。
-    - 英文要点：*$m_n$ is a weighted average of the initial mean and the examples assigned to the cluster; the weight of example $x_k$ is $a(1-a)^{n-k}$, which decreases exponentially with its age $n-k$.*
+    可能要求推导公式，或给定 $a$、$m_0$ 和样本序列算 $m_n$ 及各权重。*$m_n$ is a weighted average of the initial mean and the examples assigned to the cluster; the weight of example $x_k$ is $a(1-a)^{n-k}$, which decreases exponentially with its age $n-k$.*
 
 ### 手写推导：数学归纳法证明 { #s17 }
 
 ![L03 Slide 17](../assets/slides/L03/s017.jpg){ .slide loading=lazy }
 
-上述公式的数学归纳法证明（归纳步；手写稿第 2、3 行把 $a\cdot x_n$ 误写成 $a\cdot x_k$，下面已改正）：
+归纳步（手写稿第 2、3 行把 $a\cdot x_n$ 误写成 $a\cdot x_k$，下面已改正）：
 
 $$
 \begin{aligned}
@@ -761,32 +646,22 @@ m_n&=(1-a)\,m_{n-1}+a\cdot x_n\\
 \end{aligned}
 $$
 
-**完整证明**
-
-- **基础情形 $n=0$**：求和上限为 0，是空求和，值为 0，所以右边 $=(1-a)^0m_0+a\cdot 0=m_0$，成立。（也可以验 $n=1$：$m_1=m_0+a(x_1-m_0)=(1-a)m_0+a\,x_1$，与公式 $(1-a)^1m_0+a(1-a)^0x_1$ 一致。）
-- **归纳步**：
-    1. 由算法，第 $n$ 次更新为 $m_n=m_{n-1}+a(x_n-m_{n-1})=(1-a)m_{n-1}+a\,x_n$；
-    2. 把归纳假设（手写第 1 行）代入，并把 $(1-a)$ 乘进去：$(1-a)\cdot(1-a)^{n-1}=(1-a)^n$，$(1-a)\cdot(1-a)^{n-1-k}=(1-a)^{n-k}$，得到手写第 3 行；
-    3. 多出来的 $a\,x_n$ 正好等于 $a(1-a)^{n-n}x_n$，也就是求和里 $k=n$ 那一项，并进去后上限从 $n-1$ 变成 $n$，得到最后一行。证毕。
+- **基础情形 $n=0$**：空求和为 0，右边 $=m_0$。
+- **归纳步**：更新式写成 $m_n=(1-a)m_{n-1}+a\,x_n$，代入归纳假设并乘进 $(1-a)$；多出的 $a\,x_n=a(1-a)^{n-n}x_n$ 即求和中 $k=n$ 项，并入后上限变为 $n$。
 
 !!! tip "考点"
-    证明题的标准结构：*By induction on $n$. Base case: … Inductive step: assume the formula holds for $n-1$; since $m_n=(1-a)m_{n-1}+a x_n$, substituting the hypothesis gives …* 关键一步是先把更新式写成 $(1-a)m_{n-1}+a x_n$。
+    *By induction on $n$. Base case: … Inductive step: assume the formula holds for $n-1$; since $m_n=(1-a)m_{n-1}+a x_n$, substituting the hypothesis gives …*
 
 ### 遗忘的含义与适用场景 (Forgetful Sequential k-means) { #s18 }
 
 ![L03 Slide 18](../assets/slides/L03/s018.jpg){ .slide loading=lazy }
 
-1. 因此，初值 $m_0$ **最终会被遗忘**，近期样本比远古样本得到更大的权重。
-2. 这个变体**实现特别简单**（不用维护计数），并且在**问题性质随时间变化、簇中心发生“漂移” (drift)** 时很有吸引力。
-
-- **$m_0$ 被遗忘**：权重 $(1-a)^n\to 0$（$0<1-a<1$）。例：$a=0.1$，50 次更新后 $0.9^{50}\approx 0.005$。
-- **适合漂移**：sequential 给所有历史样本相同权重，均值被旧数据“拖住”；forgetful 自动给新数据更高权重，均值能跟着真实中心移动（概念漂移 concept drift）。
+$m_0$ 权重 $(1-a)^n\to 0$，最终被遗忘（例：$a=0.1$，50 次后 $0.9^{50}\approx 0.005$）。实现简单，适合簇中心随时间**漂移** (drift)：sequential 均值被旧数据“拖住”，forgetful 能跟上。
 
 **三种 k-means 对比**
 
 | | Original | Sequential | Forgetful sequential |
 |---|---|---|---|
-| 数据如何获得 | 一次拿到全部 | 逐个到达 | 逐个到达 |
 | 何时更新均值 | 全部点分配完后统一更新，反复多轮 | 每来一个点更新一个均值 | 同左 |
 | 步长 | — | $\frac{1}{n_i}$（递减） | 常数 $a$ |
 | 样本权重 | 簇内每点相同 | 簇内每点相同 | 按年龄指数衰减 $a(1-a)^{n-k}$ |
@@ -796,10 +671,10 @@ $$
 | 适用 | 静态数据集 | 数据流，分布稳定 | 数据流，簇中心漂移 |
 
 !!! tip "考点"
-    简答 “When should we use forgetful sequential k-means?” 答：*When data arrive over time and the nature of the problem changes over time so that the cluster centres drift; recent examples get more weight and the initial mean is eventually forgotten. It is also simple to implement (no counts needed).*
+    *When should we use forgetful sequential k-means?* → *When data arrive over time and the nature of the problem changes over time so that the cluster centres drift; recent examples get more weight and the initial mean is eventually forgotten. It is also simple to implement (no counts needed).*
 
 !!! quote "2026 课上老师补充（18 Sept）"
-    普通平均 $\frac{x_1+x_2+x_3}{3}$：$w_1=w_2=w_3=\frac13$（original / sequential）；加权平均（forgetful）：$w_1<w_2<w_3$，越新的点权重越大。新点 $x_4$ 到来后，每个旧点的权重都**再缩小一个因子**（老师用 $(\frac15)^k$ 示意，未归一化，精确权重为 $a(1-a)^{n-k}$）。
+    普通平均 $\frac{x_1+x_2+x_3}{3}$：$w_1=w_2=w_3=\frac13$（original / sequential）；forgetful：$w_1<w_2<w_3$。新点 $x_4$ 到来后每个旧点权重**再缩小一个因子**（老师用 $(\frac15)^k$ 示意，未归一化，精确权重为 $a(1-a)^{n-k}$）。
 
 ### ✍️ 练习 · 2026 课堂练习（18 Sept）· 遗忘式顺序 k-means 的闭式公式 { #EX26-18Sept-2 }
 
@@ -861,8 +736,7 @@ $$
     *Hence $m_n$ is a weighted average of $m_0$ and the examples, and the weight $(1-a)^{n-k}a$ of $x_k$ decreases exponentially with its age $n-k$, so the initial value $m_0$ (weight $(1-a)^n$) is eventually forgotten.*
 
 !!! warning "易错点"
-    - 第 $n$ 次更新用的是 $x_n$，求和里的 $k$ 是哑变量，不能写到求和号外面（课件 [手写推导：数学归纳法证明](#s17) 的手写稿就把 $a\,x_n$ 误写成了 $a\,x_k$）。
-    - 与顺序 k-means 对比：顺序版步长是 $\frac{1}{t}$，所有样本权重相等；遗忘式步长是常数 $a$，权重按年龄指数衰减。
+    第 $n$ 次更新用 $x_n$；$k$ 是哑变量，不能写到求和号外（[手写推导：数学归纳法证明](#s17) 的手写稿就把 $a\,x_n$ 误写成了 $a\,x_k$）。
 
 ## 层次聚类与树状图 { #sec-1-hierarchical-dendrogram }
 
@@ -870,70 +744,40 @@ $$
 
 ![L03 Slide 20](../assets/slides/L03/s020.jpg){ .slide loading=lazy }
 
-1. 层次聚类中，数据的划分**不是一步完成的** (not done at a single step)，而是一步一步进行，形成一系列嵌套的划分。
-2. 两种层次聚类算法：
-    - **Agglomerative（凝聚式，自底向上 bottom-up）**：逐步把数据**融合** (fusion) 成组。开始时每个点自成一簇，每步合并最近的两个簇，直到只剩一个簇。
-    - **Divisive（分裂式，自顶向下 top-down）**：逐步把数据**分成更细的组**。开始时所有点是一个簇，每步把一个簇一分为二，直到满足停止条件。
+划分逐步进行，形成嵌套划分：
 
-以后面 5 个点的单链接例子为例：
+- **Agglomerative（自底向上）**：每点自成一簇，每步合并最近两簇，直到一个簇；$n$ 个点需 $n-1$ 次合并。
+- **Divisive（自顶向下）**：所有点一个簇，逐步一分为二。
 
-```text
-Agglomerative (bottom-up)              Divisive (top-down)
-  {1} {2} {3} {4} {5}                    {1,2,3,4,5}
-  {1,2} {3} {4} {5}                      {1,2} {3,4,5}
-  {1,2} {3} {4,5}                        {1,2} {3} {4,5}
-  {1,2} {3,4,5}                          ...
-  {1,2,3,4,5}
-```
-
-与 k-means 对比：层次聚类给出**所有粒度**的划分，事后再决定要几个簇；无平局时结果确定，不依赖随机初值。凝聚式每步只合并两个簇，$n$ 个点恰好需要 $n-1$ 次合并。
+给出所有粒度的划分，事后决定簇数；无平局时结果确定，不依赖初值。
 
 !!! tip "考点"
-    英文对比：*Agglomerative: start with each data point as a single cluster and successively merge the two closest clusters until one cluster remains. Divisive: start with all data in one cluster and successively split clusters into finer groups.*
+    *Agglomerative: start with each data point as a single cluster and successively merge the two closest clusters until one cluster remains. Divisive: start with all data in one cluster and successively split clusters into finer groups.*
 
 ### 树状图 (Dendrogram) { #s21 }
 
 ![L03 Slide 21](../assets/slides/L03/s021.jpg){ .slide loading=lazy }
 
-层次分组用**树状图 (dendrogram)** 表示：叶子是数据点（本图从上到下 3、4、5、2、1）；横轴 **Distance** **右端是 0，向左增大**；每条竖线表示一次合并，其横坐标就是**合并时两簇之间的距离**（合并高度）。
-
-| 合并顺序 | 合并的两部分 | 合并距离 |
-|---|---|---|
-| 1 | 1 和 2 | 2.0 |
-| 2 | 3 和 4 | 3.0 |
-| 3 | (3 4) 和 5 | 4.0 |
-| 4 | (3 4 5) 和 (1 2) | 约 5.0 |
-
-**切树得到 $k$ 个簇**：在某个距离阈值处画一条竖线，合并距离**小于**阈值的合并都已发生：
-
-| 阈值落在 | 得到的簇 | 簇数 |
-|---|---|---|
-| 0 到 2.0 之间 | {1} {2} {3} {4} {5} | 5 |
-| 2.0 到 3.0 之间 | {1,2} {3} {4} {5} | 4 |
-| 3.0 到 4.0 之间 | {1,2} {3,4} {5} | 3 |
-| 4.0 到 5.0 之间 | {1,2} {3,4,5} | 2 |
-| 大于 5.0 | {1,2,3,4,5} | 1 |
+横轴 Distance **右端为 0、向左增大**；竖线横坐标 = 两簇合并时的距离。本图：1–2 @2.0，3–4 @3.0，(34)–5 @4.0，(345)–(12) @约 5.0。在阈值处竖切，距离小于阈值的合并已发生：如 4.0–5.0 之间切得 {1,2}{3,4,5}，3.0–4.0 之间切得 {1,2}{3,4}{5}。
 
 !!! warning "易错点"
-    - 这张示意图（3 和 4 在 3.0 合并、5 在 4.0 加入）与后面单链接例子的结果（**4 和 5** 在 3.0 合并、**3** 在 4.0 加入，见 [单链接例子 第 4 步：最终合并与完整树状图](#s30)）**不一样**，别混淆。
-    - 横轴方向是**从右往左**增大，别读反。
-    - 想要 $k$ 个簇，就从最后一次合并开始“撤销”最顶上的 $k-1$ 次合并。
+    - 本示意图（3、4 在 3.0 合并）与后面单链接例子（**4、5** 在 3.0 合并，见 [单链接例子 第 4 步：最终合并与完整树状图](#s30)）不同。
+    - 横轴**从右往左**增大。
+    - 要 $k$ 个簇：撤销最顶上的 $k-1$ 次合并。
 
 !!! tip "考点"
-    - **2020 Final Q5(a)**：给了一张形状与本页完全相同的树状图（叶子从上到下为 c, d, e, b, a），问分成两个簇时各簇有哪些点。答：撤销最后一次（约 5.0 处）的合并，得到 $\{c,d,e\}$ 和 $\{a,b\}$。
-    - **2019 Final Q4(a)**：已知两簇为 $\{a,b\}$、$\{c,d,e\}$（相距 5.0），以及 $D(\{c,d\},\{e\})=4.0$、$D(\{c\},\{d\})=3.0$、$D(\{a\},\{b\})=2.0$，问能否画出树状图。官方答案：**No**。画树状图要知道**每一次合并的对象和距离**；这里不知道 $c,d,e$ 内部谁先合并（如果 $e$ 离 $c$ 或 $d$ 比 3.0 还近，就不是 $c,d$ 先合并），还需要 $D(\{c\},\{e\})$ 和 $D(\{d\},\{e\})$ 这两个信息。
-    - 作图题要求 “specify the distance metric in the dendrogram”，就是要把每次合并的距离**标在横轴上**。
+    - **2020 Final Q5(a)**：同形树状图（叶子从上到下 c, d, e, b, a），分两簇 → 撤销约 5.0 处的合并，得 $\{c,d,e\}$、$\{a,b\}$。
+    - **2019 Final Q4(a)**：已知 $\{a,b\}$、$\{c,d,e\}$ 相距 5.0，$D(\{c,d\},\{e\})=4.0$、$D(\{c\},\{d\})=3.0$、$D(\{a\},\{b\})=2.0$，能否画树状图？官方：**No**。不知道 $c,d,e$ 内部谁先合并，还需 $D(\{c\},\{e\})$ 和 $D(\{d\},\{e\})$。
+    - “specify the distance metric in the dendrogram” = 在横轴标出每次合并的距离。
 
 !!! quote "2026 课上老师补充（18 Sept）"
-    **树状图怎么看出“有几个自然的簇”**：组内合并距离都很小、最后一次合并距离特别大 → 数据天然分成 **2 个簇**。找“相邻两次合并距离差距最大”的地方切一刀，往往得到自然的簇数。
+    组内合并距离都小、最后一次合并距离特别大 → 天然 **2 个簇**。在相邻两次合并距离差距最大处切，往往得到自然簇数。
 
 ## 单链接 (Single Linkage) { #sec-1-single-linkage }
 
 ### 簇间距离的五种定义 (Distance) { #s22 }
 
 ![L03 Slide 22](../assets/slides/L03/s022.jpg){ .slide loading=lazy }
-
-凝聚式聚类每步合并“最近的两个簇”，需要定义**两个簇（点集）之间的距离**，不同定义得到不同的树状图：
 
 | 名称 | 簇 $A$、$B$ 之间的距离 |
 |---|---|
@@ -947,20 +791,17 @@ Agglomerative (bottom-up)              Divisive (top-down)
 
 ![L03 Slide 23](../assets/slides/L03/s023.jpg){ .slide loading=lazy }
 
-1. Single linkage 又叫**最近邻技术 (nearest neighbor technique)**。
-2. 两组之间的距离 = **最近的那一对数据**（一个点来自 A、一个来自 B，共 $\lvert A\rvert\times\lvert B\rvert$ 对）之间的距离。
+又叫**最近邻技术 (nearest neighbor technique)**：
 
 $$
 D_{\text{single}}(A,B)=\min_{a\in A,\,b\in B}d(a,b)
 $$
 
-**合并后更新距离**：若 $A$ 与 $B$ 合并成 $A\cup B$，则对任何其他簇 $C$：
+合并 $A$、$B$ 后，对其他簇 $C$（只需看被合并两簇的行列）：
 
 $$
 D_{\text{single}}(C,A\cup B)=\min\left(D_{\text{single}}(C,A),\,D_{\text{single}}(C,B)\right)
 $$
-
-（$A\cup B$ 与 $C$ 的点对 = $A$–$C$ 点对 ∪ $B$–$C$ 点对。）手算时**只需看被合并两簇所在的行和列**，不必回到原始点。
 
 !!! tip "考点"
     *Single linkage (nearest neighbour): the distance between two clusters is the distance between the closest pair of data points, one from each cluster: $D(A,B)=\min_{a\in A,b\in B}d(a,b)$.*
@@ -973,7 +814,7 @@ $$
 ??? abstract "查看第 25 页原图（过渡页）"
     ![L03 Slide 25](../assets/slides/L03/s025.jpg){ .slide loading=lazy }
 
-5 个点的原始距离矩阵（对称、对角为 0，只写下三角；$d(2,4)$ 看第 4 行第 2 列）：
+原始距离矩阵（下三角）：
 
 | | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
@@ -983,7 +824,7 @@ $$
 | **4** | 10.0 | 9.0 | 4.0 | 0.0 | |
 | **5** | 9.0 | 8.0 | 5.0 | 3.0 | 0.0 |
 
-**凝聚式聚类的通用框架**（后面所有 linkage 都用这一套，只是第 3 步的公式不同）：
+**凝聚式通用框架**（各 linkage 只是第 3 步公式不同）：
 
 ```text
 1. Each data point forms its own cluster; compute the distance matrix.
@@ -996,16 +837,12 @@ $$
 ```
 
 !!! example "第 1 步手算"
-    **找最小值**：下三角 10 个非零元素为 2.0, 6.0, 5.0, 10.0, 9.0, 4.0, 9.0, 8.0, 5.0, 3.0，最小值是 $d(1,2)=2.0$。合并 {1} 和 {2} 得到簇 (12)，**合并距离 2.0**。
-
-    **更新距离**（single linkage 取 min）：
+    最小值 $d(1,2)=2.0$，合并成 (12)，**合并距离 2.0**。更新（取 min）：
 
     - $D((12),3)=\min(d(1,3),d(2,3))=\min(6.0,5.0)=5.0$
     - $D((12),4)=\min(d(1,4),d(2,4))=\min(10.0,9.0)=9.0$
     - $D((12),5)=\min(d(1,5),d(2,5))=\min(9.0,8.0)=8.0$
-    - 不涉及 (12) 的元素原样抄下：$d(3,4)=4.0$，$d(3,5)=5.0$，$d(4,5)=3.0$。
-
-    新矩阵：
+    - 其余照抄：$d(3,4)=4.0$，$d(3,5)=5.0$，$d(4,5)=3.0$。
 
     | | (12) | 3 | 4 | 5 |
     |---|---|---|---|---|
@@ -1015,8 +852,8 @@ $$
     | **5** | 8.0 | 5.0 | 3.0 | 0.0 |
 
 !!! warning "易错点"
-    - 只有涉及新簇 (12) 的那一行要重算，其余元素直接照抄。
-    - 第一次选最小值无论用哪种 linkage 都一样：单点簇之间只有一对点（但更新后的矩阵不同）。
+    - 只重算新簇那一行，其余照抄。
+    - 第一次合并与 linkage 无关（单点簇之间只有一对点），但更新后的矩阵不同。
 
 ### 单链接例子 第 2 步：合并 4 和 5 { #s26 }
 <span id="s27"></span>
@@ -1027,9 +864,7 @@ $$
     ![L03 Slide 27](../assets/slides/L03/s027.jpg){ .slide loading=lazy }
 
 !!! example "第 2 步手算"
-    **找最小值**：4×4 矩阵非零元素 5.0, 9.0, 8.0, 4.0, 5.0, 3.0，最小为 $d(4,5)=3.0$。合并成 (45)，**合并距离 3.0**。
-
-    **更新距离**：
+    最小 $d(4,5)=3.0$，合并成 (45)，**合并距离 3.0**。更新：
 
     - $D((12),(45))=\min(D((12),4),D((12),5))=\min(9.0,8.0)=8.0$
     - $D(3,(45))=\min(d(3,4),d(3,5))=\min(4.0,5.0)=4.0$
@@ -1041,8 +876,6 @@ $$
     | **3** | 5.0 | 0.0 | |
     | **(45)** | 8.0 | 4.0 | 0.0 |
 
-    **用原始点核对更新公式**：$D((12),(45))$ 按定义是 4 对点距离 $d(1,4)=10$、$d(1,5)=9$、$d(2,4)=9$、$d(2,5)=8$ 的最小值，即 8.0，和用更新公式算的一样。
-
 ### 单链接例子 第 3 步：3 并入 (4 5) { #s28 }
 <span id="s29"></span>
 
@@ -1052,9 +885,7 @@ $$
     ![L03 Slide 29](../assets/slides/L03/s029.jpg){ .slide loading=lazy }
 
 !!! example "第 3 步手算"
-    **找最小值**：3×3 矩阵非零元素 5.0, 8.0, 4.0，最小为 $D(3,(45))=4.0$。合并成 (345)，**合并距离 4.0**。
-
-    **更新距离**：
+    最小 $D(3,(45))=4.0$，合并成 (345)，**合并距离 4.0**。更新：
 
     $$
     D((12),(345))=\min\left(D((12),3),\,D((12),(45))\right)=\min(5.0,8.0)=5.0
@@ -1065,15 +896,11 @@ $$
     | **(12)** | 0.0 | |
     | **(345)** | 5.0 | 0.0 |
 
-    **核对**：按定义是 6 对点的最小值：$d(1,3)=6$、$d(1,4)=10$、$d(1,5)=9$、$d(2,3)=5$、$d(2,4)=9$、$d(2,5)=8$，最小为 5.0。
-
 ### 单链接例子 第 4 步：最终合并与完整树状图 { #s30 }
 
 ![L03 Slide 30](../assets/slides/L03/s030.jpg){ .slide loading=lazy }
 
 最后合并 (12) 和 (345)，**合并距离 5.0**。
-
-**单链接全过程汇总**
 
 | 步骤 | 合并的两簇 | 合并距离 | 合并后的簇 |
 |---|---|---|---|
@@ -1082,26 +909,9 @@ $$
 | 3 | {3} 与 {4,5} | 4.0 | {1,2} {3,4,5} |
 | 4 | {1,2} 与 {3,4,5} | 5.0 | {1,2,3,4,5} |
 
-考场上可以这样画（横轴从右往左增大，竖线位置即合并距离）：
-
-```text
-          5.0     4.0     3.0     2.0     1.0      0   (Distance)
-                           +------------------------ 5
-                   +-------|
-                   |       +------------------------ 4
-           +-------|
-           |       +-------------------------------- 3
-         --|
-           |                       +---------------- 2
-           +-----------------------|
-                                   +---------------- 1
-```
-
-- 切成 2 个簇：{1,2}、{3,4,5}；切成 3 个簇：{1,2}、{3}、{4,5}。
-
 !!! tip "考点"
-    - 典型大题：给距离矩阵（或坐标）和 linkage，要求 “use the agglomerative approach … draw the dendrogram … specify the distance metric in the dendrogram”。答题模板：每一步写出 **(1) 当前矩阵、(2) 最小元素及合并哪两个簇、(3) 用 min/max/average 更新出的新矩阵**，最后画树状图并在横轴标出每次合并的距离。
-    - 英文句式：*The smallest distance is $d(4,5)=3.0$, so clusters {4} and {5} are merged at distance 3.0. Using single linkage, $D(3,\{4,5\})=\min\{d(3,4),d(3,5)\}=\min\{4,5\}=4$.*
+    - 典型大题 “use the agglomerative approach … draw the dendrogram … specify the distance metric in the dendrogram”：每步写 **(1) 当前矩阵、(2) 最小元素及合并哪两簇、(3) 用 min/max/average 更新的新矩阵**，最后画树状图并标出每次合并距离。
+    - *The smallest distance is $d(4,5)=3.0$, so clusters {4} and {5} are merged at distance 3.0. Using single linkage, $D(3,\{4,5\})=\min\{d(3,4),d(3,5)\}=\min\{4,5\}=4$.*
 
 ### ✍️ 练习 · 2026 HW1 Q5(b) · 同时抓住“圆形簇”和“线形簇”的距离 { #HW26-1-Q5b }
 
@@ -1168,20 +978,20 @@ $$
 
 ![L03 Slide 32](../assets/slides/L03/s032.jpg){ .slide loading=lazy }
 
-两个簇之间的距离 = 它们**相距最远的成员**之间的距离（最远邻技术 furthest neighbor technique）。
+最远邻技术 (furthest neighbor technique)：
 
 $$
 D_{\text{complete}}(A,B)=\max_{a\in A,\,b\in B}d(a,b)
 $$
 
-合并后的更新规则（同单链接，min 换成 max）：
+更新规则：
 
 $$
 D_{\text{complete}}(C,A\cup B)=\max\left(D_{\text{complete}}(C,A),\,D_{\text{complete}}(C,B)\right)
 $$
 
 !!! tip "考点"
-    *Complete linkage: the distance between two clusters is the distance between their most distant members, one from each cluster: $D(A,B)=\max_{a\in A,b\in B}d(a,b)$.* 对比题常问 single 与 complete 的区别：single 用最近点对 (min)，易产生链式长簇；complete 用最远点对 (max)，产生紧凑的簇。
+    *Complete linkage: the distance between two clusters is the distance between their most distant members, one from each cluster: $D(A,B)=\max_{a\in A,b\in B}d(a,b)$.* 对比：single (min) 易产生链式长簇；complete (max) 产生紧凑簇。
 
 ### 全链接例子 第 1 步：合并 1 和 2 { #s33 }
 <span id="s34"></span>
@@ -1191,12 +1001,8 @@ $$
 ??? abstract "查看第 34 页原图（过渡页）"
     ![L03 Slide 34](../assets/slides/L03/s034.jpg){ .slide loading=lazy }
 
-同一个 5×5 原始距离矩阵，改用 complete linkage。
-
 !!! example "第 1 步手算（complete linkage 取 max）"
-    **找最小值**：与单链接相同，$d(1,2)=2.0$ 最小，合并成 (12)，**合并距离 2.0**。
-
-    **更新距离**：
+    $d(1,2)=2.0$ 最小，合并成 (12)，**合并距离 2.0**。更新：
 
     - $D((12),3)=\max(d(1,3),d(2,3))=\max(6.0,5.0)=6.0$
     - $D((12),4)=\max(d(1,4),d(2,4))=\max(10.0,9.0)=10.0$
@@ -1210,11 +1016,9 @@ $$
     | **4** | 10.0 | 4.0 | 0.0 | |
     | **5** | 9.0 | 5.0 | 3.0 | 0.0 |
 
-合并的是同一对、合并距离也相同，但更新后的矩阵已经不同，后续步骤会逐渐分化。
-
 !!! warning "易错点"
-    - 合并时选的仍然是矩阵中的**最小**元素；max 只用在**更新**新簇到其他簇的距离。“complete 每步选最大距离合并”是常见误解。
-    - 树状图横轴刻度要按实际合并距离标注，本例全链接最终要标到 10.0，不能沿用单链接的 0–5 刻度。
+    - 合并时仍选矩阵**最小**元素；max 只用于**更新**距离。
+    - 横轴刻度按实际合并距离标注，本例要标到 10.0。
 
 ### Complete Linkage 例子（续）：第 2 次合并 4 与 5 { #s35 }
 <span id="s36"></span>
@@ -1225,27 +1029,19 @@ $$
     ![L03 Slide 35](../assets/slides/L03/s035.jpg){ .slide loading=lazy }
     ![L03 Slide 36](../assets/slides/L03/s036.jpg){ .slide loading=lazy }
 
-新矩阵中非对角元素 6.0、10.0、4.0、9.0、5.0、3.0，最小值 **3.0 = d(4,5)** → 第 2 次合并 4 和 5，合并高度 3.0。
+最小 **3.0 = d(4,5)** → 合并 4 和 5，合并高度 3.0。更新：
 
-**新矩阵（只重算新簇 (4 5) 那一行，其余照抄）**
+- d((4 5), (12)) = max(10.0, 9.0) = 10.0
+- d((4 5), 3) = max(4.0, 5.0) = 5.0
+- d((12), 3) = 6.0 照抄
 
-| 新矩阵元素 | 计算（complete = 取最大） | 结果 |
-|---|---|---|
-| d((12), 3) | 与本次合并无关，照抄 | 6.0 |
-| d((4 5), (12)) | max(d(4,(12)), d(5,(12))) = max(10.0, 9.0) | 10.0 |
-| d((4 5), 3) | max(d(4,3), d(5,3)) = max(4.0, 5.0) | 5.0 |
-
-用原始矩阵验证：$d((45),(12))=\max(d_{14},d_{15},d_{24},d_{25})=\max(10,9,9,8)=10$ ✓。
-
-同一对簇，complete 的距离永远 ≥ single 的距离（最大值 ≥ 最小值）。
+同一对簇，complete 距离 ≥ single 距离。
 
 !!! warning "易错点"
-    - **“用 max 算距离” ≠ “挑最大的合并”**。complete linkage 只是在**计算簇间距离**时取最大；每一步**决定合并哪两簇时，永远挑矩阵里最小的那个距离**（agglomerative 的本质：先合并最近的两簇）。这里挑的是 3.0，而不是 10.0。
-    - 只重算新簇那一行/列；与新簇无关的元素（如 d((12),3)=6.0）原样照抄。
-    - 下三角矩阵里 $d(4,3)$ 写在第 4 行第 3 列；找“某个点到所有其他点”的距离要同时看它所在的**行**和**列**。
+    **“用 max 算距离” ≠ “挑最大的合并”**：每步永远合并矩阵中**最小**的距离（这里是 3.0，不是 10.0）。
 
 !!! tip "考点"
-    - 英文答题模板：*"The smallest entry is d(4, 5) = 3.0, so {4} and {5} are merged at distance 3.0. With complete linkage, d({4,5}, {1,2}) = max(10, 9) = 10 and d({4,5}, {3}) = max(4, 5) = 5."*
+    *"The smallest entry is d(4, 5) = 3.0, so {4} and {5} are merged at distance 3.0. With complete linkage, d({4,5}, {1,2}) = max(10, 9) = 10 and d({4,5}, {3}) = max(4, 5) = 5."*
 
 ### Complete Linkage 第 3 次合并：3 并入 (4 5) { #s37 }
 <span id="s38"></span>
@@ -1256,17 +1052,11 @@ $$
     ![L03 Slide 37](../assets/slides/L03/s037.jpg){ .slide loading=lazy }
     ![L03 Slide 38](../assets/slides/L03/s038.jpg){ .slide loading=lazy }
 
-3×3 矩阵非对角元素 6.0（(12)–3）、10.0（(12)–(4 5)）、5.0（3–(4 5)），最小 **5.0 = d(3,(4 5))** → 3 并入 (4 5)，合并高度 5.0。
-
-**手算新矩阵**
+3×3 矩阵 6.0、10.0、5.0，最小 **5.0 = d(3,(4 5))** → 3 并入 (4 5)，合并高度 5.0（single 此步为 $\min(4,5)=4.0$）。
 
 $$
 d((12),(345))=\max\big(d((12),3),\,d((12),(45))\big)=\max(6.0,\,10.0)=10.0
 $$
-
-用原始矩阵验证（6 个点对中取最大）：$\max(d_{13},d_{14},d_{15},d_{23},d_{24},d_{25})=\max(6,10,9,5,9,8)=10$ ✓。
-
-**与 single linkage 对比**：single 在这一步也是把 3 并入 (4 5)，但合并高度是 $\min(4,5)=4.0$（[单链接例子 第 3 步：3 并入 (4 5)](#s28)），complete 是 $\max(4,5)=5.0$。
 
 ### Complete Linkage 最后一次合并与完整树状图 { #s39 }
 
@@ -1274,40 +1064,19 @@ $$
 
 最后在 10.0 处合并 (12) 和 (3 4 5)。
 
-**完整合并过程（complete linkage）**
-
-| 步骤 | 合并的两簇 | 合并高度 |
-|---|---|---|
-| 1 | {1} + {2} | 2.0 |
-| 2 | {4} + {5} | 3.0 |
-| 3 | {3} + {4, 5} | 5.0 |
-| 4 | {1, 2} + {3, 4, 5} | 10.0 |
-
-**切树**：在两个相邻合并高度之间切下去，被切断的分支数就是簇数。
-
-| 想要的簇数 k | 在哪切（距离） | 得到的簇 |
-|---|---|---|
-| 1 | 大于 10.0 | {1,2,3,4,5} |
-| 2 | 5.0 与 10.0 之间 | {1,2}，{3,4,5} |
-| 3 | 3.0 与 5.0 之间 | {1,2}，{3}，{4,5} |
-| 4 | 2.0 与 3.0 之间 | {1,2}，{3}，{4}，{5} |
-| 5 | 小于 2.0 | 每个点各自一簇 |
-
-**Single vs Complete 结果对比**（同一个距离矩阵）：
-
-| 合并 | Single linkage（[单链接例子 第 4 步：最终合并与完整树状图](#s30)） | Complete linkage（本页） |
+| 合并 | Single linkage（[单链接例子 第 4 步：最终合并与完整树状图](#s30)） | Complete linkage |
 |---|---|---|
 | {1}+{2} | 2.0 | 2.0 |
 | {4}+{5} | 3.0 | 3.0 |
 | {3}+{4,5} | 4.0 | 5.0 |
 | {1,2}+{3,4,5} | 5.0 | 10.0 |
 
-这个例子里两种 linkage 得到的**树形结构相同**，只是合并高度不同；一般情况下，不同 linkage 连树形都可能不同（合并顺序会变）。
+本例两种 linkage 树形相同、高度不同；一般情况下树形也可能不同。切树：5.0–10.0 之间切得 {1,2}、{3,4,5}；3.0–5.0 之间切得 {1,2}、{3}、{4,5}。
 
 !!! tip "考点"
-    - **画树状图并标距离**：每个合并点的位置 = 合并高度（2.0、3.0、5.0、10.0）。漏标或标错高度是最常见的失分点。
-    - **读树状图求 k 个簇**：如 2020 Final Q5(a)（给一棵 5 点树状图，问分成 2 个簇时每簇有哪些点）、2026 HW1(b)（“find 4 clusters according to the dendrogram”）。英文表述：*"To obtain k clusters, we cut the dendrogram between the (k−1)-th largest and the k-th largest merge distances; each resulting branch is one cluster."* 例：k=2 时在 10.0 与 5.0 之间切，得 {1,2} 和 {3,4,5}。
-    - **比较题**：*"Single linkage uses the minimum distance between two clusters, while complete linkage uses the maximum distance; in both methods the pair of clusters with the smallest linkage distance is merged at each step."*
+    - **画树状图**：每个合并点标合并高度（2.0、3.0、5.0、10.0），漏标是常见失分点。
+    - **读树求 k 个簇**（2020 Final Q5(a)、2026 HW1(b)）：*"To obtain k clusters, we cut the dendrogram between the (k−1)-th largest and the k-th largest merge distances; each resulting branch is one cluster."*
+    - *"Single linkage uses the minimum distance between two clusters, while complete linkage uses the maximum distance; in both methods the pair of clusters with the smallest linkage distance is merged at each step."*
 
 ## 其他三种簇间距离：Group Average、Centroid、Median { #sec-2-other-linkages }
 
@@ -1315,40 +1084,29 @@ $$
 
 ![L03 Slide 41](../assets/slides/L03/s041.jpg){ .slide loading=lazy }
 
-- 定义：两簇之间的距离 = **所有“跨簇点对”（一个点来自 A，一个来自 B）的距离的平均值**。
-- 例（A={1,2}，B={3,4,5}，$2\times3=6$ 个跨簇点对）：$d_{AB}=\frac{1}{6}(d_{13}+d_{14}+d_{15}+d_{23}+d_{24}+d_{25})$。
-
-**一般公式**：
+所有跨簇点对距离的平均：
 
 $$
 d_{\text{avg}}(A,B)=\frac{1}{\lvert A\rvert\cdot\lvert B\rvert}\sum_{i\in A}\sum_{j\in B}d_{ij}
 $$
 
-代入 5 点矩阵：
+例：A={1,2}，B={3,4,5}：$d_{AB}=\frac{6+10+9+5+9+8}{6}=\frac{47}{6}\approx7.83$（single 5 ≤ 7.83 ≤ complete 10）。
 
-$$
-d_{AB}=\frac{6+10+9+5+9+8}{6}=\frac{47}{6}\approx7.83
-$$
-
-同一对簇：single = 5 ≤ group average = 7.83 ≤ complete = 10。
-
-**用“旧簇距离”更新的正确公式（加权平均）**
-
-设 A、B 合并，C 是另一簇。$A\cup B$ 与 C 之间所有点对距离之和 = $\lvert A\rvert\lvert C\rvert\,d(A,C)+\lvert B\rvert\lvert C\rvert\,d(B,C)$，点对总数 = $(\lvert A\rvert+\lvert B\rvert)\lvert C\rvert$，相除得
+合并 A、B 后对簇 C 的更新（按大小加权）：
 
 $$
 d(A\cup B,C)=\frac{\lvert A\rvert\,d(A,C)+\lvert B\rvert\,d(B,C)}{\lvert A\rvert+\lvert B\rvert}
 $$
 
-验证第 3 步：A={3}（大小 1）、B={4,5}（大小 2）、C={1,2}：$(1\times5.5+2\times9.0)/3=23.5/3\approx7.83$ ✓。
+例：A={3}、B={4,5}、C={1,2}：$(1\times5.5+2\times9.0)/3=23.5/3\approx7.83$ ✓。
 
 !!! warning "易错点"
-    - **不能直接把两个旧距离简单平均**：若错误地算 $(5.5+9.0)/2=7.25$，就把 3 这一个点和 (4 5) 两个点当成同样分量了。只有两簇大小相等时（如第 2 步 $(9.5+8.5)/2=9.0$）简单平均才碰巧正确。最稳妥的做法：**回到原始矩阵，把所有跨簇点对列出来求平均**。
-    - 分母是“点对个数” $\lvert A\rvert\cdot\lvert B\rvert$，不是 $\lvert A\rvert+\lvert B\rvert$。
+    - **不能简单平均两个旧距离**：$(5.5+9.0)/2=7.25$ 是错的；只有两簇等大时才碰巧正确。稳妥做法：回原始矩阵列出所有跨簇点对求平均。
+    - 分母是点对个数 $\lvert A\rvert\cdot\lvert B\rvert$，不是 $\lvert A\rvert+\lvert B\rvert$。
 
 !!! tip "考点"
-    - 2026 HW1 Q4 考了 group average 凝聚式聚类 + 树状图，并追问“分成 4 个簇”“包含点 1 和点 5 的簇最多/最少几个点”等读树题。
-    - 英文定义：*"Group average linkage defines the distance between two clusters as the average of the distances between all pairs of records, one from each cluster: $d_{AB}=\frac{1}{\lvert A\rvert\lvert B\rvert}\sum_{i\in A}\sum_{j\in B}d_{ij}$."*
+    - 2026 HW1 Q4：group average 凝聚式聚类 + 树状图 + 读树题。
+    - *"Group average linkage defines the distance between two clusters as the average of the distances between all pairs of records, one from each cluster: $d_{AB}=\frac{1}{\lvert A\rvert\lvert B\rvert}\sum_{i\in A}\sum_{j\in B}d_{ij}$."*
 
 ### ✍️ 练习 · 2026 HW1 Q4 · Group average 凝聚式聚类、树状图与三角不等式 { #HW26-1-Q4 }
 
@@ -1586,9 +1344,6 @@ $$
     (ii) Please analyze the time complexity of the algorithm.
 
 ??? success "分步解析与答案"
-    !!! note "前置知识：度量 (metric) 与三角不等式"
-        **度量**满足：① $d(x,y)\ge0$；② $d(x,y)=0\iff x=y$；③ 对称；④ **三角不等式** $d(x,y)+d(y,z)\ge d(x,z)$。任何维数的欧氏距离都是度量。
-
     **(b) 官方答案：No.**
 
     *Consider three data points, 1, 3 and 5. The distance between data point 1 and data point 3, $d_{13}$, is 5. The distance between data point 1 and data point 5, $d_{15}$, is 7. The distance between data point 3 and data point 5, $d_{35}$, is 1. Note that $d_{13}+d_{35}=5+1=6$ and $d_{15}=7$. Thus, $d_{13}+d_{35}<d_{15}$ which violates the triangle inequality. Thus, there is no metric space satisfying this matrix. Since the d-dimensional space using the Euclidean distance is a metric space, it is not possible to have such a d-dimensional space.*
@@ -1698,31 +1453,26 @@ $$
     *(i) Hierarchical clustering produces a dendrogram (clusters at all levels) and is based on the closest distances; density-based clustering produces a flat clustering at a single level, is based on ε-neighborhoods, and can leave noise points outside all clusters.*
 
 !!! warning "易错点"
-    - ε-邻域**包括点自己**，所以 $\lvert N(1)\rvert=4$，不是 3。少数一个就可能把核心点判错。
-    - (b) 只说“2 维不行”不够，要说明**任何维数都不行**，理由是违反三角不等式，而欧氏距离在任何维数都是度量。
-    - (g) 点 7 不是核心点但不是噪声：它的邻域里有核心点 1，所以是边界点。点 8 是噪声，最终输出里不出现。
+    - ε-邻域**包括点自己**，$\lvert N(1)\rvert=4$ 不是 3。
+    - (b) 要说明**任何维数都不行**（违反三角不等式，欧氏距离在任何维数都是度量）。
+    - (g) 点 7 是边界点（邻域含核心点 1），不是噪声；点 8 是噪声。
 
 ### Centroid Clustering（质心法） { #s43 }
 
 ![L03 Slide 43](../assets/slides/L03/s043.jpg){ .slide loading=lazy }
 
-- 定义：两簇距离 = 两簇**均值向量 (mean vector，也叫质心 centroid)** 之间的距离，只看“中心”，不看簇里的具体点。
-- 公式：$d_{AB}=d_{ab}$，其中 a 是簇 A 的均值向量，b 是簇 B 的均值向量。
-
-**合并后质心怎么更新**：新簇的质心就是新簇所有点的平均，等价于两个旧质心按**簇大小加权平均**：
+$d_{AB}=d_{ab}$，a、b 为两簇**均值向量（质心）**。合并后新质心 = 新簇所有点的平均 = 旧质心按簇大小加权：
 
 $$
 \mathbf{c}_{A\cup B}=\frac{\lvert A\rvert\,\mathbf{a}+\lvert B\rvert\,\mathbf{b}}{\lvert A\rvert+\lvert B\rvert}
 $$
 
-例：A 有 2 个点、质心 (1,0)，B 有 2 个点、质心 (5,3)，合并后质心 = (2·(1,0)+2·(5,3))/4 = (3, 1.5)，与直接对 4 个点求平均 ((0+2+4+6)/4, (0+0+3+3)/4) = (3, 1.5) 一致 ✓。
-
 !!! warning "易错点"
-    - Centroid linkage 需要**点的坐标**（要能求平均）。像 [单链接例子 第 1 步：合并 1 和 2](#s24) 那样只给距离矩阵时，一般无法直接用 centroid / median linkage；考试里用这两种 linkage 时都会给坐标（如 2020 Final Q3、EX03 Q1）。
-    - **树状图可能“倒挂”(inversion)**。例：三点 (0,0)、(2,0)、(1,1.8)，两两距离 2.0、2.059、2.059，先在 2.0 合并前两点，质心 (1,0)；它到 (1,1.8) 的距离只有 1.8 < 2.0，于是第二次合并高度反而更低。centroid 和 median linkage 都可能出现这种情况；single / complete / group average 不会。遇到时照实际算出的数值标在树状图上即可。
+    - 需要**点的坐标**；只给距离矩阵时一般无法用 centroid / median linkage（考试会给坐标，如 2020 Final Q3、EX03 Q1）。
+    - **树状图可能倒挂 (inversion)**：三点 (0,0)、(2,0)、(1,1.8)，先在 2.0 合并前两点，质心 (1,0) 到 (1,1.8) 仅 1.8 < 2.0，第二次合并高度更低。centroid / median 可能出现，single / complete / group average 不会；照实际数值标注即可。
 
 !!! tip "考点"
-    英文定义：*"Centroid linkage defines the distance between two clusters as the distance between their mean vectors (centroids): $d_{AB}=d_{ab}$, where a and b are the mean vectors of clusters A and B."* 往年作业出过 *"use the agglomerative approach to group these points with centroid linkage"*。
+    *"Centroid linkage defines the distance between two clusters as the distance between their mean vectors (centroids): $d_{AB}=d_{ab}$, where a and b are the mean vectors of clusters A and B."*
 
 ### ✍️ 练习 · 历年作业 HW1 Q10 · 欧氏距离矩阵、质心法凝聚式聚类与新点的更新 { #PHW1-Q10 }
 
@@ -1886,43 +1636,33 @@ $$
     *(b) No. In the worst case the whole algorithm must be executed again from scratch: if the new point forms the closest pair with one of the 8 points, the first merge changes, and then all later centroids, distances and merges in (a) have to be recomputed.*
 
 !!! warning "易错点"
-    - **质心要用所有成员重新算**：{1,3,5} 的质心是三点平均 $(21,16.67)$，不是 (1,3) 的质心 $(20,16)$ 和 5 $(23,18)$ 的中点 $(21.5,17)$。取中点是 median linkage（[Median Clustering（中点法）](#s45)）的做法。
-    - **不能从旧矩阵取 min / 平均**：centroid linkage 每次都要用新质心的坐标重新算距离；取旧条目的最小值是 single linkage，取平均是 group average。
-    - **平局**：Step 2 有两个 3.61。写清楚先合并哪一对、高度都是 3.61 即可。
+    - **质心用所有成员重新算**：{1,3,5} 的质心是 $(21,16.67)$，不是 $(20,16)$ 与 $(23,18)$ 的中点 $(21.5,17)$（那是 [Median Clustering（中点法）](#s45)）。
+    - 每次用新质心坐标重算距离，不能对旧条目取 min（single）或平均（group average）。
+    - Step 2 平局（两个 3.61）：写清先合并哪一对即可。
 
 ### Median Clustering（中点法） { #s45 }
 
 ![L03 Slide 45](../assets/slides/L03/s045.jpg){ .slide loading=lazy }
 
-1. **Centroid 法的缺点**：当一个大簇和一个小簇合并时，合并后的质心会非常靠近大簇的质心——也就是说，小簇的“特征”被淹没 (lost) 了。
-2. **Median 法的改进**：两簇合并后，**直接取两个原簇中心的中点 (mid-point)** 作为新簇的中心，不管两簇各有多少个点：
+Centroid 法缺点：大簇与小簇合并时新质心贴近大簇，小簇特征丢失。Median 法：新中心取两个原簇中心的**中点**（不论大小）：
 
-    $$
-    \mathbf{m}_{A\cup B}=\frac{\mathbf{a}+\mathbf{b}}{2}
-    $$
+$$
+\mathbf{m}_{A\cup B}=\frac{\mathbf{a}+\mathbf{b}}{2}
+$$
 
-簇间距离与 centroid 法相同：**两簇“中心”之间的欧氏距离**；区别只在于合并后新中心怎么定。单个点组成的簇，中心就是它自己。
-
-!!! example "数值体会：大簇 + 小簇"
-    小簇 A 只有 1 个点，中心 a = (0, 0)；大簇 B 有 9 个点，中心 b = (10, 0)。
-
-    - Centroid 法：$\mathbf{c}=\frac{1\cdot(0,0)+9\cdot(10,0)}{10}=(9,0)$，几乎贴着 B。
-    - Median 法：$\mathbf{m}=\frac{(0,0)+(10,0)}{2}=(5,0)$，A、B 各占一半分量。
-
-**官方解答写法**：**每次合并后写出新中心坐标 → 重算该中心到其它所有中心的欧氏距离 → 再找最小值**。
+簇间距离同 centroid（两中心的欧氏距离）。例：A 1 个点中心 (0,0)，B 9 个点中心 (10,0)：centroid 得 (9,0)，median 得 (5,0)。
 
 !!! warning "易错点"
-    - 名字叫 “median”，但**不是**统计学里“把数排序取中间那个”的中位数，而是两个旧中心的**中点**。
-    - 新中心用的是两个**旧簇中心**的中点，不是两簇所有点的平均（那是 centroid）。
-    - 两个单点合并时 median 与 centroid 结果相同，差别只在大小不同的两簇合并时出现。
+    - “median” 不是统计中位数，是两个**旧中心的中点**，不是所有点的平均。
+    - 两簇等大时 median 与 centroid 结果相同。
 
 !!! tip "考点"
-    - 2020 Final Q3（A、B 两个版本）：给 8 个二维点，*"use the agglomerative approach to find the dendrogram by using the median linkage ... write down the distances (in the x-axis) in the dendrogram ... show each step"*；EX03 Q1 也是 median linkage。答题时每步写：当前各簇中心坐标、距离矩阵、选中的最小值、新中心坐标。
-    - 英文要点：*"Disadvantage of centroid clustering: when a large cluster is merged with a small one, the centroid of the combined cluster is close to the large one, so the characteristic properties of the small one are lost. Median clustering instead uses the mid-point of the two original cluster centres as the centre of the newly combined group."*
+    - 2020 Final Q3（A、B 版）、EX03 Q1：median linkage 凝聚式聚类。每步写：当前各簇中心坐标、距离矩阵、最小值、新中心坐标。
+    - *"Disadvantage of centroid clustering: when a large cluster is merged with a small one, the centroid of the combined cluster is close to the large one, so the characteristic properties of the small one are lost. Median clustering instead uses the mid-point of the two original cluster centres as the centre of the newly combined group."*
 
 !!! quote "2026 课上老师补充（23 Sept）"
     - **“minority matters”**：小簇与大簇同等分量。
-    - **center ≠ mean**：$p=(0,0)$、$q=(2,0)$ 先合并，中心 $(1,0)$；再和 $r=(1,3)$ 合并：median 中心 $\frac{(1,0)+(1,3)}{2}=(1,1.5)$（相当于 $\frac14p+\frac14q+\frac12r$），而真正的均值是 $(1,1)$。所以每一步都要写出**当前各簇的中心坐标**，不能用簇内所有点的平均。
+    - **center ≠ mean**：$p=(0,0)$、$q=(2,0)$ 先合并，中心 $(1,0)$；再和 $r=(1,3)$ 合并：median 中心 $\frac{(1,0)+(1,3)}{2}=(1,1.5)$（相当于 $\frac14p+\frac14q+\frac12r$），而均值是 $(1,1)$。
 
 ### ✍️ 练习 · 2026 课堂练习（23 Sept）· Exercise 3 Q1：median linkage 凝聚式聚类 { #EX26-23Sept-1 }
 
@@ -2011,9 +1751,8 @@ $$
     *(b) With median linkage, the distance between two clusters is the distance between their centres, and after two clusters are combined, the mid-point of the two original centres is used as the centre of the new cluster. Step 1: merge $x_1,x_2$ at distance 1, new centre (1.5, 2). Step 2: distances to $x_3$ and $x_4$ are 3.5 and 4.61, and $d_{34}=1.41$ is the minimum, so merge $x_3,x_4$ at 1.41, new centre (5.5, 1.5). Step 3: merge the two clusters at distance $\sqrt{16.25}=4.03$. Dendrogram heights: 1, 1.41, 4.03.*
 
 !!! warning "易错点"
-    - 每一步都写出**当前各簇的中心坐标**（官方写 “center: …”），再算距离。
-    - 树状图要把合并高度 1、1.41、4.03 标在横轴上（“specify the distance metric in the dendrogram”）。
-    - 新中心是**两个旧中心的中点**，不是所有点的平均；本题恰好两者相同，遇到大小不同的簇合并时要特别小心。
+    - 每步写出**当前各簇中心坐标**（官方写 “center: …”）再算距离。
+    - 横轴标出合并高度 1、1.41、4.03。
 
 ## 分裂式层次聚类 (Divisive Methods) { #sec-2-divisive }
 
@@ -2021,33 +1760,21 @@ $$
 
 ![L03 Slide 47](../assets/slides/L03/s047.jpg){ .slide loading=lazy }
 
-- 分裂法一开始假设**所有数据属于同一个簇**。
-- 然后用某种**距离准则**把这个簇一分为二，再对分出来的簇继续细分，直到满足某个**停止条件 (stopping criterion)**（例如每簇只剩一个点、或分不动了）。
-- 两种做法：
-    - **Polythetic（多元 / 多属性）**：根据**所有属性**的取值来分（即根据由所有属性算出的距离矩阵）。
-    - **Monothetic（单元 / 单属性）**：根据**某一个指定属性**“有 / 没有”来分（例如属性值为 1 的一组、为 0 的一组）。
+所有数据先在一个簇，用距离准则一分为二，再继续细分直到满足停止条件。
 
-**Agglomerative vs Divisive 对比**
-
-| | Agglomerative（凝聚） | Divisive（分裂） |
-|---|---|---|
-| 方向 | 自底向上 (bottom-up) | 自顶向下 (top-down) |
-| 起点 | 每个点各自一簇 | 所有点在一个簇 |
-| 每一步 | 合并最近的两簇 | 把一个簇分成两簇 |
-| 本章方法 | 5 种 linkage | polythetic、monothetic |
+- **Polythetic**：根据**所有属性**（距离矩阵）来分。
+- **Monothetic**：根据**单个指定属性**的有 / 无来分。
 
 !!! tip "考点"
-    英文定义：*"In a divisive algorithm, we start with the assumption that all the data is part of one cluster. We then use a distance criterion to divide the cluster in two, and then subdivide the clusters until a stopping criterion is achieved. Polythetic: divide the data based on the values of all attributes. Monothetic: divide the data on the basis of the possession of a single specified attribute."*
+    *"In a divisive algorithm, we start with the assumption that all the data is part of one cluster. We then use a distance criterion to divide the cluster in two, and then subdivide the clusters until a stopping criterion is achieved. Polythetic: divide the data based on the values of all attributes. Monothetic: divide the data on the basis of the possession of a single specified attribute."*
 
 ### Polythetic Approach 使用的距离 { #s48 }
 
 ![L03 Slide 48](../assets/slides/L03/s048.jpg){ .slide loading=lazy }
 
-polythetic 需要“点到一组点”的距离，五种 linkage 任选；例子用 **Group Average Linkage**：$D(i,A)$ = 对象 i 到组 A 中所有对象的**平均**距离（即 [Group Average Clustering（组平均法）](#s41) 的 group average，只是其中一簇只有 i 一个点）。
+需要“点到一组点”的距离，五种 linkage 任选；例子用 **Group Average**：$D(i,A)$ = 对象 i 到组 A 中所有对象的平均距离。
 
 ## Polythetic 方法逐步手算 { #sec-2-polythetic }
-
-算法步骤：
 
 ```text
 输入：n 个对象的距离矩阵（初始全部在一个组里）
@@ -2064,13 +1791,11 @@ polythetic 需要“点到一组点”的距离，五种 linkage 任选；例子
 4. 对 A 和 B 分别递归执行上述过程
 ```
 
-$\Delta_i>0$ 的含义：i 到 A 的平均距离比到自己组 B 的平均距离还小 —— “身在 B，心在 A”，应该挪过去。
+$\Delta_i>0$：i 离 A 比离 B 中其他对象更近，应移入 A。
 
 ### 第 0 步：找出最“不合群”的对象 { #s49 }
 
 ![L03 Slide 49](../assets/slides/L03/s049.jpg){ .slide loading=lazy }
-
-7 个对象的距离矩阵（下三角）：
 
 |   | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
@@ -2082,7 +1807,7 @@ $\Delta_i>0$ 的含义：i 到 A 的平均距离比到自己组 B 的平均距�
 | **6** | 38 | 34 | 31 | 10 | 11 | 0 | |
 | **7** | 42 | 36 | 36 | 13 | 17 | 9 | 0 |
 
-**逐个手算 $D(i,*)$**（读下三角时，对象 i 的距离 = 第 i 行左边的数 + 第 i 列下面的数）：
+**$D(i,*)$**（对象 i 的距离 = 第 i 行 + 第 i 列）：
 
 | i | 到其余 6 个对象的距离 | 总和 | $D(i,*)$ = 总和/6 |
 |---|---|---|---|
@@ -2094,11 +1819,11 @@ $\Delta_i>0$ 的含义：i 到 A 的平均距离比到自己组 B 的平均距�
 | 6 | 38, 34, 31, 10, 11, 9 | 133 | 22.17 ≈ 22.2 |
 | 7 | 42, 36, 36, 13, 17, 9 | 153 | 25.5 |
 
-最大值 26.0 属于对象 1（最“不合群”）→ 作为 A 的种子：**A = {1}，B = {2, 3, 4, 5, 6, 7}**。
+最大 26.0 → **A = {1}，B = {2, 3, 4, 5, 6, 7}**。
 
 !!! warning "易错点"
-    - 平均时除以 $n-1=6$（不算自己到自己的 0），不是除以 7。
-    - 下三角矩阵里对象 4 的 6 个距离：第 4 行的 30、23、21 加上第 4 列的 7、10、13；只看一行会漏数。
+    - 除以 $n-1=6$，不是 7。
+    - 下三角矩阵要看行 + 列（对象 4：30、23、21 与 7、10、13）。
 
 ### 第 1 轮：算 Δ，把对象 3 移入 A { #s50 }
 <span id="s51"></span><span id="s52"></span><span id="s53"></span>
@@ -2111,7 +1836,7 @@ $\Delta_i>0$ 的含义：i 到 A 的平均距离比到自己组 B 的平均距�
     ![L03 Slide 52](../assets/slides/L03/s052.jpg){ .slide loading=lazy }
     ![L03 Slide 53](../assets/slides/L03/s053.jpg){ .slide loading=lazy }
 
-**完整手算表**（B = {2,3,4,5,6,7}，每个 $D(i,B)$ 除以 5）：
+B = {2,3,4,5,6,7}，$D(i,B)$ 除以 5：
 
 | i | $D(i,A)$ | $D(i,B)$ 的计算 | $D(i,B)$ | $\Delta_i$ |
 |---|---|---|---|---|
@@ -2122,11 +1847,11 @@ $\Delta_i>0$ 的含义：i 到 A 的平均距离比到自己组 B 的平均距�
 | 6 | 38 | (34+31+10+11+9)/5 = 95/5 | 19.0 | 19.0 − 38 = −19.0 |
 | 7 | 42 | (36+36+13+17+9)/5 = 111/5 | 22.2 | 22.2 − 42 = −19.8 |
 
-最大 $\Delta$ 是 $\Delta_3=16.4>0$ → 把 3 移入 A：**A = {1, 3}，B = {2, 4, 5, 6, 7}**。
+最大 $\Delta_3=16.4>0$ → **A = {1, 3}，B = {2, 4, 5, 6, 7}**。
 
 !!! warning "易错点"
-    - $D(i,B)$ 不包括 i 自己：B 有 6 个成员，所以除以 5，不是 6。
-    - 每轮只移动 Δ 最大的**一个**对象，然后全部重算；不要一次把所有 Δ>0 的对象都移过去。
+    - $D(i,B)$ 不含 i 自己：除以 5，不是 6。
+    - 每轮只移 Δ 最大的**一个**对象，然后全部重算。
 
 ### 第 2 轮：把对象 2 移入 A { #s54 }
 <span id="s55"></span><span id="s56"></span><span id="s57"></span>
@@ -2139,8 +1864,6 @@ $\Delta_i>0$ 的含义：i 到 A 的平均距离比到自己组 B 的平均距�
     ![L03 Slide 56](../assets/slides/L03/s056.jpg){ .slide loading=lazy }
     ![L03 Slide 57](../assets/slides/L03/s057.jpg){ .slide loading=lazy }
 
-**完整手算表**
-
 | i | $D(i,A)$，A={1,3} | $D(i,B)$，B 中其余 4 个 | $\Delta_i$ |
 |---|---|---|---|
 | 2 | (10+7)/2 = 8.5 | (23+25+34+36)/4 = 118/4 = 29.5 | **21.0** |
@@ -2149,9 +1872,7 @@ $\Delta_i>0$ 的含义：i 到 A 的平均距离比到自己组 B 的平均距�
 | 6 | (38+31)/2 = 34.5 | (34+10+11+9)/4 = 64/4 = 16.0 | −18.5 |
 | 7 | (42+36)/2 = 39.0 | (36+13+17+9)/4 = 75/4 = 18.75 | −20.25 |
 
-最大 $\Delta_2=21.0>0$ → 把 2 移入 A：**A = {1, 3, 2}，B = {4, 5, 6, 7}**。
-
-（课件写 $D(4,B)=13.2$、$\Delta_4=-12.3$，是舍入值；考试写精确值。）2 的 Δ 从 15.0 涨到 21.0：3（$d_{23}=7$）去了 A，$D(2,A)$ 降到 8.5、$D(2,B)$ 升到 29.5。
+最大 $\Delta_2=21.0>0$ → **A = {1, 3, 2}，B = {4, 5, 6, 7}**。（课件 $D(4,B)=13.2$、$\Delta_4=-12.3$ 是舍入值。）
 
 ### 第 3 轮：所有 Δ 为负，停止 { #s58 }
 <span id="s59"></span><span id="s60"></span>
@@ -2163,9 +1884,7 @@ $\Delta_i>0$ 的含义：i 到 A 的平均距离比到自己组 B 的平均距�
     ![L03 Slide 59](../assets/slides/L03/s059.jpg){ .slide loading=lazy }
     ![L03 Slide 60](../assets/slides/L03/s060.jpg){ .slide loading=lazy }
 
-所有 Δ 都是负的，本次二分结束：*"All differences are negative. The process would continue on each subgroup separately."*
-
-**完整手算表**
+*"All differences are negative. The process would continue on each subgroup separately."*
 
 | i | $D(i,A)$，A={1,2,3} | $D(i,B)$，B 中其余 3 个 | $\Delta_i$（精确） | 课件 |
 |---|---|---|---|---|
@@ -2174,11 +1893,11 @@ $\Delta_i>0$ 的含义：i 到 A 的平均距离比到自己组 B 的平均距�
 | 6 | (38+34+31)/3 = 103/3 ≈ 34.33 | (10+11+9)/3 = 10.0 | −24.33 | −24.3 |
 | 7 | (42+36+36)/3 = 38.0 | (13+17+9)/3 = 13.0 | −25.0 | −25.0 |
 
-**第一次分裂的结果**：**{1, 2, 3} | {4, 5, 6, 7}**（组内距离都小，组间距离 21～42 都大）。
+第一次分裂：**{1, 2, 3}** 与 **{4, 5, 6, 7}**。
 
 !!! tip "考点"
-    - 计算题会要求写出每一轮的 $D(i,A)$、$D(i,B)$、$\Delta_i$ 和移动的对象。标准英文表述：*"For each object i in B, D(i, A) is the average distance between i and the objects in A, and D(i, B) is the average distance between i and the other objects in B. Let Δi = D(i, B) − D(i, A). The object with the largest positive Δi is moved from B to A. When all Δi are negative, the split is finished and the process continues on each subgroup separately."*
-    - 第一步不是算 Δ，而是选 $D(i,*)$（到其余所有对象的平均距离）最大的对象作为 A 的第一个成员。
+    - 每轮写出 $D(i,A)$、$D(i,B)$、$\Delta_i$ 和移动的对象：*"For each object i in B, D(i, A) is the average distance between i and the objects in A, and D(i, B) is the average distance between i and the other objects in B. Let Δi = D(i, B) − D(i, A). The object with the largest positive Δi is moved from B to A. When all Δi are negative, the split is finished and the process continues on each subgroup separately."*
+    - 第一步不算 Δ，而是选 $D(i,*)$ 最大的对象作为 A 的第一个成员。
 
 ## Monothetic 方法与卡方度量 { #sec-2-monothetic }
 
@@ -2186,7 +1905,7 @@ $\Delta_i>0$ 的含义：i 到 A 的平均距离比到自己组 B 的平均距�
 
 ![L03 Slide 62](../assets/slides/L03/s062.jpg){ .slide loading=lazy }
 
-Monothetic 方法**通常用于数据由二值变量 (binary variables) 组成的情况**（0/1 表示有/没有某属性），每次只挑**一个**属性，按取 1 / 取 0 分成两组。例子：5 条记录，3 个二值属性 A、B、C：
+通常用于**二值变量**数据，每次挑**一个**属性按 1 / 0 分成两组：
 
 | 记录 | A | B | C |
 |---|---|---|---|
@@ -2196,15 +1915,7 @@ Monothetic 方法**通常用于数据由二值变量 (binary variables) 组成�
 | 4 | 1 | 1 | 0 |
 | 5 | 0 | 0 | 1 |
 
-每个属性对应的候选划分：
-
-| 按哪个属性分 | 取值 1 的组 | 取值 0 的组 |
-|---|---|---|
-| A | {2, 3, 4} | {1, 5} |
-| B | {1, 2, 3, 4} | {5} |
-| C | {1, 3, 5} | {2, 4} |
-
-**该挑哪个属性来分？** 用卡方 (chi-square, χ²) 度量。
+候选划分：A → {2,3,4} / {1,5}；B → {1,2,3,4} / {5}；C → {1,3,5} / {2,4}。挑哪个属性用卡方 (χ²) 度量决定。
 
 ### 卡方度量 (Chi-Square Measure)：计算属性 A 与 B 的 χ² { #s63 }
 <span id="s64"></span><span id="s65"></span>
@@ -2216,65 +1927,27 @@ Monothetic 方法**通常用于数据由二值变量 (binary variables) 组成�
     ![L03 Slide 64](../assets/slides/L03/s064.jpg){ .slide loading=lazy }
     ![L03 Slide 65](../assets/slides/L03/s065.jpg){ .slide loading=lazy }
 
-!!! note "前置知识：2×2 列联表"
-    对两个二值属性 X（列）和 Y（行），数一数每种取值组合出现的记录数：
-
-    |  | X = 1 | X = 0 | 行合计 |
-    |---|---|---|---|
-    | **Y = 1** | a | b | a + b |
-    | **Y = 0** | c | d | c + d |
-    | **列合计** | a + c | b + d | N |
-
-    a = 两个都为 1 的记录数；b = X 为 0、Y 为 1；c = X 为 1、Y 为 0；d = 两个都为 0；N = a + b + c + d = 记录总数。
-
-**数出 AB 的四个格子**（列 = A，行 = B）：
-
-| 记录 | (A, B) | 落在哪格 |
-|---|---|---|
-| 1 | (0, 1) | b（A=0, B=1） |
-| 2 | (1, 1) | a |
-| 3 | (1, 1) | a |
-| 4 | (1, 1) | a |
-| 5 | (0, 0) | d |
-
-所以 a = 3，b = 1，c = 0，d = 1，N = 5。
-
-**卡方公式与计算**
+记号（列 X、行 Y）：a = X=1,Y=1；b = X=0,Y=1；c = X=1,Y=0；d = X=0,Y=0；N = a+b+c+d。
 
 $$
 \chi^2_{AB}=\frac{(ad-bc)^2\,N}{(a+b)(a+c)(b+d)(c+d)}
 $$
 
-分母四项分别是：$a+b=4$（B = 1 的记录数）、$a+c=3$（A = 1 的记录数）、$b+d=2$（A = 0 的记录数）、$c+d=1$（B = 0 的记录数）。代入：
+AB（列 A、行 B）：记录 2、3、4 → a，记录 1 → b，记录 5 → d，即 a = 3，b = 1，c = 0，d = 1，N = 5：
 
 $$
 \chi^2_{AB}=\frac{(3\cdot1-1\cdot0)^2\cdot5}{4\cdot3\cdot2\cdot1}=\frac{9\cdot5}{24}=\frac{45}{24}=1.875
 $$
 
-（汇总表里记作 1.87。）
-
-!!! note "前置知识：卡方统计量 χ²"
-    衡量两个属性是否独立：期望个数 $E$ = 行合计 × 列合计 / N，
-
-    $$
-    \chi^2=\sum_{\text{4 cells}}\frac{(O-E)^2}{E}
-    $$
-
-    对 2×2 表化简后就是 $\frac{(ad-bc)^2N}{(a+b)(a+c)(b+d)(c+d)}$（本例同样得 1.875）。
-
-    - $\chi^2=0$：$ad=bc$，两属性独立（知道 A 对猜 B 没帮助）。
-    - $\chi^2$ 越大：两属性关联越强。两列完全相同（b = c = 0）时 $\chi^2=\frac{(ad)^2N}{a\cdot a\cdot d\cdot d}=N$，达到最大值 N；两列完全相反（a = d = 0）时同样等于 N（负相关也算强关联，因为平方去掉了符号）。
-    - 公式对两个属性对称：$\chi^2_{AB}=\chi^2_{BA}$（交换行列只是把 b、c 互换，分子分母都不变）。
+（汇总表记作 1.87。）性质：$\chi^2=0$ ⇔ $ad=bc$（独立）；两列完全相同（b = c = 0）或完全相反（a = d = 0）时取最大值 N；$\chi^2_{AB}=\chi^2_{BA}$。
 
 !!! warning "易错点"
-    - 课件的表是“**列 = A，行 = B**”，所以 b 是 A = 0、B = 1（不是 A = 1、B = 0）。好在公式里 b、c 地位对称，弄反了 χ² 也不变；但 a（都为 1）和 d（都为 0）不能弄错。
-    - 分子是 $(ad-bc)^2$ 再**乘 N**，别漏掉 N。
+    - 课件表“列 = A，行 = B”，b 是 A = 0、B = 1；b、c 互换不影响 χ²，但 a（都为 1）、d（都为 0）不能错。
+    - 分子 $(ad-bc)^2$ 要**乘 N**。
 
 ### 计算 AC、BC 的 χ² 并按属性求和 { #s66 }
 
 ![L03 Slide 66](../assets/slides/L03/s066.jpg){ .slide loading=lazy }
-
-汇总表，并对每个属性把“它参与的所有 χ²”加起来：
 
 | Attr. | AB | AC | BC |
 |---|---|---|---|
@@ -2285,37 +1958,22 @@ $$
 | N | 5 | 5 | 5 |
 | χ² | 1.87 | 2.22 | 0.83 |
 
-- For attribute A：$\chi^2_{AB}+\chi^2_{AC}=4.09$
-- For attribute B：$\chi^2_{AB}+\chi^2_{BC}=2.70$
-- For attribute C：$\chi^2_{AC}+\chi^2_{BC}=3.05$
-
-**逐项手算**（a = 都为 1，b = X 为 0 且 Y 为 1，c = X 为 1 且 Y 为 0，d = 都为 0）
-
-AC：记录的 (A, C) = 1:(0,1)→b，2:(1,0)→c，3:(1,1)→a，4:(1,0)→c，5:(0,1)→b，所以 a = 1，b = 2，c = 2，d = 0。
+AC：a = 1，b = 2，c = 2，d = 0。
 
 $$
 \chi^2_{AC}=\frac{(1\cdot0-2\cdot2)^2\cdot5}{(1+2)(1+2)(2+0)(2+0)}=\frac{16\cdot5}{3\cdot3\cdot2\cdot2}=\frac{80}{36}\approx2.22
 $$
 
-BC：记录的 (B, C) = 1:(1,1)→a，2:(1,0)→c，3:(1,1)→a，4:(1,0)→c，5:(0,1)→b，所以 a = 2，b = 1，c = 2，d = 0。
+BC：a = 2，b = 1，c = 2，d = 0。
 
 $$
 \chi^2_{BC}=\frac{(2\cdot0-1\cdot2)^2\cdot5}{(2+1)(2+2)(1+0)(2+0)}=\frac{4\cdot5}{3\cdot4\cdot1\cdot2}=\frac{20}{24}\approx0.83
 $$
 
-**按属性求和**
-
-| 属性 | 求和 | 用课件的两位小数 | 精确值 |
-|---|---|---|---|
-| A | $\chi^2_{AB}+\chi^2_{AC}$ | 1.87 + 2.22 = 4.09 | 1.875 + 2.222 = 4.097 ≈ 4.10 |
-| B | $\chi^2_{AB}+\chi^2_{BC}$ | 1.87 + 0.83 = 2.70 | 1.875 + 0.833 = 2.708 ≈ 2.71 |
-| C | $\chi^2_{AC}+\chi^2_{BC}$ | 2.22 + 0.83 = 3.05 | 2.222 + 0.833 = 3.056 ≈ 3.06 |
-
-!!! info "为什么要把一个属性的 χ² 加起来？"
-    $\chi^2_{AB}+\chi^2_{AC}$ 衡量属性 A 和**所有其他属性**的总关联程度；按关联最强的属性切分后，组内其它属性也最整齐（最同质）。所以选**总和最大**的属性来切。
+属性得分 = 它参与的 χ² 之和（与所有其他属性的总关联）：A：$\chi^2_{AB}+\chi^2_{AC}=4.09$；B：$\chi^2_{AB}+\chi^2_{BC}=2.70$；C：$\chi^2_{AC}+\chi^2_{BC}=3.05$（精确值 4.097、2.708、3.056）。
 
 !!! quote "2026 课上老师补充（23 Sept）"
-    χ² = 两个属性之间的相关程度（“if $\chi^2_{AB}$ is larger, A and B are more correlated”）。e.g. 1：记录 (1,1), (1,1), (0,0), (0,0)，a = 2，b = c = 0，d = 2，$\chi^2=\frac{(2\cdot2-0\cdot0)^2\cdot4}{2\cdot2\cdot2\cdot2}=\frac{64}{16}=4$（= N，最大，very correlated）；e.g. 2：(1,0), (0,1), (1,1), (0,0)，a = b = c = d = 1，$ad-bc=0$，$\chi^2=0$（independent）。老师说属性得分是“avg. correlation”，与求和只差常数因子，选出的属性相同。
+    “if $\chi^2_{AB}$ is larger, A and B are more correlated”。e.g. 1：(1,1), (1,1), (0,0), (0,0)，a = 2，b = c = 0，d = 2，$\chi^2=\frac{(2\cdot2-0\cdot0)^2\cdot4}{2\cdot2\cdot2\cdot2}=\frac{64}{16}=4$（= N，very correlated）；e.g. 2：(1,0), (0,1), (1,1), (0,0)，a = b = c = d = 1，$\chi^2=0$（independent）。老师说属性得分是 “avg. correlation”，与求和只差常数因子。
 
 ### 选择属性 A：分成 \{2, 3, 4\} 与 \{1, 5\} { #s67 }
 
@@ -2323,15 +1981,11 @@ $$
 
 *"We choose attribute A for dividing the data into two groups. {2, 3, 4}, and {1, 5}"*
 
-- A 的总和 4.09 > C 的 3.05 > B 的 2.70 → 选 **A**。
-- A = 1 的记录：2、3、4 → 一组；A = 0 的记录：1、5 → 另一组。
-
-验证“切得好不好”：{2, 3, 4} 中 B 全为 1；{1, 5} 中 C 全为 1 —— 切完后组内其它属性确实更一致了。
+4.09 > 3.05 > 2.70 → 选 **A**，A = 1：{2,3,4}，A = 0：{1,5}。
 
 !!! tip "考点"
-    - EX03 Q2：4 条记录 × 3 个二值属性，*"use monothetic approach to perform hierarchical clustering ... If there is any tie for choosing the attributes, we choose the attributes in the order: A, B and C. Draw the dendrogram (without specifying the distance metric)."* 那题第一步 B 和 C 的和平手（都是 5.33），按顺序选 B —— 平局处理是得分点。
-    - 标准答法（English）：*"For each pair of attributes X and Y, build the 2×2 contingency table and compute $\chi^2_{XY}=\frac{(ad-bc)^2N}{(a+b)(a+c)(b+d)(c+d)}$. For each attribute, sum the χ² values with all other attributes. Choose the attribute with the largest sum and divide the data into two groups according to whether the attribute value is 1 or 0. Repeat on each group."*
-    - 本例答案：$\chi^2_{AB}=1.875$，$\chi^2_{AC}\approx2.22$，$\chi^2_{BC}\approx0.83$；A: 4.09，B: 2.70，C: 3.05 → choose A → {2, 3, 4} and {1, 5}。
+    - EX03 Q2：平局按给定顺序 A、B、C 选（那题 B、C 都是 5.33，选 B），是得分点。
+    - *"For each pair of attributes X and Y, build the 2×2 contingency table and compute $\chi^2_{XY}=\frac{(ad-bc)^2N}{(a+b)(a+c)(b+d)(c+d)}$. For each attribute, sum the χ² values with all other attributes. Choose the attribute with the largest sum and divide the data into two groups according to whether the attribute value is 1 or 0. Repeat on each group."*
 
 ### ✍️ 练习 · 2026 课堂练习（23 Sept）· Exercise 3 Q2：卡方 monothetic 分裂法 { #EX26-23Sept-2 }
 
@@ -2419,10 +2073,9 @@ $$
     *Contingency tables (over records 1–4): AB: a=2, b=0, c=1, d=1; AC: a=1, b=1, c=2, d=0; BC: a=0, b=2, c=2, d=0. Using $\chi^2=\frac{(ad-bc)^2N}{(a+b)(a+c)(b+d)(c+d)}$ with N = 4: $\chi^2_{AB}=1.33$, $\chi^2_{AC}=1.33$, $\chi^2_{BC}=4$. Scores: A: 1.33 + 1.33 = 2.66; B: 1.33 + 4 = 5.33; C: 1.33 + 4 = 5.33. B and C tie, so by the order A, B, C we choose B and divide the data into {1, 2} (B = 1) and {3, 4} (B = 0). Then each group is divided into single records, giving the dendrogram above.*
 
 !!! warning "易错点"
-    - **平局规则是得分点**：B 和 C 都是 5.33，必须写明 “B and C tie; by the given order we choose B”。
-    - **格子别放错**：a 是“两个都为 1”、d 是“两个都为 0”，这两个不能弄错；b、c 互换不影响结果（公式里对称）。
-    - 分子是 $(ad-bc)^2$ 再**乘 N**，N 是当前这一组的记录数（第一层是 4）。
-    - 题目说 “without specifying the distance metric”，树状图不用标距离，但分裂的层次结构要画对。
+    - 写明 “B and C tie; by the given order we choose B”。
+    - N 是当前这一组的记录数（第一层是 4）。
+    - “without specifying the distance metric”：不标距离，但层次结构要画对。
 
 ## 本章知识点速查 { #summary }
 
@@ -2430,12 +2083,9 @@ $$
 
 | 内容 | 公式 |
 |---|---|
-| 欧氏距离 | $d(\mathbf{p},\mathbf{q})=\sqrt{\sum_{i}(p_i-q_i)^2}$ |
-| k-means 分配规则 | x 归入使 $\lVert\mathbf{x}-\mathbf{m}_i\rVert$ 最小的簇 i |
-| k-means 均值更新 | $\mathbf{m}_i=\frac{1}{\lvert C_i\rvert}\sum_{\mathbf{x}\in C_i}\mathbf{x}$ |
+| k-means | x 归入 $\lVert\mathbf{x}-\mathbf{m}_i\rVert$ 最小的簇；$\mathbf{m}_i=\frac{1}{\lvert C_i\rvert}\sum_{\mathbf{x}\in C_i}\mathbf{x}$ |
 | Sequential k-means | $n_i\leftarrow n_i+1$，$\mathbf{m}_i\leftarrow\mathbf{m}_i+\frac{1}{n_i}(\mathbf{x}-\mathbf{m}_i)$ |
-| Forgetful sequential k-means | $\mathbf{m}_i\leftarrow\mathbf{m}_i+a(\mathbf{x}-\mathbf{m}_i)=(1-a)\mathbf{m}_i+a\mathbf{x}$，$0<a<1$ |
-| Forgetful 展开式 | $\mathbf{m}_n=(1-a)^n\mathbf{m}_0+a\sum_{k=1}^{n}(1-a)^{n-k}\mathbf{x}_k$ |
+| Forgetful | $\mathbf{m}_i\leftarrow(1-a)\mathbf{m}_i+a\mathbf{x}$；$\mathbf{m}_n=(1-a)^n\mathbf{m}_0+a\sum_{k=1}^{n}(1-a)^{n-k}\mathbf{x}_k$ |
 | Single linkage | $d(A,B)=\min_{i\in A,j\in B}d_{ij}$ |
 | Complete linkage | $d(A,B)=\max_{i\in A,j\in B}d_{ij}$ |
 | Group average | $d(A,B)=\frac{1}{\lvert A\rvert\lvert B\rvert}\sum_{i\in A}\sum_{j\in B}d_{ij}$ |
@@ -2446,12 +2096,11 @@ $$
 
 ### 算法步骤清单
 
-- **Original k-means**：猜初始均值（常用随机选 k 个样本）→ 重复「所有点分给最近均值；每簇用簇内平均替换 $\mathbf{m}_i$」直到均值不变。
-- **Sequential k-means**：计数置 0；每来一个 x，找最近 $\mathbf{m}_i$，$n_i$ 加 1，$\mathbf{m}_i\leftarrow\mathbf{m}_i+\frac{1}{n_i}(\mathbf{x}-\mathbf{m}_i)$ = 已分到该簇样本的平均（第一个样本覆盖初值）。
-- **Forgetful**：$1/n_i$ 换成常数 a；第 k 个样本权重 $a(1-a)^{n-k}$ 指数衰减，权重和为 1；$\mathbf{m}_0$ 最终被遗忘，适合簇中心漂移 (drift)。
-- **Agglomerative**：每点一簇 → 重复“找距离矩阵最小值 → 合并这两簇 → 按所选 linkage 更新新簇那一行” → 直到只剩一簇；每次合并的距离就是树状图上的高度。
-- **Polythetic divisive**：选 $D(i,*)$ 最大的对象作为 A 的第一个成员 → 每轮对 B 中各对象算 $\Delta_i=D(i,B)-D(i,A)$，把 Δ 最大且为正的移入 A → 全部 Δ ≤ 0 时停止 → 对两个子组递归。
-- **Monothetic divisive**：对每对属性算 2×2 列联表和 χ² → 每个属性把它参与的 χ² 相加 → 选总和最大的属性 → 按该属性取 1 / 取 0 分成两组 → 对子组递归。
+- **Original k-means**：猜初始均值 → 重复「所有点分给最近均值；更新均值」直到均值不变。
+- **Sequential**：每个样本只分配一次，$\mathbf{m}_i$ = 已分到该簇样本的平均。**Forgetful**：权重 $a(1-a)^{n-k}$ 指数衰减，$\mathbf{m}_0$ 被遗忘，适合 drift。
+- **Agglomerative**：每点一簇 → 重复「找矩阵最小值 → 合并 → 按 linkage 更新新簇那一行」→ 合并距离即树状图高度。
+- **Polythetic**：$D(i,*)$ 最大者入 A → 每轮把 Δ 最大且 > 0 的对象移入 A → 全部 Δ ≤ 0 停止 → 子组递归。
+- **Monothetic**：每对属性算 χ² → 每个属性求 χ² 之和 → 选最大者按 1 / 0 分组 → 子组递归。
 
 ### 本章例子结果速查
 
@@ -2465,20 +2114,18 @@ $$
 
 ### 关键英文定义（考场可直接用）
 
-- **Clustering**: grouping data objects so that objects in the same cluster are similar and objects in different clusters are dissimilar。用途：clustering for utility（summarization, compression）与 clustering for understanding（biology, psychology and medicine, business, network, software）。
-- **k-means**: *"x is in cluster i if the distance from x to $m_i$ is the minimum of all the k distances."*
-- **Disadvantages of k-means**: *"In a bad initial guess, there may be no points assigned to the cluster with the initial mean $m_i$; the value of k is not user-friendly because we do not know the number of clusters in advance."* 结果依赖初始值，可能得到次优划分 (suboptimal partition)，标准对策是 *"try a number of different starting points"*。
+- **Clustering**: grouping data objects so that objects in the same cluster are similar and objects in different clusters are dissimilar。
+- **Disadvantages of k-means**: *"In a bad initial guess, there may be no points assigned to the cluster with the initial mean $m_i$; the value of k is not user-friendly because we do not know the number of clusters in advance."* 对策：*"try a number of different starting points"*。
 - **Hierarchical clustering**: *"The partition of data is not done at a single step. Agglomerative methods successively fuse the data into groups; divisive methods separate the data successively into finer groups."*
-- **Dendrogram**: *"a two-dimensional diagram that represents the hierarchic grouping; the merge position on the distance axis shows the distance at which two clusters are combined."*
-- **Single / Complete / Group average / Centroid / Median linkage**：分别是 closest pair（nearest neighbor technique）/ most distant members / average over all cross-cluster pairs / distance between mean vectors / mid-point of the two original centres used as the new centre。
+- **Single / Complete / Group average / Centroid / Median linkage**：closest pair（nearest neighbor technique）/ most distant members / average over all cross-cluster pairs / distance between mean vectors / mid-point of the two original centres used as the new centre。
 - **Polythetic vs Monothetic**: *"Polythetic divides the data based on the values of all attributes; monothetic divides the data on the basis of the possession of a single specified attribute (usually binary)."*
 
 ### 常见陷阱
 
-1. Complete linkage 用 max **计算距离**，但每步仍然**合并距离最小**的两簇。
-2. Group average 合并后更新要**按簇大小加权**（或回原矩阵求所有点对平均），不能把两个旧距离简单平均。
-3. Centroid 新中心 = 加权平均（所有点的平均）；Median 新中心 = 两旧中心的**中点**；二者在两个单点合并时相同。Centroid / median 需要坐标，且可能出现树状图倒挂。
-4. 画树状图一定要在距离轴上标出合并高度（*"specify the distance metric in the dendrogram"*）。
-5. Polythetic：$D(i,*)$ 除以 n − 1；$D(i,B)$ 不含 i 自己；每轮只移一个 Δ 最大且 > 0 的对象，然后全部重算。
-6. Monothetic：列联表中 a = 都为 1，d = 都为 0；分子 $(ad-bc)^2$ 别忘乘 N；按“属性的 χ² 之和”而不是单个 χ² 选属性；平局按题目给的顺序。
-7. Sequential k-means 中 $n_i$ 先加 1 再更新；forgetful 版本用常数 a，越新的样本权重越大。
+1. Complete linkage 用 max **算距离**，每步仍**合并最小**的两簇。
+2. Group average 更新要**按簇大小加权**，不能简单平均两个旧距离。
+3. Centroid 新中心 = 所有点平均；Median = 两旧中心**中点**。二者需要坐标，可能倒挂。
+4. 树状图要标合并高度。
+5. Polythetic：$D(i,*)$ 除以 n − 1；$D(i,B)$ 不含 i；每轮只移一个对象。
+6. Monothetic：a = 都为 1，d = 都为 0；分子乘 N；按 χ² 之和选属性；平局按题目顺序。
+7. Sequential：$n_i$ 先加 1 再更新。

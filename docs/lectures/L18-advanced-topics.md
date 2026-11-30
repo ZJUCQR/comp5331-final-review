@@ -14,83 +14,69 @@
 
 #### （1）为什么频繁项集需要“更紧凑的表示”
 
-Apriori / FP-growth 输出**所有**频繁项集。由 Property 1（频繁项集的每个真子集都频繁），一个 100 项的频繁项集就有 $2^{100}-1\approx1.27\times10^{30}$ 个频繁的非空子集，根本输出不完。所以要用一小部分“代表”表示全部频繁项集。
+频繁项集的每个子集都频繁，一个 100 项的频繁项集就有 $2^{100}-1$ 个频繁非空子集，需要紧凑表示。
 
-**极大频繁项集 (maximal frequent itemset)**：自己是频繁的，但它的**任何真超集都不频繁**。
+**极大频繁项集 (maximal frequent itemset)**：频繁，且**任何真超集都不频繁**。
 
 $$
 X\text{ is maximal frequent}\iff\text{sup}(X)\ge\text{threshold}\ \text{and}\ \forall Y\supsetneq X:\ \text{sup}(Y)<\text{threshold}
 $$
 
-由 Property 1，所有频繁项集 = 所有极大频繁项集的非空子集之并。所以只存极大频繁项集，就**不丢失“哪些项集是频繁的”这一信息**。代价是丢失了每个项集的**具体 support**。
+所有频繁项集 = 极大频繁项集的非空子集之并 → **不丢失哪些项集频繁**，但丢失**具体 support**。
 
-**闭频繁项集 (closed frequent itemset)**：自己是频繁的，并且**没有任何真超集的 support 和它相同**。
+**闭频繁项集 (closed frequent itemset)**：频繁，且**没有真超集的 support 与它相同**。
 
 $$
 X\text{ is closed}\iff\forall Y\supsetneq X:\ \text{sup}(Y)<\text{sup}(X)
 $$
 
-闭频繁项集可以还原出每个频繁项集的**准确 support**：$\text{sup}(X)$ 等于“包含 $X$ 的闭频繁项集里 support 的最大值”。
+可还原**准确 support**：$\text{sup}(X)$ = 包含 $X$ 的闭频繁项集 support 的最大值。
 
 !!! example "手算演示：用 L01 的 5 笔交易找极大 / 闭频繁项集（阈值 3）"
-    数据就是 [L01 · 支持度与大项集 / 频繁项集 (Support, Large / Frequent Itemsets)](L01-association-rules.md#s9) 的表：t1 = {A, D}，t2 = {A, B, D, E}，t3 = {B, C}，t4 = {A, B, C, D, E}，t5 = {B, C, E}。阈值与 L01 一样取 support $\ge3$。
+    t1 = {A, D}，t2 = {A, B, D, E}，t3 = {B, C}，t4 = {A, B, C, D, E}，t5 = {B, C, E}；support $\ge3$。
 
-    **Step 1：1-项集。** A 出现在 t1, t2, t4 → 3；B 出现在 t2, t3, t4, t5 → 4；C：t3, t4, t5 → 3；D：t1, t2, t4 → 3；E：t2, t4, t5 → 3。五个全部频繁。
+    **Step 1：1-项集。** A 3，B 4，C 3，D 3，E 3，全部频繁。
 
-    **Step 2：2-项集**（逐个数同时包含两项的交易）：
+    **Step 2：2-项集。** {A, D}、{B, C}、{B, E} support 3，频繁；{A, B}、{A, E}、{B, D}、{C, E}、{D, E} 为 2，{A, C}、{C, D} 为 1。
 
-    | 项集 | 出现在 | support | 频繁？ |
-    |---|---|---|---|
-    | {A, B} | t2, t4 | 2 | ✗ |
-    | {A, C} | t4 | 1 | ✗ |
-    | {A, D} | t1, t2, t4 | 3 | ✓ |
-    | {A, E} | t2, t4 | 2 | ✗ |
-    | {B, C} | t3, t4, t5 | 3 | ✓ |
-    | {B, D} | t2, t4 | 2 | ✗ |
-    | {B, E} | t2, t4, t5 | 3 | ✓ |
-    | {C, D} | t4 | 1 | ✗ |
-    | {C, E} | t4, t5 | 2 | ✗ |
-    | {D, E} | t2, t4 | 2 | ✗ |
-
-    **Step 3：3-项集。** 用 Apriori 的 join：只有 {B, C} 和 {B, E} 前缀相同，join 出 {B, C, E}；prune 时它的子集 {C, E} 不频繁，被剪掉。所以没有频繁 3-项集（直接数也一样：{B, C, E} 只在 t4, t5 出现，support 为 2）。
+    **Step 3：3-项集。** join 出 {B, C, E}，其子集 {C, E} 不频繁被 prune（support 也只有 2）。无频繁 3-项集。
 
     **全部频繁项集共 8 个**：{A}, {B}, {C}, {D}, {E}, {A, D}, {B, C}, {B, E}。
 
-    **Step 4：极大频繁项集。** {A, D}、{B, C}、{B, E} 都没有频繁的超集，是极大的。{A} 有频繁超集 {A, D}，不是极大的；C、D、E 同理；{B} 有频繁超集 {B, C}，也不是。
-    → **Maximal = {A, D}, {B, C}, {B, E}**，共 3 个。核对：它们的非空子集分别有 3、3、3 个，{B} 被数了两次，$3+3+3-1=8$，正好还原出全部 8 个频繁项集。
+    **Step 4：极大。** {A, D}、{B, C}、{B, E} 无频繁超集；单项集都有频繁超集。
+    → **Maximal = {A, D}, {B, C}, {B, E}**。核对：$3+3+3-1=8$（{B} 重复一次）。
 
-    **Step 5：闭频繁项集。**
+    **Step 5：闭。**
 
-    - {B}：support 4，超集 {A, B} = 2、{B, C} = 3、{B, D} = 2、{B, E} = 3 都小于 4，是**闭**的。
-    - {A}：support 3，超集 {A, D} 也是 3，**不闭**。{D} 同样被 {A, D} 挡住，{C} 被 {B, C} 挡住，{E} 被 {B, E} 挡住。
-    - {A, D}、{B, C}、{B, E}：support 3，所有超集都 $\le2$，是闭的。
+    - {B}：support 4，超集最多 3，**闭**。
+    - {A}、{D} 被 {A, D}（同为 3）挡住，{C} 被 {B, C}、{E} 被 {B, E} 挡住，**不闭**。
+    - {A, D}、{B, C}、{B, E}：超集都 $\le2$，闭。
 
-    → **Closed = {B}, {A, D}, {B, C}, {B, E}**，共 4 个。还原 support 举例：$\text{sup}(\{A\})=\max\{\text{sup}(\{A,D\})\}=3$；$\text{sup}(\{B\})=\max\{4,3,3\}=4$。都与 Step 1 一致。
+    → **Closed = {B}, {A, D}, {B, C}, {B, E}**。还原：$\text{sup}(\{A\})=\max\{\text{sup}(\{A,D\})\}=3$；$\text{sup}(\{B\})=\max\{4,3,3\}=4$。
 
     **结论**：$\text{maximal}\subseteq\text{closed}\subseteq\text{frequent}$，个数 $3\le4\le8$。
 
-**regular itemsets**：课件没有展开，可理解为普通的（全部）频繁项集（与极大频繁项集这种压缩表示相对照），或指以较规则间隔反复出现的 regular pattern（与 [决策 (Decision-Making)：基于模式的挖掘——skyline 与周期模式](#s5) 的周期模式同类）。
+**regular itemsets**：课件未展开，可理解为普通（全部）频繁项集，或以规则间隔重复出现的 regular pattern。
 
 #### （2）子空间聚类：怎样找“有意思的子空间”
 
-即 [L06](L06-subspace-clustering.md) 的内容：高维数据的聚类结构只在**部分维度（子空间）**里出现，$d$ 维数据有 $2^d-1$ 个非空子空间（$d=10$ 时是 1023 个），不可能逐个检查。L06 的两种办法都借用 Apriori 的**向下封闭 (downward closure)** 剪枝：
+聚类结构只在**部分维度（子空间）**出现；$d$ 维有 $2^d-1$ 个非空子空间，不能逐个检查。L06 的两种方法都用 Apriori 式**向下封闭 (downward closure)** 剪枝：
 
 | 方法 | “有意思”的标准 | 可剪枝的性质 |
 |---|---|---|
 | Dense unit-based（网格 + 稠密单元） | 单元内点的比例 $\ge$ 阈值（如 20%）；簇 = 相连稠密单元的**极大**集合 | [L06 · Step 1 的关键性质：向下封闭](L06-subspace-clustering.md#s14)：$k$ 维里的簇，在任意 $(k-1)$ 维投影中仍是某个簇的一部分 |
 | Entropy-based（熵） | $H(X_1,\dots,X_k)\le\omega$ 称为 good clustering（熵越小越“聚”） | [L06 · 性质（引理）：good clustering 向下封闭](L06-subspace-clustering.md#s47)：$k$ 维子空间 good，则其每个 $(k-1)$ 维投影也 good（因为 $H(X_1,\dots,X_{k-1})\le H(X_1,\dots,X_k)$） |
 
-答法：**先定义“有意思”的度量（密度、熵……），再找出一条单调性质，像 Apriori 一样自底向上生成、剪枝。**
+答法：**定义“有意思”的度量（密度、熵），找单调性质，像 Apriori 一样自底向上生成、剪枝。**
 
 !!! tip "考点"
-    - 本页是概念页，可能的简答：“Why do we need maximal frequent itemsets?” → *Because the number of frequent itemsets can be exponentially large (every subset of a frequent itemset is frequent), we store only the maximal ones; all frequent itemsets can be derived from them, though their exact supports are lost.*
-    - 定义（英文）：*A frequent itemset X is maximal if none of its proper supersets is frequent.* / *A frequent itemset X is closed if none of its proper supersets has the same support as X.*
-    - 子空间聚类计算题（dense unit、entropy）请到 [L06](L06-subspace-clustering.md) 练，历年 2019 Q9(b)、2020 Q8、2022 Q5 都考过。
+    - *Why do we need maximal frequent itemsets?* → *Because the number of frequent itemsets can be exponentially large, we store only the maximal ones; all frequent itemsets can be derived from them, though their exact supports are lost.*
+    - *A frequent itemset X is maximal if none of its proper supersets is frequent.* / *A frequent itemset X is closed if none of its proper supersets has the same support as X.*
 
 !!! warning "易错点"
-    - “极大”不是“最大”：极大 (maximal) 指不能再扩展，可以有多个，大小也可以不同。
-    - 只给极大频繁项集时，**不能**得到 {A} 的准确 support，只知道它 $\ge$ 阈值。
-    - 判断闭项集时比较的是“超集的 support 是否**等于**自己的 support”，不是和阈值比。
+    - maximal 指不能再扩展，可有多个、大小不同。
+    - 只给极大频繁项集时，{A} 的准确 support 未知，只知 $\ge$ 阈值。
+    - 判断闭项集比的是超集 support 是否**等于**自己，不是和阈值比。
 
 ### 分类与数据仓库的进阶问题 { #s3 }
 
@@ -101,7 +87,7 @@ $$
 
 #### （1）集成分类器 (ensemble) 与多数投票
 
-集成：训练**多个**分类器 $C_1,\dots,C_m$，对新样本各自预测，再**多数投票 (majority voting)** 得到最终结果。
+集成：训练**多个**分类器 $C_1,\dots,C_m$，各自预测后**多数投票 (majority voting)**。
 
 !!! example "2026-11-27 课堂板书：5 个分类器投票"
     | 分类器 | C1 | C2 | C3 | C4 | C5 |
@@ -110,29 +96,17 @@ $$
 
     Yes 有 3 票，No 有 2 票，$3>2$，最终为 **Yes**。
 
-**为什么“一群”比“一个”好**：只要每个分类器比瞎猜强、且犯错不太相关，多数同时犯错的概率远小于单个犯错。例：5 个**独立**分类器、每个错误率 0.3，至少 3 票错集成才错（二项分布 $P(k)=\binom{n}{k}e^k(1-e)^{n-k}$）：
+前提：各分类器比瞎猜强且错误不相关。例：5 个独立、错误率 0.3 的分类器，多数投票错误率降到 0.16308。
 
-$$
-\begin{aligned}
-P(\text{wrong})&=\binom{5}{3}0.3^3\,0.7^2+\binom{5}{4}0.3^4\,0.7+\binom{5}{5}0.3^5\\
-&=10\times0.027\times0.49+5\times0.0081\times0.7+0.00243\\
-&=0.1323+0.02835+0.00243=0.16308
-\end{aligned}
-$$
+**多数投票“反推”**（2019 Final Q3(b)）：3 棵决策树，新顾客 income = low，ensemble 预测 No，反推其他属性：
 
-错误率从 30% 降到约 16.3%。**前提是分类器相互独立**（实际会用不同训练子集或属性制造差异）。
+1. Classifier 3 在 income = low 时输出 Yes，已有 1 票 Yes；
+2. 需 $\ge2$ 票 No → Classifier 1、2 **都必须**投 No；
+3. Classifier 1（income = low）只有 child = no 才输出 No → **child = no**；
+4. Classifier 2 只有 gender = female 且 race = white 才输出 No → **gender = female, race = white**；
+5. married 只在 Classifier 3 的 income = high 分支，**无法确定**。
 
-**多数投票的“反推”**是历年考过的题型。2019 Final Q3(b)：3 棵决策树组成 ensemble。已知新顾客 income = low，ensemble 预测 No，问能否反推出他的其他属性。思路：
-
-1. Classifier 3 在 income = low 时直接输出 Yes，已经投了 1 票 Yes；
-2. 3 票中要有 $\ge2$ 票 No，Classifier 1 和 Classifier 2 **都必须**投 No；
-3. Classifier 1 在 income = low 时看 child：只有 child = no 才输出 No → **child = no**；
-4. Classifier 2 只有在 gender = female 且 race = white 时输出 No → **gender = female, race = white**；
-5. married 只出现在 Classifier 3 的 income = high 分支里，这位顾客走不到，所以**无法确定**。
-
-官方答案正是：gender = female, race = white, child = no；married 无法得知。完整题目见 [2019 Final](../papers/final-2019.md)。
-
-**多任务学习 (multi-task learning)**：一组模型同时学**多个相关**任务并**共享**部分知识，例如共享神经网络的隐藏层，同时预测“会不会买保险”和“会不会买车”。
+**多任务学习 (multi-task learning)**：同时学**多个相关**任务并**共享**部分知识（如共享隐藏层）。
 
 | | Ensemble（集成） | Multi-task learning（多任务学习） |
 |---|---|---|
@@ -142,16 +116,16 @@ $$
 
 #### （2）不同类型数据上的数据仓库
 
-[L11](L11-data-warehouse.md) 的数据仓库建立在**关系表**上（GROUP BY 汇总 → data cube 视图 → 视图格 → 选物化视图）。本页问：原始数据是**图**（如社交网络）时，“汇总”是什么？例如按性别把同性别的结点合并成“超级结点”、边上记数量，得到“图视图”，同样会出现“该物化哪些图视图”的问题。
+L11 的数据仓库建在**关系表**上；原始数据是**图**时，“汇总”可如按性别合并结点为超级结点、边上记数量，得到“图视图”，同样要选择物化哪些图视图。
 
 !!! tip "考点"
-    - 多数投票：*An ensemble combines the predictions of several classifiers; the final class label is the one predicted by the majority of the classifiers.*
-    - 反推题的套路：先把**已经确定**的票数算出来，再看剩下的分类器**必须**怎样投票，最后沿决策树路径读出属性值。路径上没出现的属性，答“cannot be determined”。
-    - 区分：ensemble 是 *multiple classifiers for the same task*，multi-task learning 是 *one (group of) model(s) learning several related tasks jointly with shared parameters*。
+    - *An ensemble combines the predictions of several classifiers; the final class label is the one predicted by the majority of the classifiers.*
+    - 反推题：先算**已确定**的票，再看剩下分类器**必须**怎样投，沿决策树路径读属性；路径上没有的属性答 “cannot be determined”。
+    - ensemble 是 *multiple classifiers for the same task*；multi-task learning 是 *one (group of) model(s) learning several related tasks jointly with shared parameters*。
 
 !!! warning "易错点"
-    - 反推时别忘了**已经投出的票**：2019 Q3(b) 里 Classifier 3 已投 Yes，所以另外两票必须**都**是 No，而不是“至少一票 No”。
-    - 偶数个分类器可能平票，题目一般用奇数个分类器来避免这种情况。
+    - 别忘了**已投出的票**：Classifier 3 已投 Yes，另外两票必须**都**是 No。
+    - 偶数个分类器可能平票。
 
 ### 数据流与 Web 数据库的进阶问题 { #s4 }
 
@@ -162,15 +136,15 @@ $$
 
 #### （1）数据流上的“新任务”
 
-数据流约束：数据**无限**到来、只能**扫描一遍**、**内存有限**并要求实时响应。已学过：频繁项（Sticky Sampling、Lossy Counting、Space-Saving）与滑动窗口（[L12](L12-data-stream.md)），Hoeffding Tree 与流聚类（[L13](L13-other-data-stream.md)）。“新任务”= 把其他挖掘问题搬到流上，并在“一遍扫描 + 有限内存”下给出算法和误差保证。例：**滑动窗口上的 skyline**（历年 HW3 Q11：用支配图维护最近 $N$ 个点的 skyline，输出代价为 $O(\lvert S\rvert)$）。
+数据流约束：数据**无限**、只能**扫描一遍**、**内存有限**、实时响应。“新任务”= 把其他挖掘问题搬到流上，在这些约束下给出算法和误差保证。例：**滑动窗口上的 skyline**（历年 HW3 Q11：支配图维护最近 $N$ 个点，输出代价 $O(\lvert S\rvert)$）。
 
 #### （2）Web 数据库的热门话题：同名歧义
 
-课件写 “name ambiguation”，通常叫 **name disambiguation（姓名消歧）**：网上（论文库、网页）同一个名字可能对应**多个不同的真人**（2026-11-27 板书例子 “Wei WANG”：DBLP 里很多位研究者都叫 Wei Wang），也可能同一个人有多种写法。任务：判断**哪些记录属于同一个人**。做法：用合作者、会议、题目关键词等特征（如合作者集合的 Jaccard 相似度 $J(A,B)=\frac{\lvert A\cap B\rvert}{\lvert A\cup B\rvert}$）把同名记录聚类（[L03](L03-clustering.md)），每个簇对应一个人。
+课件 “name ambiguation”，即 **name disambiguation（姓名消歧）**：同一名字可能对应**多个真人**（板书例 “Wei WANG”），同一人也可能有多种写法。任务：判断**哪些记录属于同一个人**。做法：用合作者、会议、关键词等特征（如合作者集合 Jaccard 相似度 $J(A,B)=\frac{\lvert A\cap B\rvert}{\lvert A\cup B\rvert}$）聚类同名记录，每簇对应一人。
 
 !!! tip "考点"
-    - 简答：*Name disambiguation: the same name may refer to different real-world persons (e.g., many researchers are called “Wei Wang”); the task is to partition the records with the same name into groups so that each group corresponds to one person, typically by clustering with features such as co-authors, venues and topics.*
-    - 数据流“新任务”可能结合 skyline 考设计题（历年 HW3 Q11）：说清用什么数据结构（支配图 + 入度为 0 的结点表）、新点到达 / 旧点过期时怎么更新、输出的复杂度。
+    - *Name disambiguation: the same name may refer to different real-world persons (e.g., many researchers are called “Wei Wang”); the task is to partition the records with the same name into groups so that each group corresponds to one person, typically by clustering with features such as co-authors, venues and topics.*
+    - 流上 skyline 设计题（HW3 Q11）：说清数据结构（支配图 + 入度为 0 结点表）、新点到达 / 旧点过期的更新、输出复杂度。
 
 ## 决策支持：Skyline 与周期模式 { #sec-1-skyline-periodic }
 
@@ -178,73 +152,62 @@ $$
 
 ![L18 Slide 5](../assets/slides/L18/s005.jpg){ .slide loading=lazy }
 
-**Decision-Making** → “Pattern-based mining (e.g., skyline and periodic patterns)”。多准则决策 (multi-criteria decision making) 中，skyline 告诉你“哪些选项值得考虑”，周期模式告诉你“什么事会周期性地发生”。
+**Decision-Making** → “Pattern-based mining (e.g., skyline and periodic patterns)”。
 
-历年 Final 的 skyline 题：2019 Q6（20 分，全空间 / 子空间 skyline + 证明）、2019 Q7(a)（散点图读 skyline，larger is better）、2020 Q10（支配图）、2022 Q8(a)（求 skyline）。下面按历年题目和官方解答采用的定义整理。
+历年 Final skyline 题：2019 Q6（全空间 / 子空间 skyline + 证明）、2019 Q7(a)（散点图，larger is better）、2020 Q10（支配图）、2022 Q8(a)。
 
 #### Skyline
 
-**① 动机**：选酒店要**价格低**、**离海滩近**，没有一家两项都最好；但若 A 比 B 又便宜又近，B 就被淘汰。所有**没被淘汰**的就是 skyline，无论更看重哪一项，最终选中的一定在 skyline 里。
+**① 动机**：酒店要**便宜**又**近**；若 A 比 B 又便宜又近，B 被淘汰。没被淘汰的即 skyline。
 
-**支配 (dominate)**（以越小越好为例）：$p$ 支配 $q$，记作 $p\prec q$，当且仅当 $p$ 在**每一维都不比 $q$ 差**，并且**至少有一维严格比 $q$ 好**：
+**支配 (dominate)**（越小越好）：$p\prec q$ 当且仅当 $p$ **每一维都不比 $q$ 差**，且**至少一维严格更好**：
 
 $$
 p\prec q\iff\big(\forall i:\ p_i\le q_i\big)\ \text{and}\ \big(\exists j:\ p_j<q_j\big)
 $$
 
-- 题目会说明 “**a smaller value is more preferable**” 或 “a larger value is more preferable”；越大越好就把 $\le$、$<$ 换成 $\ge$、$>$。
-- 两个点**完全相同**时，谁也不支配谁（缺少“至少一维严格更好”）。
-- 支配有**传递性**：$p\prec q$ 且 $q\prec r$，则 $p\prec r$。
+- “a larger value is more preferable” 时把 $\le$、$<$ 换成 $\ge$、$>$。
+- **完全相同**的两点互不支配。
+- 支配有**传递性**。
 
-**② 定义。** 数据集 $D$ 的 skyline 是所有**不被任何其他点支配**的点的集合：
+**② 定义。** skyline = **不被任何其他点支配**的点：
 
 $$
 \text{SKY}(D)=\{\,p\in D\mid\nexists q\in D:\ q\prec p\,\}
 $$
 
-英文标准表述：*A point p dominates a point q if p is no worse than q in every dimension and strictly better than q in at least one dimension. The skyline consists of all points that are not dominated by any other point.*
+*A point p dominates a point q if p is no worse than q in every dimension and strictly better than q in at least one dimension. The skyline consists of all points that are not dominated by any other point.*
 
 !!! example "手算演示 1：6 家酒店的 skyline（越小越好）"
-    | 酒店 | 价格 | 距离 (km) | 被谁支配？（逐个检查） | 在 skyline？ |
+    | 酒店 | 价格 | 距离 (km) | 被谁支配？ | 在 skyline？ |
     |---|---|---|---|---|
-    | h1 | 100 | 5 | 价格 $\le100$ 的只有 h6，但 h6 距离 $6>5$ → 无人支配 | ✓ |
-    | h2 | 200 | 1 | 没有别的酒店距离 $\le1$ → 无人支配 | ✓ |
-    | h3 | 150 | 3 | 价格 $\le150$ 的有 h1（距离 5）、h6（6）、h4（4），距离都 $>3$ → 无人支配 | ✓ |
-    | h4 | 150 | 4 | h3：$150\le150$ 且 $3<4$ → **被 h3 支配** | ✗ |
-    | h5 | 250 | 2 | h2：$200<250$ 且 $1<2$ → **被 h2 支配** | ✗ |
-    | h6 | 100 | 6 | h1：$100\le100$ 且 $5<6$ → **被 h1 支配** | ✗ |
+    | h1 | 100 | 5 | 无（h6 距离 $6>5$） | ✓ |
+    | h2 | 200 | 1 | 无（距离最小且唯一） | ✓ |
+    | h3 | 150 | 3 | 无（价格 $\le150$ 的 h1、h6、h4 距离都 $>3$） | ✓ |
+    | h4 | 150 | 4 | **h3**（$150\le150$，$3<4$） | ✗ |
+    | h5 | 250 | 2 | **h2**（$200<250$，$1<2$） | ✗ |
+    | h6 | 100 | 6 | **h1**（$100\le100$，$5<6$） | ✗ |
 
-    **Skyline = {h1, h2, h3}**。
-
-    检查技巧：判断 $q$ 是否被支配，只需在“某一维不比它差”的候选里继续比较其他维。
-
-    性质：对任何“每一维都严格单调”的评分函数，最优点一定在 skyline 中。
+    **Skyline = {h1, h2, h3}**。对任何每维严格单调的评分函数，最优点一定在 skyline 中。
 
 !!! example "手算演示 2：越大越好"
-    5 个点 u1 (2, 9)、u2 (5, 5)、u3 (9, 1)、u4 (4, 4)、u5 (2, 8)，两维都是越大越好。
+    u1 (2, 9)、u2 (5, 5)、u3 (9, 1)、u4 (4, 4)、u5 (2, 8)。
 
-    - u4 (4, 4)：u2 (5, 5) 满足 $5\ge4$、$5\ge4$ 且有严格大于 → u4 被 u2 支配。
-    - u5 (2, 8)：u1 (2, 9) 满足 $2\ge2$、$9>8$ → u5 被 u1 支配。
-    - u1（y 最大，且唯一）、u3（x 最大，且唯一）都不可能被支配；u2：x 比它大的只有 u3（y = 1 < 5），y 比它大的只有 u1、u5（x = 2 < 5）→ 不被支配。
+    - u4 被 u2 (5, 5) 支配；u5 被 u1 (2, 9) 支配（$2\ge2$，$9>8$）。
+    - u1（y 唯一最大）、u3（x 唯一最大）不被支配；u2：x 更大的 u3 的 y 更小，y 更大的 u1、u5 的 x 更小 → 不被支配。
 
-    **Skyline = {u1, u2, u3}**。
+    **Skyline = {u1, u2, u3}**。散点图读 skyline：越大越好找**右上方阶梯边界**，越小越好找**左下方**。
 
-    历年 2019 Q7(a)、EX12 Q1(a) 都是“从散点图读坐标、越大越好”。读图时要找**右上方的“阶梯边界”**；越小越好时找**左下方**的阶梯边界。
-
-**③ 子空间 skyline (subspace skyline)。** 只看部分维度 $D'\subseteq D$：把所有点投影到 $D'$ 上，投影不被其他点的投影支配的点，组成子空间 skyline $\text{SKY}(D')$。这和 [L06](L06-subspace-clustering.md) 的“子空间”是同一个思路。
+**③ 子空间 skyline (subspace skyline)。** 把点投影到 $D'\subseteq D$ 上，投影不被其他点投影支配的点组成 $\text{SKY}(D')$。
 
 !!! example "手算演示 3：3 维数据的全空间与子空间 skyline（越小越好）"
     5 个点：p1 (1, 3, 2)、p2 (2, 2, 2)、p3 (2, 3, 1)、p4 (3, 3, 3)、p5 (1, 3, 3)，维度为 $D_1, D_2, D_3$。
 
-    **全空间 $D=\{D_1,D_2,D_3\}$**：
-
-    - p5 (1, 3, 3) 被 p1 (1, 3, 2) 支配（前两维相等，第 3 维 $2<3$）。
-    - p4 (3, 3, 3) 被 p2 (2, 2, 2) 支配（三维都更小；其实 p1、p3、p5 也都支配 p4）。
-    - p1 vs p2：p1 在 $D_1$ 更好 ($1<2$)，p2 在 $D_2$ 更好 ($2<3$) → 互不支配。p1 vs p3：p1 在 $D_1$ 更好，p3 在 $D_3$ 更好 → 互不支配。p2 vs p3：p2 在 $D_2$ 更好，p3 在 $D_3$ 更好 → 互不支配。
+    **全空间**：p5 被 p1 支配（第 3 维 $2<3$）；p4 被 p2 支配；p1、p2、p3 两两互不支配。
 
     → $\text{SKY}(D)=\{p1,p2,p3\}$。
 
-    **三个 2 维子空间**（先写投影，再找 skyline）：
+    **三个 2 维子空间**：
 
     | 子空间 | p1 | p2 | p3 | p4 | p5 | 子空间 skyline |
     |---|---|---|---|---|---|---|
@@ -252,31 +215,28 @@ $$
     | $\{D_2,D_3\}$ | (3, 2) | (2, 2) | (3, 1) | (3, 3) | (3, 3) | {p2, p3} |
     | $\{D_1,D_3\}$ | (1, 2) | (2, 2) | (2, 1) | (3, 3) | (1, 3) | {p1, p3} |
 
-    逐个说明：
+    - $\{D_1,D_2\}$：p1、p5 投影**相同** (1, 3)，互不支配，都在；p3 被 p1 支配。
+    - $\{D_1,D_3\}$：p2 被 p1（也被 p3）支配；p5 被 p1 支配。
 
-    - $\{D_1,D_2\}$：p1 和 p5 的投影**完全相同** (1, 3)，互不支配，又没有别的点能支配它们（$D_1$ 只有它们取 1），所以**两个都在**；p2 (2, 2) 是 $D_2$ 上唯一的最小值，也在；p3 (2, 3) 被 p1 (1, 3) 支配；p4 被支配。
-    - $\{D_2,D_3\}$：p2 (2, 2) 是 $D_2$ 上唯一的最小值，p3 (3, 1) 是 $D_3$ 上唯一的最小值，都在；p1 (3, 2) 被 p2 (2, 2) 支配；p4、p5 都是 (3, 3)，被 p2 支配。
-    - $\{D_1,D_3\}$：p1 (1, 2) 在，因为 $D_1\le1$ 的只有 p5 (1, 3)，它在 $D_3$ 上更差；p3 (2, 1) 是 $D_3$ 上唯一的最小值，也在；p2 (2, 2) 被 p1 支配（也被 p3 支配）；p5 (1, 3) 被 p1 支配；p4 被支配。
+    **历年必考的三个结论**：
 
-    **观察（历年必考的三个结论）**：
+    1. **全空间 skyline 点不一定在子空间 skyline**：p3 ∈ SKY(D)，p3 ∉ SKY({D1, D2})。
+    2. **子空间 skyline 点不一定在全空间 skyline**：p5 ∈ SKY({D1, D2})，p5 ∉ SKY(D)（投影与 p1 打平）。
+    3. **每个子空间 skyline 至少有一个点在全空间 skyline 里**。
 
-    1. **全空间 skyline 的点不一定在子空间 skyline 里**：p3 ∈ SKY(D)，但 p3 ∉ SKY({D1, D2})。
-    2. **子空间 skyline 的点也不一定在全空间 skyline 里**：p5 ∈ SKY({D1, D2})，但 p5 ∉ SKY(D)。原因是投影后 p5 与 p1 “打平”。
-    3. 但**每个子空间 skyline 至少有一个点在全空间 skyline 里**：{p1, p2, p5} ∩ {p1, p2, p3} = {p1, p2}；{p2, p3} 和 {p1, p3} 本身就全在里面。
+**④ 结论 3 的证明。** 设 $D'\subseteq D$，$S'=\text{SKY}(D')$，$S=\text{SKY}(D)$，数据集有限非空。
 
-**④ 结论 3 的证明。** 设 $D'\subseteq D$，$S'=\text{SKY}(D')$，$S=\text{SKY}(D)$，数据集有限且非空。要证存在 $p\in S'$ 使 $p\in S$。
+1. 在 $S'$ 中取 $f(p)=\sum_{i\in D}p_i$ 最小的点 $p^*$（$S'$ 非空：$D'$ 上各维之和最小的点不被支配）。
+2. 反证：设 $p^*\notin S$，则有 $q$ 在 $D$ 中支配 $p^*$。
+3. 若 $q$ 在 $D'$ 某维严格更小，则 $q$ 在 $D'$ 中也支配 $p^*$，矛盾；故 $q$ 与 $p^*$ 在 $D'$ 上**完全相等**。
+4. 于是 $q\in S'$（在 $D'$ 中支配 $q$ 的点也会支配 $p^*$）。
+5. 但 $f(q)<f(p^*)$，与 $p^*$ 的选取矛盾。故 $p^*\in S$。∎
 
-1. 在 $S'$ 中选出“**全部维度之和最小**”的点 $p^*$，即 $f(p)=\sum_{i\in D}p_i$ 最小。$S'$ 非空：$D'$ 上各维之和最小的点在 $D'$ 中不可能被支配。
-2. 反证：假设 $p^*\notin S$，则存在 $q$ 在全空间 $D$ 支配 $p^*$，即 $\forall i\in D:\ q_i\le p^*_i$，且至少一维严格小于。
-3. 若 $q$ 在 $D'$ 的某一维上严格小于 $p^*$，那么 $q$ 在 $D'$ 中也支配 $p^*$，与 $p^*\in S'$ 矛盾。所以 $q$ 和 $p^*$ 在 $D'$ 上**完全相等**。
-4. 于是 $q\in S'$：如果有点在 $D'$ 中支配 $q$，它也会支配投影与 $q$ 相同的 $p^*$，矛盾。
-5. 但 $q$ 在每一维都 $\le p^*$ 且至少一维更小，所以 $f(q)<f(p^*)$，与 $p^*$ 是 $S'$ 中 $f$ 最小的点矛盾。故 $p^*\in S$。∎
-
-历年官方解答（2019 Q6(iv)）用另一种反证法，分“$D'$ 是否包含 $q$ 严格更好的那一维”两种情况讨论，见 [2019 Final](../papers/final-2019.md)。若数据在**每一维上取值互不相同**（没有“打平”），则 $\text{SKY}(D')\subseteq\text{SKY}(D)$，所以结论 2 的反例**一定**来自投影相等。
+官方解答（2019 Q6(iv)）用另一种反证法，分 “$D'$ 是否包含 $q$ 严格更好的那一维” 两种情况。若每维取值互不相同，则 $\text{SKY}(D')\subseteq\text{SKY}(D)$，结论 2 的反例**一定**来自投影相等。
 
 **⑤ 怎么算 skyline：三种算法。**
 
-*(a) 两两比较 (nested loop)*：每个点与其他所有点比较，看是否被支配。$n$ 个点、$d$ 维，代价是 $O(n^2d)$。考试手算一般就用这个方法。
+*(a) 两两比较 (nested loop)*：$O(n^2d)$，考试手算用此法。
 
 *(b) 先排序再扫描（“without R-tree” 方法）*：
 
@@ -289,26 +249,24 @@ $$
 输出 S
 ```
 
-为什么只和 $S$ 比较就够了？若 $q\prec p$，则 $q$ 的各维之和**严格更小**，一定比 $p$ 先处理。若 $q$ 自己被丢弃了，那么由传递性，支配 $q$ 的某个 skyline 点也支配 $p$，并且它也更早进入 $S$。所以一个点一旦进入 $S$，就**永远不会被踢出**。
+只需和 $S$ 比较：若 $q\prec p$，$q$ 的各维之和严格更小，必先处理；$q$ 若被丢弃，由传递性支配 $q$ 的 skyline 点也支配 $p$。进入 $S$ 的点**永不被踢出**。
 
 !!! example "手算演示 4：用排序扫描法算 6 家酒店"
-    各维之和（价格 + 距离）：h1 = 105，h6 = 106，h3 = 153，h4 = 154，h2 = 201，h5 = 252。按此顺序处理：
+    各维之和：h1 105，h6 106，h3 153，h4 154，h2 201，h5 252。
 
     | 步 | 取出 | 与 S 比较 | 动作 | S |
     |---|---|---|---|---|
     | 1 | h1 (100, 5) | S 为空 | 加入 | {h1} |
     | 2 | h6 (100, 6) | 被 h1 支配 | 丢弃 | {h1} |
-    | 3 | h3 (150, 3) | h1 距离 $5>3$，不支配 | 加入 | {h1, h3} |
+    | 3 | h3 (150, 3) | 不被支配 | 加入 | {h1, h3} |
     | 4 | h4 (150, 4) | 被 h3 支配 | 丢弃 | {h1, h3} |
-    | 5 | h2 (200, 1) | h1、h3 的距离都 $>1$ | 加入 | {h1, h3, h2} |
+    | 5 | h2 (200, 1) | 不被支配 | 加入 | {h1, h3, h2} |
     | 6 | h5 (250, 2) | 被 h2 支配 | 丢弃 | {h1, h3, h2} |
-
-    结果 {h1, h2, h3}。
 
 *(c) 用 R-tree 的分支限界法 (BBS, Branch-and-Bound Skyline)*：
 
-- **MBR (minimum bounding rectangle，最小外接矩形)**：包住一组点的最小轴平行矩形；**R-tree / R\*-tree**：叶子存数据点、内部结点存“子结点 + 子结点的 MBR”的空间索引；**最小堆 (min-heap)**：每次取出 key 最小的元素。
-- **mindist**：点或 MBR 到原点的最小 L1 距离。对点是各维之和；对 MBR 是**左下角**坐标之和（MBR 里任何点的坐标和都不会比它小）。
+- **MBR**：包住一组点的最小轴平行矩形；R-tree / R\*-tree 内部结点存子结点及其 MBR。
+- **mindist**：到原点的 L1 距离；对点是各维之和，对 MBR 是**左下角**坐标之和。
 
 ```text
 输入：R-tree；S ← ∅                     // S 存放 skyline
@@ -324,51 +282,48 @@ while 堆非空:
 输出 S
 ```
 
-BBS 快的原因：一个 MBR 的左下角如果已经被某个 skyline 点支配，那么整个矩形里的点都被支配，**整棵子树不必读取**。
+MBR 左下角被 skyline 点支配 → 整个矩形都被支配，**整棵子树不必读取**。
 
-!!! example "手算演示 5：BBS（6 家酒店 + 两家明显差的酒店 h7 (220, 5)、h8 (240, 6)）"
-    R-tree 的根有 3 个子结点：N1 = {h1, h6, h3}，MBR 为价格 [100, 150]、距离 [3, 6]，左下角 (100, 3)，mindist = 103；N2 = {h4, h2, h5}，MBR 为 [150, 250] × [1, 4]，左下角 (150, 1)，mindist = 151；N3 = {h7, h8}，MBR 为 [220, 240] × [5, 6]，左下角 (220, 5)，mindist = 225。
+!!! example "手算演示 5：BBS（6 家酒店 + h7 (220, 5)、h8 (240, 6)）"
+    根的 3 个子结点：N1 = {h1, h6, h3}，左下角 (100, 3)，mindist 103；N2 = {h4, h2, h5}，左下角 (150, 1)，mindist 151；N3 = {h7, h8}，左下角 (220, 5)，mindist 225。
 
-    | 步 | 取出 (mindist) | 判断 | 堆中剩余（按 mindist） | S |
+    | 步 | 取出 (mindist) | 判断 | 堆中剩余 | S |
     |---|---|---|---|---|
     | 0 | — | 初始化 | N1 103, N2 151, N3 225 | ∅ |
-    | 1 | N1 (103) | S 空，展开；h1 105、h6 106、h3 153 都入堆 | h1, h6, N2, h3, N3 | ∅ |
-    | 2 | h1 (105) | 不被支配，是数据点 | h6, N2, h3, N3 | {h1} |
+    | 1 | N1 (103) | 展开：h1 105、h6 106、h3 153 入堆 | h1, h6, N2, h3, N3 | ∅ |
+    | 2 | h1 (105) | 不被支配 | h6, N2, h3, N3 | {h1} |
     | 3 | h6 (106) | 被 h1 支配 | N2, h3, N3 | {h1} |
-    | 4 | N2 (151) | 左下角 (150, 1)：h1 距离 $5>1$，不支配 → 展开；h4 154、h2 201、h5 252 都不被 h1 支配，全部入堆 | h3 153, h4 154, h2 201, N3 225, h5 252 | {h1} |
-    | 5 | h3 (153) | 不被 h1 支配 | h4, h2, N3, h5 | {h1, h3} |
+    | 4 | N2 (151) | (150, 1) 不被支配 → 展开：h4 154、h2 201、h5 252 入堆 | h3, h4, h2, N3, h5 | {h1} |
+    | 5 | h3 (153) | 不被支配 | h4, h2, N3, h5 | {h1, h3} |
     | 6 | h4 (154) | 被 h3 支配 | h2, N3, h5 | {h1, h3} |
     | 7 | h2 (201) | 不被支配 | N3, h5 | {h1, h3, h2} |
-    | 8 | N3 (225) | 左下角 (220, 5) 被 h2 (200, 1) 支配 → **整块丢弃**，h7、h8 都不用读 | h5 | {h1, h3, h2} |
+    | 8 | N3 (225) | (220, 5) 被 h2 支配 → **整块丢弃** | h5 | {h1, h3, h2} |
     | 9 | h5 (252) | 被 h2 支配 | 空 | {h1, h3, h2} |
 
-    结果仍为 {h1, h2, h3}。第 8 步体现了 BBS 的剪枝威力。
+**越大越好时怎么改？**（EX12 Q1(b)）
 
-**越大越好时怎么改？**（历年 EX12 Q1(b)，课堂板书给出两种方法）
+- **方法 1**：坐标乘 $-1$（或“最大值 − 当前值”），转成越小越好，用原算法。
+- **方法 2**：用**最大堆 (max-heap)**（key 取 MBR 右上角坐标和），并反转支配定义。
 
-- **方法 1**：把所有坐标乘以 $-1$（或用“最大值减去当前值”），变成越小越好，再直接用原算法。
-- **方法 2**：修改算法：用**最大堆 (max-heap)** 代替最小堆（key 取 MBR 右上角的坐标和），并把支配的定义反过来（越大越好）。
-
-**⑥ 支配图 (dominance graph)。** 每个点是一个结点，若 $p\prec q$ 就画一条有向边 $p\to q$。**入度为 0 的结点（没有箭头指向它）正好是 skyline。** 由于支配有传递性，可以删掉“能由别的路径推出来”的边，得到更简洁的图（2020 Q10 称为 *concise dominance graph*），skyline 仍是入度为 0 的结点。历年 HW3 Q11 用这个结构做滑动窗口 skyline：维护一个“入度为 0 的结点表”，输出 skyline 的代价就是 $O(\lvert S\rvert)$。
+**⑥ 支配图 (dominance graph)。** $p\prec q$ 则画边 $p\to q$；**入度为 0 的结点 = skyline**。可删去能由传递性推出的边，得 *concise dominance graph*（2020 Q10），skyline 仍是入度为 0 的结点。
 
 #### 周期模式 (periodic patterns)
 
-在按时间排列的事件序列里，**每隔固定周期就重复出现**的模式。例如“每周一早上都买咖啡”的周期是 7 天。
+时间序列中**每隔固定周期重复出现**的模式（如“每周一买咖啡”，周期 7 天）。
 
 !!! tip "考点（skyline，历年 Final 高频）"
-    1. **求 skyline**：逐点检查是否被支配；先确认题目是 *smaller* 还是 *larger is more preferable*。答案写成集合，如 “Skyline = {a, c}”。
-    2. **子空间 skyline**：先写出每个点在子空间上的投影，再求 skyline；投影相同的点**都**保留。
+    1. **求 skyline**：先确认 *smaller* / *larger is more preferable*，逐点检查；答案写成集合。
+    2. **子空间 skyline**：先写投影；投影相同的点**都**保留。
     3. **判断题 + 反例**：
-        - *“Is a skyline object in the full space always a skyline object in a subspace?” → No. 举一个在 D 中是 skyline、在某子空间中被支配的点。*
-        - *“Is a skyline object in a subspace always a skyline object in the full space?” → No. 举一个因投影打平而进入子空间 skyline、在 D 中却被支配的点。*
-    4. **证明** “there exists a point p in S′ such that p is in S”：用反证法（官方）或上面的“和最小”证法。
-    5. **算法**：为什么排序后只需与当前 skyline 比较；BBS 用 min-heap 按 mindist 处理，越大越好时取反坐标，或改用 max-heap 并反转支配定义。
-    6. **支配图**：skyline = 入度为 0 的结点；删点后要把“被它隔开的”支配关系重新连上，再去掉冗余边。
+        - *“Is a skyline object in the full space always a skyline object in a subspace?” → No.* 举在 D 中是 skyline、在子空间中被支配的点。
+        - *“Is a skyline object in a subspace always a skyline object in the full space?” → No.* 举因投影打平进入子空间 skyline、在 D 中被支配的点。
+    4. **证明** “there exists a point p in S′ such that p is in S”：反证法。
+    5. **支配图**：删点后要把被它隔开的支配关系重新连上，再去掉冗余边。
 
 !!! warning "易错点"
-    - 相同的点（或相同的投影）**互不支配**，所以都可能在 skyline 中。这是 2019 Q6(b)(i) 的陷阱。
-    - 支配需要“至少一维**严格**更好”。只有“$\le$”不够。
-    - 某一维的最小值点**只有在唯一时**才保证在 skyline 中：h1、h6 价格都是 100，但 h6 被 h1 支配。
+    - 相同的点（或投影）**互不支配**，都可能在 skyline 中（2019 Q6(b)(i) 陷阱）。
+    - 支配需“至少一维**严格**更好”。
+    - 某维最小值点**唯一时**才保证在 skyline 中：h6 价格也是 100，但被 h1 支配。
 
 ### ✍️ 练习 · 历年课堂练习 EX12 Q1 · Skyline（越大越好）与 R*-tree 算法的修改 { #PEX12-Q1 }
 
@@ -545,8 +500,6 @@ BBS 快的原因：一个 MBR 的左下角如果已经被某个 skyline 点支�
     - D should include a graph where each vertice/node in the graph corresponds to a point in the sliding window (which has not been removed for the previous requirement).
 
 ??? success "分步解析与答案"
-    **O(|S|)**：运行时间与 skyline 的大小 |S| 成正比，与窗口里的总点数 N 无关。
-
     **核心想法**：用 “u → v 表示 u 支配 v” 建一张**支配图 (dominance graph)**。一个点在 skyline 中 ⟺ 窗口里没有点支配它 ⟺ 它的**入度为 0**。再额外维护一个列表 L，专门存入度为 0 的结点；输出时直接把 L 打印出来，代价就是 O(|L|) = O(|S|)。
 
     **官方解答**
@@ -599,12 +552,12 @@ BBS 快的原因：一个 MBR 的左下角如果已经被某个 skyline 点支�
 
 #### （1）社交网络
 
-社交网络 = 图（人是结点，朋友关系是边），可用前面章节的工具：两人多“近” / 可能认识吗（[L15](L15-graph-advanced.md) 结点相似度：最短距离、hitting time、commute time、personalized PageRank、embedding 距离）；有哪些“圈子”（图划分）；谁更有影响力（[L14](L14-web-databases.md) PageRank / HITS）；预测属性或兴趣（[L16](L16-gnn.md) GNN）。
+社交网络 = 图（人是结点，朋友关系是边）：结点相似度、图划分（圈子）、PageRank / HITS（影响力）、GNN（预测属性）。
 
 #### （2）隐私问题：去掉姓名还不够
 
 !!! example "2026-11-27 课堂板书：隐私保护的数据发布"
-    原始数据（Name 一列被划掉，Disease 是敏感属性），表下写着 **87%**：
+    原始数据（Name 划掉，Disease 为敏感属性），表下写 **87%**：
 
     | ~~Name~~ | Gender | Zipcode | Occupation | Disease |
     |---|---|---|---|---|
@@ -618,38 +571,34 @@ BBS 快的原因：一个 MBR 的左下角如果已经被某个 skyline 点支�
     | M | 112\*\* | any | HIV |
     | M | 112\*\* | any | none |
 
-1. **只删掉姓名不能保护隐私**：剩下的 Gender、Zipcode、Occupation 组合起来仍能**唯一确定一个人**，与公开资料（如选民名册）一对照就知道他的疾病，即**链接攻击 (linking attack)**。**87%** 指约 87% 的美国人可仅凭 {5 位邮编、性别、出生日期} 被唯一识别（Sweeney）。
-2. **泛化 (generalize)** 这些准标识符 (quasi-identifier)：邮编 11234、11222 都变成 112\*\*，职业都变成 “any”，两行无法区分。每条记录至少和另外 $k-1$ 条“长得一样”，即 **k-anonymity（k-匿名）**，这里 $k=2$。
-3. 代价：数据变“粗”，挖掘结果没那么精确，即**隐私与数据可用性的权衡 (privacy–utility trade-off)**。
+1. **只删姓名不够**：Gender、Zipcode、Occupation 组合仍能**唯一确定一个人**，与公开资料对照即知其疾病（**链接攻击 linking attack**）。**87%**：约 87% 美国人可凭 {5 位邮编、性别、出生日期} 被唯一识别（Sweeney）。
+2. **泛化 (generalize)** 准标识符 (quasi-identifier)：邮编 → 112\*\*，职业 → “any”，每条记录至少与另外 $k-1$ 条相同，即 **k-anonymity**（这里 $k=2$）。
+3. 代价：**privacy–utility trade-off**。
 
 !!! tip "考点"
-    - 简答：*Removing explicit identifiers (e.g., names) is not enough, because the remaining attributes such as gender, zip code and occupation can be linked with external data to re-identify a person and reveal the sensitive attribute (e.g., disease). We can generalize these attributes (e.g., zip code 11234 → 112\*\*, occupation → “any”) so that each record is indistinguishable from at least k−1 other records.*
-    - 社交网络问题通常只需答出“图 + 对应方法”（相似度、划分、GNN）。
+    *Removing explicit identifiers (e.g., names) is not enough, because the remaining attributes such as gender, zip code and occupation can be linked with external data to re-identify a person and reveal the sensitive attribute (e.g., disease). We can generalize these attributes (e.g., zip code 11234 → 112\*\*, occupation → “any”) so that each record is indistinguishable from at least k−1 other records.*
 
 ### 图数据与深度学习 { #s7 }
 
 ![L18 Slide 7](../assets/slides/L18/s007.jpg){ .slide loading=lazy }
 
-- **Graph Data** → “How to analyze the graph data in a meaningful way?”（相关：[L15](L15-graph-advanced.md) 图相似度与图划分、[L16](L16-gnn.md) GNN）
-- **Deep Learning** → “How to use deep learning in different applications?”（相关：[L09](L09-neural-network.md) 神经网络、[L10](L10-rnn.md) RNN、[L16](L16-gnn.md) GNN；应用例子：聊天机器人、看图说话）
+- **Graph Data** → “How to analyze the graph data in a meaningful way?”
+- **Deep Learning** → “How to use deep learning in different applications?”（例：聊天机器人、看图说话）
 
 ### 聊天机器人 (Chatbot) 的定义 { #s8 }
 
 ![L18 Slide 8](../assets/slides/L18/s008.jpg){ .slide loading=lazy }
 
-> *A chatbot is a computer program or an artificial intelligence which conducts a conversation.*
-> 聊天机器人是一个能**进行对话**的计算机程序或人工智能。
-
-对话是“输入词序列 → 输出词序列”，即 [L10](L10-rnn.md) 的 RNN / LSTM / GRU 擅长的序列建模。
+对话是词序列 → 词序列，用 RNN / LSTM / GRU 建模。
 
 !!! tip "考点"
-    定义可能以简答形式出现，背下英文原句即可：*A chatbot is a computer program or an artificial intelligence which conducts a conversation.*
+    背定义原句：*A chatbot is a computer program or an artificial intelligence which conducts a conversation.*
 
 ### 看图说话：人类 vs 机器人 { #s11 }
 
 ![L18 Slide 11](../assets/slides/L18/s011.jpg){ .slide loading=lazy }
 
-**Picture Description**：给一张图片，自动生成一句描述它的自然语言，即 **image captioning（图像描述生成）**。课件例子：人和机器人对同一张照片都说出 “A person riding a motor cycle on a dirt road.”，机器生成的句子已经和人写的一样好。典型做法是“编码器–解码器”：CNN 提取图像特征向量 → 作为初始隐藏状态 → RNN / LSTM 逐词生成句子。
+**Picture Description**（image captioning）：给图片生成描述句。课件例：人和机器都说 “A person riding a motor cycle on a dirt road.”。做法：CNN 提取图像特征 → 作为初始隐藏状态 → RNN / LSTM 逐词生成。
 
 ## 本章知识点速查 { #summary }
 
@@ -657,29 +606,25 @@ BBS 快的原因：一个 MBR 的左下角如果已经被某个 skyline 点支�
 
 | 概念 | 定义 / 公式 | 本章例子 |
 |---|---|---|
-| 极大频繁项集 | 频繁，且所有真超集都不频繁 | L01 数据阈值 3：{A, D}, {B, C}, {B, E} |
-| 闭频繁项集 | 频繁，且所有真超集的 support 都**严格小于**自己 | 阈值 3：{B}, {A, D}, {B, C}, {B, E} |
+| 极大频繁项集 | 频繁，所有真超集都不频繁 | {A, D}, {B, C}, {B, E} |
+| 闭频繁项集 | 频繁，所有真超集 support **严格小于**自己 | {B}, {A, D}, {B, C}, {B, E} |
 | 三者关系 | $\text{maximal}\subseteq\text{closed}\subseteq\text{frequent}$ | $3\le4\le8$ |
-| 子空间个数 | $d$ 维有 $2^d-1$ 个非空子空间 | $d=10$：1023 |
-| 多数投票 | 得票最多的类别为最终预测 | C1–C5：Yes, No, No, Yes, Yes → **Yes** |
-| 独立分类器的集成错误率 | $\sum_{k>m/2}\binom{m}{k}e^k(1-e)^{m-k}$ | $m=5$，$e=0.3$ → 0.16308 |
+| 多数投票 | 得票最多的类别 | Yes, No, No, Yes, Yes → **Yes** |
 | 支配（越小越好） | $p\prec q\iff(\forall i:\ p_i\le q_i)\ \text{and}\ (\exists j:\ p_j<q_j)$ | h3 (150, 3) $\prec$ h4 (150, 4) |
-| Skyline | $\text{SKY}(D)=\{p\in D\mid\nexists q\in D:\ q\prec p\}$ | 酒店：{h1, h2, h3} |
-| 子空间 skyline | 投影到 $D'$ 后不被支配的点 | p1–p5：{D1, D2} → {p1, p2, p5} |
-| 支配图 | 边 $p\to q$ 表示 $p\prec q$；skyline = 入度为 0 的结点 | 滑动窗口 skyline 输出 $O(\lvert S\rvert)$ |
-| 名称消歧相似度 | Jaccard：$\frac{\lvert A\cap B\rvert}{\lvert A\cup B\rvert}$ | 合作者集合 |
+| Skyline | $\text{SKY}(D)=\{p\in D\mid\nexists q\in D:\ q\prec p\}$ | {h1, h2, h3} |
+| 子空间 skyline | 投影到 $D'$ 后不被支配的点 | {D1, D2} → {p1, p2, p5} |
+| 支配图 | $p\to q$ 表示 $p\prec q$；skyline = 入度为 0 的结点 | 滑动窗口输出 $O(\lvert S\rvert)$ |
 
 **Skyline 算法清单**
 
-1. **两两比较**：每个点与其余所有点比较，$O(n^2d)$。
-2. **排序扫描**：按各维之和（或任一严格单调的评分）升序处理，若不被当前 $S$ 中的点支配就加入 $S$；进入 $S$ 的点不会再被移出。
-3. **BBS（R-tree）**：按 mindist 用最小堆处理；被 $S$ 支配的项丢弃（MBR 用左下角判断，整棵子树一起剪掉）；内部结点展开，只把不被支配的子项入堆；数据点直接加入 $S$。
-4. **越大越好**：坐标取负后套用原算法；或改用最大堆并反转支配定义。
+1. **两两比较**：$O(n^2d)$。
+2. **排序扫描**：按各维之和升序，不被 $S$ 支配就加入；进入 $S$ 不再移出。
+3. **BBS（R-tree）**：最小堆按 mindist 取项；被 $S$ 支配则丢弃（MBR 用左下角，整棵子树剪掉）；内部结点展开；数据点加入 $S$。
+4. **越大越好**：坐标取负套原算法；或改最大堆并反转支配定义。
 
 **关键英文表述**
 
 - *A frequent itemset is maximal if none of its proper supersets is frequent.*
-- *An ensemble predicts the class label voted by the majority of its classifiers.*
 - *Name disambiguation partitions the records sharing the same name into groups, each corresponding to one real person.*
 - *Removing names is not enough to protect privacy; quasi-identifiers (gender, zip code, occupation) can re-identify individuals, so they should be generalized.*
 - *A chatbot is a computer program or an artificial intelligence which conducts a conversation.*
@@ -687,10 +632,9 @@ BBS 快的原因：一个 MBR 的左下角如果已经被某个 skyline 点支�
 
 **常见陷阱**
 
-1. 只给极大频繁项集时，丢失的是**各子集的 support**，并没有丢失“哪些项集是频繁的”。
-2. 反推多数投票时，要先数清**已经确定的票**。
-3. Skyline 题先看偏好方向（*smaller* 还是 *larger is more preferable*）。
-4. 相同的点 / 相同的投影互不支配，都要保留；支配要求“至少一维**严格**更好”。
-5. 全空间 skyline 与子空间 skyline 互不包含（两个方向都可举反例），但二者交集一定非空。
-6. 某维最小值点只有在**唯一**时才一定属于 skyline。
-7. 去掉姓名 ≠ 匿名；泛化会降低数据可用性（privacy–utility trade-off）。
+1. 极大频繁项集丢失**各子集的 support**，不丢失哪些项集频繁。
+2. 反推多数投票先数**已确定的票**。
+3. Skyline 先看偏好方向（*smaller* / *larger is more preferable*）。
+4. 相同的点 / 投影互不支配，都保留；支配要求至少一维**严格**更好。
+5. 全空间与子空间 skyline 互不包含，但交集一定非空。
+6. 去掉姓名 ≠ 匿名；泛化有 privacy–utility trade-off。

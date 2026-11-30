@@ -9,47 +9,32 @@
 
 ![L12 Slide 3](../assets/slides/L12/s003.jpg){ .slide loading=lazy }
 
-任务仍是 Association / Clustering / Classification，但输入是 **Unbounded Data（无界数据）**，要求 **Real-time Processing（实时处理）**：
-
-- **无界**：不可能先全部存下来再挖掘（静态数据则可反复扫描，如 Apriori 扫 $k$ 遍、FP-growth 扫两遍）。
-- **实时**：边到达边处理，结果随时可用。
-- 因此算法通常**只看每个数据一遍 (one pass)**，内存里只保留很小的**统计摘要 (synopsis/summary)**。
+任务仍是关联/聚类/分类，但输入是 **Unbounded Data**，要求 **Real-time Processing**：不能全部存下再反复扫描，算法通常**只看每个数据一遍 (one pass)**，内存只保留小的**摘要 (synopsis)**。
 
 ### 数据流的图示 (Data Streams) { #s4 }
 
 ![L12 Slide 4](../assets/slides/L12/s004.jpg){ .slide loading=lazy }
 
-**Each point: a transaction**，按到达顺序从左（Less recent）到右（More recent）。
-
-- 本章前半部分讲**频繁项 (frequent item)**，练习和考题通常把每个数据点简化为**一个项**（如 "I4, I1, I3, I2, …"），此时流长 $N$ = 项出现的总次数（[ε-deficient synopsis（ε-亏损摘要）的三个条件](#s18) 的 "current length of the stream (or total no. of occurrences of items)"）。
+**Each point: a transaction**。频繁项部分的题目通常把每个数据点简化为**一个项**（如 "I4, I1, I3, I2, …"），此时 $N$ = 项的总出现次数。
 
 ### 传统数据挖掘 vs 数据流挖掘 { #s5 }
 
 ![L12 Slide 5](../assets/slides/L12/s005.jpg){ .slide loading=lazy }
 
-| | Traditional Data Mining（传统数据挖掘） | Data Stream Mining（数据流挖掘） |
-|---|---|---|
-| **Data Type（数据类型）** | Static Data of Limited Size（大小有限的静态数据） | Dynamic Data of **Unlimited** Size (which arrives at **high speed**)（大小无限的动态数据，而且高速到达） |
-| **Memory（内存）** | Limited（有限） | Limited → More challenging（同样有限，但更难） |
-| **Efficiency（效率）** | Time-Consuming（可以很耗时） | Efficient（必须高效） |
-| **Output（输出）** | Exact Answer（精确答案） | Approximate (or Exact) Answer（近似答案，有时也能精确） |
-
-数据流挖掘接受**近似答案**，以换取小内存和高速度（内存装不下每个项的精确计数）。
-
 !!! tip "考点"
-    简答题 "What are the differences between traditional data mining and data stream mining?" 可以按这四行回答：*"(1) Data type: traditional data mining handles static data of limited size, while data stream mining handles dynamic data of unlimited size arriving at high speed. (2) Memory: both are limited, but it is more challenging for data streams. (3) Efficiency: traditional mining can be time-consuming, while stream mining must be efficient (real-time). (4) Output: traditional mining gives exact answers, while stream mining usually gives approximate answers."*
+    "What are the differences between traditional data mining and data stream mining?" 按四方面答：*"(1) Data type: traditional data mining handles static data of limited size, while data stream mining handles dynamic data of unlimited size arriving at high speed. (2) Memory: both are limited, but it is more challenging for data streams. (3) Efficiency: traditional mining can be time-consuming, while stream mining must be efficient (real-time). (4) Output: traditional mining gives exact answers, while stream mining usually gives approximate answers."*
 
 ### 整个数据流 (Entire Data Streams) { #s6 }
 
 ![L12 Slide 6](../assets/slides/L12/s006.jpg){ .slide loading=lazy }
 
-**Obtain the data mining results from all data points read so far**：结果反映从流开始到现在的全部历史，$N$ 一直增大。
+结果基于从流开始至今读到的全部数据，$N$ 持续增大。
 
 ### 滑动窗口 (Sliding Window) { #s7 }
 
 ![L12 Slide 7](../assets/slides/L12/s007.jpg){ .slide loading=lazy }
 
-**Obtain the data mining results over a sliding window**：只看最近的 $W$ 个数据（或最近一段时间）。新数据进来窗口右滑，最老的数据滑出、不再参与计算。用于只关心"最近"的应用（如最近一小时的热门商品）。
+只看最近 $W$ 个数据（或最近一段时间），最老的数据滑出窗口、不再参与计算。
 
 ## 数据流上的频繁项问题 { #sec-1-frequent-item-problem }
 
@@ -57,21 +42,15 @@
 
 ![L12 Slide 10](../assets/slides/L12/s010.jpg){ .slide loading=lazy }
 
-- 设 $N$ 为数据流的长度（到目前为止读到了多少个数据）。
-- 设 $s$ 为**支持度阈值 (support threshold)**，用**分数**表示（例如 20%）。
-- **Problem**：找出所有**频率 (frequency) $\ge sN$** 的项。
-- **频率**：项在流中**出现的次数**，即 true frequency（真实频率），记作 $f_0$。阈值 $s$ 是**分数**，乘以当前长度 $N$ 才是计数门槛 $sN$；$N$ 增长，$sN$ 也增长。
-- 例：流 a, b, a, c, a，$N=5$，$s=0.4$，$sN=2$；a = 3 频繁，b、c = 1 不频繁。
-- 不能直接精确计数：不同项的个数可能极大，内存不够每个项一个计数器，所以只能给近似答案。
+- $N$：流的当前长度；$s$：**支持度阈值**（分数，如 20%）。
+- **Problem**：找出所有**频率 $\ge sN$** 的项；频率 = 出现次数（真实频率 $f_0$）。$sN$ 随 $N$ 增长。
+- 例：流 a, b, a, c, a，$N=5$，$s=0.4$，$sN=2$：a（3）频繁，b、c（1）不频繁。
 
 ### 精确输出 vs 数据流算法的输出 { #s12 }
 
 ![L12 Slide 12](../assets/slides/L12/s012.jpg){ .slide loading=lazy }
 
-- **静态数据（精确，正确答案）**：Frequent item: $I_1$；Infrequent item: $I_2$、$I_3$。
-- **数据流算法输出**：Frequent item: $I_1$、$I_3$；Infrequent item: $I_2$。
-
-$I_3$ 实际不频繁却被判为频繁，即误报 (false positive)。
+$I_3$ 实际不频繁，却被数据流算法判为频繁（误报）。
 
 ## 误报、漏报与 ε-deficient synopsis { #sec-1-epsilon-deficient }
 
@@ -79,13 +58,7 @@ $I_3$ 实际不频繁却被判为频繁，即误报 (false positive)。
 
 ![L12 Slide 13](../assets/slides/L12/s013.jpg){ .slide loading=lazy }
 
-- **False Positive（误报）**：该项**被算法判为 frequent**，但**实际上 infrequent**。上例（[精确输出 vs 数据流算法的输出](#s12)）中 $I_3$ 是误报，No. of false positives = 1。
-- "The algorithm has no false positives" = **All true infrequent items are classified as infrequent items in the algorithm output**。
-
-| | 算法判为 frequent | 算法判为 infrequent |
-|---|---|---|
-| **真实 frequent** | 判对（true positive） | **漏报 false negative** |
-| **真实 infrequent** | **误报 false positive** | 判对（true negative） |
+**False Positive（误报）**：被算法判为 frequent，实际 infrequent（上例 $I_3$）。
 
 !!! tip "考点"
     英文定义：*"A false positive is an item which is classified as a frequent item by the algorithm, but in fact it is infrequent."* *"No false positive" means "all true infrequent items are classified as infrequent items in the algorithm output".*
@@ -94,10 +67,9 @@ $I_3$ 实际不频繁却被判为频繁，即误报 (false positive)。
 
 ![L12 Slide 14](../assets/slides/L12/s014.jpg){ .slide loading=lazy }
 
-- 例：Expected Output：Frequent $I_1$、$I_3$；Infrequent $I_2$。Algorithm Output：Frequent $I_1$；Infrequent $I_2$、$I_3$。
-- **False Negative（漏报）**：该项**被算法判为 infrequent**，但**实际上 frequent**。上例 $I_3$ 是漏报：No. of false negatives = 1，No. of false positives = 0。
-- "The algorithm has no false negatives" = **All true frequent items are classified as frequent items in the algorithm output**。
-- 后面的 ε-deficient synopsis 把"**没有漏报**"作为硬性条件（条件 1），对误报只做有限约束（条件 3）。
+- **False Negative（漏报）**：被算法判为 infrequent，实际 frequent（图中 $I_3$）。
+- "No false negatives" = **All true frequent items are classified as frequent items in the algorithm output**。
+- ε-deficient synopsis 要求**无漏报**（条件 1），对误报只做有限约束（条件 3）。
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.9 Q1 · 找出假阳性与假阴性 { #EX26-4Nov-2 }
 
@@ -148,7 +120,7 @@ $I_3$ 实际不频繁却被判为频繁，即误报 (false positive)。
 
 ![L12 Slide 15](../assets/slides/L12/s015.jpg){ .slide loading=lazy }
 
-**We need to introduce an input error parameter ε**：ε 由用户给定（0 到 1 之间），规定估计频率与真实频率最多差 $\varepsilon N$。ε 越小越精确，但通常要更多内存。
+输入误差参数 ε（0 到 1，用户给定）：估计频率与真实频率最多差 $\varepsilon N$。ε 越小越精确，内存通常越大。
 
 ### 估计频率与误差上界 εN { #s16 }
 <span id="s17"></span>
@@ -159,9 +131,7 @@ $I_3$ 实际不频繁却被判为频繁，即误报 (false positive)。
     ![L12 Slide 16](../assets/slides/L12/s016.jpg){ .slide loading=lazy }
     ![L12 Slide 17](../assets/slides/L12/s017.jpg){ .slide loading=lazy }
 
-- 静态：**Store the statistics of all items**（**真实频率**）：$I_1$: 10，$I_2$: 8，$I_3$: 12。
-- 数据流：**Estimate the statistics of all items**（**估计频率**）：$I_1$: 10，$I_2$: 4，$I_3$: 10。
-- **N: total no. of occurrences of items**，**N = 20**，**ε = 0.2**，所以 **εN = 4**。
+$N=20$，$\varepsilon=0.2$，$\varepsilon N=4$：
 
 | Item | True Frequency | Estimated Frequency | Diff. D | $D\le\varepsilon N$ ? |
 |---|---|---|---|---|
@@ -169,22 +139,13 @@ $I_3$ 实际不频繁却被判为频繁，即误报 (false positive)。
 | $I_2$ | 8 | 4 | 4 | Yes |
 | $I_3$ | 12 | 10 | 2 | Yes |
 
-$I_2$ 的 $D=4$ **恰好等于** $\varepsilon N$，条件是"$\le$"，仍满足。三个项误差都 $\le\varepsilon N$，即 [ε-deficient synopsis（ε-亏损摘要）的三个条件](#s18) 条件 2。
+$I_2$ 的 $D=4=\varepsilon N$，条件是"$\le$"，仍满足。
 
 ### ε-deficient synopsis（ε-亏损摘要）的三个条件 { #s18 }
 
 ![L12 Slide 18](../assets/slides/L12/s018.jpg){ .slide loading=lazy }
 
-本章最核心的定义（必须能用英文默写）：
-
-- 设 $N$ 为流的当前长度（或项的总出现次数）。
-- 设 $\varepsilon$ 为输入参数（0 到 1 之间的实数）。
-- 如果算法的输出满足下面三个性质，就说算法维护了一个 **ε-deficient synopsis**：
-    - **Condition 1**：**没有漏报 (There is no false negative)**，即所有真正的频繁项都在输出中被判为频繁。
-    - **Condition 2**：估计频率与真实频率之差**至多为** $\varepsilon N$。
-    - **Condition 3**：所有**真实频率小于** $(s-\varepsilon)N$ 的项都在输出中被判为**不频繁**。
-
-用数学语言写（$f_0(e)$ 为真实频率，$\hat f(e)$ 为估计频率）：
+$N$ 为流的当前长度，$\varepsilon\in(0,1)$。算法输出满足以下三条即维护了 **ε-deficient synopsis**（$f_0(e)$ 真实频率，$\hat f(e)$ 估计频率；C1 即**无漏报**）：
 
 $$
 \begin{aligned}
@@ -194,19 +155,12 @@ $$
 \end{aligned}
 $$
 
-```text
-真实频率 f0:  0 ────────────── (s-ε)N ──────────────── sN ──────────────→
-             [  必须判为 infrequent  ][ 灰色地带：怎么判都行 ][ 必须判为 frequent ]
-                    (条件 3)              (允许误报)               (条件 1)
-```
-
-- 灰色地带 $[(s-\varepsilon)N,\ sN)$ 的误报是**允许的**；"deficient" 指每个计数最多"亏" $\varepsilon N$。
-- 隐含要求 $\varepsilon<s$（否则条件 3 无意义），常取 ε 远小于 s。
+灰色地带 $[(s-\varepsilon)N,\ sN)$ 的误报**允许**；隐含要求 $\varepsilon<s$。
 
 !!! tip "考点"
     1. **英文定义**：*"An algorithm maintains an ε-deficient synopsis if its output satisfies: (1) there is no false negative, i.e., all true frequent items are classified as frequent items; (2) the difference between the estimated frequency and the true frequency is at most εN; (3) all items whose true frequencies are less than (s−ε)N are classified as infrequent items."*
-    2. **判定题**：先算 $\varepsilon N$ 与 $(s-\varepsilon)N$，再逐条检查三个条件；不满足时指出**违反了哪一条、哪个项**。
-    3. 条件 3 是**严格小于** $(s-\varepsilon)N$；恰好等于的项属于灰色地带。
+    2. **判定题**：先算 $\varepsilon N$ 与 $(s-\varepsilon)N$，逐条检查；不满足时指出**违反哪一条、哪个项**。
+    3. 条件 3 是**严格小于**；恰好等于 $(s-\varepsilon)N$ 的项属于灰色地带。
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.9 Q2 · 判断是否为 ε-deficient synopsis { #EX26-4Nov-3 }
 
@@ -273,9 +227,9 @@ $$
     **考场标准答法（English）**：先写 “εN = 2 and (s − ε)N = 2”，然后每个算法写一句结论 + 指出违反（或满足）的是哪一个条件，并给出具体数字（如 “7 − 4 = 3 > εN”）。
 
 !!! warning "易错点"
-    - Condition 2 看的是 **绝对差**：Alg. 1 把 I1 **高估**成 7，差 3 > 2，同样违反。
-    - “does NOT have” 时指出**一个**被违反的条件即可；“has” 时三个条件都要逐一写出。
-    - 频率是**次数**，要和 $\varepsilon N$、$sN$ 比较，不是和 ε、s 比较。
+    - Condition 2 看**绝对差**：Alg. 1 把 I1 **高估**成 7，差 3 > 2，同样违反。
+    - "does NOT have" 指出**一个**被违反的条件即可；"has" 要逐一写出三个条件。
+    - 频率是**次数**，与 $\varepsilon N$、$sN$ 比较，不是与 ε、s 比较。
 
 ### ✍️ 练习 · 历年作业 HW3 Q1(a) · 另一组数据的 ε-deficient synopsis 判断 { #PHW3-Q1 }
 
@@ -343,8 +297,8 @@ $$
         - All items whose true frequencies are less than (s − ε)N (i.e., $I_4$) are classified as infrequent items in the algorithm output.
 
 !!! warning "易错点"
-    - Alg. 1 估计都很准（差值 1, 0, 0, 0），但把 I4 报成 frequent，**只**违反 Condition 3。
-    - ε-deficient synopsis 的定义**只看输出和误差**，不管输出是否按 “$f+\varepsilon N\ge sN$” 规则得到。
+    - Alg. 1 差值都很小（1, 0, 0, 0），但把 I4 报成 frequent，**只**违反 Condition 3。
+    - 定义**只看输出和误差**，不管输出是否按 "$f+\varepsilon N\ge sN$" 规则得到。
 
 ## Sticky Sampling 算法 { #sec-1-sticky-sampling }
 
@@ -352,23 +306,17 @@ $$
 
 ![L12 Slide 20](../assets/slides/L12/s020.jpg){ .slide loading=lazy }
 
-- **输入**：$s$ **Support threshold**；$\varepsilon$ **Error parameter**；$\delta$ **Confidence parameter**；Unbounded Data。
-- 内存中维护 **Statistics of items**；**输出**：Frequent items / Infrequent items。
-- Sticky Sampling 是**随机 (randomized)** 算法，多一个参数 $\delta$ 控制失败概率：以至少 $1-\delta$ 的概率给出 ε-deficient 结果（[分析：正确性与内存](#s25)）。$\delta$ 越小越可靠，内存越大。
+输入 $s$、$\varepsilon$ 和**置信参数 $\delta$**。Sticky Sampling 是**随机**算法：以至少 $1-\delta$ 的概率给出 ε-deficient 结果；$\delta$ 越小越可靠，内存越大。
 
 ### 采样率 r 的翻倍规律与参数 t { #s21 }
 
 ![L12 Slide 21](../assets/slides/L12/s021.jpg){ .slide loading=lazy }
 
-- **采样率 (sampling rate)** $r$ 在流的生命周期里**会变化**。
-- 置信参数 $\delta$ 是一个很小的实数。
-- 令
+采样率 $r$ 随流变化。令
 
-    $$
-    t=\left\lceil \frac{1}{\varepsilon}\ln\left(s^{-1}\delta^{-1}\right)\right\rceil
-    $$
-
-- 采样率随数据编号的变化表：
+$$
+t=\left\lceil \frac{1}{\varepsilon}\ln\left(s^{-1}\delta^{-1}\right)\right\rceil
+$$
 
 | Data No.（数据编号） | r (sampling rate) |
 |---|---|
@@ -377,10 +325,9 @@ $$
 | 4t+1 ~ 8t | 4 |
 | … | … |
 
-- $\lceil x\rceil$ 为上取整；$\ln$ 是**自然对数**（$\ln 2\approx 0.6931$，$\ln 4\approx 1.3863$，$\ln 5\approx 1.6094$，$\ln 10\approx 2.3026$）；$s^{-1}\delta^{-1}=\dfrac{1}{s\delta}$。
-- **采样率**：**还没被记录**的项到来时，以概率 $1/r$ 被加入内存。
-- 第 1 段长 $2t$，$r=1$；之后编号上限翻倍（$2t\to 4t\to 8t\to\cdots$），$r$ 也翻倍（$1\to 2\to 4\to\cdots$）。第 $k$ 段（$k\ge 2$）编号 $2^{k-1}t+1\sim 2^k t$，$r=2^{k-1}$，段长 $rt$，**期望**新收项数 $rt\times\frac{1}{r}=t$，所以内存不随 $N$ 增长。
-- 采样率为 $r$（$r\ge 2$）时 $N>rt$，所以 $\frac{1}{r}>\frac{t}{N}$（[分析：正确性与内存](#s25) 证明的关键一步）。
+- $\ln$ 为**自然对数**。**还没被记录**的项到来时，以概率 $1/r$ 加入内存。
+- 第 $k$ 段（$k\ge 2$）编号 $2^{k-1}t+1\sim 2^k t$，$r=2^{k-1}$，段长 $rt$，**期望**新收 $rt\times\frac{1}{r}=t$ 项，故内存不随 $N$ 增长。
+- $r\ge 2$ 时 $N>rt$，故 $\frac{1}{r}>\frac{t}{N}$（证明的关键一步）。
 
 ### 例子：s = 0.02，ε = 0.01，δ = 0.1，得 t = 622 { #s22 }
 
@@ -395,17 +342,15 @@ t&=\lceil 621.46\rceil=622
 \end{aligned}
 $$
 
-| Data No. | 代入 $t=622$ | 具体编号 | r |
-|---|---|---|---|
-| 1 ~ 2t | 1 ~ 2×622 | 1 ~ 1244 | 1 |
-| 2t+1 ~ 4t | 2×622+1 ~ 4×622 | 1245 ~ 2488 | 2 |
-| 4t+1 ~ 8t | 4×622+1 ~ 8×622 | 2489 ~ 4976 | 4 |
+| Data No. | 具体编号 | r |
+|---|---|---|
+| 1 ~ 2t | 1 ~ 1244 | 1 |
+| 2t+1 ~ 4t | 1245 ~ 2488 | 2 |
+| 4t+1 ~ 8t | 2489 ~ 4976 | 4 |
 
 ### 例子：s = 0.5，ε = 0.35，δ = 0.5，得 t = 4 { #s23 }
 
 ![L12 Slide 23](../assets/slides/L12/s023.jpg){ .slide loading=lazy }
-
-课堂练习 Ex.9 Q3 用的正是这组参数。
 
 $$
 \begin{aligned}
@@ -416,44 +361,40 @@ t&=\lceil 3.961\rceil=4
 \end{aligned}
 $$
 
-| Data No. | 代入 $t=4$ | 具体编号 | r |
-|---|---|---|---|
-| 1 ~ 2t | 1 ~ 2×4 | 1 ~ 8 | 1 |
-| 2t+1 ~ 4t | 2×4+1 ~ 4×4 | 9 ~ 16 | 2 |
-| 4t+1 ~ 8t | 4×4+1 ~ 8×4 | 17 ~ 32 | 4 |
+| Data No. | 具体编号 | r |
+|---|---|---|
+| 1 ~ 2t | 1 ~ 8 | 1 |
+| 2t+1 ~ 4t | 9 ~ 16 | 2 |
+| 4t+1 ~ 8t | 17 ~ 32 | 4 |
 
 !!! tip "考点"
-    常见问法：采样率第一次 $1\to r_1$ 在读完前 $x=2t$ 个数据后（$r_1=2$），第二次在 $y=4t$ 后（$r_2=4$）；本页参数即 $x=8$、$y=16$。易错：**先算完再上取整**；用**自然对数** $\ln$，不是 $\log_{10}$。
+    采样率第一次 $1\to r_1=2$ 在读完 $x=2t$ 个数据后，第二次 $\to r_2=4$ 在 $y=4t$ 后（此参数 $x=8$、$y=16$）。**先算完再上取整**；用 $\ln$，不是 $\log_{10}$。
 
 ### Sticky Sampling 算法步骤 { #s24 }
 
 ![L12 Slide 24](../assets/slides/L12/s024.jpg){ .slide loading=lazy }
 
-1. **S: empty list**（初始为空表），存放 $(e,f)$ 条目：$e$ 是 **element（元素/项）**，$f$ 是 **Estimated frequency（估计频率）**。
-2. **When data e arrives**（每到来一个数据 $e$）：
-    - 如果 $e$ **已在** S 中，就把它的 $f$ 加 1；
-    - 如果 $e$ **不在** S 中，就**以概率 $1/r$** 加入条目 $(e,1)$（$r$ 是当前采样率）。
-3. **Just after r changes**（采样率刚改变之后），对 S 里**每个**条目 $(e,f)$：
-    - 反复抛一枚正面概率 $P(\text{head})=1/r$ 的硬币，直到抛出**正面 (head)** 为止；
-    - 每抛出一次**反面 (tail)**，就把 $f$ 减 1；
-    - 如果 $f$ 减到 0，就删除该条目（也就不用再抛了）。
-4. **[Output]**：输出所有满足下式的项，判为频繁：
+1. **S: empty list**，存 $(e,f)$，$f$ 为估计频率。
+2. **When data e arrives**：
+    - $e$ 已在 S 中：$f$ 加 1；
+    - $e$ 不在 S 中：**以概率 $1/r$** 加入 $(e,1)$。
+3. **Just after r changes**：对 S 中**每个** $(e,f)$ 反复抛 $P(\text{head})=1/r$ 的硬币直到正面，每次反面 $f$ 减 1；$f$ 减到 0 即删除该条目。
+4. **[Output]**：输出所有满足下式的项：
 
     $$
     f+\varepsilon N\ge sN
     $$
 
-- **"Sticky"**：项一旦进入 S，之后每次出现都被精确计数。误差只来自：进入 S **之前**没被收中的出现，以及采样率变化时抛硬币减掉的计数。
-- **抛硬币 = 重新抽样**：已有条目是在旧的较高采样概率下收进来的；每抛一次反面就当作其最早一次出现没被抽中，使 S 像一开始就用新采样率采样。
-- **输出规则**：$f\le f_0$（只会少数），所以门槛降低 $\varepsilon N$ 避免漏报；等价于 $f\ge(s-\varepsilon)N$。
-- $P(\text{head})=1/r$，$r$ 是**改变后的新采样率**；题目通常直接给出 T/H 序列。
+- **"Sticky"**：项进入 S 后每次出现都精确计数；误差只来自进入 S 之前未被收中的出现和抛硬币减掉的计数。
+- **抛硬币 = 重新抽样**：使 S 像一开始就按新采样率采样；$P(\text{head})=1/r$ 用**改变后的新** $r$。
+- **输出规则**：$f\le f_0$，门槛降 $\varepsilon N$ 避免漏报。
 
 !!! tip "考点"
     手算题问：**某时刻 S 的精确内容**、**抛硬币更新结果**、**最终输出**。
 
-    1. 按题目给定顺序（通常按项编号升序）逐个条目处理，硬币结果按顺序**连续取用**；
-    2. $f$ 减到 0 立即删除，停止抛这个条目，下一个结果给下一个条目用；
-    3. 输出用的 $N$ 是**已读数据个数**，比较 $f+\varepsilon N$ 与 $sN$。
+    1. 按题目顺序（通常项编号升序）处理条目，硬币结果按顺序**连续取用**；
+    2. $f$ 减到 0 立即删除，下一个结果给下一个条目；
+    3. 输出用的 $N$ 是**已读数据个数**。
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.9 Q3 · Sticky Sampling 手算全过程 { #EX26-4Nov-4 }
 
@@ -573,28 +514,25 @@ $$
     (a) $t=\lceil \frac{1}{0.35}\ln 4\rceil=4$. (b)(i) x = 2t = 8. (ii) (I1, 3), (I2, 2), (I3, 1), (I4, 2). (iii)(1) r1 = 2. (2) I1: T then H gives (I1, 2); I2: H gives (I2, 2); I3: T makes f = 0, so the entry is deleted; I4: T, T makes f = 0, so the entry is deleted. Result: (I1, 2), (I2, 2). (iv) I1 is incremented; the insertion of I4 fails; the insertion of I5 succeeds. Result: (I1, 3), (I2, 2), (I5, 1). (c)(i) y = 4t = 16. (ii) r2 = 4. (iii) εN = 5.6 and sN = 8. Since f + εN ≥ sN holds for I1 (10.6) and I2 (9.6) but not for I3 (7.6), the output is {I1, I2}.
 
 !!! warning "易错点"
-    - t **向上取整**：$\ln 4/0.35=3.96$，取 4，不是 3。
-    - 硬币序列全局按顺序往下用，不是每个 item 从头开始。
-    - 刚被删除的 I4 再来时是“新 item”，要重新做插入尝试。
+    - t **向上取整**：$\ln 4/0.35=3.96$，取 4。
+    - 刚被删除的 I4 再来时是"新 item"，要重新做插入尝试。
     - 输出用的 N 是当前已读长度（16），不是题目列出的 14。
 
 ### 分析：正确性与内存 { #s25 }
 
 ![L12 Slide 25](../assets/slides/L12/s025.jpg){ .slide loading=lazy }
 
-- **ε-deficient synopsis**：Sticky Sampling computes an ε-deficient synopsis **with probability at least $1-\delta$**（以至少 $1-\delta$ 的概率得到 ε-deficient 摘要）。
-- **Memory Consumption（内存消耗）**：Sticky Sampling occupies at most
+- 以**至少 $1-\delta$ 的概率**得到 ε-deficient synopsis（非 100%）。
+- 内存**平均**至多
 
     $$
     \left\lceil \frac{2}{\varepsilon}\ln\left(s^{-1}\delta^{-1}\right)\right\rceil
     $$
 
-    entries **on average**（**平均**至多这么多个条目）。
+    个条目，**与 $N$ 无关**（约 $2t$）。
 
-- "with probability at least $1-\delta$"：不是 100% 保证（如运气不好，某个真频繁项被抛硬币减得太多而漏报）。"on average"：内存是**期望值**意义下的界。
-- 内存界**和 $N$ 无关**，平均约 $2t$ 个条目，是 Sticky Sampling 最大的优点。
-- 例：$s=0.02,\varepsilon=0.01,\delta=0.1$ 时为 $\lceil 200\times\ln 500\rceil=\lceil 1242.92\rceil=1243$（[内存比较：N = 10³、10⁶、10⁹](#s31) 用到）；$s=0.5,\varepsilon=0.35,\delta=0.5$ 时为 $\lceil\frac{2}{0.35}\ln 4\rceil=\lceil 7.92\rceil=8$。
-- $\lceil 2x\rceil\ne 2\lceil x\rceil$：$\lceil 2\times 621.46\rceil=1243$，而 $2t=1244$。按公式 $\lceil\frac{2}{\varepsilon}\ln(\cdot)\rceil$ 算。
+- 例：$s=0.02,\varepsilon=0.01,\delta=0.1$ 时 $\lceil 200\times\ln 500\rceil=\lceil 1242.92\rceil=1243$；$s=0.5,\varepsilon=0.35,\delta=0.5$ 时 $\lceil\frac{2}{0.35}\ln 4\rceil=\lceil 7.92\rceil=8$。
+- 按公式直接上取整：1243，不是 $2t=1244$。
 
 !!! info "课堂推导：为什么平均只要约 2t 个条目"
     各段长度依次为 $2t,2t,4t,8t,\ldots$，采样率依次为 $1,2,4,8,\ldots$：
@@ -608,21 +546,19 @@ $$
     | 第 3 段（长 $4t$，$r=4$）新收 | $\le 4t\times\frac{1}{4}=t$ | $\le\frac{t}{2}+t=\frac{3}{2}t\le 2t$ |
     | 以后每段同理 | 每段新收约 $t$ | 始终 $\le 2t$ |
 
-    所以平均不超过 $2t\approx\frac{2}{\varepsilon}\ln(s^{-1}\delta^{-1})$ 个条目。
-
 **以 $\ge 1-\delta$ 的概率满足 ε-deficient：证明**（2026 HW3 Q2(a)、历年 HW3 Q1(b)）
 
-记 $f_0$ 为某项的真实频率，$\tilde f$ 为 S 中存的频率。
+$f_0$ 为真实频率，$\tilde f$ 为 S 中存的频率。
 
-**第 0 步：只会少数。** $\tilde f$ 只在项真正出现时加 1，抛硬币只会减，所以 $\tilde f\le f_0$。
+**第 0 步：** $\tilde f$ 只在真正出现时加 1、抛硬币只减，故 $\tilde f\le f_0$。
 
-**第 1 步（Lemma 1）：** 每次"损失一个计数"是插入失败或抛出反面（概率 $1-\frac{1}{r_i}$）。早先采样率更小，所以每次损失概率都 $\le 1-\frac{1}{r}$（$r$ 为当前采样率）。条目还留在 S 中，说明最后一次是成功。于是
+**第 1 步（Lemma 1）：** 每次损失一个计数（插入失败或抛出反面）的概率 $1-\frac{1}{r_i}\le 1-\frac{1}{r}$（早先 $r_i\le$ 当前采样率 $r$）；条目还在 S 中说明最后一次成功。于是
 
 $$
 P(f_0-\tilde f=C)\le\frac{1}{r}\left(1-\frac{1}{r}\right)^C
 $$
 
-**第 2 步（Lemma 2）：** 把 $C\ge\varepsilon N$ 的概率加起来，用几何级数求和：
+**第 2 步（Lemma 2）：** 对 $C\ge\varepsilon N$ 求和：
 
 $$
 \begin{aligned}
@@ -632,28 +568,22 @@ P(f_0-\tilde f\ge\varepsilon N)&\le\sum_{C\ge\varepsilon N}\frac{1}{r}\left(1-\f
 \end{aligned}
 $$
 
-（在 $r=1$ 的第 1 段，每个数据都被收，误差为 0，不需要这一步。）
+（$r=1$ 的第 1 段误差为 0，不需要这一步。）
 
-**第 3 步（Lemma 3）：** 由 $t\ge\frac{1}{\varepsilon}\ln\frac{1}{s\delta}$ 得 $\varepsilon t\ge\ln\frac{1}{s\delta}$，所以 $e^{-\varepsilon t}\le s\delta$。真频繁的项（频率 $\ge sN$）至多 $\frac{N}{sN}=\frac{1}{s}$ 个。用并集界：
+**第 3 步（Lemma 3）：** 由 $t\ge\frac{1}{\varepsilon}\ln\frac{1}{s\delta}$ 得 $e^{-\varepsilon t}\le s\delta$。频繁项至多 $\frac{N}{sN}=\frac{1}{s}$ 个，用并集界：
 
 $$
 P(\text{some frequent item has } f_0-\tilde f\ge\varepsilon N)\le\frac{1}{s}\cdot e^{-\varepsilon t}\le\frac{1}{s}\cdot s\delta=\delta
 $$
 
-**第 4 步（Lemma 4 与三个条件）：** 因此至少以 $1-\delta$ 的概率，所有频繁项都有 $f_0-\tilde f\le\varepsilon N$。在这个事件下：
+**第 4 步（Lemma 4 与三个条件）：** 至少以 $1-\delta$ 的概率，所有频繁项 $f_0-\tilde f\le\varepsilon N$。此时：
 
-- C1：$f_0\ge sN\Rightarrow\tilde f+\varepsilon N\ge f_0\ge sN$，一定输出，无漏报；
+- C1：$f_0\ge sN\Rightarrow\tilde f+\varepsilon N\ge f_0\ge sN$，一定输出；
 - C2：误差 $\le\varepsilon N$；
-- C3：$f_0<(s-\varepsilon)N\Rightarrow\tilde f+\varepsilon N\le f_0+\varepsilon N<sN$，一定不输出（只用到 $\tilde f\le f_0$，**必然成立**）。
-
-!!! note "证明用到的数学工具"
-    - **几何级数**：$0<q<1$ 时 $\sum_{C\ge m}q^C=\frac{q^m}{1-q}$。
-    - $1-x\le e^{-x}$，因此 $(1-x)^n\le e^{-nx}$。
-    - **并集界 (union bound)**：$P(A_1\cup A_2\cup\cdots)\le P(A_1)+P(A_2)+\cdots$，不需要独立性。
-    - **频繁项至多 $1/s$ 个**：$k\cdot sN\le N\Rightarrow k\le 1/s$。
+- C3：$f_0<(s-\varepsilon)N\Rightarrow\tilde f+\varepsilon N\le f_0+\varepsilon N<sN$，一定不输出（只用 $\tilde f\le f_0$，**必然成立**）。
 
 !!! tip "考点"
-    1. 证明题按四步写：$\tilde f\le f_0$；$P(\text{loss}=C)\le\frac{1}{r}(1-\frac{1}{r})^C$；求和得 $\le e^{-\varepsilon t}\le s\delta$；并集界乘 $1/s$ 得 $\le\delta$；逐条检查三个条件。
+    1. 证明按步写：$\tilde f\le f_0$；$P(\text{loss}=C)\le\frac{1}{r}(1-\frac{1}{r})^C$；求和得 $\le e^{-\varepsilon t}\le s\delta$；并集界乘 $1/s$ 得 $\le\delta$；逐条检查三个条件。
     2. 简答："Sticky Sampling is a **probabilistic** algorithm; it computes an ε-deficient synopsis with probability at least 1−δ, and it occupies at most $\lceil\frac{2}{\varepsilon}\ln(s^{-1}\delta^{-1})\rceil$ entries on average, which is **independent of N**."
 
 ## Lossy Counting 算法 { #sec-1-lossy-counting }
@@ -662,56 +592,48 @@ $$
 
 ![L12 Slide 27](../assets/slides/L12/s027.jpg){ .slide loading=lazy }
 
-**输入只有 $s$（Support threshold）和 $\varepsilon$（Error parameter）**（加数据流），**没有 $\delta$**：Lossy Counting 是**确定性 (deterministic)** 算法，对任何数据流都 100% 满足 ε-deficient（[分析：正确性与内存](#s30)）。
+输入只有 $s$、$\varepsilon$，**没有 $\delta$**：Lossy Counting 是**确定性**算法，100% 满足 ε-deficient。
 
 ### 把数据流切成桶 (Bucket) { #s28 }
 
 ![L12 Slide 28](../assets/slides/L12/s028.jpg){ .slide loading=lazy }
 
-数据流（N: current length of stream）切成连续等宽的 **Bucket 1, Bucket 2, …, Bucket $b_{\text{current}}$**（当前所在的桶）：
+数据流切成等宽的桶，$b_{\text{current}}$ 为当前所在的桶：
 
 $$
 w=\left\lceil\frac{1}{\varepsilon}\right\rceil\qquad\qquad b_{\text{current}}=\left\lceil\frac{N}{w}\right\rceil
 $$
 
 - 例：$\varepsilon=0.25$：$w=4$，$N=9$ 时 $b_{\text{current}}=\lceil 9/4\rceil=3$；$\varepsilon=0.3$：$w=\lceil 3.33\rceil=4$（上取整，不是 3）。
-- **关键关系**：$w\ge\frac{1}{\varepsilon}$，所以 $\frac{N}{w}\le\varepsilon N$，又 $b_{\text{current}}-1<\frac{N}{w}$，于是 $b_{\text{current}}-1<\varepsilon N$。每个条目的误差 $\Delta\le b_{\text{current}}-1$，误差 $\le\varepsilon N$ 由此而来。
+- **关键关系**：$w\ge\frac{1}{\varepsilon}\Rightarrow\frac{N}{w}\le\varepsilon N$，又 $b_{\text{current}}-1<\frac{N}{w}$，故误差 $\Delta\le b_{\text{current}}-1<\varepsilon N$。
 
 ### Lossy Counting 算法步骤 { #s29 }
 
 ![L12 Slide 29](../assets/slides/L12/s029.jpg){ .slide loading=lazy }
 
-1. **D: Empty set**，将来存放形如 $(e,f,\Delta)$ 的条目：
-    - $e$：**element**（项）；
-    - $f$：**Frequency of element since this entry was inserted into D**（这个条目**被插入 D 之后**该项出现的次数）；
-    - $\Delta$：**Max. possible error in f**（$f$ 的最大可能误差，即插入之前最多漏数了几次）。
+1. **D: Empty set**，存 $(e,f,\Delta)$：$f$ = 条目**插入 D 之后**的出现次数；$\Delta$ = $f$ 的最大可能误差（插入前最多漏数几次）。
 2. **When data e arrives**：
-    - 若 $e$ 已在 D 中：把 $(e,f,\Delta)$ 的 $f$ 加 1；
-    - 若 $e$ 不在 D 中：加入条目 $(e,1,b_{\text{current}}-1)$。
-3. **Remove some entries in D whenever $N\equiv 0 \bmod w$**，即每当到达**桶的边界**（刚读完一个桶的最后一个数据）时清理一次。删除规则：若 $f+\Delta\le b_{\text{current}}$，则删除 $(e,f,\Delta)$。
+    - 若 $e$ 已在 D 中：$f$ 加 1；
+    - 若 $e$ 不在 D 中：加入 $(e,1,b_{\text{current}}-1)$。
+3. **Whenever $N\equiv 0 \bmod w$**（桶边界）：删除所有 $f+\Delta\le b_{\text{current}}$ 的条目。
 4. **[Output]**：输出所有满足 $f+\varepsilon N\ge sN$ 的项。
 
-$N\equiv 0 \bmod w$：$N$ 是 $w$ 的倍数（$w=4$ 时 $N=4,8,12,\ldots$ 是桶边界）。
-
-- **$\Delta=b_{\text{current}}-1$**：在当前桶第一次被插入，说明之前没出现或被删掉了；条目在第 $b$ 个桶边界被删时真实频率 $\le b$，所以之前最多漏数 $b_{\text{current}}-1$ 次。
-- **两个不变式**：对 D 中每个条目，
+- **$\Delta=b_{\text{current}}-1$**：条目在第 $b$ 个桶边界被删时真实频率 $\le b$，故插入前最多漏数 $b_{\text{current}}-1$ 次。
+- **不变式**：
 
     $$
     f\le f_0\le f+\Delta,\qquad \Delta\le b_{\text{current}}-1<\varepsilon N
     $$
 
-    即 $f$ 是真实频率的**下界**，$f+\Delta$ 是**上界**。
-
-- **删除规则 $f+\Delta\le b_{\text{current}}$**：真实频率上界都不超过桶数（平均每桶最多出现一次），项很稀少，删掉误差 $\le\varepsilon N$。
-- **输出规则 $f+\varepsilon N\ge sN$**：用的是 **$f$**，不是 $f+\Delta$。
+- **输出规则**用 **$f$**，不是 $f+\Delta$。
 
 !!! warning "易错点"
-    1. 新条目的 $\Delta$ 是 **$b_{\text{current}}-1$**，$b_{\text{current}}$ 按**包含这个新数据**的 $N$ 计算（第 5 个数据、$w=4$ 时 $\Delta=1$）。
-    2. 被删过的项再次出现按**新项**处理，$\Delta$ 用当时的 $b_{\text{current}}-1$。
-    3. 删除只在**桶边界**做，在边界数据计入之后再删；条件 "$\le$"，等号也删。
+    1. 新条目 $\Delta=b_{\text{current}}-1$，$b_{\text{current}}$ 按**包含新数据**的 $N$ 计算（$w=4$ 时第 5 个数据 $\Delta=1$）。
+    2. 被删过的项再出现按**新项**处理。
+    3. 删除只在**桶边界**、边界数据计入之后做；条件 "$\le$"，等号也删。
 
 !!! tip "考点"
-    固定问法：求 $w$；读完第 1/2/3 个桶后**清理前**和**清理后** D 的精确内容（每个 $(e,f,\Delta)$）；当前输出（写出 $\varepsilon N$、$sN$ 逐项比较）。
+    固定问法：求 $w$；读完第 1/2/3 个桶后**清理前、清理后** D 的精确内容；当前输出（写出 $\varepsilon N$、$sN$ 逐项比较）。
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.10 Q1 · Lossy Counting 手算全过程 { #EX26-6Nov-1 }
 
@@ -812,23 +734,20 @@ $N\equiv 0 \bmod w$：$N$ 是 $w$ 的倍数（$w=4$ 时 $N=4,8,12,\ldots$ 是桶
     - 第 2 个桶里重新出现的 I2、I1、I4 都是**新条目**，Δ = 1，不是 0。
     - I1 在第 3 个桶继续累加时，**Δ 保持插入时的 1 不变**。
     - 删除条件 **≤**（等于也删）；输出条件 **≥**（I1 正好 6 ≥ 6，要输出）。
-    - 输出用 **f + εN**，不是 f + Δ（那是 Space-Saving 的规则，[Space-Saving 算法步骤](#s39)）。N 用已读的 12 个，不是 14。
+    - 输出用 **f + εN**，不是 f + Δ（Space-Saving 的规则）。N 用已读的 12 个，不是 14。
 
 ### 分析：正确性与内存 { #s30 }
 
 ![L12 Slide 30](../assets/slides/L12/s030.jpg){ .slide loading=lazy }
 
-- **ε-deficient synopsis**：Lossy Counting computes an ε-deficient synopsis（**一定**得到 ε-deficient 摘要，没有"概率"二字）。
-- **Memory Consumption**：Lossy Counting occupies at most
+- **一定**（100%）得到 ε-deficient synopsis（由不变式 $f\le f_0\le f+\Delta$、$\Delta<\varepsilon N$）。
+- 内存**至多**（最坏情况，非平均）
 
     $$
     \left\lceil\frac{1}{\varepsilon}\log(\varepsilon N)\right\rceil
     $$
 
-    entries（**至多**，最坏情况的界，不是平均）。
-
-- 由不变式 $f\le f_0\le f+\Delta$、$\Delta<\varepsilon N$ 可得三个条件全程无随机性地成立（100%）。
-- 内存**随 $N$ 对数增长**（对比 Sticky Sampling 与 $N$ 无关）；$\log$ 是**自然对数** $\ln$（[内存比较：N = 10³、10⁶、10⁹](#s31) 数值可验证）。
+    个条目，**随 $N$ 对数增长**；$\log$ 为自然对数 $\ln$。
 
 !!! tip "考点"
     简答："Lossy Counting is a **deterministic** algorithm. It always (100% confidence) computes an ε-deficient synopsis, and it occupies at most $\lceil\frac{1}{\varepsilon}\log(\varepsilon N)\rceil$ entries, which **grows with N**."
@@ -968,16 +887,7 @@ $N\equiv 0 \bmod w$：$N$ 是 $w$ 的倍数（$w=4$ 时 $N=4,8,12,\ldots$ 是桶
     ![L12 Slide 32](../assets/slides/L12/s032.jpg){ .slide loading=lazy }
     ![L12 Slide 33](../assets/slides/L12/s033.jpg){ .slide loading=lazy }
 
-参数 $s=0.02$，$\varepsilon=0.01$，$\delta=0.1$ 固定，只改变 $N$：
-
-| | ε-deficient synopsis | Memory Consumption |
-|---|---|---|
-| Sticky Sampling | $1-\delta$ confidence | $\lceil\frac{2}{\varepsilon}\ln(s^{-1}\delta^{-1})\rceil$ |
-| Lossy Counting | 100% confidence | $\lceil\frac{1}{\varepsilon}\log(\varepsilon N)\rceil$ |
-
-- $N=1000$：Sticky = 1243，Lossy = 231；$N=1{,}000{,}000$：Sticky = 1243，Lossy = 922；$N=1{,}000{,}000{,}000$：Sticky = 1243，Lossy = **1612**，反超 Sticky。
-
-Sticky Sampling（与 $N$ 无关）：
+$s=0.02$，$\varepsilon=0.01$，$\delta=0.1$，只改变 $N$。Sticky Sampling（与 $N$ 无关）：
 
 $$
 \left\lceil\frac{2}{0.01}\ln\frac{1}{0.02\times 0.1}\right\rceil=\lceil 200\times\ln 500\rceil=\lceil 200\times 6.2146\rceil=\lceil 1242.92\rceil=1243
@@ -991,9 +901,7 @@ Lossy Counting（$\frac{1}{\varepsilon}=100$）：
 | $10^6$ | $10^4$ | $4\times 2.3026=9.2103$ | $921.03$ | **922** |
 | $10^9$ | $10^7$ | $7\times 2.3026=16.1181$ | $1611.81$ | **1612** |
 
-公式里的 $\log$ 是**自然对数**（误用 $\log_{10}$ 得 100，$\log_2$ 得 333，都对不上 231）；$\ln 10^k=k\ln 10\approx 2.3026k$。
-
-- $N$ 不太大时 Lossy Counting 更省内存，$N$ 极大时 Sticky Sampling 更省；但 Lossy Counting 是 100% 保证，Sticky Sampling 只有 $1-\delta=90\%$ 的把握。
+$\log$ 为**自然对数**（误用 $\log_{10}$ 得 100，$\log_2$ 得 333）。$N$ 不太大时 Lossy 更省内存，$N=10^9$ 时反超 Sticky；但 Lossy 是 100% 保证，Sticky 只有 $1-\delta=90\%$。
 
 !!! tip "考点"
     "What are the differences between Sticky Sampling and Lossy Counting?"（历年作业 HW3 Q1(c)）：
@@ -1011,47 +919,39 @@ Lossy Counting（$\frac{1}{\varepsilon}=100$）：
 
 ![L12 Slide 37](../assets/slides/L12/s037.jpg){ .slide loading=lazy }
 
-输入是 $s$（**Support threshold**）和 **$M$（Memory parameter）**（加数据流），**没有 $\varepsilon$、$\delta$**。
-
-- Sticky Sampling（输入 $s,\varepsilon,\delta$）/ Lossy Counting（输入 $s,\varepsilon$）：**给定误差 ε，推出需要多少内存**；
-- Space-Saving：**给定内存 M，推出能达到多小的误差**（$E\le 1/M$，[最大误差 E ≤ 1/M](#s40)）。
+输入 $s$ 和**内存参数 $M$**，**没有 $\varepsilon$、$\delta$**：Sticky / Lossy 是给定 ε 推内存；Space-Saving 是**给定内存 M 推误差**（$E\le 1/M$）。
 
 ### M 的含义 { #s38 }
 
 ![L12 Slide 38](../assets/slides/L12/s038.jpg){ .slide loading=lazy }
 
-**M: the greatest number of possible entries stored in the memory**，即 $M$ 是内存中**最多能存的条目数**。
-
-$M$ 的单位是**条目 (entry)**，不是字节。题目给字节数（如 Final 2019 Q10 给 4096 bytes、每个条目 12 bytes）时要先换算成条目数再代入 $E\le 1/M$（[按批 (batch) 维护滑动窗口](#s45)）。
+$M$ = 内存中**最多能存的条目数**（单位是条目，不是字节）。题目给字节数（如 Final 2019 Q10）时先换算成条目数。
 
 ### Space-Saving 算法步骤 { #s39 }
 
 ![L12 Slide 39](../assets/slides/L12/s039.jpg){ .slide loading=lazy }
 
-1. **D: Empty set**，将来存放 $(e,f,\Delta)$：$e$ 为 element；$f$ 为 Frequency of element since this entry was inserted into D（插入后出现的次数）；$\Delta$ 为 Max. possible error in f（$f$ 的最大可能误差）。
-2. $p_e=0$（一个全局变量，初值 0）。
+1. **D: Empty set**，存 $(e,f,\Delta)$，含义同 Lossy Counting。
+2. $p_e=0$（全局变量）。
 3. **When data e arrives**：
     - 若 $e$ 已在 D 中：$f$ 加 1；
     - 若 $e$ 不在 D 中：
-        - 如果 D 的大小已经等于 $M$（满了）：
-            - $p_e\leftarrow\min_{e\in D}\{f+\Delta\}$（取所有条目中 $f+\Delta$ 的最小值）；
-            - 删除**所有**满足 $f+\Delta\le p_e$ 的条目；
-        - （无论满没满）加入条目 $(e,1,p_e)$。
+        - 若 D 已满（大小 $=M$）：$p_e\leftarrow\min_{e\in D}\{f+\Delta\}$，删除**所有** $f+\Delta\le p_e$ 的条目；
+        - （无论满没满）加入 $(e,1,p_e)$。
 4. **[Output]**：输出所有满足下式的项：
 
     $$
     f+\Delta\ge sN
     $$
 
-- $f\le f_0\le f+\Delta$：**$f+\Delta$ 是真实频率的上界**。满了就踢掉上界最小的项（最不可能频繁）。
-- **$p_e$**：被踢掉的项真实频率 $\le p_e$，所以任何**不在 D 中**的项真实频率都 $\le p_e$；新项之前最多出现过 $p_e$ 次，故 $\Delta=p_e$。Final 2019 Q10 称它为 "the greatest possible frequency error"，并规定不在摘要中的项估计频率为 $p_e$。
-- **输出用 $f+\Delta$（上界）**，所以不会漏报。
+- $f\le f_0\le f+\Delta$：满了就踢掉**上界 $f+\Delta$ 最小**的项。
+- **$p_e$**：任何**不在 D 中**的项真实频率 $\le p_e$，故新项 $\Delta=p_e$。Final 2019 Q10 称之为 "the greatest possible frequency error"，不在摘要中的项估计频率取 $p_e$。
+- **输出用上界 $f+\Delta$**，不会漏报。
 
 !!! warning "易错点"
-    1. 课件版本**一次删除所有** $f+\Delta\le p_e$ 的条目，可能一次删多个；删完 D 不满，之后新项直接加入，不重新算 $p_e$。
-    2. 新条目的 $\Delta$ 用**当前** $p_e$，即使这次 D 没满、没有重新计算 $p_e$。
-    3. 输出规则是 $f+\Delta\ge sN$，与前两个算法的 $f+\varepsilon N\ge sN$ **不同**。
-    4. $p_e$ 只在 D 满且有新项到来时更新，只增不减。
+    1. **一次删除所有** $f+\Delta\le p_e$ 的条目；删完 D 不满，之后新项直接加入，不重新算 $p_e$。
+    2. 新条目 $\Delta$ 用**当前** $p_e$（只在 D 满且来新项时更新，只增不减）。
+    3. 输出规则 $f+\Delta\ge sN$，与前两个算法的 $f+\varepsilon N\ge sN$ **不同**。
 
 !!! tip "考点"
     每次 D 满时写出 "$p_e\leftarrow\min\{f+\Delta\}=\ldots$；remove … ；insert …"，再求输出。
@@ -1139,22 +1039,20 @@ $M$ 的单位是**条目 (entry)**，不是字节。题目给字节数（如 Fin
     **考场标准答法（English）**：(a) $p_e=0$; D = {(I4,3,0), (I1,4,0), (I3,1,0), (I2,2,0)}. (b) $p_e\leftarrow\min_{e\in D}(f+\Delta)=1$; remove all entries with f + Δ ≤ $p_e$ (i.e., (I3,1,0)); insert (I5,1,1). (c) $p_e\leftarrow 2$; remove (I5,1,1) and (I2,2,0); insert (I7,1,2), so D = {(I4,3,0), (I1,4,0), (I7,1,2)}. (d) sN = 6. No item has f + Δ ≥ 6, so the output is empty.
 
 !!! warning "易错点"
-    - 删除 **所有** $f+\Delta\le p_e$ 的条目（(c) 删了 2 个），删完 D 不一定满。
-    - 输出规则是 **f + Δ ≥ sN**；输出为空时明确写 “empty / no frequent item”。
+    - (c) 一次删了 2 个条目，删完 D 不满。
+    - 输出为空时明确写 "empty / no frequent item"。
 
 ### 最大误差 E ≤ 1/M { #s40 }
 
 ![L12 Slide 40](../assets/slides/L12/s040.jpg){ .slide loading=lazy }
 
-- **Greatest Error（最大误差）**：设 $E$ 为**任何**估计频率中的最大误差，则
+$E$ 为**任何**估计频率中的最大误差（分数形式 = 误差次数 ÷ $N$）：
 
 $$
 E\le\frac{1}{M}
 $$
 
-- **ε-deficient synopsis**：如果 $E\le\varepsilon$，Space-Saving 就得到 ε-deficient 摘要。
-
-**$E$ 是"分数"形式的误差** = 误差次数 ÷ $N$。课堂例子（$N=100$）：
+若 $E\le\varepsilon$，得到 ε-deficient synopsis。课堂例子（$N=100$）：
 
 | 项 | 真实频率 $f_0$ | 估计频率 | 误差（次数） | 误差（分数） |
 |---|---|---|---|---|
@@ -1164,14 +1062,14 @@ $$
 | … | … | … | … | … |
 | $I_7$ | 25 | 20 | 5 | 5/100 |
 
-误差分数最大的是 5/100，所以 $E=5/100$。$E\le\frac{1}{M}$ 等价于每个项的误差**次数** $\le\frac{N}{M}$。
+$E=5/100$。$E\le\frac{1}{M}$ 即每项误差**次数** $\le\frac{N}{M}$。
 
-**为什么 $E\le 1/M$**：所有条目的 $f+\Delta$ 之和 $\le N$；D 满时 $M$ 个条目，最小值 $p_e\le\frac{N}{M}$；每个误差 $\le\Delta\le p_e\le\frac{N}{M}$，除以 $N$ 得 $E\le\frac{1}{M}$。选 **$M\ge 1/\varepsilon$** 即 $E\le\varepsilon$，得到 ε-deficient（如 $\varepsilon=0.01$ 只需 $M=100$）。
+**为什么 $E\le 1/M$**：所有条目 $f+\Delta$ 之和 $\le N$，D 满时 $M$ 个条目的最小值 $p_e\le\frac{N}{M}$，每个误差 $\le p_e\le\frac{N}{M}$。选 **$M\ge 1/\varepsilon$** 即得 ε-deficient（如 $\varepsilon=0.01$ 只需 $M=100$）。
 
 !!! tip "考点"
-    1. 结论 "$E\le 1/M$"（error in fraction），"Space-Saving computes an ε-deficient synopsis if $E\le\varepsilon$"。
-    2. 内存给字节时：可存条目数 = 可用字节 ÷ 每条目字节数，再求 $1/M$（[按批 (batch) 维护滑动窗口](#s45)，Final 2019 Q10）。
-    3. $1/M$ 是对**任何**数据流都成立的通用上界，具体数据流上的误差可能更小（HW3 Q4）。
+    1. "$E\le 1/M$"（error in fraction），"Space-Saving computes an ε-deficient synopsis if $E\le\varepsilon$"。
+    2. 内存给字节时：条目数 = 可用字节 ÷ 每条目字节数，再求 $1/M$（Final 2019 Q10）。
+    3. $1/M$ 是对**任何**数据流成立的通用上界，具体数据流误差可能更小（HW3 Q4）。
 
 ### ✍️ 练习 · 历年作业 HW3 Q4 · Space-Saving 误差的最大值与最小值 { #PHW3-Q4 }
 
@@ -1261,16 +1159,13 @@ $$
 | Lossy Counting | 100% confidence | $\lceil\frac{1}{\varepsilon}\log(\varepsilon N)\rceil$（= 1612） |
 | **Space-Saving** | **100% confidence where $E\le\varepsilon$** | **$M$** |
 
-**Memory can be very large (e.g., 4,000,000). Since $E\le 1/M$, the error is very small.**
-
-- Space-Saving 是**确定性**的：$1/M\le\varepsilon$ 时 100% 满足 ε-deficient；内存固定为 $M$，与 $N$ 无关。
-- 要达到 $\varepsilon=0.01$ 只要 $M=100$ 个条目，远少于 Sticky 的 1243 和 Lossy 的 1612。
+Space-Saving **确定性**，内存固定为 $M$，与 $N$ 无关；达到 $\varepsilon=0.01$ 只需 $M=100$，远少于 1243 和 1612。
 
 !!! tip "考点"
     "What are the differences between Lossy Counting and Space-Saving?"（历年作业 HW3 Q1(d)）：
 
     1. *Lossy Counting requires an error parameter ε, from which we can deduce the memory storage; Space-Saving requires a memory parameter M, from which we can deduce the error ($E\le 1/M$).*
-    2. *Given the same memory, Space-Saving has a smaller error than Lossy Counting.*（理由：用 $m$ 个条目时，Lossy Counting 的 ε 满足 $\frac{1}{\varepsilon}\ln(\varepsilon N)=m$，$N$ 较大时 $\ln(\varepsilon N)>1$，所以 $\varepsilon>\frac{1}{m}$；Space-Saving 的误差是 $\frac{1}{m}$。）
+    2. *Given the same memory, Space-Saving has a smaller error than Lossy Counting.*（$m$ 个条目时 Lossy 的 ε 满足 $\frac{1}{\varepsilon}\ln(\varepsilon N)=m$，$\ln(\varepsilon N)>1$ 时 $\varepsilon>\frac{1}{m}$。）
     3. *Lossy Counting's memory grows with N; Space-Saving's memory is fixed (M).*
     4. *Output rule: Lossy Counting uses $f+\varepsilon N\ge sN$; Space-Saving uses $f+\Delta\ge sN$.*
 
@@ -1353,8 +1248,6 @@ $$
     &\le e^{-\varepsilon t}\qquad\Big(\text{because }\lim_{N\to\infty}\Big(1+\frac{-t}{N}\Big)^N=e^{-t}\Big)
     \end{aligned}
     $$
-
-    （几何级数首项 $(1-\frac1r)^{\varepsilon N}$、公比 $(1-\frac1r)$；最后一步 $\left[\left(1-\frac tN\right)^{N}\right]^{\varepsilon}\le\left(e^{-t}\right)^{\varepsilon}$，因 $1-x\le e^{-x}$。）
 
     > **Lemma 3** The probability that at least one of the frequent elements has $f_0-\tilde f\ge\varepsilon N$ is at most δ.
 
@@ -1455,8 +1348,7 @@ $$
 
 ![L12 Slide 44](../assets/slides/L12/s044.jpg){ .slide loading=lazy }
 
-- 滑动窗口部分讨论 **frequent pattern/itemset**：**To find frequent itemsets in a sliding window**（事务如 $t_1$: $I_1\ I_2$；$t_2$: $I_1\ I_3\ I_4$；……），支持度只数**窗口内**的事务。
-- **难点**：窗口滑动时既要加入新事务，又要删除过期事务的贡献；前面的摘要记不住每次出现的时刻，无法精确减掉过期数据。解决办法：按批处理。
+在滑动窗口中找**频繁项集**，支持度只数**窗口内**的事务。难点：摘要无法精确减掉过期数据，故按批处理。
 
 ### 按批 (batch) 维护滑动窗口 { #s45 }
 <span id="s46"></span>
@@ -1467,35 +1359,25 @@ $$
     ![L12 Slide 45](../assets/slides/L12/s045.jpg){ .slide loading=lazy }
     ![L12 Slide 46](../assets/slides/L12/s046.jpg){ .slide loading=lazy }
 
-- 数据流切成批 (batch) $B_1,B_2,\ldots$，每批一个**单独**的 **Storage**（摘要）；滑动窗口 = **Last 4 batches**。
-- 新批 $B_5$ 到来：窗口右移到 $B_2\sim B_5$，$B_1$ 的 Storage **Remove the whole batch**（整批删除），不需要从计数里"减掉"旧数据。
-- **查询时合并**：把 4 个 Storage 里同一项的估计频率**加起来**，与 $sN$（$N=4B$，$B$ 为批大小）比较。
-- **代价**：窗口只能按整批移动，批中间时刻无法精确对应"最近 $4B$ 个数据"。
+- 每批 $B_i$ 一个**单独**的摘要；窗口 = **Last 4 batches**。新批到来时整批删除最老批的摘要。
+- 查询时把 4 个摘要里同一项的估计频率**相加**，与 $sN$（$N=4B$）比较。窗口只能按整批移动。
 
-**用 Space-Saving 做每批摘要时的误差分析**（Final 2019 Q10、HW3 Q3）：
+**用 Space-Saving 做每批摘要**（Final 2019 Q10、HW3 Q3）：项 $e$ 在摘要 $X_i$ 里的估计 $h(e,X_i)$：有条目则取 $f+\Delta$，否则取 $X_i.p$（该摘要的 $p_e$）。
 
-- 记第 $i$ 个摘要为 $X_i$。项 $e$ 在 $X_i$ 里的估计 $h(e,X_i)$：若有条目 $(e,f,\Delta)$ 则取 $f+\Delta$，否则取 $X_i.p$（即该摘要的 $p_e$）。
-- 合并估计：
+$$
+g(e)=\sum_{i=1}^{4}h(e,X_i),\qquad \text{output } e \text{ if } g(e)\ge sN,\ N=4B
+$$
 
-    $$
-    g(e)=\sum_{i=1}^{4}h(e,X_i),\qquad \text{output } e \text{ if } g(e)\ge sN,\ N=4B
-    $$
-
-- 每个摘要能存 $M$ 个条目，每批长 $B$，所以每批的误差次数 $\le\frac{B}{M}$；4 批合起来 $\le\frac{4B}{M}$；除以窗口长度 $N=4B$，得到的分数误差仍是
-
-    $$
-    \frac{4B/M}{4B}=\frac{1}{M}
-    $$
+每批误差次数 $\le\frac{B}{M}$，4 批 $\le\frac{4B}{M}$，除以 $N=4B$：分数误差仍是 $\frac{4B/M}{4B}=\frac{1}{M}$。
 
 !!! example "例子：Final 2019 Q10 的计算"
-    存 4 个摘要的内存共 4096 bytes，平均分成 4 份，每份 $4096/4=1024$ bytes。每个摘要的 $p$ 占 4 bytes，剩 $1024-4=1020$ bytes 存条目。每个条目 $(e,f,\Delta)$ 占 12 bytes，可存 $1020/12=85$ 个条目，即 $M=85$。
-    每个摘要的最大误差（分数）为 $1/85$。4 批合计误差次数 $\le\frac{4B}{85}$，除以 $N=4B$ 得最大误差 $\frac{1}{85}\approx 0.011765$。
+    4096 bytes 平分 4 份，每份 1024 bytes；扣除 $p$ 的 4 bytes 剩 1020 bytes，每个条目 12 bytes，$M=1020/12=85$。最大误差 $\frac{1}{85}\approx 0.011765$。
 
 !!! warning "易错点"
-    1. **先扣除 $p$ 占的空间，再除以每个条目的字节数**，不要直接用 1024/12。
-    2. 4 批合并**不会**让分数误差变成 $4/M$：误差次数变成 4 倍，窗口长度也变成 4 倍，比值不变。
-    3. 不在某个摘要里的项，估计值取该摘要的 $p_e$，不是 0（上界估计，才不会漏报）。
-    4. 当前批没读完时需另外的内存（Final 2019 Q10 的 $M_1$）暂存原始数据。查询时刻不在批边界上（HW3 Q3(b)）时，最老一批只有部分在窗口内，会额外引入误差。
+    1. **先扣除 $p$ 占的空间**再除以条目字节数，不要直接用 1024/12。
+    2. 4 批合并**不会**让分数误差变成 $4/M$。
+    3. 不在摘要里的项估计值取该摘要的 $p_e$，不是 0。
+    4. 当前批没读完时需另外的内存（Final 2019 Q10 的 $M_1$）暂存原始数据；查询时刻不在批边界上（HW3 Q3(b)）会额外引入误差。
 
 !!! tip "考点"
     英文要点：*"We use a batch-based approach: the stream is divided into batches of size B, and a separate summary (storage) is kept for each of the last 4 batches. When a new batch arrives, the whole oldest batch (its summary) is removed. The estimated frequency of an item is the sum of its estimated frequencies in the 4 summaries, and an item is output if this sum ≥ sN where N = 4B. If each summary is a Space-Saving summary with M entries, the greatest error (in fraction) is 1/M."*
@@ -1650,7 +1532,6 @@ $$
 | $N$ | 当前流长度（已读数据个数 = 项的总出现次数） |
 | $s$ | 支持度阈值（分数），频繁 ⇔ 真实频率 $\ge sN$ |
 | $\varepsilon$ | 误差参数，允许误差 $\le\varepsilon N$ |
-| $\delta$ | 置信参数（仅 Sticky Sampling），成功概率 $\ge 1-\delta$ |
 | $M$ | 最多存储的条目数（仅 Space-Saving） |
 
 三个条件：(1) 无漏报；(2) $\lvert\hat f-f_0\rvert\le\varepsilon N$；(3) $f_0<(s-\varepsilon)N$ 的项判为不频繁。灰色地带 $[(s-\varepsilon)N,sN)$ 允许误报。
@@ -1660,11 +1541,8 @@ $$
 | 算法 | 关键公式 |
 |---|---|
 | Sticky Sampling | $t=\lceil\frac{1}{\varepsilon}\ln(s^{-1}\delta^{-1})\rceil$；编号 $1\sim 2t$ 时 $r=1$，$2t+1\sim 4t$ 时 $r=2$，$4t+1\sim 8t$ 时 $r=4$，… |
-| Sticky Sampling | 输出 $f+\varepsilon N\ge sN$；内存平均 $\le\lceil\frac{2}{\varepsilon}\ln(s^{-1}\delta^{-1})\rceil$（与 $N$ 无关） |
-| Lossy Counting | $w=\lceil\frac{1}{\varepsilon}\rceil$，$b_{\text{current}}=\lceil\frac{N}{w}\rceil$；新条目 $(e,1,b_{\text{current}}-1)$ |
-| Lossy Counting | 边界 $N\equiv 0\bmod w$ 时删 $f+\Delta\le b_{\text{current}}$；输出 $f+\varepsilon N\ge sN$；内存 $\le\lceil\frac{1}{\varepsilon}\log(\varepsilon N)\rceil$（log 为 ln） |
-| Space-Saving | D 满时 $p_e\leftarrow\min\{f+\Delta\}$，删所有 $f+\Delta\le p_e$；加 $(e,1,p_e)$ |
-| Space-Saving | 输出 $f+\Delta\ge sN$；$E\le\frac{1}{M}$；$E\le\varepsilon$ 时 ε-deficient |
+| Lossy Counting | $w=\lceil\frac{1}{\varepsilon}\rceil$，$b_{\text{current}}=\lceil\frac{N}{w}\rceil$ |
+| Space-Saving | $E\le\frac{1}{M}$；$E\le\varepsilon$ 时 ε-deficient |
 | 按批滑动窗口 | $g(e)=\sum_{i=1}^{4}h(e,X_i)\ge sN$，$N=4B$；Space-Saving 摘要下误差仍 $\le\frac{1}{M}$ |
 
 **3. 课件数值（$s=0.02,\ \varepsilon=0.01,\ \delta=0.1$）**
@@ -1684,7 +1562,7 @@ $$
 | 估计值 | $f$（下界） | $f$（下界），$f+\Delta$ 为上界 | $f+\Delta$（上界） |
 | 输出规则 | $f+\varepsilon N\ge sN$ | $f+\varepsilon N\ge sN$ | $f+\Delta\ge sN$ |
 | ε-deficient | 概率 $\ge 1-\delta$ | 100% | 100%（当 $E\le\varepsilon$） |
-| 内存 | 平均 $\lceil\frac{2}{\varepsilon}\ln(s^{-1}\delta^{-1})\rceil$，与 $N$ 无关 | $\lceil\frac{1}{\varepsilon}\log(\varepsilon N)\rceil$，随 $N$ 增长 | 固定 $M$ |
+| 内存 | 平均 $\lceil\frac{2}{\varepsilon}\ln(s^{-1}\delta^{-1})\rceil$，与 $N$ 无关 | $\lceil\frac{1}{\varepsilon}\log(\varepsilon N)\rceil$（ln），随 $N$ 增长 | 固定 $M$ |
 | 误差 | $\le\varepsilon N$（以 $1-\delta$ 概率） | $\le\varepsilon N$ | $\le N/M$ |
 
 **5. 算法步骤清单**
@@ -1726,17 +1604,14 @@ Space-Saving(s, M):
 - *False positive: an item which is classified as a frequent item by the algorithm, but in fact it is infrequent.*
 - *False negative: an item which is classified as an infrequent item by the algorithm, but in fact it is frequent.*
 - *ε-deficient synopsis: (1) there is no false negative; (2) the difference between the estimated frequency and the true frequency is at most εN; (3) all items whose true frequencies are less than (s−ε)N are classified as infrequent items.*
-- *Sticky Sampling computes an ε-deficient synopsis with probability at least 1−δ and occupies at most ⌈(2/ε) ln(s⁻¹δ⁻¹)⌉ entries on average.*
-- *Lossy Counting computes an ε-deficient synopsis (100% confidence) and occupies at most ⌈(1/ε) log(εN)⌉ entries.*
-- *Space-Saving: the greatest error E ≤ 1/M; it computes an ε-deficient synopsis if E ≤ ε.*
+- *Sticky Sampling: ε-deficient with probability at least 1−δ, at most ⌈(2/ε) ln(s⁻¹δ⁻¹)⌉ entries on average. Lossy Counting: ε-deficient (100% confidence), at most ⌈(1/ε) log(εN)⌉ entries. Space-Saving: E ≤ 1/M; ε-deficient if E ≤ ε.*
 
 **7. 常见陷阱**
 
-1. 对数一律用**自然对数**；$t$、$w$、内存公式都要**算完再上取整**。
-2. Sticky Sampling：已在 S 中的项**每次都计数**；$f$ 减到 0 立即删除并停止抛；硬币结果按顺序连续使用；被删的项再来要重新尝试插入。
-3. Lossy Counting：新条目 $\Delta=b_{\text{current}}-1$（按包含新数据的 $N$ 计算）；被删过的项再出现按新项处理；删除只在桶边界做，条件 "$\le$" 含等号。
-4. Space-Saving：一次删**所有** $f+\Delta\le p_e$ 的条目；新条目 $\Delta=p_e$（当前值）；输出用 $f+\Delta$，不是 $f+\varepsilon N$。
-5. 输出时的 $N$ 是**到目前为止读到的个数**，不是题目列出的数据总数。
-6. ε-deficient 允许误报（灰色地带），不允许漏报。条件 3 是严格的 "<"。
-7. Sticky Sampling 的内存"与 $N$ 无关"，不是"与 ε 无关"。
-8. 按批滑动窗口用 Space-Saving：分数误差仍是 $1/M$；字节换算时先扣除 $p$ 占的空间；不在摘要中的项取该摘要的 $p_e$。
+1. 对数用**自然对数**；$t$、$w$、内存公式**算完再上取整**。
+2. Sticky Sampling：$f$ 减到 0 立即删除并停止抛；硬币结果按顺序连续使用；被删的项再来要重新尝试插入。
+3. Lossy Counting：新条目 $\Delta=b_{\text{current}}-1$（按包含新数据的 $N$）；删除只在桶边界做，"$\le$" 含等号。
+4. Space-Saving：一次删**所有** $f+\Delta\le p_e$ 的条目；新条目 $\Delta=$ 当前 $p_e$。
+5. 输出时的 $N$ 是**已读个数**，不是题目列出的数据总数；条件 3 是严格 "<"。
+6. Sticky Sampling 的内存"与 $N$ 无关"，不是"与 ε 无关"。
+7. 按批滑动窗口：字节换算先扣除 $p$ 的空间；不在摘要中的项取该摘要的 $p_e$。

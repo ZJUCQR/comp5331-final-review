@@ -21,8 +21,8 @@
           [100% Yes, 0% No]       [0% Yes, 100% No]
 ```
 
-- **根节点 (root)** 问 child；**内部节点 (internal node)** 问 Income；**叶子节点 (leaf node)** 给出各类比例。
-- **预测**：从根往下走：child=no → Income=high → 叶子 100% Yes，**预测 Insurance = Yes**。叶子上的百分比 = 训练时落到该叶子的记录中各类的比例，预测取**多数类**。
+- **根节点 (root)** 问 child；**内部节点 (internal node)** 问 Income；**叶子节点 (leaf node)** 给出落到该叶的训练记录中各类比例，预测取**多数类**。
+- **预测**：child=no → Income=high → 100% Yes，**Insurance = Yes**。
 
 等价的 if-then 规则：
 
@@ -30,55 +30,42 @@
 - IF child = no AND Income = high THEN Insurance = yes
 - IF child = no AND Income = low THEN Insurance = no
 
-树里**没有用到 Race**：建树只挑最有用的属性。
-
 !!! tip "考点"
-    给一棵（或几棵）决策树，让你预测新记录的类别，例如 2019 Final Q3b 给三棵树、用多数投票预测。做法就是从根走到叶，答题时写出路径：*"Since Child = no, we go to the right branch; since Income = high, we reach the leaf with 100% Yes. Thus, we predict Insurance = Yes."*
+    给一棵（或几棵）树预测新记录（2019 Q3b：三棵树多数投票）。写出从根到叶的路径：*"Since Child = no, we go to the right branch; since Income = high, we reach the leaf with 100% Yes. Thus, we predict Insurance = Yes."*
 
 ### 训练集 → 决策树 → 预测测试数据 { #s3 }
 
 ![L07 Slide 3](../assets/slides/L07/s003.jpg){ .slide loading=lazy }
-
-分类分两步：
 
 | 步骤 | 输入 | 输出 |
 |---|---|---|
 | ① 训练 / 建模 (training) | 训练集：属性 + **已知**标签 | 一个模型（这里是决策树） |
 | ② 预测 / 测试 (prediction) | 新记录：只有属性，标签**未知** | 预测出的标签 |
 
-核对：child=yes 的记录 2、3、4 全 yes；child=no 且 high 只有记录 1（yes）；child=no 且 low 的 5–8 全 no。这棵树在训练集上 8 条全对。
-
-!!! note "前置知识：分类里的基本名词"
-    **记录 / 元组 (record / tuple)** = 表里一行；**属性 (attribute)** = 一列（用来预测的叫**输入属性 (input attribute)**）；**类标签 / 目标属性 (class label / target attribute)** = 要预测的列（这里是 Insurance），每个取值叫一个**类 (class)**；**训练集 (training set)** = 标签已知、用来建模的记录；**测试集 (test set)** = 本课件里指标签未知、要预测的新记录。
+术语：**输入属性 (input attribute)** 用来预测；**类标签 / 目标属性 (class label / target attribute)** 是要预测的列（Insurance）；**测试集 (test set)** 在本课件指标签未知的新记录。
 
 !!! tip "考点"
-    简答题可能问 "What is classification?"，标准答法：*"Classification is a supervised learning task. Given a training set in which each record has some attributes and a known class label, we build a model (e.g., a decision tree). Then we use the model to predict the class label of new records whose labels are unknown."*
+    "What is classification?"：*"Classification is a supervised learning task. Given a training set where each record has attributes and a known class label, we build a model (e.g., a decision tree) and use it to predict the class labels of new records."*
 
 !!! quote "2026 课上老师补充（9 Oct）"
-    全班调查例子：输入属性 (input attribute) 是是否使用 WhatsApp、QQ、WeChat 等，目标属性 (goal / target attribute) 是是否来自内地；前 9 行是训练数据，新同学是要预测的新数据。从训练数据读出规则：if QQ = No，then Mainland China = No，conf = 100%；if QQ = Yes，只有 50%。conf 与 L01 关联规则的 confidence 同义：满足 if 部分的记录中满足 then 部分的比例。
+    全班调查：输入属性是是否用 WhatsApp、QQ、WeChat 等，目标属性是是否来自内地；前 9 行是训练数据。规则：if QQ = No，then Mainland China = No，conf = 100%；if QQ = Yes，只有 50%。conf 即 L01 的 confidence：满足 if 部分的记录中满足 then 部分的比例。
 
 ### 分类与聚类的异同 (Same/Difference) { #s6 }
 
 ![L07 Slide 6](../assets/slides/L07/s006.jpg){ .slide loading=lazy }
 
-**相同点**：都按属性值把相似的记录分到若干组（分类叫"类"，聚类叫"簇"）。
-
-**不同点**
+**相同点**：都按属性值把记录分组。
 
 | | 分类 (Classification) | 聚类 (Clustering) |
 |---|---|---|
 | 学习类型 | 有监督 (supervised) | 无监督 (unsupervised) |
-| 训练数据有没有标签 | 有，每条记录都有类标签 | 没有标签 |
-| 组是否事先定义 | 类别事先给定（如 yes / no） | 簇事先不知道，由算法发现 |
-| 目标 | 学一个模型，**预测新记录**的类别 | 把**现有记录**分组，使组内相似、组间不相似 |
-| 本课程中的例子 | 决策树、贝叶斯、k-NN、SVM、神经网络 | k-means、层次聚类、DBSCAN 等（L03–L04） |
+| 标签 | 有类标签，类别事先给定 | 无标签，簇由算法发现 |
+| 目标 | **预测新记录**的类别 | 把**现有记录**分组，组内相似、组间不相似 |
 
 !!! tip "考点"
-    简答题标准答法（English）：
+    *Similarity: both group records according to their attribute values.*
 
-    *Similarity: both classification and clustering group records into groups according to their attribute values.*
-
-    *Difference: classification is supervised. The training records have class labels, the classes are predefined, and the goal is to predict the class label of a new record. Clustering is unsupervised. There are no class labels, the clusters are not known in advance, and the goal is to group similar records together so that records in the same cluster are similar and records in different clusters are dissimilar.*
+    *Difference: classification is supervised: training records have predefined class labels, and the goal is to predict the label of a new record. Clustering is unsupervised: there are no labels, and the goal is to group records so that records in the same cluster are similar and records in different clusters are dissimilar.*
 
 !!! quote "2026 课上老师补充（9 Oct）"
     - Similarity: do data analysis
@@ -99,44 +86,33 @@
 | **C4.5** | **C**lassification 的 C | 信息增益 ÷ SplitInfo（增益率） |
 | **CART** | **C**lassification **A**nd **R**egression **T**rees（分类与回归树） | Gini 指数 |
 
-**共同骨架**：**自顶向下、贪心 (greedy)、递归**地建树：在当前节点把每个候选属性"试分"一次、用某个度量打分，选最好的属性分裂；对每个子节点重复，直到满足终止条件。**三者唯一的区别是打分公式。**
+**共同骨架**：**自顶向下、贪心 (greedy)、递归**：在当前节点对每个候选属性试分并打分，选最好的分裂，对子节点递归直到终止。**三者只差打分公式。**
 
 ### 熵的引例：32 个等可能结果需要 5 比特 { #s9 }
 
 ![L07 Slide 9](../assets/slides/L07/s009.jpg){ .slide loading=lazy }
 
-32 个结果**均匀分布**（每个概率 $\frac{1}{32}$），要区分它们用 **5 位比特串**就够：$2^5=32$。**熵 = 平均要用多少比特才能说清结果是哪一个**：
+32 个等可能结果需 5 比特区分（$2^5=32$）；熵 = 说清结果平均所需比特数：
 
 $$
 I(P)=-\sum_{i=1}^{32}\frac{1}{32}\log_2\frac{1}{32}=-32\times\frac{1}{32}\times(-5)=5
 $$
 
-结果越多、越均匀，越难猜，熵越大。
-
-!!! note "前置知识：以 2 为底的对数"
-    - 常用值：$\log_2 1=0$，$\log_2 2=1$，$\log_2 4=2$，$\log_2 8=3$；$\log_2\frac{1}{2}=-1$，$\log_2\frac{1}{4}=-2$；$\log_2 3\approx 1.5850$，$\log_2 5\approx 2.3219$。
-    - 运算律：$\log_2(ab)=\log_2 a+\log_2 b$，$\log_2\frac{a}{b}=\log_2 a-\log_2 b$，所以 $-\log_2 p=\log_2\frac{1}{p}$。
-    - 计算器上没有 $\log_2$ 键时用换底公式：$\log_2 x=\frac{\ln x}{\ln 2}=\frac{\log_{10}x}{\log_{10}2}$。例如 $\log_2 3=\frac{\ln 3}{\ln 2}=\frac{1.0986}{0.6931}\approx 1.5850$。
-
 ### 熵的定义 { #s10 }
 
 ![L07 Slide 10](../assets/slides/L07/s010.jpg){ .slide loading=lazy }
 
-**熵 (Entropy)**：概率分布 $P=(p_1,p_2,\dots,p_n)$ 的信息量，衡量一个节点有多 informative（多纯）：
+**熵 (Entropy)**：分布 $P=(p_1,\dots,p_n)$ 的信息量：
 
 $$
 I(P)=-\left(p_1\log p_1+p_2\log p_2+\cdots+p_n\log p_n\right)=-\sum_{i=1}^{n}p_i\log_2 p_i
 $$
 
-**所有对数以 2 为底**。决策树里 $P$ 是节点中**各类的比例**，例如根节点 4 yes、4 no，$P=(0.5,0.5)$。
-
-!!! note "前置知识：0 log 0 = 0 与取值范围"
-    - 约定 $0\log 0=0$（当 $p\to 0$ 时 $p\log_2 p\to 0$）：概率为 0 的类对熵没有贡献。
-    - 范围：$0\le I(P)\le\log_2 n$。所有概率集中在一个类上时取 0（最纯）；均匀分布时取 $\log_2 n$（最乱）。两个类时最大值是 $\log_2 2=1$。
+**对数以 2 为底**。决策树里 $P$ 是节点中**各类的比例**（根节点 4 yes、4 no → $P=(0.5,0.5)$）。约定 $0\log 0=0$；$0\le I(P)\le\log_2 n$，两类时最大为 1。
 
 !!! warning "易错点"
-    - 对数**必须以 2 为底**；L13 Hoeffding bound 里的 $\ln$ 是自然对数，不能混用（2019 Final Q7b 题干特意强调过）。
-    - 公式前面的负号不能丢；算出负的熵一定是算错了。
+    - 必须用 $\log_2$；L13 Hoeffding bound 里是 $\ln$，不能混用（2019 Q7b 题干特意强调）。
+    - 负号不能丢；熵算成负数一定错了。
 
 ### 熵的三个例子：越小越"有信息" { #s11 }
 
@@ -148,7 +124,7 @@ $$
     I(P)=-(0.5\log_2 0.5+0.5\log_2 0.5)=-(0.5\times(-1)+0.5\times(-1))=1
     $$
 
-2. $P=(0.67,0.33)$，它其实是 $(\frac{2}{3},\frac{1}{3})$ 的近似：
+2. $P=(0.67,0.33)\approx(\frac{2}{3},\frac{1}{3})$：
 
     $$
     I(P)=\frac{2}{3}\log_2\frac{3}{2}+\frac{1}{3}\log_2 3=\frac{2}{3}\times 0.5850+\frac{1}{3}\times 1.5850=0.3900+0.5283=0.9183\approx 0.92
@@ -156,29 +132,23 @@ $$
 
 3. $P=(1,0)$：$I(P)=-(1\times\log_2 1+0\log 0)=-(0+0)=0$。
 
-**结论**：*"The smaller the entropy, the more informative we have."* 熵衡量**不确定性 / 不纯度 (impurity)**：$(1,0)$ 熵为 0，完全确定；$(0.5,0.5)$ 熵为 1，最不确定（"熵大 = 信息多"是错的说法）。
-
-**两类时熵随比例变化**（记住几个值）：
+**结论**：*"The smaller the entropy, the more informative we have."* 熵衡量**不纯度 (impurity)**：$(1,0)$ 为 0 最纯，$(0.5,0.5)$ 为 1 最不确定。
 
 | 少数类比例 $p$ | 0 | 0.1 | 0.2 | 0.25 | 1/3 | 0.5 |
 |---|---|---|---|---|---|---|
 | $I(p,1-p)$ | 0 | 0.4690 | 0.7219 | 0.8113 | 0.9183 | 1 |
 
-决策树分裂节点时，要选让子节点**熵尽量小、尽量纯**的属性。
-
 ### 根节点：Info(T) 与属性 Race 的信息增益 { #s12 }
 
 ![L07 Slide 12](../assets/slides/L07/s012.jpg){ .slide loading=lazy }
 
-在整张训练表 $T$（8 条记录）上算用 Race 分裂根节点的信息增益。
-
-**Step 1：根节点的熵。** yes 4 条（1–4）、no 4 条（5–8）：
+**Step 1：根节点的熵**（$T$ 共 8 条，yes 4、no 4）：
 
 $$
 \text{Info}(T)=-\frac{1}{2}\log_2\frac{1}{2}-\frac{1}{2}\log_2\frac{1}{2}=1
 $$
 
-**Step 2：按 Race 把 $T$ 分成两份，各算熵。**
+**Step 2：按 Race 划分，各子集算熵。**
 
 | 子集 | 包含的记录 | Insurance yes | Insurance no | 分布 | 熵 |
 |---|---|---|---|---|---|
@@ -192,19 +162,19 @@ $$
 \end{aligned}
 $$
 
-**Step 3：按子集大小加权平均**（权重 = 子集记录数 / 当前节点记录数，这里都是 $\frac{4}{8}$）：
+**Step 3：按子集大小加权平均**（权重 $\frac{4}{8}$）：
 
 $$
 \text{Info}(\text{Race},T)=\frac{1}{2}\times 0.8113+\frac{1}{2}\times 0.8113=0.8113
 $$
 
-**Step 4：信息增益 = 分裂前的熵 − 分裂后的期望熵。**
+**Step 4：信息增益 = 分裂前熵 − 分裂后期望熵。**
 
 $$
 \text{Gain}(\text{Race},T)=\text{Info}(T)-\text{Info}(\text{Race},T)=1-0.8113=0.1887
 $$
 
-**一般公式**（属性 $A$ 的取值为 $v$，$T_v$ 是 $T$ 中 $A=v$ 的记录，$\lvert T_v\rvert$ 是其记录数）：
+**一般公式**（$T_v$ 为 $T$ 中 $A=v$ 的记录）：
 
 $$
 \text{Info}(A,T)=\sum_{v}\frac{\lvert T_v\rvert}{\lvert T\rvert}\,\text{Info}(T_v),\qquad \text{Gain}(A,T)=\text{Info}(T)-\text{Info}(A,T)
@@ -214,7 +184,7 @@ $$
 
 ![L07 Slide 13](../assets/slides/L07/s013.jpg){ .slide loading=lazy }
 
-$\text{Info}(T)=1$ 不变，按 Income 分裂（权重 high $\frac{2}{8}$、low $\frac{6}{8}$）：
+按 Income 分裂（权重 high $\frac{2}{8}$、low $\frac{6}{8}$）：
 
 | 子集 | 包含的记录 | yes | no | 分布 | 熵 |
 |---|---|---|---|---|---|
@@ -230,7 +200,7 @@ $$
 \end{aligned}
 $$
 
-Income 比 Race 好，因为它分出了一个完全纯的子集 $T_{\text{high}}$。
+Income 优于 Race：分出了纯子集 $T_{\text{high}}$。
 
 ### 属性 Child 增益最大 → 用 Child 分裂根节点 { #s14 }
 
@@ -250,28 +220,20 @@ $$
 \end{aligned}
 $$
 
-**比较三个属性**：
-
-| 属性 | Gain |
-|---|---|
-| Race | 0.1887 |
-| Income | 0.3113 |
-| **Child** | **0.5488**（最大） |
-
-**根节点按 Child 分裂**：child=yes 分支 {2, 3, 4} 3 Yes 0 No，已纯，成为叶子；child=no 分支 {1, 5, 6, 7, 8} 1 Yes 4 No，不纯，**继续分裂**，在剩下的属性 Race、Income 中再选（Child 在这条路径上已用过）。
+Race 0.1887、Income 0.3113、**Child 0.5488（最大）** → **根节点按 Child 分裂**：child=yes {2, 3, 4} 已纯，成为叶子；child=no {1, 5, 6, 7, 8}（1 Yes 4 No）**继续分裂**，候选只剩 Race、Income。
 
 !!! tip "考点"
-    手工建树题的标准写法：每个节点先写 Info(T)，再对每个候选属性写出每个子集的 Info、加权的 Info(A, T) 和 Gain(A, T)，最后写一句 *"Since Gain(Child, T) is the largest, we choose attribute Child for splitting."*（ID3 中 Gain 最大的属性被选来分裂。）
+    每个节点写 Info(T)，再对每个候选属性写各子集 Info、Info(A, T)、Gain(A, T)，最后：*"Since Gain(Child, T) is the largest, we choose attribute Child for splitting."*
 
 !!! warning "易错点"
-    - 权重是**子集记录数 / 当前节点记录数**，不是 ½ 平均。Child 的权重是 $\frac{3}{8}$ 和 $\frac{5}{8}$。
-    - 数 yes / no 时要按**行**核对，不要只看一列。例如记录 1 是 child=no 但 Insurance=yes，它让 $T_{\text{no}}$ 不纯。
+    - 权重是**子集记录数 / 当前节点记录数**（Child：$\frac{3}{8}$、$\frac{5}{8}$），不是 ½。
+    - 按**行**数 yes / no：记录 1 是 child=no 但 Insurance=yes。
 
 ### 第二层（child=no 分支）：Race 的增益 { #s15 }
 
 ![L07 Slide 15](../assets/slides/L07/s015.jpg){ .slide loading=lazy }
 
-只看 child=no 节点，**$T$ 重新定义为这个节点里的 5 条记录 {1, 5, 6, 7, 8}**（1 yes、4 no）：
+**$T$ 重新定义为 child=no 节点的 5 条记录 {1, 5, 6, 7, 8}**（1 yes、4 no）：
 
 $$
 \text{Info}(T)=-\frac{1}{5}\log_2\frac{1}{5}-\frac{4}{5}\log_2\frac{4}{5}=0.7219
@@ -292,7 +254,7 @@ $$
 $$
 
 !!! warning "易错点"
-    到了第二层，$\text{Info}(T)$ 要用**当前节点**的类分布重算（这里是 0.7219，不再是 1），权重的分母也变成当前节点的记录数 5。直接沿用根节点的 $\text{Info}(T)=1$ 是常见错误。
+    第二层的 $\text{Info}(T)$ 用**当前节点**重算（0.7219，不是 1），权重分母是 5。
 
 ### 第二层：Income 增益最大 → 按 Income 分裂 { #s16 }
 <span id="s17"></span>
@@ -303,7 +265,7 @@ $$
     ![L07 Slide 16](../assets/slides/L07/s016.jpg){ .slide loading=lazy }
     ![L07 Slide 17](../assets/slides/L07/s017.jpg){ .slide loading=lazy }
 
-同一节点（$T=\{1,5,6,7,8\}$，$\text{Info}(T)=0.7219$）算 Income：
+同一节点（$\text{Info}(T)=0.7219$）算 Income：
 
 | 子集 | 包含的记录 | yes | no | 熵 |
 |---|---|---|---|---|
@@ -317,22 +279,15 @@ $$
 \end{aligned}
 $$
 
-Gain(Race, T) = 0.0729，Gain(Income, T) = **0.7219**。Income 的增益等于 $\text{Info}(T)$ 本身，已是**最大值**（两个子集都纯），按 Income 分裂：Income=high → {1}，100% Yes；Income=low → {5, 6, 7, 8}，100% No。全部成为叶子，建树结束。（不算 Child：该节点 Child 全是 no，Gain = 0。）
-
-!!! abstract "ID3 在这张表上的完整计算"
-    | 节点 | 记录 | Info(T) | Gain(Race) | Gain(Income) | Gain(Child) | 选择 |
-    |---|---|---|---|---|---|---|
-    | 根 | 1–8 | 1 | 0.1887 | 0.3113 | **0.5488** | Child |
-    | child=no | 1, 5, 6, 7, 8 | 0.7219 | 0.0729 | **0.7219** | —（已用） | Income |
-    | child=yes | 2, 3, 4 | 0 | — | — | — | 纯，叶子（Yes） |
+Gain(Income, T) = **0.7219** > Gain(Race, T) = 0.0729 → 按 Income 分裂：high → {1} Yes；low → {5, 6, 7, 8} No，建树结束。
 
 ### 最终的决策树与新样本的预测 { #s18 }
 
 ![L07 Slide 18](../assets/slides/L07/s018.jpg){ .slide loading=lazy }
 
-新人 (Race=white, Income=high, Child=no)：child=no → Income=high → 叶子 100% Yes，**预测 Insurance = yes**。Race 在两层都输了，所以没出现在树里。
+新人 (Race=white, Income=high, Child=no)：child=no → Income=high → **Insurance = yes**。
 
-注意：这个叶子里只有 1 条训练记录。树长得太细会把训练数据里的偶然现象当成规律，即**过拟合 (overfitting)**；终止条件用来限制这一点。
+该叶子只有 1 条训练记录；树太细会**过拟合 (overfitting)**，终止条件用来限制。
 
 ### 什么时候停止分裂：终止条件 { #s19 }
 
@@ -341,11 +296,11 @@ Gain(Race, T) = 0.0729，Gain(Income, T) = **0.7219**。Income 的增益等于 $
 **Termination Criteria**（考题会给定）：
 
 - **height of the tree**：规定最大深度；
-- **accuracy of each node**：节点里多数类占比足够高（例如 ≥ 80%）就不再分。
+- **accuracy of each node**：多数类占比足够高（如 ≥ 80%）就不再分。
 
-自然终止：节点已**纯**；没有可用属性；节点里没有记录。停下的节点成为叶子，用**多数类 (majority class)** 预测。
+自然终止：节点已**纯**、无可用属性、无记录。叶子用**多数类 (majority class)** 预测。
 
-**ID3 完整流程**（C4.5、CART 只换第 2 步的打分公式）：
+**ID3 流程**（C4.5、CART 只换第 2 步打分公式）：
 
 ```text
 BuildTree(node with record set T, candidate attributes S):
@@ -360,16 +315,16 @@ BuildTree(node with record set T, candidate attributes S):
 ```
 
 !!! tip "考点"
-    考题一定会**给定终止条件**，必须严格按照题目执行。例如：
+    考题会**给定终止条件**，严格执行：
 
-    - 2026 HW2 Q3 / 2020 Final Q2："whenever a node contains at most 3 records, we stop"（节点记录数 ≤ 3 就停）；
+    - 2026 HW2 Q3 / 2020 Final Q2："whenever a node contains at most 3 records, we stop"；
     - 历年 HW2 Q7："a node containing at least 80% records with the same label, or a node containing at most 2 records"。
 
-    做题前先检查当前节点是否满足终止条件，满足就直接写成叶子（标多数类和百分比），不要再算 Gain。
+    每个节点先查终止条件，满足就直接写叶子（多数类 + 百分比），不再算 Gain。
 
 !!! warning "易错点"
-    - 根节点如果已满足终止条件（例如题目规定 "at most 3 records" 而根只有 3 条），整棵树就只有一个叶子。
-    - 不纯的叶子按**多数类**预测。如果正好一半一半，要说明如何处理（题目通常会避开这种情况）。
+    - 根节点若已满足终止条件，整棵树只有一个叶子。
+    - 不纯叶子按**多数类**预测；正好一半一半时要说明如何处理。
 
 ---
 
@@ -386,39 +341,34 @@ $$
 \text{Gain}(A,T)=\frac{\text{Info}(T)-\text{Info}(A,T)}{\text{SplitInfo}(A)},\qquad \text{SplitInfo}(A)=-\sum_{v\in A}p(v)\log_2 p(v)
 $$
 
-其中 $v$ 取遍属性 $A$ 的所有取值，$p(v)=\frac{\lvert T_v\rvert}{\lvert T\rvert}$ 是当前节点里 $A=v$ 的记录所占比例。
+$p(v)=\frac{\lvert T_v\rvert}{\lvert T\rvert}$。**SplitInfo** = 属性 $A$ **取值分布**的熵（不是类分布）；取值越多越均匀越大。
 
-**SplitInfo** = 属性 $A$ 的**取值分布**的熵（不是类标签的分布）。取值越多、分得越均匀，SplitInfo 越大。
+**为什么**：ID3 **偏爱取值多的属性**。例：加一列 ID（8 个不同值），每个子集纯，$\text{Gain}(\text{ID},T)=1$ 最大，但无法泛化。C4.5 除以 $\text{SplitInfo}(\text{ID})=\log_2 8=3$，只剩 $\frac{1}{3}\approx 0.333$ < Child 的 0.5750。
 
-**为什么除以 SplitInfo**：ID3 的信息增益**偏爱取值多的属性**。例：加一列"客户编号 ID"（8 条记录 8 个不同值），每个子集只有 1 条记录、必然纯，$\text{Info}(\text{ID},T)=0$，ID3 的 $\text{Gain}(\text{ID},T)=1-0=1$ 最大；但新客户的 ID 在树里找不到分支（严重过拟合）。
-
-C4.5 除以 $\text{SplitInfo}(\text{ID})=-8\times\frac{1}{8}\log_2\frac{1}{8}=\log_2 8=3$，增益率只有 $\frac{1}{3}\approx 0.333$，比 Child 的 0.5750 还小，ID 就不会被选中了。
-
-!!! note "课件的记号"
-    课件在 C4.5 里仍把这个比值叫 "Gain(A, T)"（文献叫**增益率 (gain ratio)**）；考题写 "Gain(Child, T) in C4.5" 时就算这个比值。
+课件在 C4.5 里仍把这个比值叫 "Gain(A, T)"（即**增益率 (gain ratio)**）。
 
 !!! tip "考点"
-    2026 HW2 Q3(b) 原题："What is the difference between the C4.5 decision tree and the ID3 decision tree? Why is there a difference?" 官方答案要点：
+    2026 HW2 Q3(b)："What is the difference between C4.5 and ID3? Why?"
 
-    *Difference: the definition of the gain used in C4.5 is different from that used in ID3. The gain used in C4.5 is equal to the gain used in ID3 divided by SplitInfo.*
+    *Difference: the gain used in C4.5 equals the gain used in ID3 divided by SplitInfo.*
 
-    *Reason: in ID3, there is a higher tendency to choose an attribute containing more values (e.g., attribute identifier and attribute HKID). Thus, SplitInfo in C4.5 is used to penalize an attribute containing more values. If this value is larger, the penalty is larger.*
+    *Reason: ID3 tends to choose an attribute containing more values (e.g., an identifier or HKID). SplitInfo in C4.5 penalizes such attributes; the larger SplitInfo, the larger the penalty.*
 
 !!! warning "易错点"
-    - SplitInfo 用的是**属性取值的比例**（如 high 占 2/8、low 占 6/8），不是 yes / no 的比例。
-    - 某属性在当前节点只有一个取值时 SplitInfo = 0，比值无定义；这种属性不能分裂节点，直接排除。
+    - SplitInfo 用**属性取值比例**（high 2/8、low 6/8），不是 yes / no 比例。
+    - 只有一个取值的属性 SplitInfo = 0，比值无定义，直接排除。
 
 ### C4.5 例子：属性 Race { #s22 }
 
 ![L07 Slide 22](../assets/slides/L07/s022.jpg){ .slide loading=lazy }
 
-根节点用 C4.5 算 Race（Info 部分同 ID3）：
+Info 部分同 ID3：
 
 $$
 \text{Info}(T)=1,\quad \text{Info}(T_{\text{black}})=\text{Info}(T_{\text{white}})=0.8113,\quad \text{Info}(\text{Race},T)=0.8113
 $$
 
-Race 有 black 4 条、white 4 条：
+black 4、white 4：
 
 $$
 \text{SplitInfo}(\text{Race})=-\frac{1}{2}\log_2\frac{1}{2}-\frac{1}{2}\log_2\frac{1}{2}=1
@@ -428,13 +378,11 @@ $$
 \text{Gain}(\text{Race},T)=\frac{\text{Info}(T)-\text{Info}(\text{Race},T)}{\text{SplitInfo}(\text{Race})}=\frac{1-0.8113}{1}=0.1887
 $$
 
-SplitInfo 恰好是 1，C4.5 的值和 ID3 一样。
-
 ### C4.5 例子：Income（以及留空的 Child） { #s23 }
 
 ![L07 Slide 23](../assets/slides/L07/s023.jpg){ .slide loading=lazy }
 
-$\text{Info}(\text{Income},T)=0.6887$，Income 有 high 2 条、low 6 条：
+$\text{Info}(\text{Income},T)=0.6887$，high 2、low 6：
 
 $$
 \text{SplitInfo}(\text{Income})=-\frac{2}{8}\log_2\frac{2}{8}-\frac{6}{8}\log_2\frac{6}{8}=0.25\times 2+0.75\times 0.4150=0.8113
@@ -444,7 +392,7 @@ $$
 \text{Gain}(\text{Income},T)=\frac{1-0.6887}{0.8113}=\frac{0.3113}{0.8113}=0.3837
 $$
 
-**补全 Child**（课件留空；EX05 Q1(a) 官方答案 0.5750）：Child 有 yes 3 条、no 5 条，$\text{Info}(\text{Child},T)=0.4512$。
+**补全 Child**（课件留空；EX05 Q1(a) 官方答案 0.5750）：yes 3、no 5，$\text{Info}(\text{Child},T)=0.4512$。
 
 $$
 \begin{aligned}
@@ -460,11 +408,10 @@ C4.5 在根节点也选 **Child**（0.5750 > 0.3837 > 0.1887）。第二层 chil
 | Race | 0.0729 | black 4、white 1 | $H(\frac{4}{5},\frac{1}{5})=0.7219$ | $0.0729/0.7219=0.1010$ |
 | Income | 0.7219 | high 1、low 4 | $H(\frac{1}{5},\frac{4}{5})=0.7219$ | $0.7219/0.7219=1$ |
 
-选 Income，得到和 ID3 **完全相同的树**。
+选 Income，与 ID3 **树相同**。
 
 !!! warning "易错点"
-    - C4.5 的值**可能比 ID3 的还大**（Income：0.3837 > 0.3113），因为 SplitInfo 可以小于 1。"惩罚"是相对的：取值越多、越均匀的属性，被除的数越大。
-    - 别忘了除以 SplitInfo。
+    C4.5 的值**可能比 ID3 大**（Income：0.3837 > 0.3113），因为 SplitInfo 可小于 1。
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.5 Q1(a) · C4.5 下的 Gain(Child, T) { #EX26-9Oct-1 }
 
@@ -541,15 +488,13 @@ C4.5 在根节点也选 **Child**（0.5750 > 0.3837 > 0.1887）。第二层 chil
 
 ![L07 Slide 25](../assets/slides/L07/s025.jpg){ .slide loading=lazy }
 
-CART 的不纯度度量 (Impurity Measurement) 是 **Gini（基尼指数）**：
+CART 的不纯度度量是 **Gini（基尼指数）**（$p_j$ 为第 $j$ 类比例）：
 
 $$
 I(P)=1-\sum_{j}p_j^2
 $$
 
-$p_j$ 是节点里第 $j$ 类所占的比例。其余步骤和 ID3 完全相同：先算 $I(T)$，再算按属性分裂后各子集 Gini 的**加权平均**，两者之差就是 Gain，选 Gain 最大的属性。
-
-**几个值**
+其余步骤同 ID3：Gain = $I(T)$ − 各子集 Gini 的加权平均，选最大。
 
 | 分布 | Gini | 对比：熵 |
 |---|---|---|
@@ -557,13 +502,9 @@ $p_j$ 是节点里第 $j$ 类所占的比例。其余步骤和 ID3 完全相同�
 | $(\frac{3}{4},\frac{1}{4})$ | $1-\frac{9}{16}-\frac{1}{16}=\frac{6}{16}=0.375$ | 0.8113 |
 | $(\frac{1}{2},\frac{1}{2})$ | $1-\frac{1}{4}-\frac{1}{4}=0.5$ | 1 |
 
-- 范围：$0\le I(P)\le 1-\frac{1}{n}$。两类时最大值是 0.5（熵是 1）。
-- 和熵一样：越纯越接近 0，越均匀越大；Gini 只做平方，不用算对数。
+$0\le I(P)\le 1-\frac{1}{n}$，两类时最大 0.5。*If P is smaller, we have more information.*
 
-**直观意义**：从节点里**有放回地随机抽两条记录**，两条类别相同的概率是 $\sum_j p_j^2$，所以 Gini $=1-\sum_j p_j^2$ 是"抽到的两条**类别不同**的概率"。*If P is smaller, we have more information.*
-
-!!! note "课件的记号"
-    课件和官方解答仍用 "Info(T)" 写 Gini 值、用 "Gain" 写 Gini 的减少量。做题时属性有几个取值就分几叉（标准 CART 只做二叉分裂，本课程例子的属性都是二值的）。
+课件和官方解答仍用 "Info(T)" 写 Gini 值、"Gain" 写 Gini 减少量；属性有几个取值就分几叉。
 
 ### CART 例子：属性 Race { #s26 }
 
@@ -580,13 +521,13 @@ $$
 $$
 
 !!! warning "易错点"
-    CART 里根节点的 $\text{Info}(T)=\frac{1}{2}$，**不是 1**。混用熵和 Gini 的数值是最常见的错误。
+    CART 根节点 $\text{Info}(T)=\frac{1}{2}$，**不是 1**；别混用熵和 Gini 的数值。
 
 ### CART 例子：Income（以及留空的 Child） { #s27 }
 
 ![L07 Slide 27](../assets/slides/L07/s027.jpg){ .slide loading=lazy }
 
-Income：high 组 2 yes 0 no；low 组 2 yes 4 no。
+high 2 yes 0 no；low 2 yes 4 no：
 
 $$
 \begin{aligned}
@@ -597,9 +538,9 @@ $$
 \end{aligned}
 $$
 
-（课件此页两处把 Income 误写成 Race：公式应为 $\text{Info}(T)-\text{Info}(\text{Income},T)$，底部结果应为 $\text{Gain}(\text{Income},T)=0.167$；数值本身正确。）
+（课件此页两处把 Income 误写成 Race，数值正确。）
 
-**补全 Child**（EX05 Q1(b) 官方答案 0.3）：child=yes 组 3 yes 0 no；child=no 组 1 yes 4 no。
+**补全 Child**（EX05 Q1(b) 官方答案 0.3）：yes 组 3 yes 0 no；no 组 1 yes 4 no。
 
 $$
 \begin{aligned}
@@ -610,9 +551,7 @@ $$
 \end{aligned}
 $$
 
-CART 在根节点同样选 **Child**。第二层 child=no 节点 $\text{Info}(T)=0.32$：Race 分组后加权 Gini 是 $\frac{4}{5}\times 0.375+\frac{1}{5}\times 0=0.3$，Gain = 0.02；Income 两组都纯，Gain = 0.32。选 Income，树与 ID3、C4.5 **完全相同**。
-
-**三种算法在根节点的对比**
+CART 根节点同样选 **Child**。第二层 child=no（$\text{Info}(T)=0.32$）：Race 加权 Gini $\frac{4}{5}\times 0.375+\frac{1}{5}\times 0=0.3$，Gain = 0.02；Income Gain = 0.32。选 Income，树与 ID3、C4.5 相同。
 
 | 属性 | ID3：Gain | C4.5：Gain / SplitInfo | CART：Gini 减少量 |
 |---|---|---|---|
@@ -620,11 +559,11 @@ CART 在根节点同样选 **Child**。第二层 child=no 节点 $\text{Info}(T)
 | Income | 0.3113 | 0.3837 | 0.1667 |
 | Child | **0.5488** | **0.5750** | **0.3** |
 
-在这张小表上三种度量的排序一致，但**一般情况下不保证一致**，见下面的考点。
+此表上排序一致，但**一般不保证一致**。
 
 !!! tip "考点"
-    - **CART 手工建树**：2020 Final Q2、2026 HW2 Q3、历年 HW2 Q6。每个节点写 Info(T)（Gini）、每个子集的 Gini、加权 Info(A, T)、Gain，选最大的属性，并按题目的终止条件停。
-    - **2019 Final Q9a**："Is it always true that if Imp-CART(A) > Imp-CART(B), then Imp-ID3(A) > Imp-ID3(B)?" 答案是 **No**，需要给反例。反例：12 条记录，6 yes 6 no，$\text{Info}(T)=1$（熵）或 $0.5$（Gini）。属性 $A$ 把记录分成两组各 6 条，一组 2 yes 4 no，另一组 4 yes 2 no；属性 $B$ 把记录分成 1 条（no）和 11 条（6 yes 5 no）。
+    - **CART 手工建树**：2020 Final Q2、2026 HW2 Q3、历年 HW2 Q6。每个节点写 Gini、子集 Gini、Info(A, T)、Gain，按终止条件停。
+    - **2019 Final Q9a**："Is it always true that if Imp-CART(A) > Imp-CART(B), then Imp-ID3(A) > Imp-ID3(B)?" **No**，给反例：12 条，6 yes 6 no。$A$ 分成各 6 条（2 yes 4 no、4 yes 2 no）；$B$ 分成 1 条（no）和 11 条（6 yes 5 no）。
         - ID3：$\text{Gain}(A)=1-0.9183=0.0817$；$\text{Gain}(B)=1-\frac{11}{12}H(\frac{6}{11},\frac{5}{11})=1-\frac{11}{12}\times 0.9940=0.0888$，所以 $B$ 更好。
         - CART：$\text{Gain}(A)=0.5-\frac{4}{9}=0.0556$；$\text{Gain}(B)=0.5-\frac{11}{12}\times\frac{60}{121}=0.5-\frac{5}{11}=0.0455$，所以 $A$ 更好。
 
@@ -1010,9 +949,9 @@ CART 在根节点同样选 **Child**。第二层 child=no 节点 $\text{Info}(T)
     **考场标准答法（English）**：*(a)(i) At the root, Gain(NoOfPapers, T) = 0.4233, Gain(Age, T) = 0 and Gain(Major, T) = 0, so we split on NoOfPapers. Nodes "enough" (1 record) and "few" (100% No) stop. For node "many" (75% Yes, 4 records), Gain(Age, T) = 0.3113 > Gain(Major, T) = 0.2075, so we split on Age; both children stop. (a)(ii) The student goes to many → young, whose leaf has 50% Yes, so the probability is 50%.*
 
 !!! warning "易错点"
-    - 每个节点都要先查终止条件；本题两条条件是"或"的关系，满足任一条就停。many 节点 75% < 80%，不能停。
-    - SplitInfo 用的是属性取值的比例：NoOfPapers 是 1/8、1/2、3/8；many 节点里 Major 是 2/4、1/4、1/4。
-    - (a)(ii) 问的是"概率"，答叶子里 yes 的比例 50%，而不是只答 yes / no。
+    - 两条终止条件是"或"；many 节点 75% < 80%，不能停。
+    - SplitInfo 用属性取值比例：NoOfPapers 1/8、1/2、3/8；many 节点 Major 2/4、1/4、1/4。
+    - (a)(ii) 问概率，答 50%，不是只答 yes / no。
 
 ## 贝叶斯分类器（一）：朴素贝叶斯 { #sec-1-naive-bayes }
 
@@ -1020,69 +959,29 @@ CART 在根节点同样选 **Child**。第二层 child=no 节点 $\text{Info}(T)
 
 ![L07 Slide 30](../assets/slides/L07/s030.jpg){ .slide loading=lazy }
 
-朴素贝叶斯属于**统计分类器 (Statistical Classifiers)**，基础是**概率**和**条件概率**：输出属于每一类的概率，选最大的类。本课程里概率都直接从训练表**数出来**：满足事件的记录数 / 总记录数（如 $P(\text{Insurance=yes})=\frac{4}{8}=\frac{1}{2}$）。
+**统计分类器 (Statistical Classifier)**：算属于每一类的概率，选最大的类；概率都从训练表计数得到。
 
 ### 条件概率 { #s31 }
 
 ![L07 Slide 31](../assets/slides/L07/s031.jpg){ .slide loading=lazy }
 
-**条件概率 (Conditional Probability)**：
-
-$$
-P(A\mid B)=\frac{P(AB)}{P(B)}
-$$
-
-$P(AB)$ 是 A、B **同时发生**的概率（联合概率，也写 $P(A,B)$）。用表格数：$P(A\mid B)=\frac{\#(A\text{ 且 }B)}{\#B}$。变形得**乘法公式**：$P(AB)=P(A\mid B)P(B)=P(B\mid A)P(A)$。
-
-!!! example "例子：在训练表上算条件概率"
-    $P(\text{Race=white}\mid\text{Insurance=yes})$：Insurance=yes 的记录是 1、2、3、4，其中 white 的是 2、3、4，所以等于 $\frac{3}{4}$。用公式验证：$P(\text{white},\text{yes})=\frac{3}{8}$，$P(\text{yes})=\frac{4}{8}$，比值为 $\frac{3/8}{4/8}=\frac{3}{4}$，一致。
-
 ### 贝叶斯公式 (Bayes Rule) { #s32 }
 
 ![L07 Slide 32](../assets/slides/L07/s032.jpg){ .slide loading=lazy }
 
-**贝叶斯公式 (Bayes Rule)**：
-
-$$
-P(A\mid B)=\frac{P(B\mid A)\,P(A)}{P(B)}
-$$
-
-**推导**：由乘法公式 $P(AB)=P(B\mid A)P(A)$，代入 $P(A\mid B)=\frac{P(AB)}{P(B)}$ 即得。
-
-**为什么分类需要它**：要的是 $P(\text{类}\mid\text{属性})$，训练表里容易数的是 $P(\text{属性}\mid\text{类})$，贝叶斯公式把条件"翻转"过来。
-
-!!! note "前置知识：贝叶斯公式各部分的名字"
-    令 $A$ = 类别 $C$，$B$ = 观察到的属性 $X$：
-
-    $$
-    \underbrace{P(C\mid X)}_{\text{后验 posterior}}=\frac{\overbrace{P(X\mid C)}^{\text{似然 likelihood}}\;\overbrace{P(C)}^{\text{先验 prior}}}{\underbrace{P(X)}_{\text{证据 evidence}}}
-    $$
-
-    - 先验：没看属性之前，各类的比例；
-    - 似然：在某一类里，看到这组属性的可能性；
-    - 后验：看到属性之后，属于这一类的概率。
-
-!!! example "例子：验证贝叶斯公式"
-    $P(\text{yes}\mid\text{white})=\frac{P(\text{white}\mid\text{yes})P(\text{yes})}{P(\text{white})}=\frac{\frac{3}{4}\times\frac{1}{2}}{\frac{1}{2}}=\frac{3}{4}$。直接数：white 的记录是 2、3、4、8，其中 yes 有 3 条，也是 $\frac{3}{4}$，一致。
+分类用法：$P(C\mid X)=\frac{P(X\mid C)P(C)}{P(X)}$，把表中易数的 $P(X\mid C)$ 翻转成要求的 $P(C\mid X)$。
 
 ### 朴素贝叶斯的独立性假设 { #s33 }
 
 ![L07 Slide 33](../assets/slides/L07/s033.jpg){ .slide loading=lazy }
 
-**独立性假设 (Independent Assumption)**："Each attribute are independent"，例如
+**独立性假设 (Independent Assumption)**：给定类别 $A$，属性 $X,Y,Z$ 条件独立：
 
 $$
 P(X,Y,Z\mid A)=P(X\mid A)\times P(Y\mid A)\times P(Z\mid A)
 $$
 
-$X,Y,Z$ 是属性（Race、Income、Child），$A$ 是类别（Insurance）。准确说是**给定类别下的条件独立**；现实中常不成立，所以叫 **"朴素" (naïve)**。
-
-**为什么需要这个假设**：要算 $P(\text{white},\text{high},\text{no}\mid\text{yes})$，但 8 条记录里根本没有 (white, high, no) 这个组合，直接数两类都是 0；$m$ 个属性、每个 $k$ 个取值就有 $k^m$ 种组合，数据不可能覆盖。有了假设，每个属性单独估计 $P(x_i\mid C)$ 即可。
-
-!!! note "前置知识：独立与条件独立"
-    - **独立 (independent)**：$P(X,Y)=P(X)P(Y)$，等价于 $P(X\mid Y)=P(X)$，即知道 $Y$ 对 $X$ 没有任何帮助。
-    - **给定 $Z$ 条件独立 (conditionally independent given $Z$)**：$P(X,Y\mid Z)=P(X\mid Z)P(Y\mid Z)$，等价于 $P(X\mid Y,Z)=P(X\mid Z)$，即**已经知道 $Z$ 之后**，再知道 $Y$ 对 $X$ 没有帮助。
-    - 两者互不蕴含：独立不一定条件独立，条件独立也不一定独立。
+现实中常不成立，故称 **"朴素" (naïve)**。不假设的话，组合 (white, high, no) 在 8 条记录里根本数不到；假设后每个属性单独估计 $P(x_i\mid C)$。
 
 ### 从训练表估计所有概率，并计算两个似然 { #s34 }
 <span id="s35"></span><span id="s36"></span><span id="s37"></span><span id="s38"></span>
@@ -1096,15 +995,15 @@ $X,Y,Z$ 是属性（Race、Income、Child），$A$ 是类别（Insurance）。�
     ![L07 Slide 37](../assets/slides/L07/s037.jpg){ .slide loading=lazy }
     ![L07 Slide 38](../assets/slides/L07/s038.jpg){ .slide loading=lazy }
 
-新人 X = (Race=white, Income=high, Child=no)。"Yes" 是 "Insurance = Yes" 的简写。
+新人 X = (Race=white, Income=high, Child=no)。
 
-**Step 1：先验概率。** 8 条记录里 yes 4 条（1–4）、no 4 条（5–8）：
+**Step 1：先验概率。**
 
 $$
 P(\text{Yes})=\frac{4}{8}=\frac{1}{2},\qquad P(\text{No})=\frac{4}{8}=\frac{1}{2}
 $$
 
-**Step 2：每个属性的条件概率。** 先把记录按类分开：Yes = {1, 2, 3, 4}，No = {5, 6, 7, 8}，然后在每一类里数：
+**Step 2：条件概率**（Yes = {1, 2, 3, 4}，No = {5, 6, 7, 8}，在各类内数）：
 
 | 属性 | 条件概率 | 在该类里数出来的记录 | 值 |
 |---|---|---|---|
@@ -1121,9 +1020,7 @@ $$
 | | $P(\text{Child=yes}\mid\text{No})$ | 无 | $0$ |
 | | $P(\text{Child=no}\mid\text{No})$ | 5, 6, 7, 8 | $1$ |
 
-自检：同一属性、同一类的几个条件概率加起来必须是 1（如 $\frac{1}{4}+\frac{3}{4}=1$）。
-
-**Step 3：用条件独立假设算似然。**
+**Step 3：按条件独立相乘得似然。**
 
 $$
 \begin{aligned}
@@ -1133,9 +1030,8 @@ P(X\mid\text{No})&=P(\text{white}\mid\text{No})\times P(\text{high}\mid\text{No}
 $$
 
 !!! warning "易错点"
-    - 条件概率的分母是**该类的记录数**（4），不是总数 8。例如 $P(\text{white}\mid\text{Yes})=\frac{3}{4}$，不是 $\frac{3}{8}$。
-    - **零概率问题**：只要有一个 $P(x_i\mid C)=0$，整个乘积就是 0（这里 $P(\text{high}\mid\text{No})=0$）。考试除非题目要求，否则按课件直接数。
-    - 只需要算新记录**实际取的那个值**的条件概率。
+    - 分母是**该类记录数**（4），不是 8：$P(\text{white}\mid\text{Yes})=\frac{3}{4}$，不是 $\frac{3}{8}$。
+    - 一个 $P(x_i\mid C)=0$ 就让乘积为 0（$P(\text{high}\mid\text{No})=0$）；除非题目要求，按课件直接数。
 
 ### 用贝叶斯公式写出两个后验概率 { #s39 }
 <span id="s40"></span>
@@ -1145,8 +1041,6 @@ $$
 ??? abstract "查看第 39–40 页原图（逐步展示）"
     ![L07 Slide 39](../assets/slides/L07/s039.jpg){ .slide loading=lazy }
     ![L07 Slide 40](../assets/slides/L07/s040.jpg){ .slide loading=lazy }
-
-$X$ = (Race=white, Income=high, Child=no)：
 
 $$
 \begin{aligned}
@@ -1158,16 +1052,14 @@ $$
 P(\text{No}\mid X)=\frac{P(X\mid\text{No})\,P(\text{No})}{P(X)}=\frac{0\times 0.5}{P(X)}=\frac{0}{P(X)}
 $$
 
-**$P(X)$ 不用算**：两个后验的分母都是 $P(X)$，比较时约掉，只需比较分子 $P(X\mid C)P(C)$。若要算：两个后验之和为 1，所以分母 = 各类分子之和，$P(X)=P(X\mid\text{Yes})P(\text{Yes})+P(X\mid\text{No})P(\text{No})=0.046875+0=0.046875$，$P(\text{Yes}\mid X)=1$，$P(\text{No}\mid X)=0$。
+**$P(X)$ 不用算**：分母相同，只比较分子 $P(X\mid C)P(C)$。
 
 !!! tip "考点"
-    朴素贝叶斯的决策规则：
-
     $$
     \hat{C}=\arg\max_{C}P(C\mid X)=\arg\max_{C}P(C)\prod_{i=1}^{m}P(x_i\mid C)
     $$
 
-    写答案时要写出每个类的 $P(X\mid C)P(C)$，并说明 "$P(X)$ is the same for all classes, so we only need to compare the numerators."
+    写出每类的 $P(X\mid C)P(C)$，并说明 "$P(X)$ is the same for all classes, so we only need to compare the numerators."
 
 ### 比较后验，作出预测 { #s41 }
 
@@ -1175,16 +1067,16 @@ $$
 
 > Since $P(\text{Yes}\mid\text{Race=white, Income=high, Child=no})>P(\text{No}\mid\text{Race=white, Income=high, Child=no})$, we predict the following new person will buy an insurance.
 
-$\frac{0.046875}{P(X)}>\frac{0}{P(X)}$，**预测 (white, high, no) 会买保险**，与决策树的预测一致。
+$\frac{0.046875}{P(X)}>\frac{0}{P(X)}$，**预测会买保险**。
 
 !!! abstract "朴素贝叶斯四步"
-    1. 算先验 $P(C)$：各类记录数 / 总数；
-    2. 算新记录各属性值的条件概率 $P(x_i\mid C)$：在类 $C$ 的记录里数；
-    3. 按条件独立假设相乘得似然 $P(X\mid C)=\prod_i P(x_i\mid C)$，再乘先验得 $P(X\mid C)P(C)$；
-    4. 比较各类的 $P(X\mid C)P(C)$（等价于比较后验 $P(C\mid X)$，因为分母 $P(X)$ 相同），选最大的类。
+    1. 先验 $P(C)$；
+    2. 新记录各属性值的 $P(x_i\mid C)$（在类 $C$ 内数）；
+    3. $P(X\mid C)P(C)=P(C)\prod_i P(x_i\mid C)$；
+    4. 选 $P(X\mid C)P(C)$ 最大的类。
 
 !!! tip "考点"
-    朴素贝叶斯是信念网络题的对比对象（"compared with the naïve Bayesian classifier"），计算简单。英文答题模板：
+    英文答题模板：
 
     *$P(X\mid\text{Yes})P(\text{Yes})=\frac{3}{4}\times\frac{1}{2}\times\frac{1}{4}\times\frac{1}{2}=0.046875$ and $P(X\mid\text{No})P(\text{No})=\frac{1}{4}\times 0\times 1\times\frac{1}{2}=0$. Since $P(\text{Yes}\mid X)>P(\text{No}\mid X)$, we predict that the new person will buy an insurance.*
 
@@ -1194,30 +1086,26 @@ $\frac{0.046875}{P(X)}>\frac{0}{P(X)}$，**预测 (white, high, no) 会买保险
 
 ![L07 Slide 43](../assets/slides/L07/s043.jpg){ .slide loading=lazy }
 
-- **朴素贝叶斯**：有独立性假设，给定类别后所有属性条件独立；
-- **贝叶斯信念网络**：**没有**这个独立性假设 (Do not have independent assumption)，用**有向图**画出"谁依赖谁"，只在图结构允许的地方条件独立。更贴近现实，代价是必须事先知道网络结构和每个节点的概率表。
+- **朴素贝叶斯**：给定类别后所有属性条件独立；
+- **贝叶斯信念网络**：**没有**这个假设 (Do not have independent assumption)，用**有向图**表示依赖，只在图结构允许处条件独立；需事先知道网络结构和各节点概率表。
 
 !!! tip "考点"
-    2020 Final Q7(b) 和 2026 HW2 Q4(b) 都问过："Although Bayesian Belief Network classifier does not have an independent assumption among all attributes (compared with the naïve Bayesian classifier), what are the disadvantages of this classifier?" 官方答案要点：
+    2020 Final Q7(b)、2026 HW2 Q4(b)："Although Bayesian Belief Network classifier does not have an independent assumption among all attributes (compared with the naïve Bayesian classifier), what are the disadvantages of this classifier?"
 
-    1. *The Bayesian Belief Network classifier requires a predefined knowledge about the network.*（需要事先知道网络结构，通常要领域知识。）
-    2. *The Bayesian Belief Network classifier cannot work directly when the network contains cycles.*（网络必须是无环的，有环时不能直接用。）
+    1. *The Bayesian Belief Network classifier requires a predefined knowledge about the network.*
+    2. *The Bayesian Belief Network classifier cannot work directly when the network contains cycles.*
 
 ### 属性之间有依赖：心脏病数据 { #s44 }
 
 ![L07 Slide 44](../assets/slides/L07/s044.jpg){ .slide loading=lazy }
 
-心脏病数据，6 个二值属性：Exercise (E)、Diet (D：Healthy / Unhealthy)、Heartburn (Hb)、Blood Pressure (BP：High / Low)、Chest Pain (CP)、Heart Disease (HD，要预测的类)。
-
-"**Some attributes are dependent on other attributes.**" 例如锻炼可能降低患心脏病的概率：**Exercise (E) → Heart Disease**。属性间有明显的因果链，假设条件独立不对；信念网络用箭头表达这些依赖。
+6 个二值属性：Exercise (E)、Diet (D：Healthy / Unhealthy)、Heartburn (Hb)、Blood Pressure (BP：High / Low)、Chest Pain (CP)、Heart Disease (HD，要预测的类)。"**Some attributes are dependent on other attributes**"，如 **Exercise (E) → Heart Disease**。
 
 ### 网络结构与条件概率表 { #s45 }
 
 ![L07 Slide 45](../assets/slides/L07/s045.jpg){ .slide loading=lazy }
 
-贝叶斯信念网络 = **图结构** + 每个节点的**条件概率表 (conditional probability table, CPT)**。
-
-**图结构**（6 个节点、6 条有向边）：
+贝叶斯信念网络 = **图结构** + 每个节点的**条件概率表 (CPT)**。
 
 ```text
    Exercise (E)        Diet (D)
@@ -1229,9 +1117,7 @@ $\frac{0.046875}{P(X)}>\frac{0}{P(X)}$，**预测 (white, high, no) 会买保险
   Blood Pressure (BP)   Chest Pain (CP)
 ```
 
-边：E→HD，D→HD，D→Hb，HD→BP，HD→CP，Hb→CP。
-
-**条件概率表**（课件只给 "=Yes / =High / =Healthy" 一列，另一取值用 1 减）：
+**条件概率表**（课件只给一个取值，另一取值用 1 减）：
 
 | 节点 | 父节点 | 表的内容 |
 |---|---|---|
@@ -1256,36 +1142,28 @@ $\frac{0.046875}{P(X)}>\frac{0}{P(X)}$，**预测 (white, high, no) 会买保险
 | No | Yes | 0.4 |
 | No | No | 0.1 |
 
-每个节点的表只以**它的父节点**为条件；无父节点的节点（E、D）只给无条件概率；$k$ 个二值父节点的表有 $2^k$ 行。
-
-!!! note "前置知识：有向无环图 (DAG) 的名词"
-    - **有向边** X→Y：X 直接影响 Y。X 是 Y 的**父节点 (parent)**，Y 是 X 的**子节点 (child)**。
-    - **后代 (descendant)**：沿箭头方向能走到的所有节点。例如 HD 的后代是 BP 和 CP；E 的后代是 HD、BP、CP。
-    - **非后代 (non-descendant)**：除了自己和后代以外的节点。
-    - **无环 (acyclic)**：沿箭头走不会回到出发点。贝叶斯信念网络必须是**有向无环图 (DAG)**（这也是它的缺点之一）。
+每张表只以**父节点**为条件；$k$ 个二值父节点的表有 $2^k$ 行。网络须为 **DAG**；HD 的后代是 BP、CP。
 
 !!! info "网络如何表示整个联合分布"
-    由"给定父节点，与非后代条件独立"可推出：全部 6 个变量的联合概率等于"每个节点在给定父节点下的概率"之积。
-
     $$
     P(E,D,HD,Hb,BP,CP)=P(E)\,P(D)\,P(HD\mid E,D)\,P(Hb\mid D)\,P(BP\mid HD)\,P(CP\mid HD,Hb)
     $$
 
-    参数个数：$1+1+4+2+2+4=14$ 个。如果不用网络、直接存 6 个二值变量的联合分布，需要 $2^6-1=63$ 个。这就是信念网络的价值：只存"局部"的依赖关系。
+    参数 $1+1+4+2+2+4=14$ 个（完整联合分布需 $2^6-1=63$ 个）。
 
 ### 条件独立的定义与一个引理 { #s46 }
 
 ![L07 Slide 46](../assets/slides/L07/s046.jpg){ .slide loading=lazy }
 
-**定义**：设 $X,Y,Z$ 是三个随机变量。如果
+**定义**：若
 
 $$
 P(X\mid Y,Z)=P(X\mid Z)
 $$
 
-就说**给定 $Z$ 时，$X$ 与 $Y$ 条件独立 (X is conditionally independent of Y given Z)**。含义是：已经知道 $Z$ 之后，再知道 $Y$ 对判断 $X$ 没有任何帮助。
+则**给定 $Z$ 时 $X$ 与 $Y$ 条件独立 (X is conditionally independent of Y given Z)**。
 
-**引理 (Lemma)**：若给定 $Z$ 时 $X$ 与 $Y$ 条件独立，则 $P(X,Y\mid Z)=P(X\mid Z)\times P(Y\mid Z)$（课件打问号留作证明，**成立**）。
+**引理 (Lemma)**：此时 $P(X,Y\mid Z)=P(X\mid Z)\times P(Y\mid Z)$（课件打问号留作证明，**成立**）。
 
 **证明**：
 
@@ -1298,10 +1176,8 @@ P(X,Y\mid Z)&=\frac{P(X,Y,Z)}{P(Z)}&&\text{（条件概率定义）}\\
 \end{aligned}
 $$
 
-取 $Z$ = 类别，这就是朴素贝叶斯 $P(X,Y,Z\mid A)=P(X\mid A)P(Y\mid A)P(Z\mid A)$ 的两变量版本。
-
 !!! tip "考点"
-    证明题可能直接考这个引理，英文写法：*"$P(X,Y\mid Z)=\frac{P(X,Y,Z)}{P(Z)}=\frac{P(X\mid Y,Z)P(Y,Z)}{P(Z)}=P(X\mid Y,Z)P(Y\mid Z)=P(X\mid Z)P(Y\mid Z)$, where the last step follows from the definition of conditional independence."*
+    英文证明：*"$P(X,Y\mid Z)=\frac{P(X,Y,Z)}{P(Z)}=\frac{P(X\mid Y,Z)P(Y,Z)}{P(Z)}=P(X\mid Y,Z)P(Y\mid Z)=P(X\mid Z)P(Y\mid Z)$, where the last step follows from the definition of conditional independence."*
 
 ### ✍️ 练习 · 2026 课堂练习（16 Oct）· 证明条件独立引理 { #EX26-16Oct-1 }
 
@@ -1338,8 +1214,8 @@ $$
     **考场标准答法（English）**：*$P(X,Y\mid Z)=\frac{P(X,Y,Z)}{P(Z)}=\frac{P(X,Y,Z)}{P(Y,Z)}\cdot\frac{P(Y,Z)}{P(Z)}=P(X\mid Y,Z)\,P(Y\mid Z)=P(X\mid Z)\,P(Y\mid Z)$, where the last step uses the conditional independence $P(X\mid Y,Z)=P(X\mid Z)$.*
 
 !!! warning "易错点"
-    - 条件独立**不等于**普通独立：由 $P(X,Y\mid Z)=P(X\mid Z)P(Y\mid Z)$ 推不出 $P(X,Y)=P(X)P(Y)$。
-    - 第三步只用了定义，第四步才用独立性假设；证明时要写清楚每一步的依据。
+    - 由 $P(X,Y\mid Z)=P(X\mid Z)P(Y\mid Z)$ 推不出 $P(X,Y)=P(X)P(Y)$。
+    - 只有最后一步用条件独立假设，每步写清依据。
 
 ### 关键性质：给定父节点，节点与非后代条件独立 { #s47 }
 
@@ -1347,14 +1223,10 @@ $$
 
 > **Property:** A node is conditionally independent of its non-descendants if its parents are known.
 
-即：**一旦知道一个节点的父节点，它就与所有非后代条件独立。** 例子（BP 的父节点只有 HD，BP 没有后代）：
+例子（BP 的父节点只有 HD，BP 无后代）：
 
-1. $P(\text{BP=High}\mid\text{HD=Yes},\text{D=Healthy})=P(\text{BP=High}\mid\text{HD=Yes})$，即给定 "HD = Yes" 时，"BP = High" 与 "D = Healthy" 条件独立。D 是 BP 的祖先，属于非后代。
-2. $P(\text{BP=High}\mid\text{HD=Yes},\text{CP=Yes})=P(\text{BP=High}\mid\text{HD=Yes})$，即给定 "HD = Yes" 时，"BP = High" 与 "CP = Yes" 条件独立。CP 和 BP 是"兄弟"（都是 HD 的孩子），CP 不是 BP 的后代，也属于非后代。
-
-直观：血压的直接原因只有心脏病；知道了有没有心脏病，饮食、胸痛都不再改变对血压的判断。
-
-**把性质用到每个节点上**：
+1. $P(\text{BP=High}\mid\text{HD=Yes},\text{D=Healthy})=P(\text{BP=High}\mid\text{HD=Yes})$（D 是祖先，属非后代）。
+2. $P(\text{BP=High}\mid\text{HD=Yes},\text{CP=Yes})=P(\text{BP=High}\mid\text{HD=Yes})$（CP 是兄弟，属非后代）。
 
 | 节点 | 父节点 | 后代 | 其余非后代（不含父节点） | 结论 |
 |---|---|---|---|---|
@@ -1366,25 +1238,23 @@ $$
 | CP | HD, Hb | 无 | E, D, BP | 给定 HD、Hb，CP 与 {E, D, BP} 条件独立 |
 
 !!! warning "易错点"
-    - 性质说的是与**非后代**独立，**不是**与后代独立。HD 与它的后代 BP 不独立，正因如此，情景 ② 观察到 BP=High 才会改变 HD 的概率。
-    - 前提是**父节点已知**。不知道 HD 时，BP 和 CP 并不独立：两者都受 HD 影响，看到胸痛会让人更怀疑有心脏病，进而更怀疑高血压。
+    - 只与**非后代**独立，与后代不独立（所以情景 ② 观察 BP 会改变 HD 的概率）。
+    - 前提是**父节点已知**：HD 未知时 BP 与 CP 不独立。
 
 !!! quote "2026 课上老师补充（16 Oct）"
-    **focus / parent / descendant / non-descendant**：focus = 当前关心的节点；parent = 它的父节点；descendant = 从 focus 顺着箭头能走到的节点；non-descendant = 除 focus 自己和后代以外的节点。知道 focus 的 parent 后，focus 与所有 non-descendant 条件独立，但与 descendant 不独立。
+    focus = 当前节点；descendant = 从 focus 顺箭头可达的节点；non-descendant = 除 focus 自己和后代外的节点。知道 parent 后，focus 与所有 non-descendant 条件独立。
 
-    **同一父节点的两个孩子**：A → B、A → C 时
+    同一父节点的两个孩子 A → B、A → C：
 
     $$
     P(B,C\mid A)=P(B\mid A)\times P(C\mid A)
     $$
 
-    但 $P(B,C)=P(B)\times P(C)$ **一般不成立**（A 未知时 B、C 通过 A 相互关联）。拆乘积之前一定要确认条件里**有**共同父节点。
+    但 $P(B,C)=P(B)\times P(C)$ **一般不成立**；拆乘积前确认条件里**有**共同父节点。
 
 ### 三种预测情景：已知的信息越来越多 { #s48 }
 
 ![L07 Slide 48](../assets/slides/L07/s048.jpg){ .slide loading=lazy }
-
-新人，想知道他是否可能有心脏病。三种情景，已知信息逐步增加：
 
 | 情景 | Exercise | Diet | Heartburn | Blood Pressure | Chest Pain | Heart Disease |
 |---|---|---|---|---|---|---|
@@ -1392,13 +1262,13 @@ $$
 | ② | ? | ? | ? | **High** | ? | ? |
 | ③ | **Yes** | **Healthy** | ? | **High** | ? | ? |
 
-信念网络可处理**任意一部分属性已知**的情况（未知属性在计算中被"求和消掉"）；决策树走到某节点时必须知道该属性的值。
+信念网络可处理**任意部分属性已知**的情况（未知属性求和消掉）。
 
 ### 情景 ①：什么都不知道，P(HD=Yes) = 0.49 { #s49 }
 
 ![L07 Slide 49](../assets/slides/L07/s049.jpg){ .slide loading=lazy }
 
-所有属性都未知，求 HD 的**边缘概率 (marginal probability)**。HD 的父节点是 E 和 D，但它们也未知，所以对 E、D 所有可能取值**求和**：
+对未知的父节点 E、D 求和：
 
 $$
 \begin{aligned}
@@ -1407,10 +1277,7 @@ P(\text{HD=Yes})&=\sum_{x\in\{\text{Yes},\text{No}\}}\;\sum_{y\in\{\text{Healthy
 \end{aligned}
 $$
 
-- 第一个等号是**全概率公式**；
-- 第二个等号用了 $P(\text{E}=x,\text{D}=y)=P(\text{E}=x)P(\text{D}=y)$。理由是 D 没有父节点，E 是 D 的非后代，由信念网络的性质，E 与 D 独立。
-
-**逐项代入**：
+第二个等号：D 无父节点，E 是 D 的非后代，故 E 与 D 独立。
 
 | E = x | D = y | $P(\text{HD=Yes}\mid x,y)$ | $P(\text{E}=x)$ | $P(\text{D}=y)$ | 乘积 |
 |---|---|---|---|---|---|
@@ -1424,24 +1291,15 @@ $$
 P(\text{HD=No})=1-P(\text{HD=Yes})=1-0.49=0.51
 $$
 
-**结论**：$0.49<0.51$，什么都不知道时**略倾向于没有心脏病**。
-
-!!! note "前置知识：全概率公式（边缘化）"
-    如果 $B_1,\dots,B_k$ 互斥且覆盖所有可能（例如 E、D 的四种组合），那么
-
-    $$
-    P(A)=\sum_{i=1}^{k}P(A\mid B_i)\,P(B_i)
-    $$
-
-    在信念网络里，**未知的变量用全概率公式求和消掉**。条件版本：$P(A\mid C)=\sum_i P(A\mid B_i,C)P(B_i\mid C)$，情景 ③ 的分母就是它。
+**结论**：$0.49<0.51$，倾向 No。
 
 ### 情景 ②：已知 BP=High，P(HD=Yes | BP=High) = 0.8033 { #s50 }
 
 ![L07 Slide 50](../assets/slides/L07/s050.jpg){ .slide loading=lazy }
 
-只知道**血压高**。网络给的是 $P(\text{BP}\mid\text{HD})$（Given: HD → BP），要由 BP 推 HD（Goal: BP → HD），方向相反，所以用贝叶斯公式。
+网络给 $P(\text{BP}\mid\text{HD})$（Given: HD → BP），要求 BP → HD，用贝叶斯公式。
 
-**Step 1：先求证据的概率 $P(\text{BP=High})$**（全概率公式，对 HD 求和，用到情景 ① 的 $P(\text{HD})$）：
+**Step 1：$P(\text{BP=High})$**（对 HD 求和，用情景 ① 的 $P(\text{HD})$）：
 
 $$
 \begin{aligned}
@@ -1460,34 +1318,28 @@ $$
 P(\text{HD=No}\mid\text{BP=High})=1-0.8033=0.1967
 $$
 
-**结论**：$0.8033>0.1967$，预测**可能有心脏病**。高血压在有心脏病的人里常见（0.85）、没有时少见（0.2），是很强的证据，概率从 0.49 升到 0.8033。
-
-E、D、Hb、CP 都未知，求和后消掉；E、D 的影响已包含在 $P(\text{HD})=0.49$ 里。
+**结论**：$0.8033>0.1967$，预测**可能有心脏病**。
 
 ### 情景 ③：已知 E=Yes、D=Healthy、BP=High，结果 0.5862 { #s51 }
 
 ![L07 Slide 51](../assets/slides/L07/s051.jpg){ .slide loading=lazy }
 
-这个人**锻炼、饮食健康、血压高**。求 $P(\text{HD=Yes}\mid\text{BP=High},\text{D=Healthy},\text{E=Yes})$。
-
-**第 1 步：带条件的贝叶斯公式。** 把 "D=Healthy, E=Yes" 当成大家共有的背景条件，对 HD 和 BP 用贝叶斯公式：
+**第 1 步：带条件的贝叶斯公式**（"D=Healthy, E=Yes" 作共同条件）：
 
 $$
 P(\text{HD=Yes}\mid\text{BP=High},\text{D=Healthy},\text{E=Yes})=\frac{P(\text{BP=High}\mid\text{HD=Yes},\text{D=Healthy},\text{E=Yes})}{P(\text{BP=High}\mid\text{D=Healthy},\text{E=Yes})}\times P(\text{HD=Yes}\mid\text{D=Healthy},\text{E=Yes})
 $$
 
-（一般形式是 $P(A\mid B,C)=\frac{P(B\mid A,C)P(A\mid C)}{P(B\mid C)}$。证明：分子分母都按乘法公式展开，$P(B\mid A,C)P(A\mid C)=\frac{P(A,B,C)}{P(C)}$，$P(B\mid C)=\frac{P(B,C)}{P(C)}$，相除得 $\frac{P(A,B,C)}{P(B,C)}=P(A\mid B,C)$。）
-
 **第 2 步：化简。**
 
-- 分子：BP 的父节点是 HD，D、E 是 BP 的非后代，由该性质，$P(\text{BP=High}\mid\text{HD=Yes},\text{D},\text{E})=P(\text{BP=High}\mid\text{HD=Yes})$。
-- 分母：用条件版全概率公式对 HD 求和，每一项同样化简：$P(\text{BP=High}\mid\text{D},\text{E})=\sum_{x}P(\text{BP=High}\mid\text{HD}=x)\,P(\text{HD}=x\mid\text{D},\text{E})$。
+- 分子：D、E 是 BP 的非后代，$P(\text{BP=High}\mid\text{HD=Yes},\text{D},\text{E})=P(\text{BP=High}\mid\text{HD=Yes})$。
+- 分母：对 HD 求和，$P(\text{BP=High}\mid\text{D},\text{E})=\sum_{x}P(\text{BP=High}\mid\text{HD}=x)\,P(\text{HD}=x\mid\text{D},\text{E})$。
 
 $$
 =\frac{P(\text{BP=High}\mid\text{HD=Yes})\,P(\text{HD=Yes}\mid\text{D=Healthy},\text{E=Yes})}{\sum_{x\in\{\text{Yes},\text{No}\}}P(\text{BP=High}\mid\text{HD}=x)\,P(\text{HD}=x\mid\text{D=Healthy},\text{E=Yes})}
 $$
 
-**第 3 步：代数。** 查表：$P(\text{HD=Yes}\mid\text{E=Yes},\text{D=Healthy})=0.25$，所以 $P(\text{HD=No}\mid\cdot)=0.75$；$P(\text{BP=High}\mid\text{HD=Yes})=0.85$，$P(\text{BP=High}\mid\text{HD=No})=0.2$。
+**第 3 步：代数**（$P(\text{HD=Yes}\mid\text{E=Yes},\text{D=Healthy})=0.25$）：
 
 $$
 =\frac{0.85\times 0.25}{0.85\times 0.25+0.2\times 0.75}=\frac{0.2125}{0.2125+0.15}=\frac{0.2125}{0.3625}=0.5862
@@ -1497,9 +1349,7 @@ $$
 P(\text{HD=No}\mid\text{BP=High},\text{D=Healthy},\text{E=Yes})=1-0.5862=0.4138
 $$
 
-**结论**：$0.5862>0.4138$，仍预测**可能有心脏病**，但把握没有情景 ② 那么大。
-
-**三种情景对比**
+**结论**：$0.5862>0.4138$，仍预测**可能有心脏病**。
 
 | 情景 | 已知 | $P(\text{HD=Yes}\mid\cdot)$ | 预测 |
 |---|---|---|---|
@@ -1507,28 +1357,24 @@ $$
 | ② | BP=High | 0.8033 | Yes |
 | ③ | E=Yes, D=Healthy, BP=High | 0.5862 | Yes |
 
-从 ② 到 ③：锻炼加健康饮食把"先验"从 0.49 降到 0.25，同样是血压高，后验也就从 0.8033 降到 0.5862。
-
 !!! abstract "信念网络推断题的通用模板"
-    求 $P(\text{类}=c\mid\text{证据})$：
-
-    1. 用（带条件的）贝叶斯公式，把"子节点证据"放到似然里，把"父节点证据"放到条件里；
-    2. 用**条件独立性质**（给定父节点，与非后代独立）删掉似然里多余的条件；
-    3. 分母用**全概率公式**对类变量的所有取值求和（等价于把各类的分子加起来）；
-    4. 查表代数，再用 $1-$ 后验得到另一类，比较大小下结论。
+    1. 带条件的贝叶斯公式：子节点证据放似然，父节点证据放条件；
+    2. 用"给定父节点，与非后代独立"删掉似然里多余的条件；
+    3. 分母 = 对类变量各取值的分子求和；
+    4. 查表代数，$1-$ 后验得另一类，比较下结论。
 
 !!! tip "考点"
-    - 2026 HW2 Q4、历年 HW2 Q8 都是这个模板：类节点 LC 有两个父节点（FH、S）和一个子节点（PR），已知父节点和子节点，结构与情景 ③ 完全同构。例如 2026 HW2 Q4(a)：$\frac{0.85\times 0.45}{0.85\times 0.45+0.45\times 0.55}=0.607143$，预测 Yes。
-    - 历年 EX05 Q2：证据里有**两个子节点**（BP 和 CP）。给定 HD 时两者条件独立，似然变成 $P(\text{BP}\mid\text{HD})P(\text{CP}\mid\text{HD})$ 的乘积：$\frac{0.85\times 0.8\times 0.25}{0.85\times 0.8\times 0.25+0.2\times 0.6\times 0.75}=0.65$。
-    - 2020 Final Q7(a) 反过来：已知后验，求表里缺失的参数 $x,y$，即把情景 ③ 的式子当方程来解。
-    - 英文结论句：*"Since $P(\text{HD=Yes}\mid\dots)=0.5862>P(\text{HD=No}\mid\dots)=0.4138$, it is more likely that he has Heart Disease."*
+    - 2026 HW2 Q4、历年 HW2 Q8：类节点 LC 有父节点 FH、S 和子节点 PR，与情景 ③ 同构。2026 HW2 Q4(a)：$\frac{0.85\times 0.45}{0.85\times 0.45+0.45\times 0.55}=0.607143$，预测 Yes。
+    - 历年 EX05 Q2：证据含**两个子节点** BP、CP，给定 HD 条件独立，似然相乘：$\frac{0.85\times 0.8\times 0.25}{0.85\times 0.8\times 0.25+0.2\times 0.6\times 0.75}=0.65$。
+    - 2020 Final Q7(a)：已知后验，反解表中缺失参数 $x,y$。
+    - *"Since $P(\text{HD=Yes}\mid\dots)=0.5862>P(\text{HD=No}\mid\dots)=0.4138$, it is more likely that he has Heart Disease."*
 
 !!! warning "易错点"
-    - 不要直接拿 $P(\text{HD=Yes}\mid\text{E=Yes},\text{D=Healthy})=0.25<0.5$ 就回答 "No"，那样忽略了 BP=High 这个证据。
-    - 分母里的 $P(\text{HD}=x\mid\cdot)$ 要用**与已知条件对应的那一行**（这里是 E=Yes、D=Healthy 那行的 0.25 / 0.75），不能用情景 ① 的边缘概率 0.49 / 0.51。
+    - 不能只看 $P(\text{HD=Yes}\mid\text{E=Yes},\text{D=Healthy})=0.25<0.5$ 就答 "No"，忽略了 BP=High。
+    - 分母的 $P(\text{HD}=x\mid\cdot)$ 用**对应已知条件那一行**（0.25 / 0.75），不是边缘概率 0.49 / 0.51。
 
 !!! quote "2026 课上老师补充（21 Oct）"
-    **信念网络推断只需要四条规则**（任何概率公式在**每一项**都加上同样的已知条件 E、F 后仍成立）
+    **信念网络推断的四条规则**
 
     ① 带公共条件 E、F 的贝叶斯公式：
 
@@ -1554,7 +1400,7 @@ $$
     P(C,D\mid B)=P(C\mid B)\times P(D\mid B)
     $$
 
-    用 ① 把类变量和证据"翻转"，用 ③ 删掉多余的非后代条件，用 ④ 把多个孩子的联合概率拆成乘积，用 ② 算分母。
+    ① 翻转类变量与证据，③ 删非后代条件，④ 拆多个孩子，② 算分母。
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.5 Q2 · 信念网络预测心脏病 { #EX26-21Oct-1 }
 
@@ -1668,9 +1514,8 @@ $$
     **考场标准答法（English）**：*P(HD=Yes | E=Yes, BP=High, CP=Yes) = P(BP=High | HD=Yes) × P(CP=Yes | HD=Yes) × P(HD=Yes | E=Yes) / Σ_x P(BP=High | HD=x) P(CP=Yes | HD=x) P(HD=x | E=Yes) = (0.85 × 0.8 × 0.25) / (0.85 × 0.8 × 0.25 + 0.2 × 0.6 × 0.75) = 0.65. P(HD=No | …) = 0.35. Since 0.65 > 0.35, it is likely that he has Heart Disease. (BP and CP are conditionally independent of E given HD, and BP is conditionally independent of CP given HD.)*
 
 !!! warning "易错点"
-    - $P(E=\text{Yes})=0.7$ **用不到**：E 是已知证据，放在条件里，不需要它的先验。
-    - $P(HD=\text{No}\mid E=\text{Yes})=1-0.25=0.75$，要用 E = Yes 那一行，不能用 E = No 那行的 0.45。
-    - 只看 $P(HD=\text{Yes}\mid E=\text{Yes})=0.25<0.5$ 就答 No 是错的：忽略了高血压和胸痛两条强证据。
+    - $P(E=\text{Yes})=0.7$ **用不到**：E 是已知证据，在条件里。
+    - $P(HD=\text{No}\mid E=\text{Yes})=1-0.25=0.75$，不是 E = No 那行的 0.45。
 
 ### ✍️ 练习 · 2026 HW2 Q4 · 信念网络预测肺癌与 BBN 的缺点 { #HW26-2-Q4 }
 
@@ -1789,13 +1634,13 @@ $$
 
 ![L07 Slide 53](../assets/slides/L07/s053.jpg){ .slide loading=lazy }
 
-把每条记录当成空间里的一个**点**（两个数值属性 Computer、History），用**距离**衡量相似程度。此时还没有标签，看起来是聚类问题（与 L03 同一组数据）：左上一团（计算机低、历史高），右下一团（计算机高、历史低）。
+每条记录视为空间中的**点**（属性 Computer、History），用**距离**衡量相似度。
 
 ### 给每个点加上类标签 { #s54 }
 
 ![L07 Slide 54](../assets/slides/L07/s054.jpg){ .slide loading=lazy }
 
-加上类标签 **Buy Book?** 后变成**分类**问题：
+加上类标签 **Buy Book?** 即成**分类**问题：
 
 | Computer | History | Buy Book? |
 |---|---|---|
@@ -1804,24 +1649,18 @@ $$
 | 20 | 95 | Yes (+) |
 | … | … | … |
 
-左上一团大多是 "+"（买），右下一团大多是 "−"（不买）：同一区域的点大多同类，这是最近邻方法的依据。
+依据：同一区域的点大多同类。
 
 ### 1-最近邻分类器 { #s55 }
 
 ![L07 Slide 55](../assets/slides/L07/s055.jpg){ .slide loading=lazy }
 
-新人：
-
-| Computer | History | Buy Book? |
-|---|---|---|
-| 95 | 35 | ? |
-
 **最近邻分类器 (Nearest Neighbor Classifier)**：
 
-- **Step 1:** Find the nearest neighbor（找到离它最近的那条训练记录）；
-- **Step 2:** Use the "label" of this neighbor（直接用这个邻居的标签作为预测）。
+- **Step 1:** Find the nearest neighbor；
+- **Step 2:** Use the "label" of this neighbor。
 
-**手算**（欧氏距离，对表中 3 条记录）：
+新人 (95, 35)，欧氏距离：
 
 | 训练记录 | 标签 | 到 (95, 35) 的距离 |
 |---|---|---|
@@ -1829,37 +1668,27 @@ $$
 | (90, 45) | Yes (+) | $\sqrt{(90-95)^2+(45-35)^2}=\sqrt{25+100}=\sqrt{125}\approx 11.18$ |
 | (20, 95) | Yes (+) | $\sqrt{(20-95)^2+(95-35)^2}=\sqrt{5625+3600}=\sqrt{9225}\approx 96.05$ |
 
-最近的是 (100, 40)，标签 No，**1-NN 预测：不买书 (No)**。
-
-!!! note "前置知识：欧氏距离 (Euclidean distance)"
-    两点 $p=(p_1,\dots,p_d)$ 和 $q=(q_1,\dots,q_d)$ 的欧氏距离是
-
-    $$
-    d(p,q)=\sqrt{\sum_{i=1}^{d}(p_i-q_i)^2}
-    $$
-
-    二维时就是平面上两点的直线距离（勾股定理）。只比较远近时可以不开根号，直接比较平方和，排序不变（例如 50 < 125 < 9225）。
+最近 (100, 40)，**1-NN 预测 No**。
 
 ### k-最近邻分类器 { #s56 }
 
 ![L07 Slide 56](../assets/slides/L07/s056.jpg){ .slide loading=lazy }
 
-同样的数据和新人 (95, 35)，**k-最近邻分类器 (k-Nearest Neighbor Classifier)**：
+**k-最近邻分类器 (k-Nearest Neighbor Classifier)**：
 
-- **Step 1:** Find $k$ nearest neighbors（找离它最近的 $k$ 条训练记录）；
-- **Step 2:** Use the majority of the labels of the neighbors（用这 $k$ 个邻居标签中的**多数**作为预测）。
+- **Step 1:** Find $k$ nearest neighbors；
+- **Step 2:** Use the majority of the labels of the neighbors。
 
-**为什么用 k 个**：只看 1 个邻居容易被**噪声**带偏（例如右下团里孤立的 "+"），$k$ 个邻居投票可稀释单个异常点。
+$k$ 个邻居投票可减少单个噪声点的影响。
 
 !!! tip "考点"
-    - 2019 Final Q4b："use a 3-nearest neighbor classifier and adopt the Euclidean distance ... write down the prediction and the record IDs of the corresponding 3 nearest neighbors."
-    - 2026 HW2 Q5a：3-NN 预测 (1, 0)，到四个点的距离分别是 $1,\sqrt{5},\sqrt{13},\sqrt{17}$，三个最近邻是 No、No、Yes，多数为 **No**。
+    - 2019 Final Q4b："use a 3-nearest neighbor classifier and adopt the Euclidean distance ... write down the prediction and the record IDs of the corresponding 3 nearest neighbors."（查询点 (10, 4) 到记录 13、8、9 的距离为 2、2.83、4。）
+    - 2026 HW2 Q5a：(1, 0) 的距离 $1,\sqrt{5},\sqrt{13},\sqrt{17}$，前三为 No、No、Yes → **No**。
 
-    答题步骤：① 列出新点到每条训练记录的距离（可以只写平方）；② 排序取前 $k$ 个，写出它们的编号和标签；③ 多数投票。英文：*"The 3 nearest neighbors are records 8, 9 and 13 with labels No, Yes and Yes. The majority label is Yes, so we predict Yes."*（这就是 2019 Q4b 的情况：查询点 (10, 4) 到记录 13、8、9 的距离分别是 2、2.83、4。）
+    步骤：列距离（可只写平方）→ 取前 $k$ 个，写编号和标签 → 多数投票。*"The 3 nearest neighbors are records 8, 9 and 13 with labels No, Yes and Yes. The majority label is Yes, so we predict Yes."*
 
 !!! warning "易错点"
-    - 新点自己不在训练集里，不要把它算成自己的邻居。
-    - 先确认题目用的距离（通常是欧氏距离），并检查是否要求列出邻居的**编号**。
+    确认距离类型（通常欧氏），并按要求列出邻居**编号**。
 
 ### ✍️ 练习 · 2026 HW2 Q5(a) · 3-最近邻预测 { #HW26-2-Q5a }
 
@@ -1906,26 +1735,19 @@ $$
 | 名称 | 公式 |
 |---|---|
 | 熵 (entropy) | $I(P)=-\sum_i p_i\log_2 p_i$，约定 $0\log 0=0$ |
-| 换底（计算器） | $\log_2 x=\frac{\ln x}{\ln 2}$ |
 | 分裂后的期望熵 | $\text{Info}(A,T)=\sum_v\frac{\lvert T_v\rvert}{\lvert T\rvert}\text{Info}(T_v)$ |
 | ID3 信息增益 | $\text{Gain}(A,T)=\text{Info}(T)-\text{Info}(A,T)$ |
-| C4.5 SplitInfo | $\text{SplitInfo}(A)=-\sum_{v}p(v)\log_2 p(v)$，$p(v)=\frac{\lvert T_v\rvert}{\lvert T\rvert}$ |
-| C4.5 增益（率） | $\text{Gain}(A,T)=\frac{\text{Info}(T)-\text{Info}(A,T)}{\text{SplitInfo}(A)}$ |
+| C4.5 | $\text{Gain}(A,T)=\frac{\text{Info}(T)-\text{Info}(A,T)}{\text{SplitInfo}(A)}$，$\text{SplitInfo}(A)=-\sum_{v}p(v)\log_2 p(v)$ |
 | CART Gini | $I(P)=1-\sum_j p_j^2$；Gain = 父节点 Gini − 子节点加权 Gini |
-| 条件概率 | $P(A\mid B)=\frac{P(AB)}{P(B)}$ |
-| 贝叶斯公式 | $P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}$ |
-| 朴素贝叶斯 | $P(x_1,\dots,x_m\mid C)=\prod_i P(x_i\mid C)$；选 $\arg\max_C P(C)\prod_i P(x_i\mid C)$ |
+| 朴素贝叶斯 | 选 $\arg\max_C P(C)\prod_i P(x_i\mid C)$ |
 | 条件独立 | $P(X\mid Y,Z)=P(X\mid Z)\Rightarrow P(X,Y\mid Z)=P(X\mid Z)P(Y\mid Z)$ |
-| 全概率公式 | $P(A)=\sum_i P(A\mid B_i)P(B_i)$ |
 | 带条件的贝叶斯 | $P(A\mid B,C)=\frac{P(B\mid A,C)P(A\mid C)}{P(B\mid C)}$ |
-| 欧氏距离 | $d(p,q)=\sqrt{\sum_i(p_i-q_i)^2}$ |
 
-**2. 本章例子的关键数值（必须能独立重算）**
+**2. 本章例子的关键数值**
 
 | 例子 | 结果 |
 |---|---|
-| 熵：$(0.5,0.5)$、$(\frac{2}{3},\frac{1}{3})$、$(1,0)$ | 1、0.9183（≈ 0.92）、0 |
-| 常用熵：$H(\frac{1}{4},\frac{3}{4})$、$H(\frac{1}{5},\frac{4}{5})$、$H(\frac{3}{8},\frac{5}{8})$ | 0.8113、0.7219、0.9544 |
+| 常用熵：$H(\frac{1}{4},\frac{3}{4})$、$H(\frac{1}{3},\frac{2}{3})$、$H(\frac{1}{5},\frac{4}{5})$、$H(\frac{3}{8},\frac{5}{8})$ | 0.8113、0.9183、0.7219、0.9544 |
 | ID3 根节点 Gain：Race / Income / Child | 0.1887 / 0.3113 / **0.5488** |
 | ID3 第二层（child=no）Gain：Race / Income | 0.0729 / **0.7219** |
 | C4.5 根节点：Race / Income / Child | 0.1887 / 0.3837 / **0.5750** |
@@ -1933,36 +1755,30 @@ $$
 | 最终树 | 根 Child；child=yes → Yes；child=no → Income（high → Yes，low → No） |
 | 朴素贝叶斯 (white, high, no) | $P(X\mid\text{Yes})=0.09375$，$P(X\mid\text{No})=0$，预测 Yes |
 | 信念网络 ①②③ | $P(\text{HD=Yes})=0.49$；$\mid$BP=High：0.8033；$\mid$E=Yes, D=Healthy, BP=High：0.5862 |
-| 1-NN (95, 35) | 最近 (100, 40)，距离 $\sqrt{50}\approx 7.07$，预测 No |
+| 1-NN (95, 35) | 最近 (100, 40)，预测 No |
 
 **3. 算法步骤清单**
 
-- **决策树（ID3 / C4.5 / CART 通用）**：检查终止条件（纯、无属性、无记录、题目给的深度 / 准确率 / 记录数阈值），满足就成为叶子并标多数类；否则对每个候选属性算 Gain（三种公式之一），选最大的分裂，对每个子节点递归。
-- **朴素贝叶斯**：先验 $P(C)$ → 条件概率 $P(x_i\mid C)$ → 相乘得 $P(X\mid C)P(C)$ → 比较，选最大。
-- **贝叶斯信念网络推断**：带条件的贝叶斯公式 → 用"给定父节点，与非后代条件独立"化简 → 分母用全概率公式 → 代数，用 $1-$ 得另一类 → 比较。
-- **k-NN**：算到所有训练点的距离 → 取最近的 $k$ 个 → 多数投票（1-NN 直接用最近邻的标签）。
+- **决策树**：查终止条件（纯、无属性、无记录、题给阈值）→ 是则成叶子标多数类；否则算各属性 Gain，选最大分裂，递归。
+- **朴素贝叶斯**：$P(C)$ → $P(x_i\mid C)$ → 相乘 → 选最大。
+- **信念网络推断**：带条件的贝叶斯 → 删非后代条件 → 分母对类变量求和 → 代数，比较。
+- **k-NN**：算距离 → 取最近 $k$ 个 → 多数投票。
 
 **4. 关键英文定义 / 答题句**
 
-- *Classification is supervised: the training records have class labels, and the goal is to predict the class label of new records. Clustering is unsupervised: there are no class labels, and the goal is to group similar records.*
-- *Entropy $I(P)=-\sum_i p_i\log_2 p_i$ measures the impurity of a node. The smaller the entropy, the more informative the node.*
-- *We choose the attribute with the largest gain for splitting.*
+- *Classification is supervised: training records have class labels, and the goal is to predict the label of new records. Clustering is unsupervised: no labels, and the goal is to group similar records.*
+- *The smaller the entropy, the more informative the node. We choose the attribute with the largest gain for splitting.*
 - *C4.5 divides the ID3 gain by SplitInfo to penalize attributes with many values, because ID3 tends to choose such attributes (e.g., an identifier).*
-- *CART uses the Gini index $1-\sum_j p_j^2$ as the impurity measurement.*
 - *Naïve Bayes assumes that the attributes are conditionally independent given the class.*
 - *In a Bayesian belief network, a node is conditionally independent of its non-descendants given its parents.*
 - *Disadvantages of a BBN classifier: it requires predefined knowledge of the network, and it cannot work directly when the network contains cycles.*
-- *k-NN: find the k nearest neighbors and use the majority of their labels.*
 
 **5. 常见陷阱**
 
-1. 熵用 $\log_2$；Hoeffding bound 里的 $\ln$ 是另一回事。
-2. 子节点的 Info(T) 要用**当前节点**的记录重算，权重分母也是当前节点的记录数。
-3. C4.5 要除以 SplitInfo，而 SplitInfo 算的是**属性值**的比例，不是类的比例。
-4. CART 根节点的 $\text{Info}(T)$ 在 50/50 时是 0.5，不是 1。
-5. 三种度量的排序**不一定一致**（2019 Final Q9a），本章小表上恰好一致。
-6. 朴素贝叶斯的条件概率分母是**类内记录数**；一个 0 就让整个乘积为 0。
-7. 比较后验时 $P(X)$ 可以约掉，但写答案时要说明理由。
-8. 信念网络里条件独立是对**非后代**、且以**父节点已知**为前提；对后代不独立。
-9. 信念网络推断时，分母要用与已知条件对应的 CPT 行，不能用边缘概率。
-10. k-NN：题目通常要求写出邻居编号；两类问题 $k$ 取奇数避免平票。
+1. 熵用 $\log_2$，Hoeffding bound 用 $\ln$。
+2. 子节点的 Info(T) 和权重分母都按**当前节点**重算。
+3. SplitInfo 用**属性值**比例，不是类比例；CART 50/50 时 $\text{Info}(T)=0.5$。
+4. 三种度量排序**不一定一致**（2019 Final Q9a）。
+5. 朴素贝叶斯分母是**类内记录数**；一个 0 让乘积为 0。
+6. 信念网络：只与**非后代**条件独立，且需**父节点已知**；分母用对应已知条件的 CPT 行。
+7. k-NN 要写出邻居编号。

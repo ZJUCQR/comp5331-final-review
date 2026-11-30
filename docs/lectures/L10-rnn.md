@@ -17,42 +17,30 @@
     ![L10 Slide 6](../assets/slides/L10/s006.jpg){ .slide loading=lazy }
     ![L10 Slide 7](../assets/slides/L10/s007.jpg){ .slide loading=lazy }
 
-NN 训练：每读一条记录，算出输出 $y$ 与期望输出 $d$ 比较，按误差调整权重（L09：$w_i\leftarrow w_i+\alpha(d-y)x_i$，$b\leftarrow b+\alpha(d-y)$）；所有记录各用一次叫一个 **epoch**，然后从第 1 条记录开始下一轮。关键：**每次更新只看当前这一条记录的 $x_1,x_2,d$**，不管它前面是哪条记录。
+NN 逐条记录训练：算 $y$ 与期望 $d$ 比较，更新权重（$w_i\leftarrow w_i+\alpha(d-y)x_i$，$b\leftarrow b+\alpha(d-y)$）；全部记录用一次为一个 **epoch**。**每次更新只看当前这条记录**。
 
 ### NN 的隐含假设：记录相互独立 { #s8 }
 
 ![L10 Slide 8](../assets/slides/L10/s008.jpg){ .slide loading=lazy }
 
-- "Here, we know that training the model with one record is 'independent' of training the model with another record."（用一条记录训练模型，与用另一条记录训练模型是"独立"的。）
-- "This means that we assume that records in the table are 'independent'."（也就是说，我们**假设表中的记录相互独立**。）
-
-NN 对一条记录的预测 $y=f(x_1,x_2)$ 只是**这条记录自身属性**的函数，与前面是哪条记录无关。
+NN **假设表中记录相互独立**：用一条记录训练与用另一条训练互不影响，预测 $y=f(x_1,x_2)$ 只依赖本条记录。
 
 !!! tip "考点（2022 Final Q3(a)、2020 Final Q6(d)、历年 HW2 Q9(d) 都考过）"
     问法："What is the major disadvantage of the traditional neural network model compared with the recurrent neural network model?" 或 "Why can't a neural network handle some training sets well?"
-    
-    **标准答法**：
-    
+
     *The neural network has an assumption that records in the training set are "independent". In some cases, records in the training set are related to (dependent on) other records, e.g., the current record is related to the previous records. Thus, the neural network could not capture this "dependent" scenario well. The recurrent neural network can capture this dependency.*
 
 ### 记录之间有依赖：引出 RNN { #s9 }
 
 ![L10 Slide 9](../assets/slides/L10/s009.jpg){ .slide loading=lazy }
 
-- "In some cases, the current record is 'related' to the 'previous' records in the table."（有时当前记录与表中**之前**的记录相关。）
-- "Thus, records in the table are 'dependent'."（因此记录之间是"相互依赖"的。）
-- "We also want to capture this 'dependency' in the model."（我们希望模型也能捕捉这种依赖。）
-- "We could use a new model called 'recurrent neural network' for this purpose."（为此可以使用一种新模型：循环神经网络。）
-
-**序列数据 (sequence / time series)**：记录带时间先后顺序，后面的值受前面的值影响（股价、每小时气温、句子单词），**行的顺序本身就是信息**。NN 只看当前这一行，抓不住跨行依赖；RNN 把之前记录的信息带到当前时刻。
+有时当前记录与**之前**的记录相关（记录相互依赖），用 **RNN** 捕捉这种依赖。序列数据（股价、每小时气温、句子）中行的顺序本身就是信息。
 
 !!! warning "易错点"
-    RNN 处理的"依赖"是**不同记录（不同行）之间**的依赖（当前记录依赖之前的记录），不是一条记录内部不同属性（列）之间的相关性。
+    RNN 处理的是**不同记录（行）之间**的依赖，不是一条记录内不同属性（列）之间的相关性。
 
 !!! quote "2026 课上老师补充（23 Oct）"
-    **记录之间有时间上的依赖：为什么需要 RNN**
-
-    老师写了一张每 5 分钟记录一次的天气表：
+    每 5 分钟记录一次的天气表：
 
     | time | temperature | humidity |
     |---|---|---|
@@ -62,7 +50,7 @@ NN 对一条记录的预测 $y=f(x_1,x_2)$ 只是**这条记录自身属性**的
     | 2:15pm | 31°C | 80% |
     | 2:20pm | 31°C | 81% |
 
-    每一行都和**前一行**密切相关（记录 dependent），不能用假设记录**独立**的普通 NN，要用能把"之前的信息"带到下一时刻的 RNN。
+    每行都依赖**前一行**（记录 dependent），不能用假设记录独立的 NN，要用 RNN。
 
     **考场英文答法**：*The neural network has an assumption that records in the training set are "independent". In some cases, records in the training set are related/correlated to (or dependent on) other records (e.g., time-series records such as the temperature every 5 minutes). Thus, the neural network could not capture this "dependent" scenario well, and we use a recurrent neural network to capture the dependency.*
 
@@ -78,10 +66,10 @@ NN 对一条记录的预测 $y=f(x_1,x_2)$ 只是**这条记录自身属性**的
     ![L10 Slide 11](../assets/slides/L10/s011.jpg){ .slide loading=lazy }
     ![L10 Slide 12](../assets/slides/L10/s012.jpg){ .slide loading=lazy }
 
-从这里开始换符号（RNN 按时间处理多条记录）：$x_t$ 是**第 $t$ 条记录（第 $t$ 个时刻）的输入向量**，例如 $x_1=(x_{1,1},x_{1,2})=(0.1,0.4)$；$x_{t,j}$ 是第 $t$ 条记录的第 $j$ 个属性；$y_t$ 是模型对第 $t$ 条记录的输出。
+记号：$x_t$ = 第 $t$ 条记录（时刻 $t$）的输入向量，如 $x_1=(x_{1,1},x_{1,2})=(0.1,0.4)$；$x_{t,j}$ 为其第 $j$ 个属性；$y_t$ 为对应输出。
 
 !!! warning "易错点：同一个记号前后意思变了"
-    第 3–7 页的 $x_1,x_2$ 是**两个属性**；第 11 页起，$x_1$ 是**第 1 条记录（一个向量）**，$x_2$ 是**第 2 条记录**，属性改记为 $x_{1,1},x_{1,2}$。读题时一定要分清 $x_2$ 指的是"第 2 个属性"还是"第 2 个时刻的输入"。
+    第 3–7 页 $x_1,x_2$ 是**两个属性**；第 11 页起 $x_1,x_2$ 是**第 1、2 条记录（向量）**，属性记为 $x_{1,1},x_{1,2}$。
 
 ### RNN = 带环的神经网络 (Neural Network with a Loop) { #s13 }
 <span id="s14"></span>
@@ -92,7 +80,7 @@ NN 对一条记录的预测 $y=f(x_1,x_2)$ 只是**这条记录自身属性**的
     ![L10 Slide 13](../assets/slides/L10/s013.jpg){ .slide loading=lazy }
     ![L10 Slide 14](../assets/slides/L10/s014.jpg){ .slide loading=lazy }
 
-RNN = **Neural Network with a Loop**：环表示"**这一时刻的处理结果，作为下一时刻的输入之一**"（recurrent = 反馈）。普通 NN 只有"输入 → 输出"；RNN 多了"上一时刻的信息 → 当前输入"这条回路，因此能"记住"之前的记录。
+RNN = **Neural Network with a Loop**：环把上一时刻的处理结果作为当前时刻的输入之一，因此能"记住"之前的记录。
 
 !!! tip "考点"
     一句话定义："*A recurrent neural network (RNN) is a neural network with a loop: the information produced at the previous timestamp is fed back as part of the input at the current timestamp, so that the dependency among records can be captured.*"
@@ -101,45 +89,29 @@ RNN = **Neural Network with a Loop**：环表示"**这一时刻的处理结果�
 
 ![L10 Slide 15](../assets/slides/L10/s015.jpg){ .slide loading=lazy }
 
-把"环"**沿时间轴拉直**就是展开图 (unfolded representation)：
-
-```text
-          x1          x2          x3                xt
-          |           |           |                 |
-          v           v           v                 v
-        [RNN] ----> [RNN] ----> [RNN] --> ... --> [RNN] --> ...
-          |           |           |                 |
-          v           v           v                 v
-          y1          y2          y3                yt
-```
-
-1. 每个**时间戳 (timestamp)** 处理一条记录：时刻 $t$ 输入 $x_t$，输出 $y_t$。
-2. 方框之间的箭头就是"环"：把前一时刻的信息传给后一时刻，所以 $y_t$ 还通过这条链间接取决于 $x_{t-1},\ldots,x_1$。
-3. 每个方框都是**同一个 RNN**：同一组权重 $W$、$b$ 在所有时刻共享。
+把环沿时间轴展开：每个**时间戳**处理一条记录（$x_t\to y_t$）；方框间箭头把前一时刻信息传给后一时刻，故 $y_t$ 间接依赖 $x_1,\ldots,x_{t-1}$；所有方框是**同一个 RNN**，$W$、$b$ 在各时刻共享。
 
 !!! warning "易错点"
-    展开图**不是多层网络**：只有一个 RNN 在不同时刻被重复使用。"多层 RNN"是第 68–72 页讲的另一回事（每个时刻内部堆多层）。
+    展开图**不是多层网络**，只是一个 RNN 在不同时刻重复使用；"多层 RNN"见第 68–72 页。
 
 ### 内部状态变量 (Internal state variable) { #s16 }
 
 ![L10 Slide 16](../assets/slides/L10/s016.jpg){ .slide loading=lazy }
 
-时刻 $t$ 的 RNN 有**两个输入**：当前记录 $x_t$ 和上一时刻的**内部状态变量 (internal state variable)** $s_{t-1}$；**两个输出**：预测 $y_t$ 和新状态 $s_t$（传给时刻 $t+1$）。$s_t$ 由 $s_{t-1}$ 算出、$s_{t-1}$ 由 $s_{t-2}$ 算出……所以 $s_t$ 浓缩了 $x_1,\ldots,x_t$ 的信息（模型的"记忆"）。第一个时刻需要初值 $s_0$（本章算例取 $s_0=0$）。基本 RNN、LSTM、GRU 的区别**只在这个方框（记忆单元）内部的结构**。
+时刻 $t$ 输入 $x_t$ 和上一时刻的**内部状态变量 (internal state variable)** $s_{t-1}$，输出 $y_t$ 和 $s_t$（传给 $t+1$）。$s_t$ 浓缩了 $x_1,\ldots,x_t$ 的信息（"记忆"）；初值 $s_0$（本章算例取 0）。基本 RNN、LSTM、GRU 只在记忆单元内部结构上不同。
 
 ### RNN 的局限 (Limitation) { #s18 }
 
 ![L10 Slide 18](../assets/slides/L10/s018.jpg){ .slide loading=lazy }
 
-RNN 的两个局限 (limitations)：
-
-1. "It may 'memorize' a lot of past events/values."（状态一环扣一环，要"记住"大量历史值，其中很多可能与当前预测无关。）
-2. "Due to its complex structure, it is more time-consuming for training."（多了状态和环，训练时误差还要沿时间往回传 (BPTT)，更耗时。）
+1. 可能"记住"大量过去的事件/值。
+2. 结构复杂，训练更耗时。
 
 !!! warning "易错点：别把两个"缺点"搞混"
-    - **NN 相比 RNN 的缺点**（第 8 页）：假设记录相互独立，抓不住记录间的依赖。
-    - **RNN 自身的局限**（本页）：要记很多历史值、训练耗时。
+    - **NN 相比 RNN 的缺点**（第 8 页）：假设记录独立，抓不住记录间依赖。
+    - **RNN 自身的局限**（本页）：记很多历史值、训练耗时。
 
-    2020 Final Q6(d) 问的是前者，答成后者就没分。
+    2020 Final Q6(d) 问的是前者。
 
 ## 基本 RNN (Basic RNN) { #sec-1-basic-rnn }
 
@@ -147,17 +119,7 @@ RNN 的两个局限 (limitations)：
 
 ![L10 Slide 20](../assets/slides/L10/s020.jpg){ .slide loading=lazy }
 
-- "The basic RNN is very simple."（基本 RNN 非常简单。）
-- "It contains only one single activation function (e.g., 'tanh' and 'ReLU')."（它里面只有一个激活函数，例如 tanh 或 ReLU。）
-
-!!! note "前置知识：tanh 与 ReLU"
-    $$
-    \tanh(z)=\frac{e^{z}-e^{-z}}{e^{z}+e^{-z}}=\frac{e^{2z}-1}{e^{2z}+1}
-    $$
-
-    - 取值范围 $(-1,1)$，$\tanh(0)=0$，奇函数。常用值：$\tanh(0.5)=0.4621$，$\tanh(1)=0.7616$，$\tanh(2)=0.9640$，$\tanh(-1)=-0.7616$。
-    - $\text{ReLU}(z)=\max(0,z)$：负数变 0，正数原样输出。
-    - 本课程所有算例都用 **tanh**。基本 RNN 没有任何门 (gate)。
+基本 RNN 只有**一个激活函数**（tanh 或 ReLU），没有门；本课程算例都用 tanh：$\tanh(z)=\dfrac{e^{2z}-1}{e^{2z}+1}\in(-1,1)$，$\text{ReLU}(z)=\max(0,z)$。
 
 ### 打开基本 RNN 的方框 { #s21 }
 <span id="s22"></span><span id="s23"></span><span id="s24"></span>
@@ -170,7 +132,7 @@ RNN 的两个局限 (limitations)：
     ![L10 Slide 23](../assets/slides/L10/s023.jpg){ .slide loading=lazy }
     ![L10 Slide 24](../assets/slides/L10/s024.jpg){ .slide loading=lazy }
 
-记忆单元 (Memory Unit) 内部只有**一个激活函数**（tanh）：$x_t$ 和 $s_{t-1}$ 一起进入激活函数，输出**分成两路**，一路成为 $y_t$，一路成为 $s_t$，所以基本 RNN 中 $y_t=s_t$。
+记忆单元内 $x_t$、$s_{t-1}$ 一起进入 tanh，输出分两路成为 $y_t$ 和 $s_t$，故 $y_t=s_t$。
 
 ### 基本 RNN 的公式与参数 { #s25 }
 
@@ -186,23 +148,18 @@ $$
 y_t=s_t
 $$
 
-拼接 $[x_t,s_{t-1}]=\begin{bmatrix}x_{t,1}\\x_{t,2}\\s_{t-1}\end{bmatrix}$（$x_t$ 的分量后接 $s_{t-1}$）；$W\cdot v=\sum_{i}w_iv_i$ 是点积，结果是一个数。
-
-把点积展开，基本 RNN 的公式就是：
+拼接 $[x_t,s_{t-1}]=\begin{bmatrix}x_{t,1}\\x_{t,2}\\s_{t-1}\end{bmatrix}$，展开即
 
 $$
 s_t=\tanh\left(w_1x_{t,1}+w_2x_{t,2}+w_3s_{t-1}+b\right),\qquad y_t=s_t
 $$
 
-其中 $w_1=0.7$ 乘第 1 个属性，$w_2=0.3$ 乘第 2 个属性，$w_3=0.4$ 乘**上一时刻的状态 $s_{t-1}$**，$b=0.4$。
-
-这就是 L09 的"一个神经元 + tanh"，只是多了输入 $s_{t-1}$：$w_3s_{t-1}$ 把过去的信息带进来（$w_3=0$ 时退化成普通神经元）。参数个数 = 输入属性数 + 1（给状态）+ 1（偏置）$=2+1+1=4$。
+$w_1=0.7$、$w_2=0.3$ 乘两个属性，$w_3=0.4$ 乘**上一时刻状态 $s_{t-1}$**。参数个数 $=2+1+1=4$。
 
 !!! warning "易错点"
-    - $W$ 的**第 3 个分量**乘的是 $s_{t-1}$（上一时刻的**状态**），不是目标值 $y$。
-    - 点积的结果是一个**数**，要先加上 $b$，再取 $\tanh$；不要对每个分量分别取 $\tanh$。
-    - **权重在所有时刻共享**：$t=1$ 和 $t=2$ 用的是同一个 $W$ 和 $b$。
-    - 因为 $y_t=s_t=\tanh(\cdot)$，基本 RNN 的输出一定在 $(-1,1)$ 之内。
+    - $W$ 的第 3 个分量乘 $s_{t-1}$（状态），不是目标值 $y$。
+    - 点积得一个数，先加 $b$ 再取 $\tanh$。
+    - $y_t=s_t\in(-1,1)$。
 
 !!! tip "考点"
     写出基本 RNN 的公式（English）："*In the basic RNN, $s_t=\tanh(W\cdot[x_t,s_{t-1}]+b)$ and $y_t=s_t$, where $[x_t,s_{t-1}]$ is the concatenation of the current input vector $x_t$ and the previous internal state $s_{t-1}$, $W$ is the weight vector and $b$ is the bias.*"
@@ -211,10 +168,10 @@ $$
 
 ![L10 Slide 26](../assets/slides/L10/s026.jpg){ .slide loading=lazy }
 
-训练分两步（与 NN 相同）：**Step 1 (Input Forward Propagation)** 输入前向传播：固定 $W$、$b$，代入公式算出 $s_t$、$y_t$ 和误差；**Step 2 (Error Backward Propagation)** 误差反向传播：按误差更新权重（沿时间往回传，BPTT），课件说可交给现成的优化工具（像 Neural Network 一样）。
+**Step 1 (Input Forward Propagation)**：固定 $W$、$b$ 算 $s_t$、$y_t$ 和误差；**Step 2 (Error Backward Propagation)**：按误差更新权重，可交给现成优化工具（同 NN）。
 
 !!! tip "考点"
-    考试只考 **Step 1**：给出 $W$、$b$、数据和初值，求各时刻的 $s_t$、$y_t$ 和误差。题目里的 "Input Forward Propagation" 就是指这个。
+    只考 **Step 1**：给定 $W$、$b$、数据和初值，求各时刻 $s_t$、$y_t$ 和误差。
 
 ## 基本 RNN 算例 { #sec-1-basic-rnn-example }
 
@@ -222,24 +179,21 @@ $$
 
 ![L10 Slide 27](../assets/slides/L10/s027.jpg){ .slide loading=lazy }
 
-两个时刻的数据：
-
 | Time | $x_{t,1}$ | $x_{t,2}$ | $y$（目标） |
 |---|---|---|---|
 | $t=1$ | 0.1 | 0.4 | 0.3 |
 | $t=2$ | 0.7 | 0.9 | 0.5 |
 
-参数沿用 $W=(0.7,0.3,0.4)^{\top}$、$b=0.4$。**同一份数据**后面也用于 LSTM 和 GRU 算例。
+参数 $W=(0.7,0.3,0.4)^{\top}$、$b=0.4$。同一份数据也用于 LSTM 和 GRU 算例。
 
 ### t = 1：初始状态 y0 = s0 = 0 { #s28 }
 
 ![L10 Slide 28](../assets/slides/L10/s028.jpg){ .slide loading=lazy }
 
-计算 $s_1$ 需要 $s_0$，时刻 0 没有真实记录，所以**约定初值 $y_0=0$、$s_0=0$**（$x_0$ 只是画图占位，不参与计算；基本 RNN 只用 $s_0$，LSTM/GRU 还要用 $y_0$）。
+约定初值 $y_0=0$、$s_0=0$（$x_0$ 仅占位；基本 RNN 只用 $s_0$，LSTM/GRU 还要用 $y_0$）。
 
 !!! warning "易错点"
-    - 别忘了初值：考题一般会写 "Initially, $y_0=0$ and $s_0=0$"。
-    - 如果题目从中间时刻开始（例如 2019、2022 Final 直接问 $t=3$），要用题目给的上一时刻的值（如 $y_2$、$s_2$），不能用 0。
+    题目从中间时刻开始（如 2019、2022 Final 直接问 $t=3$）时，用题目给的上一时刻值（如 $y_2$、$s_2$），不能用 0。
 
 ### t = 1：计算 s1、y1 与误差 { #s29 }
 
@@ -256,8 +210,6 @@ s_1&=\tanh(W\cdot[x_1,s_0]+b)\\
 \end{aligned}
 $$
 
-拼接向量是 $[x_1,s_0]=(0.1,\ 0.4,\ 0)$：前两个数来自 $x_1$，第 3 个数是 $s_0=0$。
-
 $$
 y_1=s_1=0.5299
 $$
@@ -266,10 +218,8 @@ $$
 \text{Error}=y_1-y=0.5299-0.3=0.2299
 $$
 
-误差为正，说明预测值（0.5299）比目标值（0.3）**偏大**。
-
 !!! note "计算器算 tanh"
-    `hyp` → `tan` 即 $\tanh$；或用 $\tanh(z)=\dfrac{e^{2z}-1}{e^{2z}+1}$：$e^{1.18}=3.2544$，$\tanh(0.59)=\dfrac{2.2544}{4.2544}=0.5299$。统一保留 **4 位小数**，后面的步骤直接用四舍五入后的值继续算（课件和官方答案都这样做）。
+    `hyp` → `tan` 即 $\tanh$。统一保留 **4 位小数**，后续直接用四舍五入后的值继续算（课件和官方答案都如此）。
 
 ### t = 2：把 s1 传下去，计算 s2、y2 与误差 { #s30 }
 <span id="s31"></span>
@@ -280,7 +230,7 @@ $$
     ![L10 Slide 30](../assets/slides/L10/s030.jpg){ .slide loading=lazy }
     ![L10 Slide 31](../assets/slides/L10/s031.jpg){ .slide loading=lazy }
 
-上一时刻的值更新为 $(y_1,s_1)=(0.5299,0.5299)$，计算 $s_2$：
+上一时刻 $(y_1,s_1)=(0.5299,0.5299)$：
 
 $$
 \begin{aligned}
@@ -301,17 +251,9 @@ $$
 \text{Error}=y_2-y=0.8791-0.5=0.3791
 $$
 
-**两个时刻汇总**：
-
-| $t$ | 拼接向量 $[x_t,s_{t-1}]$ | $net=W\cdot[\ldots]+b$ | $s_t=y_t$ | 目标 $y$ | Error $=y_t-y$ |
-|---|---|---|---|---|---|
-| 1 | $(0.1,\ 0.4,\ 0)$ | 0.59 | 0.5299 | 0.3 | 0.2299 |
-| 2 | $(0.7,\ 0.9,\ 0.5299)$ | 1.3720 | 0.8791 | 0.5 | 0.3791 |
-
 !!! warning "易错点"
-    - $t=2$ 拼接向量的第 3 个分量是 **$s_1=0.5299$**（上一时刻的状态），不是 $t=1$ 的目标值 0.3，也不是 0。
-    - 误差按课件定义是 **$y_t-y$**（预测减目标），符号要和课件一致。
-    - 中间值用 4 位小数（0.5299）继续算，和课件、官方答案保持一致；最终答案也保留 4 位小数。
+    - $t=2$ 拼接向量第 3 个分量是 **$s_1=0.5299$**，不是目标值 0.3，也不是 0。
+    - 误差定义为 **$y_t-y$**（预测减目标）。
 
 !!! tip "考点"
     基本 RNN 前向传播的答题模板（English）：
@@ -324,39 +266,25 @@ $$
 
 ![L10 Slide 33](../assets/slides/L10/s033.jpg){ .slide loading=lazy }
 
-1. "The basic RNN model is too 'simple'."（基本 RNN 太"简单"。）
-2. "It could not simulate our human brain too much."（它不能很好地模拟人脑。）
-3. "It is not easy for the basic RNN model to converge (i.e., it may take a very long time to train the RNN model)."（它不容易收敛，可能要训练很久。）
-
-- **太简单 / 不像人脑**：记多少旧的、收多少新的完全由一组固定权重决定，**不能选择性地遗忘或记住**；LSTM 用几个"门"来模拟这些"决定"。
-- **难收敛**：长序列上误差往回传要连乘很多次，梯度消失/爆炸；LSTM 的"加法"式状态更新可以缓解。
+太简单、不能很好地模拟人脑、不易收敛（训练很久）。基本 RNN 不能选择性地遗忘或记住，LSTM 用"门"模拟这些"决定"。
 
 !!! tip "考点"
     "*What is the disadvantage of the basic RNN?*"
-    
+
     *The basic RNN model is too simple. It could not simulate our human brain too much. It is not easy for the basic RNN model to converge (i.e., it may take a very long time to train the model).*
 
 ### 内部状态变量与 LSTM 的名字 { #s34 }
 
 ![L10 Slide 34](../assets/slides/L10/s034.jpg){ .slide loading=lazy }
 
-- "Before we give the details of our brain, we want to emphasize that there is an internal state variable (i.e., variable $s_t$) to store our memory (i.e., a value)."（在介绍"大脑"细节之前先强调：有一个内部状态变量 $s_t$ 用来存储记忆，它是一个值。）
-- "The next RNN to be described is called the **LSTM (Long Short-Term Memory)** model."（接下来介绍的 RNN 叫 LSTM，长短期记忆模型。）
-
-LSTM 的 $s_t$ 是**专门存记忆的变量**，**不等于**输出 $y_t$（$s_t$ 是脑子里记着的，$y_t$ 是说出口的）。"Long Short-Term Memory"：让短期记忆（状态）能保持很长时间。
+内部状态变量 $s_t$ 专门存储记忆（一个值）；**LSTM = Long Short-Term Memory**。LSTM 中 $s_t\neq y_t$。
 
 ### 遗忘特征与输入特征 (Forget / Input Feature) { #s35 }
 
 ![L10 Slide 35](../assets/slides/L10/s035.jpg){ .slide loading=lazy }
 
-"It could simulate the brain process."（LSTM 能模拟大脑的处理过程。）具体有：
-
-- **Forget Feature（遗忘特征）**：It could "decide" to forget a portion of the internal state variable.（可以"决定"忘掉内部状态变量的一部分。）
-- **Input Feature（输入特征）**：
-    - It could "decide" to input a portion of the input variable for the model.（可以"决定"把输入变量的一部分输入模型。）
-    - It could "decide" the strength of the input for the model (i.e., the activation function) (called the "weight" of the input).（可以"决定"输入的强度，即激活函数的输出，称为输入的"权重"。）
-
-**对应的门**：
+- **Forget Feature**：决定忘掉内部状态变量的一部分。
+- **Input Feature**：决定输入一部分输入变量；决定输入的强度（激活函数，称输入的 "weight"）。
 
 | 特征 | 对应的门 | 变量 | 作用 |
 |---|---|---|---|
@@ -368,17 +296,11 @@ LSTM 的 $s_t$ 是**专门存记忆的变量**，**不等于**输出 $y_t$（$s_
 
 ![L10 Slide 36](../assets/slides/L10/s036.jpg){ .slide loading=lazy }
 
-- **Output Feature（输出特征）**：
-    - It could "decide" to output a portion of the output for the model.（可以"决定"只输出一部分。）
-    - It could "decide" the strength of the output for the model (i.e., the activation function) (called the "weight" of the output).（可以"决定"输出的强度，即激活函数，称为输出的"权重"。）
-
-**对应公式**：输出门 $o_t\in(0,1)$ 决定"说出多少"；$\tanh(s_t)$ 是记忆经过激活函数后的"强度"；最终输出 $y_t=o_t\cdot\tanh(s_t)$（第 47–48 页）。
+**Output Feature**：决定输出一部分；决定输出的强度（激活函数，称输出的 "weight"）。对应输出门 $o_t\in(0,1)$ 与 $y_t=o_t\cdot\tanh(s_t)$。
 
 ### LSTM 的六个组件与六个门 { #s37 }
 
 ![L10 Slide 37](../assets/slides/L10/s037.jpg){ .slide loading=lazy }
-
-6 个组件 (component) 及对应的门 (gate)：
 
 | 组件 (component) | 课件气泡里的门名 | 变量 | 公式（第 41–48 页） | 激活函数 |
 |---|---|---|---|---|
@@ -389,11 +311,11 @@ LSTM 的 $s_t$ 是**专门存记忆的变量**，**不等于**输出 $y_t$（$s_
 | Output component | Output gate | $o_t$ | $\sigma(W_o\cdot[x_t,y_{t-1}]+b_o)$ | sigmoid |
 | Final output component | Final output gate | $y_t$ | $o_t\cdot\tanh(s_t)$ | tanh |
 
-课件中 "Input state gate" 即 Internal state gate，"Output state gate"、"Final Output state gate" 即 Output gate、Final output gate。
+课件气泡中 "Output state gate"、"Final Output state gate" 即 Output gate、Final output gate。
 
 !!! tip "考点"
     "*List the components (gates) of the traditional LSTM.*"
-    
+
     *Forget gate, input gate, input activation gate, internal state gate, output gate and final output gate.*
 
 ## 传统 LSTM：逐门搭建结构图 { #sec-1-lstm-gates }
@@ -408,12 +330,7 @@ LSTM 的 $s_t$ 是**专门存记忆的变量**，**不等于**输出 $y_t$（$s_
     ![L10 Slide 39](../assets/slides/L10/s039.jpg){ .slide loading=lazy }
     ![L10 Slide 40](../assets/slides/L10/s040.jpg){ .slide loading=lazy }
 
-**关键区别**：LSTM 在时刻 $t$ 有**三个输入**：$x_t$、$s_{t-1}$、$y_{t-1}$；**两个输出都要传下去**：$y_t$ 和 $s_t$。
-
-| | 基本 RNN | 传统 LSTM |
-|---|---|---|
-| 来自上一时刻的输入 | $s_{t-1}$（$=y_{t-1}$） | $s_{t-1}$ **和** $y_{t-1}$ |
-| 为什么 | $y_t=s_t$，一根线就够 | $y_t\neq s_t$，需要两根线 |
+LSTM 在时刻 $t$ 有**三个输入** $x_t$、$s_{t-1}$、$y_{t-1}$，两个输出 $y_t$、$s_t$ **都传给下一时刻**（$y_t\neq s_t$；基本 RNN 中 $y_t=s_t$，只传 $s_{t-1}$）。
 
 ### 遗忘门 (Forget gate) { #s41 }
 
@@ -431,13 +348,10 @@ $$
 y=\sigma(net)=\frac{1}{1+e^{-net}}
 $$
 
-!!! note "Sigmoid 函数 σ"
-    取值范围 $(0,1)$，$\sigma(0)=0.5$，单调递增。常用值：$\sigma(-2)=0.1192$，$\sigma(-1)=0.2689$，$\sigma(0.5)=0.6225$，$\sigma(1)=0.7311$，$\sigma(2)=0.8808$。计算器：先算 $e^{-z}$，再算 $1/(1+e^{-z})$，例如 $\sigma(0.59)=1/(1+e^{-0.59})=1/(1+0.5543)=0.6434$。
-
-门用 sigmoid：$f_t\in(0,1)$ 是旧记忆的**保留比例**，$f_t\approx1$ 几乎全部保留，$f_t\approx0$ 几乎全部忘掉（后面乘在 $s_{t-1}$ 上：$f_t\cdot s_{t-1}$）。
+$f_t\in(0,1)$ 是旧记忆的**保留比例**（乘在 $s_{t-1}$ 上）。
 
 !!! warning "易错点：门的输入是上一时刻的输出 y，不是状态 s"
-    LSTM 所有门（$f,i,a,o$）的输入都是 $[x_t,y_{t-1}]$，即当前输入加上**上一时刻的输出**。$W_f$ 的第 3 个分量乘的是 $y_{t-1}$。这一点和基本 RNN 不同（基本 RNN 用 $s_{t-1}$，只是那里 $s_{t-1}=y_{t-1}$）。
+    LSTM 所有门（$f,i,a,o$）的输入都是 $[x_t,y_{t-1}]$，$W$ 的第 3 个分量乘 $y_{t-1}$（基本 RNN 用 $s_{t-1}$，那里 $s_{t-1}=y_{t-1}$）。
 
 ### 输入门 (Input gate) { #s42 }
 
@@ -449,7 +363,7 @@ $$
 i_t=\sigma(W_i\cdot[x_t,y_{t-1}]+b_i)
 $$
 
-$i_t\in(0,1)$ 决定**新内容写入记忆的比例**；输入与遗忘门相同（都是 $[x_t,y_{t-1}]$），但**权重不同**。
+$i_t\in(0,1)$ 决定**新内容写入记忆的比例**；输入同遗忘门，权重不同。
 
 ### 输入激活门 (Input activation gate) { #s43 }
 <span id="s44"></span>
@@ -466,11 +380,10 @@ $$
 a_t=\tanh(W_a\cdot[x_t,y_{t-1}]+b_a)
 $$
 
-$a_t\in(-1,1)$ 是**候选的新记忆内容**（输入的强度，"weight" of the input）。形式与基本 RNN 相同（$\tanh(W\cdot[\ldots]+b)$），只是拼接的是 $y_{t-1}$ 而不是 $s_{t-1}$；LSTM 再用门控制它写入多少。
+$a_t\in(-1,1)$ 是**候选新记忆内容**（输入的强度）。
 
 !!! info "为什么门用 sigmoid，内容用 tanh？"
-    - **门**（$f_t,i_t,o_t$）表示"比例"，必须在 0 到 1 之间 → 用 sigmoid。
-    - **内容**（$a_t$、$\tanh(s_t)$）表示信息本身，可以是正的也可以是负的 → 用取值在 $(-1,1)$ 的 tanh。
+    门（$f_t,i_t,o_t$）是比例，取 $(0,1)$ → sigmoid；内容（$a_t$、$\tanh(s_t)$）可正可负 → tanh。
 
 ### 内部状态门 (Internal state gate) { #s45 }
 <span id="s46"></span>
@@ -481,19 +394,17 @@ $a_t\in(-1,1)$ 是**候选的新记忆内容**（输入的强度，"weight" of t
     ![L10 Slide 45](../assets/slides/L10/s045.jpg){ .slide loading=lazy }
     ![L10 Slide 46](../assets/slides/L10/s046.jpg){ .slide loading=lazy }
 
-内部状态门 (Internal state gate)，LSTM 最核心的一条式子（只有乘和加，**没有权重、没有激活函数**；本章各量都是一个数，"$\cdot$" 是普通乘法，一般情形为逐元素乘法 $\odot$）：
+内部状态门 (Internal state gate)，**没有权重、没有激活函数**（本章各量是数，"$\cdot$" 为普通乘法，一般为逐元素乘 $\odot$）：
 
 $$
 \underbrace{s_t}_{\text{new memory}}=\underbrace{f_t\cdot s_{t-1}}_{\text{kept old memory}}+\underbrace{i_t\cdot a_t}_{\text{written new content}}
 $$
 
-- 两个极端：$f_t=1,\ i_t=0$ 时 $s_t=s_{t-1}$（记忆原封不动传下去）；$f_t=0,\ i_t=1$ 时 $s_t=a_t$（旧记忆全部被新内容替换）。
-- $f_t$ 接近 1 时记忆几乎无损地一步步传下去，所以 LSTM 能"**记住更长的序列**"（加法式更新也缓解梯度消失）。
-- $s_t$ **不一定**在 $(-1,1)$ 内：$\lvert s_t\rvert$ 最多比 $\lvert s_{t-1}\rvert$ 多不到 1，多步累积后可以超过 1（例如历年 EX07 官方答案里 $s_3=1.1139$）。
+- $f_t=1,\ i_t=0$ 时 $s_t=s_{t-1}$；$f_t=0,\ i_t=1$ 时 $s_t=a_t$。$f_t\approx1$ 时记忆几乎无损传递，故能"记住更长的序列"。
+- $s_t$ **不一定**在 $(-1,1)$ 内（如历年 EX07 官方答案 $s_3=1.1139$）。
 
 !!! warning "易错点"
-    - 乘 $f_t$ 的是 **$s_{t-1}$**（上一时刻的内部状态），不是 $y_{t-1}$。
-    - 门的输入用 $y_{t-1}$，状态更新用 $s_{t-1}$，这是 LSTM 计算里**最常见的混淆**。
+    乘 $f_t$ 的是 **$s_{t-1}$**，不是 $y_{t-1}$：门的输入用 $y_{t-1}$，状态更新用 $s_{t-1}$，这是最常见的混淆。
 
 ### 输出门 (Output gate) { #s47 }
 
@@ -505,7 +416,7 @@ $$
 o_t=\sigma(W_o\cdot[x_t,y_{t-1}]+b_o)
 $$
 
-$o_t\in(0,1)$ 决定**把记忆输出多少**；$o_t$ 只依赖 $x_t$、$y_{t-1}$，与 $s_t$ 无关。课件计算顺序：$f\to i\to a\to s\to o\to y$。
+$o_t\in(0,1)$ 决定**输出多少记忆**，与 $s_t$ 无关。计算顺序：$f\to i\to a\to s\to o\to y$。
 
 ### 最终输出门与完整的 LSTM 结构 { #s48 }
 <span id="s49"></span>
@@ -516,9 +427,9 @@ $o_t\in(0,1)$ 决定**把记忆输出多少**；$o_t$ 只依赖 $x_t$、$y_{t-1}
     ![L10 Slide 48](../assets/slides/L10/s048.jpg){ .slide loading=lazy }
     ![L10 Slide 49](../assets/slides/L10/s049.jpg){ .slide loading=lazy }
 
-最终输出门 (Final output gate)：$s_t$ 先过 tanh 再乘 $o_t$，$y_t=o_t\cdot\tanh(s_t)$。
+最终输出门 (Final output gate)：$y_t=o_t\cdot\tanh(s_t)$。
 
-**完整公式（务必背下来）**：
+**完整公式**：
 
 $$
 \begin{aligned}
@@ -531,18 +442,6 @@ y_t&=o_t\cdot\tanh(s_t) && \text{final output gate}
 \end{aligned}
 $$
 
-**数据流示意**：
-
-```text
- s_{t-1} ---------------> (x) ------------> (+) -----------+------------> s_t
-                           ^                 ^             |
-                           | f_t             | i_t * a_t   v
- [x_t, y_{t-1}] --> sigma(W_f,b_f)           |           tanh
-                --> sigma(W_i,b_i) -- i_t --(x)            |
-                --> tanh (W_a,b_a) -- a_t ---^             v
-                --> sigma(W_o,b_o) -- o_t ---------------> (x) ----------> y_t
-```
-
 **本章使用的参数**：
 
 | 门 | 权重向量（依次乘 $x_{t,1},x_{t,2},y_{t-1}$） | 偏置 |
@@ -552,13 +451,13 @@ $$
 | 输入激活门 $a$ | $W_a=(0.4,\ 0.2,\ 0.1)^{\top}$ | $b_a=0.5$ |
 | 输出门 $o$ | $W_o=(0.8,\ 0.9,\ 0.2)^{\top}$ | $b_o=0.3$ |
 
-共 $4\times(3+1)=16$ 个参数，是基本 RNN（4 个）的 4 倍，所以 LSTM 训练更慢。
+共 $4\times(3+1)=16$ 个参数（基本 RNN 4 个）。
 
 !!! warning "易错点"
-    - $y_t$ 里取的是 **$\tanh(s_t)$**，用**当前**时刻的 $s_t$，不是 $s_{t-1}$。
-    - $s_t$ 和 $y_t$ 这两条式子**没有权重**，只有乘法和加法（$y_t$ 里多一个 tanh）。
-    - 因为 $o_t\in(0,1)$、$\tanh(s_t)\in(-1,1)$，所以 $y_t\in(-1,1)$，且 $\lvert y_t\rvert\le\lvert\tanh(s_t)\rvert$。
-    - 四个门的拼接向量**都相同**，都是 $[x_t,y_{t-1}]$，同一时刻只需写一次。
+    - $y_t$ 用**当前**的 $\tanh(s_t)$，不是 $s_{t-1}$。
+    - $s_t$、$y_t$ 两式**没有权重**。
+    - $y_t\in(-1,1)$，且 $\lvert y_t\rvert\le\lvert\tanh(s_t)\rvert$。
+    - 四个门的拼接向量相同，都是 $[x_t,y_{t-1}]$。
 
 !!! tip "考点"
     1. 默写 6 条公式并说明各门作用（English）：
@@ -568,7 +467,7 @@ $$
         - *Internal state gate: $s_t=f_t\cdot s_{t-1}+i_t\cdot a_t$.*
         - *Output gate $o_t$ decides what portion of the output to produce.*
         - *Final output gate: $y_t=o_t\cdot\tanh(s_t)$.*
-    2. 给参数做前向计算（历年 EX07、HW2 Q9）：每个时刻按 $f\to i\to a\to s\to o\to y\to$ Error 的顺序逐行写，保留 4 位小数。
+    2. 前向计算（历年 EX07、HW2 Q9）：每个时刻按 $f\to i\to a\to s\to o\to y\to$ Error 逐行写，保留 4 位小数。
 
 ## 传统 LSTM 算例 { #sec-1-lstm-example }
 
@@ -576,26 +475,19 @@ $$
 
 ![L10 Slide 50](../assets/slides/L10/s050.jpg){ .slide loading=lazy }
 
-与基本 RNN 相同：训练分 Step 1（Input Forward Propagation）和 Step 2（Error Backward Propagation，交给现成优化工具）；考试只考 Step 1。
+同基本 RNN：Step 1 前向传播，Step 2 反向传播（交给优化工具）；只考 Step 1。
 
 ### 算例数据（与基本 RNN 相同） { #s51 }
 
 ![L10 Slide 51](../assets/slides/L10/s051.jpg){ .slide loading=lazy }
 
-数据与基本 RNN 相同：
-
-| Time | $x_{t,1}$ | $x_{t,2}$ | $y$（目标） |
-|---|---|---|---|
-| $t=1$ | 0.1 | 0.4 | 0.3 |
-| $t=2$ | 0.7 | 0.9 | 0.5 |
-
-参数为上表四组 $W$、$b$（基本 RNN 的误差是 0.2299 和 0.3791，可对比）。
+参数为上表四组 $W$、$b$。
 
 ### t = 1 的 LSTM：初值 y0 = s0 = 0 { #s52 }
 
 ![L10 Slide 52](../assets/slides/L10/s052.jpg){ .slide loading=lazy }
 
-初值 $y_0=0$、$s_0=0$ 都**真正被用到**：$y_0$ 进入四个门，拼接向量 $[x_1,y_0]=(0.1,\ 0.4,\ 0)$（$t=1$ 时每个 $W$ 的第 3 个分量都乘以 0）；$s_0$ 进入遗忘乘法 $f_1\cdot s_0$。
+$y_0$ 进入四个门，$[x_1,y_0]=(0.1,\ 0.4,\ 0)$；$s_0$ 进入 $f_1\cdot s_0$。
 
 ### t = 1：遗忘门 f1 { #s53 }
 
@@ -613,10 +505,10 @@ f_1&=\sigma(W_f\cdot[x_1,y_0]+b_f)\\
 \end{aligned}
 $$
 
-$f_1=0.6434$ 表示保留 64.34% 的旧记忆；但 $s_0=0$，所以 $t=1$ 时遗忘门实际不起作用（$f_1\cdot s_0=0$）。
+$s_0=0$，故 $t=1$ 时 $f_1\cdot s_0=0$，遗忘门不起作用。
 
 !!! warning "易错点"
-    - sigmoid 是 $\dfrac{1}{1+e^{-z}}$，指数上是 **$-z$**。写成 $e^{z}$ 会得到 $1/(1+1.8040)=0.3566$，这是错的。
+    - sigmoid 指数上是 **$-z$**；写成 $e^{z}$ 会错得 0.3566。
     - 别把 sigmoid 按成 tanh：$\sigma(0.59)=0.6434$，$\tanh(0.59)=0.5299$。
 
 ### t = 1：输入门 i1 { #s54 }
@@ -635,16 +527,14 @@ i_1&=\sigma(W_i\cdot[x_1,y_0]+b_i)\\
 \end{aligned}
 $$
 
-$i_1=0.5842$：候选新内容 $a_1$ 的 58.42% 写入记忆。拼接向量与遗忘门相同，只是换了一组权重和偏置。
-
 !!! tip "考点：LSTM 单个门的标准写法"
-    考场上每个门都按"公式 → 代入向量 → 展开点积 → 求 $net$ → 激活 → 4 位小数"的格式写，例如：
-    
+    每个门按"公式 → 代入 → 展开点积 → $net$ → 激活 → 4 位小数"写，例如：
+
     *$f_1=\sigma(W_f[x_1,y_0]+b_f)=\sigma(0.7\cdot0.1+0.3\cdot0.4+0.4\cdot0+0.4)=\sigma(0.59)=0.6434$*
-    
+
     *$i_1=\sigma(W_i[x_1,y_0]+b_i)=\sigma(0.2\cdot0.1+0.3\cdot0.4+0.4\cdot0+0.2)=\sigma(0.34)=0.5842$*
-    
-    写出中间的 $net$ 值（0.59、0.34）很重要：即使最后一步按错计算器，也能拿到过程分。
+
+    写出 $net$ 值（0.59、0.34）可拿过程分。
 
 ### LSTM 例子 t=1（续）：输入激活门 a1 { #s55 }
 
@@ -661,9 +551,8 @@ a_1&=\tanh\left(W_a\cdot[x_1,y_0]+b_a\right)
 $$
 
 !!! warning "易错点"
-    - 每个门都有**自己的**一组 $W$ 和 $b$。算 $a_1$ 必须用 $W_a=(0.4,0.2,0.1)$、$b_a=0.5$，不要顺手用了 $W_f$ 或 $W_i$。
-    - 本例里有几组参数“撞脸”，特别容易抄错：LSTM 的 $W_a,b_a$ 和后面 GRU 的**更新门** $W_u,b_u$ 完全相同（都是 $(0.4,0.2,0.1)$ 和 0.5），所以两者的净输入都是 0.62，但 LSTM 用 tanh 得 0.5511，GRU 用 σ 得 0.6502（[GRU 例子 t=1：更新门 u1](#s95)）。
-    - 向量第三个分量乘的是 **上一时刻输出** $y_{t-1}$，不是内部状态 $s_{t-1}$。t=1 时两者都是 0，看不出区别；到 t=2 就会出错（见 [LSTM 例子 t=2：遗忘门 f2](#s61)）。
+    - 每个门用**自己的** $W$、$b$：算 $a_1$ 用 $W_a=(0.4,0.2,0.1)$、$b_a=0.5$。
+    - LSTM 的 $W_a,b_a$ 与 GRU **更新门** $W_u,b_u$ 相同，净输入都是 0.62，但 LSTM 用 tanh 得 0.5511，GRU 用 σ 得 0.6502。
 
 ### LSTM 例子 t=1：更新内部状态 s1 { #s56 }
 
@@ -676,8 +565,6 @@ s_1&=f_1\cdot s_0+i_1\cdot a_1\\
 &=0+0.32195\approx0.3220
 \end{aligned}
 $$
-
-$s_0=0$，第一项一定是 0；新记忆完全来自当前输入：候选内容 0.5511 只放进来约 58.42%，得到 0.3220。
 
 ### LSTM 例子 t=1：输出门 o1 { #s57 }
 
@@ -693,8 +580,6 @@ o_1&=\sigma\left(W_o\cdot[x_1,y_0]+b_o\right)
 \end{aligned}
 $$
 
-$o_1=0.677$：约 67.7% 的（压缩后的）记忆会被输出。
-
 ### LSTM 例子 t=1：最终输出 y1 { #s58 }
 
 ![L10 Slide 58](../assets/slides/L10/s058.jpg){ .slide loading=lazy }
@@ -708,7 +593,7 @@ y_1&=0.6770\times0.3113\approx0.2108
 $$
 
 !!! warning "0.2107 还是 0.2108？"
-    用舍入后的 $o_1=0.6770$、$s_1=0.3220$ 手算得 **0.2108**；课件写 **0.2107**（内部用未舍入值）。只差末位，属舍入误差；课件后面用 0.2107，用 0.2108 继续算最后 $y_2$ 仍然是 0.5393。
+    用舍入后的 $o_1=0.6770$、$s_1=0.3220$ 得 **0.2108**；课件写 **0.2107**（用未舍入值）。属舍入误差，两者算出的 $y_2$ 都是 0.5393。
 
 ### LSTM 例子 t=1：误差，以及把 y1、s1 传给下一时刻 { #s59 }
 <span id="s60"></span>
@@ -719,23 +604,16 @@ $$
     ![L10 Slide 59](../assets/slides/L10/s059.jpg){ .slide loading=lazy }
     ![L10 Slide 60](../assets/slides/L10/s060.jpg){ .slide loading=lazy }
 
-t=1 的误差（负号表示预测偏小）：
-
 $$
 \text{Error}=y_1-y=0.2107-0.3=-0.0893
 $$
 
-然后把 **$y_1=0.2107$、$s_1=0.3220$** 作为 t=2 的"上一时刻输入"。LSTM 传两个值：$s_t$ 给下一时刻的 $s_{t+1}=f\cdot s_t+\dots$，$y_t$ 给下一时刻 4 个门的输入 $[x_{t+1},y_t]$（Basic RNN 只传 $s_t$（$=y_t$），GRU 只传 $y_t$）。误差用于 Step 2 调权重，不要求手算。
-
 !!! warning "易错点"
-    - 课件的误差定义是 **预测值减真实值**：$\text{Error}=y_t-y$，不是 $y-y_t$。符号写反会被扣分。
-    - 第 60 页新的“上一时刻”值是 $y_1=0.2107$ 和 $s_1=0.3220$，两个数不一样；t=2 的 4 个门要用 $y_1=0.2107$，只有 $s_2$ 的公式才用 $s_1=0.3220$。
+    $y_1=0.2107$、$s_1=0.3220$ 都传给 t=2：4 个门用 $y_1$，只有 $s_2$ 的公式用 $s_1$。
 
 ### LSTM 例子 t=2：遗忘门 f2 { #s61 }
 
 ![L10 Slide 61](../assets/slides/L10/s061.jpg){ .slide loading=lazy }
-
-t=2：$x_2=(0.7,0.9)$，上一时刻 $y_1=0.2107$、$s_1=0.3220$。
 
 $$
 \begin{aligned}
@@ -747,10 +625,8 @@ f_2&=\sigma\left(W_f\cdot[x_2,y_1]+b_f\right)
 \end{aligned}
 $$
 
-第三个分量不再是 0，而是 $y_1=0.2107$：上一条记录的预测结果参与这一条记录的计算（RNN "记住过去"的方式）。$f_2=0.7763$：旧记忆 $s_1$ 保留约 77.63%。
-
 !!! warning "易错点"
-    第三个分量填 $y_1=0.2107$，**不是** $s_1=0.3220$。如果填错成 0.3220，净输入变成 1.2888，$f_2$ 就错成 0.7840，后面全错。（对比：basic RNN 在 [t = 2：把 s1 传下去，计算 s2、y2 与误差](#s31) 里填的是 $s_1$，因为 basic RNN 的门直接用 $s_{t-1}$，而且它的 $y_t=s_t$。）
+    第三个分量填 $y_1=0.2107$，**不是** $s_1=0.3220$；填错则净输入变成 1.2888，$f_2$ 错成 0.7840。
 
 ### LSTM 例子 t=2：输入门 i2 { #s62 }
 
@@ -792,14 +668,8 @@ s_2&=f_2\cdot s_1+i_2\cdot a_2\\
 \end{aligned}
 $$
 
-| 部分 | 计算 | 值 | 含义 |
-|---|---|---|---|
-| 保留旧记忆 | $f_2\cdot s_1=0.7763\times0.3220$ | 0.2500 | 旧记忆 0.3220 被保留约 77.6% |
-| 写入新内容 | $i_2\cdot a_2=0.6669\times0.7535$ | 0.5025 | 候选内容 0.7535 被放进约 66.7% |
-| 新记忆 | 两者相加 | 0.7525 | 记忆从 0.3220 增长到 0.7525 |
-
 !!! warning "易错点"
-    这一步用的是 $s_1=0.3220$（内部状态），**不是** $y_1=0.2107$。这是整道题唯一用到 $s_{t-1}$ 的地方。
+    这一步用 $s_1=0.3220$，**不是** $y_1=0.2107$；这是唯一用到 $s_{t-1}$ 的地方。
 
 ### LSTM 例子 t=2：输出门 o2 { #s65 }
 
@@ -834,21 +704,17 @@ $$
 \text{Error}=y_2-y=0.5393-0.5=0.0393
 $$
 
-正号表示 t=2 的预测**略偏大**。
-
 !!! example "LSTM 例子全过程汇总表"
     | t | 输入向量 $[x_t,y_{t-1}]$ | $f_t$ | $i_t$ | $a_t$ | $s_t$ | $o_t$ | $y_t$ | 真实 $y$ | Error |
     |---|---|---|---|---|---|---|---|---|---|
     | 1 | $(0.1,0.4,0)$ | $\sigma(0.59)=0.6434$ | $\sigma(0.34)=0.5842$ | $\tanh(0.62)=0.5511$ | 0.3220 | $\sigma(0.74)=0.6770$ | 0.2107 | 0.3 | −0.0893 |
     | 2 | $(0.7,0.9,0.2107)$ | $\sigma(1.2443)=0.7763$ | $\sigma(0.6943)=0.6669$ | $\tanh(0.9811)=0.7535$ | 0.7525 | $\sigma(1.7121)=0.8471$ | 0.5393 | 0.5 | 0.0393 |
 
-    对比同一份数据上的 basic RNN：$y_1=0.5299$（误差 0.2299）、$y_2=0.8791$（误差 0.3791）。权重都是随手给定、没训练过的，这个对比只是演示。
-
 !!! tip "考点：LSTM 前向传播计算题"
-    最可能的考法：给出 LSTM 的 4 组 $W,b$、若干时刻的输入和初始 $y_0,s_0$，要求算出每个时刻的 $f_t,i_t,a_t,s_t,o_t,y_t$ 和误差。标准答题格式（English）：
+    给出 4 组 $W,b$、输入和初值 $y_0,s_0$，求各时刻 $f_t,i_t,a_t,s_t,o_t,y_t$ 和误差。答题格式（English）：
 
     - *At t = 1, the input vector is $[x_1,y_0]=(0.1,0.4,0)$.*
-    - *Forget gate: $f_1=\sigma(W_f\cdot[x_1,y_0]+b_f)=\sigma(0.59)=0.6434$.* 其余各门同样写成“公式 = 代入 = 净输入 = 结果”。
+    - *Forget gate: $f_1=\sigma(W_f\cdot[x_1,y_0]+b_f)=\sigma(0.59)=0.6434$.* 其余各门同样写。
     - *Internal state: $s_1=f_1 s_0+i_1 a_1=0.3220$. Output: $y_1=o_1\tanh(s_1)=0.2107$. Error $=y_1-y=-0.0893$.*
     - *$y_1$ and $s_1$ are passed to timestamp 2.*
 
@@ -952,11 +818,9 @@ $$
     **考场标准答法（English）**：*For t = 3, the input vector is [x3, y2] = (0.5, 0.7, 0.9): f3 = σ(0.74) = 0.6770, i3 = σ(1.43) = 0.8069, a3 = tanh(1.08) = 0.7932, s3 = f3·s2 + i3·a3 = 1.1139, o3 = σ(2.02) = 0.8829, y3 = o3·tanh(s3) = 0.7111, error = 0.7111 − 0.7 = 0.0111. For t = 4, the input vector is [x4, y3] = (0.3, 0.2, 0.7111): f4 = 0.6284, i4 = 0.7328, a4 = 0.5588, s4 = 1.1095, o4 = 0.7941, y4 = 0.6384, error = 0.6384 − 0.8 = −0.1616.*
 
 !!! warning "易错点"
-    - 门的输入向量第三个分量是**上一时刻的模型输出** $y_{t-1}$（t = 4 用 0.7111），不是题目给的标签 0.7，也不是 $s_{t-1}$。
-    - $s_t$ 公式里用的才是 $s_{t-1}$（t = 3 用 $s_2=0.7$，t = 4 用 $s_3=1.1139$）。
-    - $y_t=o_t\cdot\tanh(s_t)$，别漏了 tanh；$a_t$ 用 tanh，四个门用 σ。
-    - 误差 = 预测 − 真实，t = 4 是负数，符号要保留。
-    - 每一步保留 4 位小数后再代入下一步，和官方答案的舍入方式一致。
+    - 门的输入第三个分量是**模型输出** $y_{t-1}$（t = 4 用 0.7111），不是标签 0.7，也不是 $s_{t-1}$。
+    - $s_t$ 公式才用 $s_{t-1}$（t = 3 用 $s_2=0.7$，t = 4 用 $s_3=1.1139$）。
+    - 误差 = 预测 − 真实，t = 4 为负。
 
 ## 多层 LSTM / 多层 basic RNN { #sec-2-multi-layer-lstm }
 
@@ -964,7 +828,7 @@ $$
 
 ![L10 Slide 68](../assets/slides/L10/s068.jpg){ .slide loading=lazy }
 
-和神经网络一样，LSTM（以及 basic RNN、GRU）也可以有**多层 (multiple layers)**，每层可以有**多个记忆单元 (multiple memory units)**：多层 NN 中每个圆圈是神经元，多层 RNN 中每个圆圈换成一个**记忆单元**（basic RNN / LSTM / GRU 单元），它除了接收上一层的输出，还带着自己上一时刻的状态。
+LSTM（及 basic RNN、GRU）也可有**多层**，每层**多个记忆单元**：多层 NN 的神经元换成记忆单元，每个单元还带着自己上一时刻的状态。
 
 ### 多层 RNN：从一个记忆单元到两层 { #s69 }
 <span id="s70"></span><span id="s71"></span>
@@ -976,17 +840,13 @@ $$
     ![L10 Slide 70](../assets/slides/L10/s070.jpg){ .slide loading=lazy }
     ![L10 Slide 71](../assets/slides/L10/s071.jpg){ .slide loading=lazy }
 
-- 前面学的整个 RNN（basic RNN 或 LSTM）其实就是**一个记忆单元**（第 69 页）；
-- 两个单元串联：**2 层、每层 1 个单元**（第 70 页）；
-- **2 层：第一层 2 个单元，第二层 1 个单元**，$x_1,x_2$ 都连到第一层的两个单元（第 71 页）。
-
-每个小圆都是完整的记忆单元，有自己的 $W,b$，有自己往下一时刻传的 $s$ 和 $y$。
+整个 RNN 就是**一个记忆单元**；可串成 2 层 × 1 单元，或第一层 2 单元（都接 $x_1,x_2$）、第二层 1 单元。每个单元有自己的 $W,b$ 和传给下一时刻的 $s$、$y$。
 
 ### 多层 RNN 的完整结构 { #s72 }
 
 ![L10 Slide 72](../assets/slides/L10/s072.jpg){ .slide loading=lazy }
 
-更大的多层 RNN：输入层 $x_1,\dots,x_5$（5 个输入）→ 隐藏层 5 个记忆单元 → 输出层 4 个记忆单元（输出 $y_1,\dots,y_4$）。拓扑与多层 NN 完全一样，只是每个圆圈是"会记忆的"记忆单元；"多层"对 basic RNN、LSTM、GRU 都通用。
+拓扑同多层 NN，每个圆圈是记忆单元；对 basic RNN、LSTM、GRU 通用。
 
 !!! tip "考点"
     简答题可能问：*Can an LSTM have more than one memory unit?* 答：*Yes. Similar to a neural network, an LSTM (or a basic RNN / GRU) can have multiple layers (input layer, hidden layers, output layer), and each layer can contain multiple memory units. Each memory unit performs the LSTM computation and keeps its own state over timestamps.*
@@ -997,29 +857,23 @@ $$
 
 ![L10 Slide 74](../assets/slides/L10/s074.jpg){ .slide loading=lazy }
 
-**GRU (Gated Recurrent Unit，门控循环单元)** 是传统 LSTM 的变体，结构相似（同样用 σ 门控制信息流）但更简单：*GRU (Gated Recurrent Unit) is a variation of the traditional LSTM model. Its structure is similar to LSTM but simpler.*
+**GRU (Gated Recurrent Unit)**：传统 LSTM 的变体，结构相似但更简单。
 
 ### 传统 LSTM 的性质 { #s75 }
 
 ![L10 Slide 75](../assets/slides/L10/s075.jpg){ .slide loading=lazy }
 
-传统 LSTM 的两个优点：
-
-1. **表达能力更强**：它有更强的能力捕捉数据中的性质 (greater power of capturing the properties in the data)，因此结果**通常更准确 (usually more accurate)**。
-2. **记得更久**：它能“记住”更长的序列 (remember / memorize longer sequences)。
-
-原因：有独立的内部状态 $s_t$，再加上遗忘、输入、输出三个 σ 门，自由度最高（参数也最多）。
+1. 捕捉数据性质的能力更强，结果**通常更准确**。
+2. 能"记住"**更长的序列**。
 
 ### GRU 的优点 { #s76 }
 
 ![L10 Slide 76](../assets/slides/L10/s076.jpg){ .slide loading=lazy }
 
-因为 GRU 结构比传统 LSTM 简单，它有两个优点：
+GRU 结构更简单（参数少：本章 Basic RNN 4、LSTM 16、GRU 12），故：
 
-1. **训练时间更短 (the training time is shorter)**；
-2. **需要更少的数据点就能捕捉数据的性质 (requires fewer data points to capture the properties of the data)**。
-
-**原因**：结构简单 = 参数少（本章例子：Basic RNN $3+1=4$，LSTM $4\times4=16$，GRU $3\times4=12$）→ 训练快，估计参数需要的数据也少。
+1. **训练时间更短**；
+2. **需要更少数据点**即可捕捉数据性质。
 
 !!! tip "考点：LSTM vs GRU 的取舍（常考简答）"
     | | 传统 LSTM | GRU |
@@ -1036,45 +890,31 @@ $$
 
 ![L10 Slide 77](../assets/slides/L10/s077.jpg){ .slide loading=lazy }
 
-- 和传统 LSTM 不同，GRU **没有内部状态变量**（即没有变量 $s_t$）来存储记忆。
-- 它把**上一条记录的“预测”目标属性值**（即 $y_{t-1}$），经过一个叫 **“重置 (reset)”** 的内部操作之后，作为存储记忆的参考 (reference)。
-
-LSTM 有 $s_t$（内部记忆）和 $y_t$（对外输出）两个量；GRU 合二为一，只留 $y_t$：上一时刻的预测值本身就是记忆，少了状态变量也就少了管理它的门。
+GRU **没有内部状态变量 $s_t$**；它把上一条记录的**预测**目标值 $y_{t-1}$ 经 **reset** 操作后作为存储记忆的参考。
 
 !!! warning "易错点"
-    “GRU 没有 internal state variable” 是判断题高频点。GRU 只往下一时刻传 $y_t$；在 GRU 的计算题里**没有 $s_0$**，只有 $y_0$。
+    "GRU 没有 internal state variable" 是判断题高频点：只往下一时刻传 $y_t$，计算题**没有 $s_0$**，只有 $y_0$。
 
 ### GRU 的 Reset Feature 和 Input Feature { #s78 }
 
 ![L10 Slide 78](../assets/slides/L10/s078.jpg){ .slide loading=lazy }
 
-GRU 同样在模拟大脑的处理过程，它有以下“功能”：
-
-- **Reset Feature（重置功能）**：把上一条记录的“预测”目标属性值当作存储记忆的参考。→ 对应**重置门** $r_t$：决定在计算新内容时，$y_{t-1}$ 要用多少（$r_t\approx0$ 相当于“重置/忽略过去”，$r_t\approx1$ 相当于完整参考过去）。
-- **Input Feature（输入功能）**：决定输入对模型的强度（即激活函数）。→ 对应**输入激活门** $a_t$（用 tanh）。
-
-对比 LSTM（[遗忘特征与输入特征 (Forget / Input Feature)](#s35)）：LSTM 的 Input Feature 有两条（决定输入多少比例 + 决定输入强度），GRU 只保留了“输入强度”这一条；“输入多少比例”的工作交给了更新门。
+- **Reset Feature** → **重置门** $r_t$：决定计算新内容时 $y_{t-1}$ 用多少（$r_t\approx0$ 即"重置/忽略过去"）。
+- **Input Feature** → **输入激活门** $a_t$（tanh）：只决定输入强度；"输入多少比例"交给更新门。
 
 ### GRU 的 Output Feature（由 update 决定比例） { #s79 }
 
 ![L10 Slide 79](../assets/slides/L10/s079.jpg){ .slide loading=lazy }
 
-- **Output Feature（输出功能）**：把“上一条记录的预测目标值”的一部分，和“处理过的输入变量”的一部分**组合 (combine)** 起来作为输出。
-- **这两部分的比例由更新功能 (the update feature) 决定。**
-
-即
+**Output Feature**：把 $y_{t-1}$ 的一部分与处理过的输入 $a_t$ 的一部分组合输出，比例由更新门 $u_t$ 决定：
 
 $$
 y_t=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t
 $$
 
-“上一条记录的预测值”= $y_{t-1}$，“处理过的输入”= $a_t$，比例 = 更新门 $u_t$。
-
 ### GRU 的 4 个组件 { #s80 }
 
 ![L10 Slide 80](../assets/slides/L10/s080.jpg){ .slide loading=lazy }
-
-GRU 的 4 个组件及对应的门：
 
 | GRU 组件 (component) | 对应的门 (gate) | 输出 |
 |---|---|---|
@@ -1083,19 +923,19 @@ GRU 的 4 个组件及对应的门：
 | Update component | Update gate（更新门） | $u_t$ |
 | Final output component | Final output gate（最终输出门） | $y_t$ |
 
-**与 LSTM 的 6 个组件（[LSTM 的六个组件与六个门](#s37)）对照**：
+**与 LSTM 对照**：
 
 | 传统 LSTM | GRU | 说明 |
 |---|---|---|
-| Forget gate $f_t$ + Input gate $i_t$ | Update gate $u_t$ | GRU 用一个 $u_t$ 同时决定“留多少旧的（$1-u_t$）、放多少新的（$u_t$）” |
-| Input activation gate $a_t$ | Input activation gate $a_t$ | 都用 tanh；GRU 版本里的 $y_{t-1}$ 先乘 $r_t$ |
-| Internal state gate $s_t$ | （无） | GRU 没有内部状态 |
-| Output gate $o_t$ | （无） | GRU 不再单独控制输出比例 |
+| Forget gate $f_t$ + Input gate $i_t$ | Update gate $u_t$ | 留旧 $1-u_t$、放新 $u_t$ |
+| Input activation gate $a_t$ | Input activation gate $a_t$ | GRU 中 $y_{t-1}$ 先乘 $r_t$ |
+| Internal state gate $s_t$ | （无） | GRU 无内部状态 |
+| Output gate $o_t$ | （无） | — |
 | Final output gate $y_t$ | Final output gate $y_t$ | 公式不同 |
 | （无） | Reset gate $r_t$ | GRU 新增 |
 
 !!! tip "考点"
-    *Name the components (gates) of GRU.* → *Reset gate, input activation gate, update gate and final output gate.* 对比 LSTM：*forget gate, input gate, input activation gate, internal state gate, output gate and final output gate.* 记数量：**LSTM 6 个，GRU 4 个**。
+    *Name the components (gates) of GRU.* → *Reset gate, input activation gate, update gate and final output gate.* **LSTM 6 个，GRU 4 个**。
 
 ### 展开图对比：RNN → LSTM → GRU → GRU 的记忆单元 { #s81 }
 <span id="s82"></span><span id="s83"></span><span id="s84"></span>
@@ -1108,10 +948,10 @@ GRU 的 4 个组件及对应的门：
     ![L10 Slide 83](../assets/slides/L10/s083.jpg){ .slide loading=lazy }
     ![L10 Slide 84](../assets/slides/L10/s084.jpg){ .slide loading=lazy }
 
-展开图看时刻之间传什么：通用 RNN 传 $s_{t-1}$（第 81 页）；传统 LSTM 传 $s_{t-1}$ **和** $y_{t-1}$ 两条（第 82 页）；GRU **只传 $y_{t-1}$**，没有 $s$（第 83 页）；第 84 页打开 GRU 的记忆单元 (Memory Unit)。
+第 84 页打开 GRU 的记忆单元。
 
 !!! tip "考点：看图辨模型"
-    看展开图上时刻之间传什么：**只传 $s$（且 $y=s$）→ basic RNN；传 $s$ 和 $y$ → 传统 LSTM；只传 $y$ → GRU。**
+    时刻之间**只传 $s$（且 $y=s$）→ basic RNN；传 $s$ 和 $y$ → 传统 LSTM；只传 $y$ → GRU。**
 
 ### GRU 第 1 个门：重置门 r_t { #s85 }
 
@@ -1125,16 +965,16 @@ $$
 
 本例参数：$W_r=(0.7,\ 0.3,\ 0.4)$，$b_r=0.4$。
 
-$r_t\in(0,1)$ 会去乘 $y_{t-1}$，决定计算新内容时参考多少上一时刻的预测：接近 0 → 几乎忽略过去（"重置"记忆），接近 1 → 充分参考过去。
+$r_t\in(0,1)$ 乘在 $y_{t-1}$ 上，决定计算新内容时参考多少上一时刻的预测。
 
 !!! note "注意参数的“撞脸”"
-    $W_r,b_r$ 与 LSTM 的 $W_f,b_f$（也与 basic RNN 的 $W,b$）完全相同：$(0.7,0.3,0.4)$、0.4。所以 t=1 时 $r_1$ 会等于 LSTM 的 $f_1=0.6434$（见 [GRU 例子 t=1：重置门 r1](#s93)）。
+    $W_r,b_r$ 与 LSTM 的 $W_f,b_f$（及 basic RNN 的 $W,b$）相同，故 $r_1=f_1=0.6434$。
 
 ### GRU 第 2 个门：输入激活门 a_t { #s86 }
 
 ![L10 Slide 86](../assets/slides/L10/s086.jpg){ .slide loading=lazy }
 
-输入激活门 (Input activation gate)：先把 $y_{t-1}$ 乘上 $r_t$，再与 $x_t$ 拼接进 tanh：
+输入激活门 (Input activation gate)：
 
 $$
 a_t=\tanh(W_a\cdot[x_t,\ r_t\cdot y_{t-1}]+b_a)
@@ -1142,11 +982,9 @@ $$
 
 本例参数：$W_a=(0.2,\ 0.3,\ 0.4)$，$b_a=0.3$。
 
-与 LSTM 的 $a_t=\tanh(W_a\cdot[x_t,y_{t-1}]+b_a)$ 不同，GRU 拼接的是 $r_t\cdot y_{t-1}$（即 "with an internal operation called reset"）。
-
 !!! warning "易错点"
-    - 向量第三个分量是 **$r_t\cdot y_{t-1}$**（一个数），不是 $y_{t-1}$，也不是 $r_t$。
-    - GRU 的 $W_a=(0.2,0.3,0.4)$、$b_a=0.3$，和 LSTM 例子的 $W_a=(0.4,0.2,0.1)$、$b_a=0.5$ **不一样**；倒是和 LSTM 的 $W_i$ 相同（但偏置不同：$b_i=0.2$）。
+    - 第三个分量是 **$r_t\cdot y_{t-1}$**，不是 $y_{t-1}$（LSTM 的 $a_t$ 才用 $y_{t-1}$），也不是 $r_t$。
+    - GRU 的 $W_a,b_a$ 与 LSTM 例子的 $W_a=(0.4,0.2,0.1)$、$b_a=0.5$ **不同**；与 LSTM 的 $W_i$ 相同但偏置不同（$b_i=0.2$）。
 
 ### GRU 第 3 个门：更新门 u_t { #s87 }
 
@@ -1160,7 +998,7 @@ $$
 
 本例参数：$W_u=(0.4,\ 0.2,\ 0.1)$，$b_u=0.5$。
 
-$u_t\in(0,1)$ 决定 $y_{t-1}$ 与 $a_t$ 两部分的比例 (update feature)；更新门用**原始的** $y_{t-1}$（没有乘 $r_t$），和重置门一样。
+$u_t\in(0,1)$ 决定 $y_{t-1}$ 与 $a_t$ 的比例；用**原始** $y_{t-1}$（不乘 $r_t$）。
 
 ### GRU 第 4 个门：最终输出门 y_t（完整结构） { #s88 }
 <span id="s89"></span>
@@ -1171,9 +1009,7 @@ $u_t\in(0,1)$ 决定 $y_{t-1}$ 与 $a_t$ 两部分的比例 (update feature)；�
     ![L10 Slide 88](../assets/slides/L10/s088.jpg){ .slide loading=lazy }
     ![L10 Slide 89](../assets/slides/L10/s089.jpg){ .slide loading=lazy }
 
-最终输出门 (Final output gate)：$(1-u_t)\cdot y_{t-1}$ 与 $u_t\cdot a_t$ 相加。
-
-GRU 完整公式（考试必须默写）：
+GRU 完整公式（须默写）：
 
 $$
 \begin{aligned}
@@ -1184,19 +1020,18 @@ y_t&=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t
 \end{aligned}
 $$
 
-!!! note "加权平均 (convex combination)"
-    $0\le u_t\le1$ 时 $y_t$ 是 $y_{t-1}$ 与 $a_t$ 的加权平均，一定介于两者之间：$u_t$ 越大越"相信新内容"，越小越"保持上一次的预测"。
+$y_t$ 是 $y_{t-1}$ 与 $a_t$ 的加权平均，介于两者之间。
 
 !!! info "GRU 用 1 个门干 LSTM 2 个门的活"
     $$
     \text{LSTM: } s_t=f_t\cdot s_{t-1}+i_t\cdot a_t\qquad\text{GRU: } y_t=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t
     $$
 
-    LSTM 的保留比例 $f_t$ 和写入比例 $i_t$ 是两个独立的门；GRU 把它们绑在一起：保留 $1-u_t$、写入 $u_t$，两者之和恒为 1。少一个门、少一个状态变量、也不需要输出门，所以更简单、更快。
+    LSTM 的 $f_t$、$i_t$ 是独立的两个门；GRU 绑成保留 $1-u_t$、写入 $u_t$。
 
 !!! warning "易错点"
-    - $(1-u_t)$ 乘的是 **$y_{t-1}$**，$u_t$ 乘的是 **$a_t$**，不要反过来。记法：$u$ = update = “更新成新内容的比例”。
-    - GRU 的 $y_t$ 外面**没有** tanh，也没有输出门；LSTM 的 $y_t=o_t\cdot\tanh(s_t)$。
+    - $(1-u_t)$ 乘 **$y_{t-1}$**，$u_t$ 乘 **$a_t$**（$u$ = 更新成新内容的比例）。
+    - GRU 的 $y_t$ **没有** tanh，也没有输出门。
 
 ## GRU 前向传播例子 { #sec-2-gru-example }
 
@@ -1204,30 +1039,21 @@ $$
 
 ![L10 Slide 90](../assets/slides/L10/s090.jpg){ .slide loading=lazy }
 
-与 basic RNN、LSTM 相同：训练分 Step 1（Input Forward Propagation）和 Step 2（Error Backward Propagation，交给现成优化工具）；考试只考 Step 1 手算。
+同 basic RNN、LSTM：只考 Step 1 手算。
 
 ### GRU 例子：同一份两时刻数据 { #s91 }
 
 ![L10 Slide 91](../assets/slides/L10/s091.jpg){ .slide loading=lazy }
 
-数据与 basic RNN、LSTM 例子**完全相同**：
-
-| Time | $x_{t,1}$ | $x_{t,2}$ | $y$ |
-|---|---|---|---|
-| t=1 | 0.1 | 0.4 | 0.3 |
-| t=2 | 0.7 | 0.9 | 0.5 |
-
 ### GRU 例子：t=1 时的展开图 { #s92 }
 
 ![L10 Slide 92](../assets/slides/L10/s092.jpg){ .slide loading=lazy }
 
-初始值 $y_0=0$（Timestamp 0 只为提供初始值）；和 LSTM 相比，GRU **只需要 $y_0$，没有 $s_0$**。
+初值 $y_0=0$；GRU **只需 $y_0$，没有 $s_0$**。
 
 ### GRU 例子 t=1：重置门 r1 { #s93 }
 
 ![L10 Slide 93](../assets/slides/L10/s093.jpg){ .slide loading=lazy }
-
-3 组参数：
 
 | 门 | $W$ | $b$ | 激活函数 |
 |---|---|---|---|
@@ -1245,13 +1071,11 @@ r_1&=\sigma\left(W_r\cdot[x_1,y_0]+b_r\right)
 \end{aligned}
 $$
 
-（与 LSTM 的 $f_1$ 完全相同，因为参数相同。）
-
 ### GRU 例子 t=1：输入激活门 a1 { #s94 }
 
 ![L10 Slide 94](../assets/slides/L10/s094.jpg){ .slide loading=lazy }
 
-第三个分量是 $r_1\cdot y_0=0.6434\cdot0$（重置门作用在 $y_{t-1}$ 上）：
+第三个分量 $r_1\cdot y_0=0$，t=1 时重置门不起作用：
 
 $$
 \begin{aligned}
@@ -1262,8 +1086,6 @@ a_1&=\tanh\left(W_a\cdot[x_1,\ r_1\cdot y_0]+b_a\right)
 &=\frac{e^{0.88}-1}{e^{0.88}+1}=\frac{2.4109-1}{2.4109+1}=\frac{1.4109}{3.4109}\approx0.4136
 \end{aligned}
 $$
-
-因为 $y_0=0$，$r_1\cdot y_0=0$，t=1 时重置门其实没有影响（不管 $r_1$ 是多少）；到 t=2 才真正起作用。
 
 ### GRU 例子 t=1：更新门 u1 { #s95 }
 
@@ -1280,7 +1102,7 @@ u_1&=\sigma\left(W_u\cdot[x_1,y_0]+b_u\right)
 $$
 
 !!! warning "易错点"
-    更新门的向量第三个分量用的是 **$y_0$ 本身**，没有乘 $r_1$。只有输入激活门 $a_t$ 才用 $r_t\cdot y_{t-1}$。
+    更新门第三个分量用 **$y_0$ 本身**，不乘 $r_1$；只有 $a_t$ 用 $r_t\cdot y_{t-1}$。
 
 ### GRU 例子 t=1：最终输出 y1 { #s96 }
 
@@ -1295,9 +1117,7 @@ y_1&=(1-u_1)\cdot y_0+u_1\cdot a_1\\
 $$
 
 !!! warning "0.2690 还是 0.2689？"
-    用舍入后的 $u_1=0.6502$、$a_1=0.4136$ 相乘得 **0.2689**；课件写 **0.2690**（用未舍入值）。末位差属舍入误差；课件后面一直用 0.2690，即使用 0.2689 继续算，最终 $y_2$ 仍是 0.5543。
-
-$y_0=0$，所以"保留旧预测"那一项为 0，$y_1$ 完全来自新内容：把候选值 $a_1=0.4136$ 取了 65.02%。
+    用舍入后的 $u_1=0.6502$、$a_1=0.4136$ 得 **0.2689**；课件写 **0.2690**（用未舍入值）。属舍入误差，两者算出的 $y_2$ 都是 0.5543。
 
 ### GRU 例子 t=1：误差，以及把 y1 传给下一时刻 { #s97 }
 <span id="s98"></span>
@@ -1308,19 +1128,15 @@ $y_0=0$，所以"保留旧预测"那一项为 0，$y_1$ 完全来自新内容：
     ![L10 Slide 97](../assets/slides/L10/s097.jpg){ .slide loading=lazy }
     ![L10 Slide 98](../assets/slides/L10/s098.jpg){ .slide loading=lazy }
 
-t=1 误差（预测偏小）：
-
 $$
 \text{Error}=y_1-y=0.2690-0.3=-0.0310
 $$
 
-GRU 只把 **$y_1=0.2690$** 一个数传给 t=2（LSTM 要传 $y_1$ 和 $s_1$ 两个数）。
+只把 **$y_1=0.2690$** 传给 t=2。
 
 ### GRU 例子 t=2：重置门 r2 { #s99 }
 
 ![L10 Slide 99](../assets/slides/L10/s099.jpg){ .slide loading=lazy }
-
-t=2：$x_2=(0.7,0.9)$，上一时刻输出 $y_1=0.2690$。
 
 $$
 \begin{aligned}
@@ -1336,13 +1152,9 @@ $$
 
 ![L10 Slide 100](../assets/slides/L10/s100.jpg){ .slide loading=lazy }
 
-先算被重置后的上一时刻输出：
-
 $$
 r_2\cdot y_1=0.7803\times0.2690=0.20990\approx0.2099
 $$
-
-再代入：
 
 $$
 \begin{aligned}
@@ -1355,9 +1167,7 @@ a_2&=\tanh\left(W_a\cdot[x_2,\ r_2\cdot y_1]+b_a\right)
 $$
 
 !!! warning "0.6606 还是 0.6607？"
-    对 0.7940 求 tanh 四舍五入得 **0.6607**；课件写 **0.6606**（内部用未舍入的净输入 0.793951）。属舍入误差；若用 0.6607 继续算，$y_2$ 得 0.5544 而不是 0.5543，两者都应视为正确，写清楚中间值即可。
-
-**重置门的效果**：不重置时（像 LSTM 直接用 $y_1$）第三个分量是 0.2690，乘上 $r_2=0.7803$ 后只剩 0.2099（只参考上一时刻预测的 78%）。
+    对 0.7940 求 tanh 得 **0.6607**；课件写 **0.6606**（用未舍入净输入 0.793951）。属舍入误差；用 0.6607 则 $y_2$ 得 0.5544，两者都算对，写清中间值即可。
 
 ### GRU 例子 t=2：更新门 u2 { #s101 }
 
@@ -1373,8 +1183,6 @@ u_2&=\sigma\left(W_u\cdot[x_2,y_1]+b_u\right)
 \end{aligned}
 $$
 
-注意：第三个分量是 $y_1=0.2690$，**不乘** $r_2$。
-
 ### GRU 例子 t=2：最终输出 y2 { #s102 }
 
 ![L10 Slide 102](../assets/slides/L10/s102.jpg){ .slide loading=lazy }
@@ -1388,8 +1196,6 @@ y_2&=(1-u_2)\cdot y_1+u_2\cdot a_2\\
 \end{aligned}
 $$
 
-$u_2=0.7285$：新预测 = 约 27% 旧预测（0.2690）+ 约 73% 新内容（0.6606），结果 0.5543 介于两者之间。
-
 ### GRU 例子 t=2：误差（GRU 例子完结） { #s103 }
 
 ![L10 Slide 103](../assets/slides/L10/s103.jpg){ .slide loading=lazy }
@@ -1398,22 +1204,11 @@ $$
 \text{Error}=y_2-y=0.5543-0.5=0.0543
 $$
 
-t=2 的预测略偏大。
-
 !!! example "GRU 例子全过程汇总表"
     | t | 上一时刻 $y_{t-1}$ | $r_t$ | $r_t\cdot y_{t-1}$ | $a_t$ | $u_t$ | $y_t$ | 真实 $y$ | Error |
     |---|---|---|---|---|---|---|---|---|
     | 1 | 0 | $\sigma(0.59)=0.6434$ | 0 | $\tanh(0.44)=0.4136$ | $\sigma(0.62)=0.6502$ | 0.2690 | 0.3 | −0.0310 |
     | 2 | 0.2690 | $\sigma(1.2676)=0.7803$ | 0.2099 | $\tanh(0.7940)=0.6606$ | $\sigma(0.9869)=0.7285$ | 0.5543 | 0.5 | 0.0543 |
-
-!!! example "同一份数据，三个模型的结果对比"
-    | 模型 | $y_1$ | Error at t=1 | $y_2$ | Error at t=2 | 出处 |
-    |---|---|---|---|---|---|
-    | Basic RNN | 0.5299 | 0.2299 | 0.8791 | 0.3791 | [t = 1：计算 s1、y1 与误差](#s29)、[t = 2：把 s1 传下去，计算 s2、y2 与误差](#s31) |
-    | 传统 LSTM | 0.2107 | −0.0893 | 0.5393 | 0.0393 | [LSTM 例子 t=1：最终输出 y1](#s58)、[LSTM 例子 t=2：最终输出 y2](#s66) |
-    | GRU | 0.2690 | −0.0310 | 0.5543 | 0.0543 | [GRU 例子 t=1：最终输出 y1](#s96)、[GRU 例子 t=2：最终输出 y2](#s102) |
-
-    这些权重都是题目给定、未经训练的，误差大小只是演示用，不能拿来比较模型优劣。
 
 !!! tip "考点：GRU 前向传播计算题（English 答题模板）"
     - *At t = 1: $r_1=\sigma(W_r\cdot[x_1,y_0]+b_r)=\sigma(0.59)=0.6434$.*
@@ -1503,9 +1298,9 @@ t=2 的预测略偏大。
     **考场标准答法（English）**：*For t = 3: r3 = σ(W_r·[x3, y2] + b_r) = σ(1.04) = 0.7389; a3 = tanh(W_a·[x3, r3·y2] + b_a) = tanh(1.1020) = 0.8012 (r3·y2 = 0.6650); u3 = σ(0.84) = 0.6985; y3 = (1 − u3)·y2 + u3·a3 = 0.8310; error = 0.8310 − 0.7 = 0.1310. For t = 4: r4 = 0.6996, a4 = 0.6989 (r4·y3 = 0.5814), u4 = 0.6137, y4 = 0.7499; error = 0.7499 − 0.8 = −0.0501.*
 
 !!! warning "易错点"
-    - 重置门 $r_t$ **只乘在 $a_t$ 输入向量的第三个分量** $y_{t-1}$ 上；算 $r_t$ 和 $u_t$ 时用的是原始的 $y_{t-1}$。
-    - 输出公式是 $(1-u_t)$ 配 $y_{t-1}$、$u_t$ 配 $a_t$（课件约定，有的教材相反），外面**没有** tanh。
-    - t = 4 用 GRU 自己算出的 $y_3=0.8310$，不要拿 LSTM 的 0.7111 或标签 0.7。
+    - $r_t$ **只乘在 $a_t$ 输入的第三个分量**上；$r_t$、$u_t$ 用原始 $y_{t-1}$。
+    - $(1-u_t)$ 配 $y_{t-1}$、$u_t$ 配 $a_t$（课件约定，有的教材相反）。
+    - t = 4 用 GRU 算出的 $y_3=0.8310$，不是 LSTM 的 0.7111 或标签 0.7。
 
 ### ✍️ 练习 · 历年作业 HW2 Q9 · LSTM 与 GRU 前向传播（t = 1, 2）及模型比较 { #PHW2-Q9 }
 
@@ -1647,10 +1442,9 @@ t=2 的预测略偏大。
     **考场标准答法（English）**：*(c) Advantages of GRU: the training time is shorter, and it requires fewer data points to capture the properties of the data. Disadvantages: it has a lower power of capturing the properties in the data, so its result is usually less accurate than the traditional LSTM, and it could not remember longer sequences. (d) The neural network assumes that records in the training set are independent; when records are dependent on other records, the neural network could not capture this dependency well, while the recurrent neural network can.*
 
 !!! warning "易错点"
-    - t = 1 时 $y_0=0$、$s_0=0$，向量第三项都是 0，但仍要写出来，表明你知道输入向量是 $[x_t,y_{t-1}]$。
-    - LSTM 的 $s_1$：官方用四舍五入后的 $0.6942\times 0.4699=0.3262$；不舍入中间值会得到 0.32626，考试按逐步保留 4 位小数即可。
-    - GRU 的重置门只作用在 $a_t$ 的第三个分量；$u_t$ 用原始 $y_{t-1}$。
-    - (c) 要同时答优点和缺点各两条；(d) 关键词是 "independent records" vs "dependent records"。
+    - t = 1 时向量第三项为 0，仍要写出，表明输入是 $[x_t,y_{t-1}]$。
+    - LSTM 的 $s_1$：官方用舍入后的 $0.6942\times 0.4699=0.3262$（不舍入得 0.32626），逐步保留 4 位小数即可。
+    - (c) 优点、缺点各答两条；(d) 关键词 "independent records" vs "dependent records"。
 
 ## 多层 GRU { #sec-2-multi-layer-gru }
 
@@ -1658,7 +1452,7 @@ t=2 的预测略偏大。
 
 ![L10 Slide 104](../assets/slides/L10/s104.jpg){ .slide loading=lazy }
 
-“和神经网络一样，GRU 也可以有多层，并且每层有多个记忆单元。”（同多层 LSTM / basic RNN。）
+GRU 也可多层、每层多个记忆单元（同多层 LSTM）。
 
 ### 多层 GRU：从一个记忆单元到两层 { #s105 }
 <span id="s106"></span><span id="s107"></span>
@@ -1670,30 +1464,28 @@ t=2 的预测略偏大。
     ![L10 Slide 106](../assets/slides/L10/s106.jpg){ .slide loading=lazy }
     ![L10 Slide 107](../assets/slides/L10/s107.jpg){ .slide loading=lazy }
 
-与多层 LSTM 相同：一个 GRU 单元 → 2 层、每层 1 个单元 → 第一层 2 个单元（都接收 $x_1$、$x_2$）、第二层 1 个单元输出 $y$。
+与多层 LSTM 相同，每个圆圈是一个 GRU 单元。
 
 ### 多层 GRU 的完整结构 { #s108 }
 
 ![L10 Slide 108](../assets/slides/L10/s108.jpg){ .slide loading=lazy }
 
-与多层 LSTM 相同：输入层 5 个输入 $x_1$–$x_5$，隐藏层 5 个记忆单元，输出层 4 个记忆单元输出 $y_1$–$y_4$；每个圆圈是一个 GRU 单元。
-
 ## 本章知识点速查 { #summary }
 
 ### 1. 本章主线
 
-- **为什么需要 RNN**：NN 假设记录相互**独立**（逐条训练、互不影响）；当前记录与之前的记录**相关 (dependent)** 时，用 RNN 捕捉这种依赖。
-- **RNN = 带环的神经网络**：展开后各时刻依次处理 $x_t\to y_t$，时刻之间传递**内部状态变量** $s_t$；同一组权重在所有时刻共享。
-- **RNN 的局限**：可能"记住"太多过去的事件/值；结构复杂，训练更耗时。
-- **三种 RNN**：Basic RNN（1 个激活函数）、传统 LSTM（6 个组件）、GRU（LSTM 的简化变体，4 个组件）；都可以多层、每层多个记忆单元。
+- **为什么需要 RNN**：NN 假设记录**独立**；记录**相关 (dependent)** 时用 RNN 捕捉依赖。
+- **RNN = 带环的 NN**：时刻间传递内部状态变量 $s_t$；权重各时刻共享。
+- **RNN 的局限**：可能记住太多过去的值；结构复杂、训练耗时。
+- Basic RNN、LSTM、GRU 都可多层、每层多个记忆单元。
 
 ### 2. 激活函数
 
-| 函数 | 公式 | 值域 | 在本章的用途 |
+| 函数 | 公式 | 值域 | 用途 |
 |---|---|---|---|
-| Sigmoid $\sigma$ | $\sigma(z)=\dfrac{1}{1+e^{-z}}$ | $(0,1)$ | 各种“门”（比例）：$f_t,i_t,o_t,r_t,u_t$ |
-| tanh | $\tanh(z)=\dfrac{e^{2z}-1}{e^{2z}+1}$ | $(-1,1)$ | basic RNN 的 $s_t$；LSTM/GRU 的候选内容 $a_t$；LSTM 输出前压缩 $s_t$ |
-| ReLU | $\max(0,z)$ | $[0,\infty)$ | basic RNN 的另一种可选激活函数 |
+| Sigmoid $\sigma$ | $\sigma(z)=\dfrac{1}{1+e^{-z}}$ | $(0,1)$ | 门：$f_t,i_t,o_t,r_t,u_t$ |
+| tanh | $\tanh(z)=\dfrac{e^{2z}-1}{e^{2z}+1}$ | $(-1,1)$ | basic RNN 的 $s_t$；$a_t$；LSTM 的 $\tanh(s_t)$ |
+| ReLU | $\max(0,z)$ | $[0,\infty)$ | basic RNN 的可选激活函数 |
 
 ### 3. 三个模型的公式
 
@@ -1739,21 +1531,16 @@ $$
 | 门的输入向量 | $[x_t,s_{t-1}]$ | $[x_t,y_{t-1}]$ | $[x_t,y_{t-1}]$（$a_t$ 用 $[x_t,r_t\cdot y_{t-1}]$） |
 | 初始值 | $s_0$ | $y_0,s_0$ | $y_0$ |
 | 本例参数个数 | 4 | 16 | 12 |
-| 优点 | 非常简单 | 表达能力强、通常更准确、能记更长序列 | 训练更快、需要的数据更少 |
-| 缺点 | 太简单、不能很好模拟人脑、难收敛（训练很久） | 结构复杂、训练慢 | 准确度、记忆长度通常不如 LSTM |
+| 优点 | 简单 | 通常更准确、记更长序列 | 训练快、需要数据少 |
+| 缺点 | 太简单、不像人脑、难收敛 | 复杂、训练慢 | 准确度、记忆长度不如 LSTM |
 
 ### 5. 前向传播（Step 1）手算清单
 
-1. 写出初始值：basic RNN 写 $s_0$；LSTM 写 $y_0,s_0$；GRU 写 $y_0$（题目没说通常为 0）。
-2. 对每个时刻 t：拼出输入向量 $[x_{t,1},x_{t,2},\text{上一时刻的量}]$——basic RNN 用 $s_{t-1}$，LSTM/GRU 用 $y_{t-1}$。
-3. 按顺序算各门：每一步都写“点积 + 偏置 = 净输入”，再套 σ 或 tanh。
-    - LSTM：$f\to i\to a\to s\to o\to y$；
-    - GRU：$r\to(r\cdot y_{t-1})\to a\to u\to y$。
-4. 算误差 $y_t-y$。
-5. 把需要传递的量（basic RNN：$s_t$；LSTM：$s_t,y_t$；GRU：$y_t$）带到下一时刻，重复。
-6. 保留 4 位小数；末位 ±0.0001 的差异来自舍入（课件 LSTM 的 $y_1=0.2107$、GRU 的 $y_1=0.2690$、$a_2=0.6606$ 用的是未舍入中间值）。
-
-Step 2（误差反向传播）交给现成优化工具，不要求手算。
+1. 写初值（见上表，题目没说通常为 0）。
+2. 每个时刻拼输入向量：basic RNN 用 $s_{t-1}$，LSTM/GRU 用 $y_{t-1}$。
+3. 按顺序算各门，每步写"点积 + 偏置 = 净输入"再套 σ / tanh：LSTM $f\to i\to a\to s\to o\to y$；GRU $r\to(r\cdot y_{t-1})\to a\to u\to y$。
+4. 误差 $y_t-y$；把传递量带到下一时刻，重复。
+5. 保留 4 位小数；末位 ±0.0001 差异来自舍入（课件 LSTM 的 $y_1=0.2107$、GRU 的 $y_1=0.2690$、$a_2=0.6606$ 用未舍入值）。
 
 ### 6. 三个例子的标准答案（同一份数据：t=1 为 (0.1, 0.4)，y=0.3；t=2 为 (0.7, 0.9)，y=0.5）
 
@@ -1765,24 +1552,20 @@ Step 2（误差反向传播）交给现成优化工具，不要求手算。
 
 ### 7. 关键英文表述（简答题直接用）
 
-- **Why RNN**: *A neural network assumes that records are independent: training the model with one record is independent of training with another. In some cases the current record is related to the previous records (records are dependent). A recurrent neural network (a neural network with a loop) captures this dependency.*
-- **Internal state**: *The RNN keeps an internal state variable $s_t$ to store the memory, which is passed from timestamp t to timestamp t+1.*
+- **Why RNN**: *A neural network assumes that records are independent. In some cases the current record is related to the previous records (records are dependent). A recurrent neural network (a neural network with a loop) captures this dependency.*
+- **Internal state**: *An internal state variable $s_t$ stores the memory and is passed from timestamp t to t+1.*
 - **Limitation of RNN**: *It may memorize a lot of past events/values, and due to its complex structure, training is more time-consuming.*
 - **Basic RNN disadvantage**: *It is too simple, cannot simulate the human brain well, and is not easy to converge (training may take a very long time).*
-- **LSTM features**: *Forget feature — decides to forget a portion of the internal state; input feature — decides to input a portion of the input and the strength of the input (activation function); output feature — decides to output a portion of the output and its strength.*
-- **GRU**: *GRU is a variation of the traditional LSTM with a simpler structure. It has no internal state variable; it regards the predicted target value of the previous record, with a reset operation, as the reference to store memory. The update gate determines the ratio between the portion of the previous predicted value and the portion of the processed input.*
+- **LSTM features**: *Forget feature — forget a portion of the internal state; input feature — input a portion of the input and decide its strength (activation function); output feature — output a portion of the output and decide its strength.*
+- **GRU**: *GRU is a simpler variation of the traditional LSTM. It has no internal state variable; it uses the predicted target value of the previous record, with a reset operation, as the reference to store memory. The update gate determines the ratio between the previous predicted value and the processed input.*
 - **LSTM vs GRU**: *LSTM is usually more accurate and can memorize longer sequences; GRU has shorter training time and needs fewer data points.*
 - **Training**: *Step 1 input forward propagation; Step 2 error backward propagation, which can be solved by an existing optimization tool.*
 
 ### 8. 常见陷阱
 
-- LSTM/GRU 的门用 $y_{t-1}$，**不是** $s_{t-1}$；只有 LSTM 的 $s_t=f_t s_{t-1}+i_t a_t$ 用 $s_{t-1}$。Basic RNN 用 $s_{t-1}$（它的 $y=s$）。
-- GRU 只有输入激活门用 $r_t\cdot y_{t-1}$；重置门和更新门都用原始 $y_{t-1}$。
-- GRU 输出：$(1-u_t)$ 配 $y_{t-1}$，$u_t$ 配 $a_t$；外面没有 tanh。
-- LSTM 输出：$y_t=o_t\cdot\tanh(s_t)$，别忘了 tanh。
-- 门（$f,i,o,r,u$）用 σ；候选内容 $a_t$ 用 tanh。
-- 每个门用自己的 $W,b$；本例有几组参数数值相同（$W_f=W_r=W_{\text{basic}}$；LSTM 的 $W_a,b_a$ = GRU 的 $W_u,b_u$；LSTM 的 $W_i$ = GRU 的 $W_a$ 但偏置不同），抄题时要对准。
-- $W\cdot[\ldots]$ 是点积（结果是一个数），$s_t,y_t$ 公式里的 “·” 是逐元素乘法。
-- 误差 = 预测 − 真实，注意符号。
-- “GRU 没有 internal state variable”“LSTM 有 6 个组件、GRU 有 4 个”是判断/简答高频点。
-- 名称：课件中 "Input state gate" 即 internal state gate，"Output state gate"、"Final Output state gate" 即 output gate、final output gate。
+- LSTM/GRU 的门用 $y_{t-1}$，**不是** $s_{t-1}$；只有 LSTM 的 $s_t$ 公式用 $s_{t-1}$。
+- GRU 只有 $a_t$ 用 $r_t\cdot y_{t-1}$；$r_t$、$u_t$ 用原始 $y_{t-1}$。
+- 输出：LSTM $y_t=o_t\cdot\tanh(s_t)$；GRU $(1-u_t)$ 配 $y_{t-1}$、$u_t$ 配 $a_t$，无 tanh。
+- 每个门用自己的 $W,b$；本例 $W_f=W_r=W_{\text{basic}}$，LSTM 的 $W_a,b_a$ = GRU 的 $W_u,b_u$，LSTM 的 $W_i$ = GRU 的 $W_a$（偏置不同）。
+- $W\cdot[\ldots]$ 是点积，$s_t,y_t$ 公式里的 "·" 是逐元素乘法。
+- 课件 "Input state gate" 即 internal state gate，"Output state gate"、"Final Output state gate" 即 output gate、final output gate。

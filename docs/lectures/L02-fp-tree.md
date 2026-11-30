@@ -11,7 +11,7 @@
 
 > **Problem**: to find all "large" (or frequent) itemsets with support at least a threshold (i.e., itemsets with support >= 3)
 
-本章贯穿始终的例子（5 条事务，阈值 = 3）：
+贯穿本章的例子（阈值 = 3）：
 
 | TID | Items Bought |
 |---|---|
@@ -21,57 +21,36 @@
 | 400 | a, b, d, i, k |
 | 500 | a, b, e, g |
 
-一共出现了 11 种不同的项 a–k，项的总出现次数为 $8+3+5+5+4=25$。
-
-!!! note "前置知识：项集、事务、支持度"
-    - **项集 (itemset)**：若干项的集合，含 k 个项的叫 **k-项集**；**事务 (transaction)**：一次购物的项集，用 TID 标识，全部事务构成数据库 $D$。
-    - **支持度 (support)**：包含该项集的事务**个数**（本课程用个数，不用百分比）：
-
-    $$
-    \text{sup}(X)=\lvert\{t\in D\mid X\subseteq t\}\rvert
-    $$
-
-    - 例：{a, g} 被 TID 100、200、500 包含，$\text{sup}(\{a,g\})=3$。支持度 ≥ 阈值即**频繁 / 大项集 (frequent / large itemset)**，两种说法考试都会出现。
+11 种项 a–k，项总出现次数 $8+3+5+5+4=25$。
 
 !!! tip "考点"
-    英文定义：*"An itemset X is large (frequent) if its support, i.e., the number of transactions containing X, is at least the given support threshold. The problem is to find all large itemsets."*
+    *"An itemset X is large (frequent) if its support, i.e., the number of transactions containing X, is at least the given support threshold. The problem is to find all large itemsets."*
 
 ### Apriori 的两个缺点 { #s3 }
 
 ![L02 Slide 3](../assets/slides/L02/s003.jpg){ .slide loading=lazy }
 
-Apriori（L01）每层先做 **Candidate Generation**（Join + Prune 生成 $C_k$），再做 **Counting Step**（扫描数据库数支持度得 $L_k$）。两个缺点：
-
-- **Disadvantage 1**（Candidate Generation）：*It is costly to handle a large number of candidate sets.* 候选集可能非常多，生成和存储代价很高。
-- **Disadvantage 2**（Counting）：*It is tedious to repeatedly scan the database and check the candidate patterns.* 每一层都要重新扫描整个数据库，逐条检查事务包含哪些候选。
-
-!!! note "前置知识：Apriori"
-    **Property 2**（反单调性 anti-monotone）：若 S 不频繁，则 S 的任何真超集都不频繁。见 [L01 · 两条性质汇总](L01-association-rules.md#s25)。
+- **Disadvantage 1**（Candidate Generation）：*It is costly to handle a large number of candidate sets.*
+- **Disadvantage 2**（Counting）：*It is tedious to repeatedly scan the database and check the candidate patterns.*
 
 !!! example "手算对比：用 Apriori 跑本章数据库"
-    - 第 1 次扫描：$L_1$ = {a}:4, {b}:4, {d}:3, {e}:3, {f}:3, {g}:3。
-    - $C_2$：6 个频繁项两两组合，共 $\binom{6}{2}=15$ 个候选；第 2 次扫描后只有 4 个达到 3：{a, b}:3、{a, g}:3、{b, d}:3、{b, e}:3。**15 个候选里 11 个白算了**。
-    - $C_3$：Join 得 {a, b, g}、{b, d, e}；Prune：子集 {b, g}、{d, e} 不频繁 → 都删掉，$C_3=\varnothing$，结束。共 10 个频繁项集，与 FP-tree 方法**完全相同**。
-    - 规模大时：若有 $10^4$ 个频繁单项，光 $C_2$ 就有 $\binom{10^4}{2}=\frac{10^4\times(10^4-1)}{2}\approx5\times10^7$ 个候选；若最长频繁项集长度为 k，Apriori 大约要扫描数据库 k 或 k+1 次。
+    $L_1$ 6 个 → $C_2$ $\binom{6}{2}=15$ 个，只有 {a, b}、{a, g}、{b, d}、{b, e} 达到 3（**11 个白算**）→ Join 得 {a, b, g}、{b, d, e}，因 {b, g}、{d, e} 不频繁全被剪 → 结束，共 10 个频繁项集。$10^4$ 个频繁单项时 $C_2\approx5\times10^7$；最长频繁项集长 k 时约扫库 k 或 k+1 次。
 
 !!! tip "考点"
-    简答题常问 *"What are the disadvantages of Apriori? How does FP-growth overcome them?"* 标准答法：
-    *"(1) Apriori may generate a huge number of candidate itemsets, which is costly to generate, store and count. (2) Apriori needs to scan the database repeatedly (once per level) to count the supports of the candidates. FP-growth scans the database only twice to build a compact FP-tree, and then mines frequent itemsets directly from the FP-tree by recursively building conditional FP-trees, without candidate generation."*
+    *"What are the disadvantages of Apriori? How does FP-growth overcome them?"*
+    *"(1) Apriori may generate a huge number of candidate itemsets, which is costly to generate, store and count. (2) Apriori needs to scan the database repeatedly (once per level). FP-growth scans the database only twice to build a compact FP-tree, and then mines frequent itemsets directly from it by recursively building conditional FP-trees, without candidate generation."*
 
 ### FP-tree 的核心思想 { #s4 }
 
 ![L02 Slide 4](../assets/slides/L02/s004.jpg){ .slide loading=lazy }
 
 1. *Scan the database once to store all essential information in a data structure called FP-tree (Frequent Pattern Tree).*
-2. *The FP-tree is concise and is used in directly generating large itemsets.* FP-tree 很紧凑（相同前缀的事务共用路径），可以**直接**生成大项集，不需要候选。
+2. *The FP-tree is concise and is used in directly generating large itemsets.*
 
-**如何克服 Apriori 的缺点**：建好树后不再扫描数据库（针对 Disadvantage 2）；从树上"长出"频繁项集，不做"先猜候选、再数支持度"（针对 Disadvantage 1）。
+相同前缀的事务共用路径；建树后不再扫库（解决缺点 2），不生成候选（解决缺点 1）。
 
 !!! warning "易错点：到底扫描几次？"
-    本页说 "scan the database **once**"，但建树实际需要 **two scans**（第 1 次数单项频率，第 2 次插入事务建树）。考试问 *"How many database scans does FP-growth need?"* 要答 **two**。
-
-!!! note "前置知识：树的基本术语"
-    根 (root)、父/子结点 (parent/child)、叶 (leaf)、路径 (path)。**前缀 (prefix)**：从根往下到某结点之前的一段路径；FP-tree 是**前缀树 (prefix tree / trie)**：开头相同的序列共用同一段路径，只在开始不同处分叉。**高度 (height)**：从根到最深结点经过的边数。
+    本页说 "scan **once**"，但建树需 **two scans**（数频率 + 插入建树）。问扫描次数答 **two**。
 
 ## FP-tree 方法四步总览 { #sec-1-four-steps }
 
@@ -79,15 +58,15 @@ Apriori（L01）每层先做 **Candidate Generation**（Join + Prune 生成 $C_k
 
 ![L02 Slide 5](../assets/slides/L02/s005.jpg){ .slide loading=lazy }
 
-- **Step 1**: *Deduce the ordered frequent items. For items with the same frequency, the order is given by the alphabetical order.* 求每条事务的"有序频繁项"；频率相同的项按字母序排。
+- **Step 1**: *Deduce the ordered frequent items. For items with the same frequency, the order is given by the alphabetical order.*
 - **Step 2**: *Construct the FP-tree from the above data.*
-- **Step 3**: *From the FP-tree above, construct the FP-conditional tree for each item (or itemset).* 对每个项（递归时是每个项集）构造条件 FP-tree。
+- **Step 3**: *From the FP-tree above, construct the FP-conditional tree for each item (or itemset).*
 - **Step 4**: *Determine the frequent patterns.*
 
-Step 1–2 是**建树**（两次扫描数据库），Step 3–4 是**挖掘**（只在树上操作，即 FP-growth）。
+Step 1–2 建树（两次扫库），Step 3–4 挖掘（FP-growth，只用树）。
 
 !!! tip "考点"
-    按这四步组织答案（历年官方答案 2019、2022 的格式）：Item–Frequency 表 + ordered frequent items 表（Step 1）→ FP-tree + header table（Step 2）→ 每个项的 conditional pattern base、频率表、conditional FP-tree（Step 3）→ 全部频繁项集及支持度（Step 4）。
+    官方答案格式（2019、2022）：Item–Frequency 表 + ordered frequent items 表 → FP-tree + header table → 每个项的 conditional pattern base、频率表、conditional FP-tree → 全部频繁项集及支持度。
 
 ## Step 1：求有序频繁项 { #sec-1-step1-ordered-items }
 
@@ -102,53 +81,33 @@ Step 1–2 是**建树**（两次扫描数据库），Step 3–4 是**挖掘**�
     ![L02 Slide 11](../assets/slides/L02/s011.jpg){ .slide loading=lazy }
     ![L02 Slide 12](../assets/slides/L02/s012.jpg){ .slide loading=lazy }
 
-**第 1 次扫描：数每个项的频率。**
-
-| Item | 出现在哪些 TID | Frequency | ≥ 3？ |
-|---|---|---|---|
-| a | 100, 200, 400, 500 | 4 | ✓ |
-| b | 100, 300, 400, 500 | 4 | ✓ |
-| c | 100 | 1 | ✗ |
-| d | 100, 300, 400 | 3 | ✓ |
-| e | 100, 300, 500 | 3 | ✓ |
-| f | 100, 200, 300 | 3 | ✓ |
-| g | 100, 200, 500 | 3 | ✓ |
-| h | 100 | 1 | ✗ |
-| i | 400 | 1 | ✗ |
-| j | 300 | 1 | ✗ |
-| k | 400 | 1 | ✗ |
-
-**删掉不频繁项并排序。** 只保留频率 ≥ 3 的 6 个**频繁项 (frequent items)**，按**频率降序**、并列按字母序：a 4, b 4, d 3, e 3, f 3, g 3。全局顺序：
+**第 1 次扫描**：a 4, b 4, d 3, e 3, f 3, g 3；c, h, i, j, k 各 1（删掉）。频繁项按**频率降序、并列按字母序**：
 
 $$
 a\succ b\succ d\succ e\succ f\succ g
 $$
 
-**每条事务的有序频繁项**（删掉不频繁项，再按全局顺序排列）：
+| TID | Items Bought | (Ordered) Frequent Items |
+|---|---|---|
+| 100 | a, b, c, d, e, f, g, h | a, b, d, e, f, g |
+| 200 | a, f, g | a, f, g |
+| 300 | b, d, e, f, j | b, d, e, f |
+| 400 | a, b, d, i, k | a, b, d |
+| 500 | a, b, e, g | a, b, e, g |
 
-| TID | Items Bought | 删掉的不频繁项 | (Ordered) Frequent Items | 个数 |
-|---|---|---|---|---|
-| 100 | a, b, c, d, e, f, g, h | c, h | a, b, d, e, f, g | 6 |
-| 200 | a, f, g | 无 | a, f, g | 3 |
-| 300 | b, d, e, f, j | j | b, d, e, f | 4 |
-| 400 | a, b, d, i, k | i, k | a, b, d | 3 |
-| 500 | a, b, e, g | 无 | a, b, e, g | 4 |
+有序频繁项共 $6+3+4+3+4=20$ 个（原 25 个）。
 
-有序频繁项总数 $6+3+4+3+4=20$（原来 25 个，删掉了 c, h, j, i, k 共 5 个）。
-
-**为什么？**
-
-- **删不频繁项**：由 Property 2，含不频繁项（如 c，支持度 1）的项集不可能频繁，提前删掉让树更小。
-- **按频率降序**：高频项靠近根，不同事务更容易共享前缀路径，树更紧凑（启发式，不保证最小）。
-- **并列按字母序**：让结果**唯一确定**；顺序不同树形就不同，考试按此规则，否则与标准答案不一致会扣分。
+- 删不频繁项：由 Property 2 它们不可能出现在频繁项集里，树更小。
+- 频率降序：高频项靠近根，更多共享前缀（启发式）。
+- 并列按字母序：使结果唯一，与标准答案一致。
 
 !!! warning "易错点"
-    - 本例的降序结果 a, b, d, e, f, g **恰好**和字母序一样，这是巧合！一般情况必须**先按频率降序、频率相同再按字母序**。例如 2022 Final 中频繁项为 a 3, h 6, k 3, p 5, q 5，正确顺序是 **h, p, q, a, k**，而不是 a, h, k, p, q。
-    - 删项和排序要对**每条**事务做；不要漏掉"整条事务的频繁项都被删光"的情况（那条事务就不插入树，但它仍然算在事务总数里）。
-    - 阈值是 "≥ 3"，频率恰好等于 3 的 d、e、f、g 也是频繁的。
+    - 本例降序恰好等于字母序，是巧合。2022 Final：a 3, h 6, k 3, p 5, q 5 → 正确顺序 **h, p, q, a, k**。
+    - 某条事务的项全被删光则不插入树，但仍计入事务总数。
+    - "≥ 3" 含等号。
 
 !!! tip "考点"
-    标准写法：*Item–Frequency* 全表 → *Sorted frequent items* → *TID / Items bought / (ordered) frequent items* 三列表。英文要点：*"Scan the database once to count the frequency of each item; remove infrequent items; sort the frequent items in each transaction in descending order of frequency (ties broken alphabetically)."*
+    写法：*Item–Frequency* 全表 → *Sorted frequent items* → *TID / Items bought / (ordered) frequent items* 三列表。*"Scan the database once to count the frequency of each item; remove infrequent items; sort the frequent items in each transaction in descending order of frequency (ties broken alphabetically)."*
 
 ## Step 2：构建 FP-tree { #sec-1-step2-build-tree }
 
@@ -165,10 +124,8 @@ $$
     ![L02 Slide 18](../assets/slides/L02/s018.jpg){ .slide loading=lazy }
     ![L02 Slide 19](../assets/slides/L02/s019.jpg){ .slide loading=lazy }
 
-1. **FP-tree 本身**：root 不存项；其余结点写成 "项:计数"，如 a:4 表示"有 4 条事务从根出发经过这个 a 结点"。
-2. **头表 (header table)**（列 "Item" 和 "Head of node-link"）：按全局顺序列出所有频繁项，每行一个指针指向树中**第一个**该项的结点；所有同名结点用 **node-link（结点链）** 串成一条链表（每个结点的 node-link 指向**下一个同名结点**），沿链即可找到某项的所有结点，Step 3 靠它工作。
-
-**插入规则（每条事务都这样做）：**
+1. **FP-tree**：root 不存项；结点写 "项:计数"（a:4 = 4 条事务经过此结点）。
+2. **头表 (header table)**（Item / Head of node-link）：按全局顺序列出频繁项，指针指向该项**第一个**结点；同名结点用 **node-link** 串成链表。
 
 ```text
 for each transaction t (按 TID 顺序):
@@ -183,15 +140,11 @@ for each transaction t (按 TID 顺序):
         cur = 这个 x 结点
 ```
 
-逐条手算：
-
-- **TID 100 (a, b, d, e, f, g)**：树为空，新建一整条路径，计数都为 1（6 个结点）。
-- **TID 200 (a, f, g)**：root 已有 a → **a:2**；a 下没有 f → 新建 f:1，再在其下新建 g:1，并接入 f、g 的 node-link（8 个结点）。
-- **TID 300 (b, d, e, f)**：root 下**没有 b** → 新开分支 b:1 → d:1 → e:1 → f:1。虽然 a 下已有 b，但前缀不同，**不能共用**（12 个结点）。
-- **TID 400 (a, b, d)**：路径 root → a → b → d 已存在，不新建结点，沿途计数各加 1：**a:3、b:2、d:2**。
-- **TID 500 (a, b, e, g)**：**a:4**、**b:3**；b 下没有 e → 新建 e:1，再新建 g:1，接入 node-link（14 个结点）。
-
-**最终的 FP-tree：**
+- **TID 100**：新建整条路径（6 个结点）。
+- **TID 200 (a, f, g)**：**a:2**；新建 f:1 → g:1（8 个）。
+- **TID 300 (b, d, e, f)**：root 下没有 b → 新开分支 b:1 → d:1 → e:1 → f:1（12 个）。
+- **TID 400 (a, b, d)**：路径已存在，**a:3、b:2、d:2**。
+- **TID 500 (a, b, e, g)**：**a:4**、**b:3**；新建 e:1 → g:1（14 个）。
 
 ```text
 root
@@ -211,30 +164,26 @@ root
             └── f:1
 ```
 
-**头表与 node-link 链：**
-
-| Item | node-link 链上的结点（括号内为从根到该结点的路径） | 计数之和 = 支持度 |
+| Item | node-link 链（括号内为路径） | 支持度 |
 |---|---|---|
 | a | a:4 (a) | 4 |
 | b | b:3 (a-b) → b:1 (b) | 3 + 1 = 4 |
 | d | d:2 (a-b-d) → d:1 (b-d) | 2 + 1 = 3 |
-| e | e:1 (a-b-d-e) → e:1 (a-b-e) → e:1 (b-d-e) | 1 + 1 + 1 = 3 |
-| f | f:1 (a-b-d-e-f) → f:1 (a-f) → f:1 (b-d-e-f) | 1 + 1 + 1 = 3 |
-| g | g:1 (a-b-d-e-f-g) → g:1 (a-b-e-g) → g:1 (a-f-g) | 1 + 1 + 1 = 3 |
-
-**自检**：每个项所有结点计数之和 = 它在 Step 1 中的频率（每条含 x 的事务插入时恰好让**一个** x 结点计数加 1）：
+| e | e:1 (a-b-d-e) → e:1 (a-b-e) → e:1 (b-d-e) | 3 |
+| f | f:1 (a-b-d-e-f) → f:1 (a-f) → f:1 (b-d-e-f) | 3 |
+| g | g:1 (a-b-d-e-f-g) → g:1 (a-b-e-g) → g:1 (a-f-g) | 3 |
 
 $$
 \text{sup}(x)=\sum_{v\in\text{node-link}(x)}\text{count}(v)
 $$
 
 !!! warning "易错点"
-    - **只有"从根开始完全相同的前缀"才能共享**。TID 300 以 b 开头，即使 a 下面已有 b，也必须在 root 下新开 b:1。
-    - 共享前缀时**沿途每个结点都要加 1**（TID 400 一次加了 a、b、d 三个结点）。
-    - 一个项的支持度是它**所有**结点计数之和（b = 3 + 1 = 4），不是第一个结点的计数。
+    - 只有**从根开始相同的前缀**才共享：TID 300 以 b 开头，必须在 root 下新开 b:1。
+    - 共享前缀时沿途**每个**结点 +1。
+    - 支持度是**所有**同名结点计数之和（b = 3 + 1），不是第一个结点的计数。
 
 !!! tip "考点"
-    几乎每年都考"Construct the FP-tree"。画图要点：(1) 根结点写 root；(2) 每个结点写 item:count；(3) 必须画头表 (Item / Head of node-link)，并用箭头把同名结点串起来；(4) 头表的行顺序 = 全局排序顺序。英文描述：*"Scan the database the second time. For each transaction, insert its sorted frequent items into the tree as a path from the root: if a prefix already exists, increase the counts of the nodes along the shared prefix by 1; otherwise create new nodes with count 1 and link them to the node-links of the corresponding items."*
+    画图要点：root；结点写 item:count；画头表 (Item / Head of node-link) 并用箭头串起同名结点；头表顺序 = 全局排序。*"Scan the database the second time. For each transaction, insert its sorted frequent items into the tree as a path from the root: if a prefix already exists, increase the counts of the nodes along the shared prefix by 1; otherwise create new nodes with count 1 and link them to the node-links of the corresponding items."*
 
 ## Step 3：为每个项构造条件 FP-tree { #sec-1-step3-conditional-trees }
 
@@ -247,9 +196,7 @@ $$
     ![L02 Slide 21](../assets/slides/L02/s021.jpg){ .slide loading=lazy }
     ![L02 Slide 22](../assets/slides/L02/s022.jpg){ .slide loading=lazy }
 
-建好树后**原数据库就不再需要**，后面所有计算只用头表 + FP-tree。
-
-**挖掘顺序**：从头表**最下面**往上，g → f → e → d → b → a（频率最低的先处理）。
+此后只用头表 + FP-tree，不再需要原数据库。挖掘顺序：从头表**最下面**往上，g → f → e → d → b → a。
 
 ### 条件 FP-tree on “g” { #s23 }
 <span id="s24"></span><span id="s25"></span><span id="s26"></span>
@@ -263,34 +210,15 @@ $$
     ![L02 Slide 26](../assets/slides/L02/s026.jpg){ .slide loading=lazy }
 
 !!! abstract "通用方法：对项 x 构造条件 FP-tree 的五步"
-    1. **沿 node-link 找到所有 x 结点**（从头表 x 行的指针出发）。
-    2. **对每个 x 结点，取从根到它的路径**（前缀路径 prefix path），并把路径上**每个结点的计数都改成这个 x 结点的计数**。本课程把 x 本身也写进去，记成形如 (a:1, b:1, …, x:1) 的元组。
-    3. **数频率**：把所有元组里同一项的计数加起来，得 Item–Frequency 表。其中 x 自己的频率 = sup({x})；其他项 y 的频率 = sup({x, y})。
-    4. **筛选并重排**：只保留频率 ≥ 阈值的项，并按"在这张表里的频率"降序（并列按字母序）重排每个元组。筛选后的结果称为 x 的**条件模式基 (conditional pattern base)**。
-    5. **建条件 FP-tree**：把筛选后的元组**去掉 x 本身**，像 Step 2 一样插入一棵新树，并配上头表。这棵树就是 "Cond. FP-tree on x"，并标注 sup({x})。
+    1. 沿 node-link 找到所有 x 结点。
+    2. 对每个 x 结点取**前缀路径 (prefix path)**，路径上**每个结点的计数改成该 x 结点的计数**；本课程把 x 也写进去，如 (a:1, b:1, …, x:1)。
+    3. **数频率**：x 的频率 = sup({x})，其他项 y 的频率 = sup({x, y})。
+    4. **筛选并重排**：保留频率 ≥ 阈值的项，按此表中的频率降序（并列按字母序）重排，得 x 的**条件模式基 (conditional pattern base)**。
+    5. **建条件 FP-tree**：元组**去掉 x**，像 Step 2 一样插入新树（带头表），标注 sup({x})。
 
-**第 1 个 g 结点**（TID 100）：路径 a:4 → b:3 → d:2 → e:1 → f:1 → g:1，计数全部按 g 的 1 记：
+三个 g 结点的前缀路径（计数按 g 的 1 记）：(a:1, b:1, d:1, e:1, f:1, g:1)、(a:1, b:1, e:1, g:1)、(a:1, f:1, g:1)。
 
-$$
-(a{:}1,\ b{:}1,\ d{:}1,\ e{:}1,\ f{:}1,\ g{:}1)
-$$
-
-不能写 a:4、b:3、d:2：a:4 的 4 条事务中只有 1 条继续走到这个 g 结点。
-
-**第 2 个 g 结点**（TID 500）：a:4 → b:3 → e:1 → g:1，元组 (a:1, b:1, e:1, g:1)。
-
-**第 3 个 g 结点**（TID 200）：a:4 → f:1 → g:1，元组 (a:1, f:1, g:1)。Item–Frequency 表：
-
-| Item | 在三个元组中的计数 | Frequency | 含义 |
-|---|---|---|---|
-| a | 1 + 1 + 1 | 3 | = sup({a, g}) |
-| b | 1 + 1 + 0 | 2 | = sup({b, g}) |
-| d | 1 + 0 + 0 | 1 | = sup({d, g}) |
-| e | 1 + 1 + 0 | 2 | = sup({e, g}) |
-| f | 1 + 0 + 1 | 2 | = sup({f, g}) |
-| g | 1 + 1 + 1 | 3 | = sup({g}) |
-
-**筛选、建条件树**：只有 a、g 达到阈值 3，b、d、e、f 删掉，得到
+频率：a 3, b 2, d 1, e 2, f 2, g 3 → 只保留 a、g：
 
 ```text
 { (a:1, g:1),
@@ -298,14 +226,12 @@ $$
   (a:1, g:1) }     ← 课件标注为 conditional pattern base of "g"
 ```
 
-新频率表 a 3, g 3。去掉 g 后三个元组都只剩 a:1，插入新树得 **root → a:3**，头表只有 a；sup({g}) = 3。
-
-**得到的频繁项集**：{g}:3，{a, g}:3（取 a:3 的计数）。
+去掉 g 后插入得 **root → a:3**；sup({g}) = 3。输出 {g}:3，{a, g}:3。
 
 !!! warning "易错点"
-    - 前缀路径上的计数一律改成**该 x 结点的计数**（这里都是 1）。最常见的错误是照抄 a:4、b:3。
-    - 前缀路径只**向上**取到根，绝不包括 x 结点下面的结点。
-    - 条件树里**不包含 x 本身**：g 的条件树是 root → a:3，不是 root → a:3 → g:3。
+    - 前缀路径计数一律改成**该 x 结点的计数**，不能照抄 a:4、b:3。
+    - 前缀路径只**向上**取，不含 x 下面的结点。
+    - 条件树**不含 x 本身**：g 的条件树是 root → a:3。
 
 ### 条件 FP-tree on “f” { #s27 }
 <span id="s28"></span><span id="s29"></span><span id="s30"></span>
@@ -318,22 +244,9 @@ $$
     ![L02 Slide 29](../assets/slides/L02/s029.jpg){ .slide loading=lazy }
     ![L02 Slide 30](../assets/slides/L02/s030.jpg){ .slide loading=lazy }
 
-f 链上三个结点的前缀路径（只取上方，f 下面的 g:1 不算）：(a:1, b:1, d:1, e:1, f:1)、(a:1, f:1)、(b:1, d:1, e:1, f:1)。频率表：
+前缀路径：(a:1, b:1, d:1, e:1, f:1)、(a:1, f:1)、(b:1, d:1, e:1, f:1)。频率 a 2, b 2, d 2, e 2, f 3, g 0（g 只在 f 下方）。
 
-| Item | 计数 | Frequency |
-|---|---|---|
-| a | 1 + 1 + 0 | 2 |
-| b | 1 + 0 + 1 | 2 |
-| d | 1 + 0 + 1 | 2 |
-| e | 1 + 0 + 1 | 2 |
-| f | 1 + 1 + 1 | 3 |
-| g | 0 | 0 |
-
-g 的频率为 0：g 排在 f 后面，只会出现在 f 的**下方**。
-
-**筛选**：只有 f（3）达标，a、b、d、e 都是 2，全部删掉 → { (f:1), (f:1), (f:1) }；去掉 f 后为空，条件 FP-tree **只有 root**；sup({f}) = 3。
-
-**结论**：只得到 {f}:3。
+只有 f 达标 → { (f:1), (f:1), (f:1) }，去掉 f 后条件树**只有 root**；sup({f}) = 3。只输出 {f}:3。
 
 ### 条件 FP-tree on “e” { #s31 }
 <span id="s32"></span>
@@ -344,19 +257,9 @@ g 的频率为 0：g 排在 f 后面，只会出现在 f 的**下方**。
     ![L02 Slide 31](../assets/slides/L02/s031.jpg){ .slide loading=lazy }
     ![L02 Slide 32](../assets/slides/L02/s032.jpg){ .slide loading=lazy }
 
-e 链上有 3 个结点，计数都是 1：
+前缀路径：(a:1, b:1, d:1, e:1)、(a:1, b:1, e:1)、(b:1, d:1, e:1)。频率 a 2, b 3, d 2, e 3, f 0, g 0。
 
-| e 结点 | 从根到它的路径 | 元组 |
-|---|---|---|
-| 第 1 个 | a:4 → b:3 → d:2 → e:1 | (a:1, b:1, d:1, e:1) |
-| 第 2 个 | a:4 → b:3 → e:1 | (a:1, b:1, e:1) |
-| 第 3 个 | b:1 → d:1 → e:1 | (b:1, d:1, e:1) |
-
-频率表：a = 1+1+0 = **2**，b = 1+1+1 = **3**，d = 1+0+1 = **2**，e = **3**，f = **0**，g = **0**（f、g 都在 e 的下方）。
-
-**筛选与建树**：只保留 b、e（并列 3，b 在前）：{ (b:1, e:1), (b:1, e:1), (b:1, e:1) }；去掉 e 后建树得 **root → b:3**；sup({e}) = 3。
-
-**结论**：{e}:3，{b, e}:3。
+保留 b、e：{ (b:1, e:1), (b:1, e:1), (b:1, e:1) }，去掉 e 得 **root → b:3**；sup({e}) = 3。输出 {e}:3，{b, e}:3。
 
 ### 条件 FP-tree on “d” { #s33 }
 <span id="s34"></span>
@@ -367,19 +270,12 @@ e 链上有 3 个结点，计数都是 1：
     ![L02 Slide 33](../assets/slides/L02/s033.jpg){ .slide loading=lazy }
     ![L02 Slide 34](../assets/slides/L02/s034.jpg){ .slide loading=lazy }
 
-d 链上有 2 个结点：
+前缀路径：d:2 → **(a:2, b:2, d:2)**；d:1 → (b:1, d:1)。频率 a 2, b 3, d 3。
 
-- **d:2**（路径 a:4 → b:3 → d:2）：计数是 **2**，所以整条路径都改成 2，元组 **(a:2, b:2, d:2)**（TID 100 和 400 都经过这个 d 结点）。
-- **d:1**（路径 b:1 → d:1）：元组 (b:1, d:1)（TID 300）。
-
-频率表：a = **2**，b = 2+1 = **3**，d = 2+1 = **3**，e = f = g = **0**。
-
-**筛选与建树**：删掉 a（2 < 3）：{ (b:2, d:2), (b:1, d:1) }；去掉 d 后 b:2、b:1 合并为 **root → b:3**；sup({d}) = 3。
-
-**结论**：{d}:3，{b, d}:3。
+删 a：{ (b:2, d:2), (b:1, d:1) }，去掉 d 后合并为 **root → b:3**；sup({d}) = 3。输出 {d}:3，{b, d}:3。
 
 !!! warning "易错点"
-    d:2 的前缀路径要写成 (a:2, b:2, d:2)，**不是** (a:4, b:3, d:2)，也不是 (a:1, b:1, d:1)。前缀路径上的计数 = 这个 d 结点的计数。
+    d:2 的前缀路径是 (a:2, b:2, d:2)，**不是** (a:4, b:3, d:2) 或 (a:1, b:1, d:1)。
 
 ### 条件 FP-tree on “b” { #s35 }
 <span id="s36"></span>
@@ -390,19 +286,12 @@ d 链上有 2 个结点：
     ![L02 Slide 35](../assets/slides/L02/s035.jpg){ .slide loading=lazy }
     ![L02 Slide 36](../assets/slides/L02/s036.jpg){ .slide loading=lazy }
 
-b 链上有 2 个结点：
+前缀路径：(a:3, b:3)；(b:1)（b:1 挂在 root 下）。频率 a 3, b 4。
 
-- **b:3**（路径 a:4 → b:3）：元组 **(a:3, b:3)**（TID 100、400、500）。
-- **b:1**（直接挂在 root 下）：前缀为空，元组只有 **(b:1)**（TID 300）。
-
-频率表：a = **3**，b = 3+1 = **4**，d = e = f = g = **0**。
-
-**筛选、重排与建树**：a 3、b 4 都保留。新频率表按条件频率降序为 **b 4, a 3**，元组**重排**为 { (b:3, a:3), (b:1) }。去掉 b 后插入 a:3（第二个元组为空），得 **root → a:3**；sup({b}) = 4。
-
-**结论**：{b}:4，{a, b}:3。
+按条件频率重排为 { (b:3, a:3), (b:1) }，去掉 b 得 **root → a:3**；sup({b}) = 4。输出 {b}:4，{a, b}:3。
 
 !!! warning "易错点：条件树内部要按条件频率重新排序"
-    条件模式基要**按该表中的条件频率重新降序排列**（并列按字母序），**不是**沿用全局顺序：(a:3, b:3) 写成 (b:3, a:3)。2020 Final Q1 的 {b} 条件 FP-tree 头表顺序是 g, f, a, d（条件频率 g 9 > f 8 > a 6 = d 6），与全局顺序（f 28 > g 19 > d 14 > a 13）完全不同；2019、2022 官方答案亦如此，例如 (h:2, q:2) ⇒ (q:2, h:2)。
+    按**条件频率**重新降序（并列按字母序），不沿用全局顺序：(a:3, b:3) → (b:3, a:3)。2020 Final Q1 的 {b} 条件树头表为 g, f, a, d（g 9 > f 8 > a 6 = d 6），与全局顺序 f 28 > g 19 > d 14 > a 13 不同；2019、2022 亦如此，如 (h:2, q:2) ⇒ (q:2, h:2)。
 
 ### 条件 FP-tree on “a” { #s37 }
 <span id="s38"></span>
@@ -413,22 +302,10 @@ b 链上有 2 个结点：
     ![L02 Slide 37](../assets/slides/L02/s037.jpg){ .slide loading=lazy }
     ![L02 Slide 38](../assets/slides/L02/s038.jpg){ .slide loading=lazy }
 
-a 只有一个结点 a:4，直接挂在 root 下，前缀为空，元组 **(a:4)**；条件 FP-tree **只有 root**；sup({a}) = 4。
-
-**结论**：只得到 {a}:4。头表第一个项（全局最频繁）的条件树**一定为空**。
-
-!!! abstract "Step 3 全部结果：六棵条件 FP-tree 一览"
-    | 项 x | 前缀路径 | 频率表 | 保留的项 | 条件 FP-tree | sup(x) |
-    |---|---|---|---|---|---|
-    | g | (a:1,b:1,d:1,e:1,f:1,g:1), (a:1,b:1,e:1,g:1), (a:1,f:1,g:1) | a3 b2 d1 e2 f2 g3 | a, g | root → a:3 | 3 |
-    | f | (a:1,b:1,d:1,e:1,f:1), (a:1,f:1), (b:1,d:1,e:1,f:1) | a2 b2 d2 e2 f3 g0 | f | 空（只有 root） | 3 |
-    | e | (a:1,b:1,d:1,e:1), (a:1,b:1,e:1), (b:1,d:1,e:1) | a2 b3 d2 e3 f0 g0 | b, e | root → b:3 | 3 |
-    | d | (a:2,b:2,d:2), (b:1,d:1) | a2 b3 d3 e0 f0 g0 | b, d | root → b:3 | 3 |
-    | b | (a:3,b:3), (b:1) | a3 b4 d0 e0 f0 g0 | b, a | root → a:3 | 4 |
-    | a | (a:4) | a4 其余 0 | a | 空（只有 root） | 4 |
+a:4 挂在 root 下，元组 **(a:4)**，条件树**只有 root**；sup({a}) = 4。只输出 {a}:4。头表第一个项的条件树**一定为空**。
 
 !!! tip "考点：官方答案的标准格式"
-    官方答案（2019、2022）对每个项的写法（以 g 为例）：
+    官方答案（2019、2022）以 g 为例：
 
     ```text
     Conditional FP-tree on "g"          count(g) = 3
@@ -445,15 +322,13 @@ a 只有一个结点 a:4，直接挂在 root 下，前缀为空，元组 **(a:4)
     g     3                                      a:3          {a, g}:3
     ```
 
-    英文表述：*"For item g, we follow the node-links of g to collect all prefix paths of g, setting the count of every node in a prefix path to the count of the g node. The items whose frequencies in the conditional pattern base are below the threshold are removed. The remaining prefix paths are inserted into a new tree, which is the conditional FP-tree of g."*
+    *"For item g, we follow the node-links of g to collect all prefix paths of g, setting the count of every node in a prefix path to the count of the g node. The items whose frequencies in the conditional pattern base are below the threshold are removed. The remaining prefix paths are inserted into a new tree, which is the conditional FP-tree of g."*
 
 ## Step 4：读出频繁模式 { #sec-1-step4-frequent-patterns }
 
 ### 由条件 FP-tree 生成频繁项集 { #s45 }
 
 ![L02 Slide 45](../assets/slides/L02/s045.jpg){ .slide loading=lazy }
-
-每棵条件树何时输出哪个项集：
 
 | 条件 FP-tree | 1. Before generating this cond. tree, we generate | 2. After generating this cond. tree, we generate |
 |---|---|---|
@@ -464,28 +339,18 @@ a 只有一个结点 a:4，直接挂在 root 下，前缀为空，元组 **(a:4)
 | on "b"（4） | {b} (support = 4) | {a, b} (support = 3) |
 | on "a"（4） | {a} (support = 4) | we do not generate any itemset |
 
-**规则**：
+- **Before**：处理 x 时先输出 {x}。
+- **After**：条件树中结点 y:c ⇒ 输出 {y, x}:c；条件树为空则不输出。多结点单路径或有分叉时按 [伪代码](#s50) 组合或递归。
 
-1. **"Before"**：处理项 x 时先输出 {x}（它在头表里就说明 sup({x}) ≥ 阈值）。
-2. **"After"**：条件树中每个结点 y:c 表示"y 和 x 一起出现 c 次"，输出 {y, x}:c；条件树为空（f、a）则不再输出。
-
-（条件树为多结点单路径或有分叉时，用 [FP-growth(Tree, α) 伪代码](#s50) 的"组合"或"递归"规则。）
-
-**最终答案（共 10 个频繁项集）：**
-
-| 大小 | 频繁项集 : 支持度 |
-|---|---|
-| 1-项集 | {a}:4，{b}:4，{d}:3，{e}:3，{f}:3，{g}:3 |
-| 2-项集 | {a, b}:3，{a, g}:3，{b, d}:3，{b, e}:3 |
-| 3-项集及以上 | 无 |
+**最终答案（10 个）**：{a}:4，{b}:4，{d}:3，{e}:3，{f}:3，{g}:3，{a, b}:3，{a, g}:3，{b, d}:3，{b, e}:3；无 3-项集。
 
 !!! tip "考点"
-    - 最后一定要**汇总列出所有频繁项集**。官方答案（2019、2022）按处理顺序写成 "Freq itemsets = {{g}, {a,g}, {f}, {e}, {b,e}, {d}, {b,d}, {b}, {a,b}, {a}}"；建议同时写上支持度（如 {a,g}:3）。
-    - 题目若说 "draw all (conditional) FP-trees"（2019 Final），空条件树也要画出来（只画一个 root），并标注条件项集和它的支持度。
+    - 最后**汇总列出所有频繁项集**（官方 2019、2022："Freq itemsets = {{g}, {a,g}, {f}, {e}, {b,e}, {d}, {b,d}, {b}, {a,b}, {a}}"），最好带支持度。
+    - "draw all (conditional) FP-trees"（2019 Final）：空条件树也要画（只画 root），并标注条件项集及支持度。
 
 !!! warning "易错点"
-    - 条件树为空**不代表**没有输出：{f}、{a} 本身仍是频繁项集，在 "Before" 阶段已经输出。
-    - {y, x} 的支持度取**条件树中 y 结点的计数**（如 {a, b} 取 a:3 的 3），而不是 sup({x})（b 的 4）。
+    - 条件树为空时 {x} 本身仍要输出（Before 阶段）。
+    - {y, x} 的支持度取条件树中 **y 结点的计数**（{a, b} 取 a:3），不是 sup({x})。
 
 ## FP-tree 的复杂度与性质 { #sec-1-complexity }
 
@@ -493,23 +358,12 @@ a 只有一个结点 a:4，直接挂在 root 下，前缀为空，元组 **(a:4)
 
 ![L02 Slide 46](../assets/slides/L02/s046.jpg){ .slide loading=lazy }
 
-- **Complexity in building FP-tree**：建 FP-tree 需要 **two scans of the transactions DB（扫描两次事务数据库）**：
-    1. *Collect frequent items*：第 1 次扫描，数每个项的频率，确定频繁项及其顺序（Step 1）；
-    2. *Construct the FP-tree*：第 2 次扫描，把每条事务的有序频繁项插入树（Step 2）。
-- **Cost to insert one transaction**：插入一条事务的代价 = *Number of frequent items in this transaction*（该事务中频繁项的个数）。
+- **Complexity in building FP-tree**：**two scans of the transactions DB**：
+    1. *Collect frequent items*（Step 1）；
+    2. *Construct the FP-tree*（Step 2）。
+- **Cost to insert one transaction**：*Number of frequent items in this transaction*（每个项向下走一层）。
 
-**为什么**：插入时从 root 出发，每处理一个项向下走一层（已有子结点则加 1，否则新建），$\lvert t'\rvert$ 个项正好走 $\lvert t'\rvert$ 步。本例：
-
-| TID | 频繁项个数（插入步数） | 新建结点数 |
-|---|---|---|
-| 100 | 6 | 6 |
-| 200 | 3 | 2 |
-| 300 | 4 | 4 |
-| 400 | 3 | 0 |
-| 500 | 4 | 2 |
-| 合计 | 20 | 14 |
-
-所以第 2 次扫描的总插入代价是 $\sum_t\lvert t'\rvert=20$ 步；第 1 次扫描读了全部 25 个项。
+本例插入步数 6, 3, 4, 3, 4，共 $\sum_t\lvert t'\rvert=20$；新建结点 6, 2, 4, 0, 2，共 14。
 
 !!! tip "考点"
     *"What is the complexity of building an FP-tree?"* → *"It needs only two scans of the database: the first scan collects the frequent items (and their frequencies); the second scan constructs the FP-tree. The cost of inserting a transaction is proportional to the number of frequent items in that transaction."*
@@ -518,35 +372,29 @@ a 只有一个结点 a:4，直接挂在 root 下，前缀为空，元组 **(a:4)
 
 ![L02 Slide 47](../assets/slides/L02/s047.jpg){ .slide loading=lazy }
 
-*The size of the FP-tree is bounded by the overall occurrences of the frequent items in the database.* FP-tree 的结点数不超过数据库中频繁项的总出现次数。
+*The size of the FP-tree is bounded by the overall occurrences of the frequent items in the database.*
 
 $$
 \#\text{nodes}(\text{FP-tree})\le\sum_{t\in D}\lvert t'\rvert
 $$
 
-其中 $t'$ 是事务 t 中的频繁项。
-
-**为什么**：每条事务插入时最多新建 $\lvert t'\rvert$ 个结点（共享前缀时更少）。
-
-**本例**：右边 = $6+3+4+3+4=20$，实际结点数（不计 root）= 14 ≤ 20。等号成立的最坏情况：任何两条事务都没有公共前缀。
+$t'$ 为事务 t 中的频繁项；每条事务最多新建 $\lvert t'\rvert$ 个结点。本例 14 ≤ 20；没有公共前缀时取等号。
 
 ### 树的高度 (Height of the Tree) { #s48 }
 
 ![L02 Slide 48](../assets/slides/L02/s048.jpg){ .slide loading=lazy }
 
-*The height of the tree is bounded by the maximum number of frequent items in any transaction in the database.* 树高不超过单条事务中频繁项个数的最大值。
+*The height of the tree is bounded by the maximum number of frequent items in any transaction in the database.*
 
 $$
 \text{height}(\text{FP-tree})\le\max_{t\in D}\lvert t'\rvert
 $$
 
-**为什么**：每条从根出发的路径都是某条事务的有序频繁项序列（或其前缀），长度不超过 $\lvert t'\rvert$。
-
-**本例**：$\max\{6,3,4,3,4\}=6$（TID 100），实际高度 = 6，恰好取到上界。
+每条根路径都是某事务的有序频繁项（或其前缀）。本例 $\max\{6,3,4,3,4\}=6$，实际高度 6。
 
 !!! quote "2026 课上老师补充（12 Sept）：FP-tree 的术语与树高"
-    - **header table**（头表）；**horizontal link**：老师对 node-link 的叫法，把树里所有同名结点横着串起来。
-    - **depth / height of the tree ⇒ max. # of freq. items in a trans.**（树高 ⇒ 单笔交易中频繁项个数的最大值）。例：{a, b, d, e, f, g}: 1（TID 100）有 6 个频繁项，是最多的，所以树高 ≤ 6；{a, b, d}: 1（TID 400）的路径 a→b→d 与 TID 100 共用前缀。
+    - **horizontal link**：老师对 node-link 的叫法。
+    - **depth / height of the tree ⇒ max. # of freq. items in a trans.**：TID 100 有 6 个频繁项，树高 ≤ 6。
 
 ### 压缩性 (Compression) { #s49 }
 
@@ -554,18 +402,12 @@ $$
 
 *With respect to the total number of items stored, is FP-tree more compressed compared with the original databases?*
 
-**答案：**
-
-- **从"存储的项的个数"来看：是的，FP-tree 不会比原数据库多，通常少得多。** 因为
-    1. 不频繁项被删掉了：原数据库 25 个项 → 只剩 20 个频繁项出现；
-    2. 共享前缀只存一次：20 个频繁项出现 → 只需 14 个结点。
-
-    即 $14\le20\le25$。一般地：结点数 ≤ 频繁项出现总次数 ≤ 原数据库项的总出现次数。
-- **但并不总是"严格"更小**：最坏情况下（所有项都频繁，且事务之间没有任何公共前缀），结点数 = 原数据库项的总数，没有压缩。
-- **按实际内存（字节）算，未必更省**：每个结点除了项名，还要存 count、父指针、子指针、node-link 指针，所以前缀共享很少时，FP-tree 占用的字节甚至可能比原数据库更多。
+- **按项数：是。** 删不频繁项（25 → 20）+ 共享前缀（20 → 14）：结点数 ≤ 频繁项出现总次数 ≤ 原项总数。
+- 最坏情况（全部频繁、无公共前缀）没有压缩。
+- 按字节未必更省：每个结点还存 count 和多个指针。
 
 !!! tip "考点"
-    英文答法：*"Yes, in terms of the number of items stored. The number of nodes in the FP-tree is at most the total number of occurrences of frequent items in the database, which is at most the total number of items in the original database, because infrequent items are removed and transactions sharing a common prefix share the same path. In the worst case (no common prefixes) there is no compression, and since each node also stores a count and several pointers, the FP-tree may not save memory in bytes."*
+    *"Yes, in terms of the number of items stored. The number of nodes is at most the total occurrences of frequent items, which is at most the total number of items in the original database, because infrequent items are removed and transactions sharing a common prefix share the same path. In the worst case (no common prefixes) there is no compression, and since each node also stores a count and pointers, the FP-tree may not save memory in bytes."*
 
 ## FP-growth 算法细节 { #sec-1-fp-growth-algorithm }
 
@@ -573,7 +415,7 @@ $$
 
 ![L02 Slide 50](../assets/slides/L02/s050.jpg){ .slide loading=lazy }
 
-Step 3–4 的**递归过程** FP-growth(Tree, α)：Tree 是当前（条件）FP-tree，α 是当前条件项集（后缀）。最初调用 FP-growth(FP-tree, null)（题面写作 "Apply the algorithm of FP-growth(T, NULL)"）。
+Tree 为当前（条件）FP-tree，α 为当前条件项集（后缀）；最初调用 FP-growth(FP-tree, null)。
 
 ```text
 Procedure FP-growth(Tree, α)
@@ -588,17 +430,11 @@ Procedure FP-growth(Tree, α)
                 call FP-growth(Tree_β, β)
 ```
 
-!!! note "前置知识：递归与组合个数"
-    - 递归：在更小的条件树 $\text{Tree}_\beta$ 上找"包含 β 的频繁项集"；基本情况是树为空或树是单路径（直接组合枚举，不再递归）。
-    - 单路径上有 k 个结点，非空组合 (combination) 共 $2^k-1$ 种。例如路径 a:3 → b:2 的组合为 {a}、{b}、{a, b}。
-
-**逐行解释：**
-
-- **单路径分支 (if)**：链上任意几个结点的组合 β 都和 α 一起出现过，**支持度 = β 中结点计数的最小值**（路径越往下计数只减不增）。直接输出全部 $2^k-1$ 个 β ∪ α，不必再建条件树。
-- **一般分支 (else)**：对头表中的每个项 $a_i$（实际做法：从头表最下面往上）：
-    1. 输出 $\beta=a_i\cup\alpha$，支持度 = $a_i$.support（头表中 $a_i$ 所有结点计数之和）——这就是 [由条件 FP-tree 生成频繁项集](#s45) 的 "Before"；
-    2. 构造 β 的条件模式基和条件 FP-tree $\text{Tree}_\beta$（即 [条件 FP-tree on “g”](#s23) 的五步法）；
-    3. 若 $\text{Tree}_\beta$ 非空，递归调用 FP-growth($\text{Tree}_\beta$, β)——这就是 [由条件 FP-tree 生成频繁项集](#s45) 的 "After"。
+- **单路径 (if)**：直接输出全部 $2^k-1$ 个非空组合 β ∪ α，**支持度 = β 中结点计数的最小值**。
+- **else**：头表从下往上，对每个 $a_i$：
+    1. 输出 $\beta=a_i\cup\alpha$，支持度 = $a_i$ 所有结点计数之和（Before）；
+    2. 构造 β 的条件模式基和条件 FP-tree $\text{Tree}_\beta$（[五步法](#s23)）；
+    3. $\text{Tree}_\beta$ 非空则递归（After）。
 
 !!! example "手算演示：用伪代码重新走一遍本章例子"
     ```text
@@ -614,25 +450,23 @@ Procedure FP-growth(Tree, α)
     ```
 
 !!! warning "易错点"
-    - 单路径分支中，支持度取**所选结点计数的最小值**（= 所选结点中最靠下那个的计数），不是求和，也不是整条路径最底部结点的计数。
-    - "combination" 指**非空**组合，共 $2^k-1$ 个；别漏掉多结点的组合（如 {a, b, c}）。
-    - else 分支中输出 $a_i\cup\alpha$ 时，支持度是 $a_i$ 在**当前树**里所有结点计数之和（即条件支持度），不是它在原数据库里的支持度。
-    - 递归时 α 会越变越大：在 $\text{Tree}_{\{d\}}$ 里处理 c 得到的 β 是 {c, d}，而不是 {c}。
+    - 单路径组合的支持度取所选结点计数的**最小值**（即最深那个），不是求和，也不是路径最底部结点。
+    - 组合共 $2^k-1$ 个，别漏多结点组合。
+    - else 分支中 $a_i\cup\alpha$ 的支持度是 $a_i$ 在**当前树**中的计数和，不是原数据库支持度。
+    - 递归时 α 变大：在 $\text{Tree}_{\{d\}}$ 里处理 c 得 β = {c, d}。
 
 !!! tip "考点"
-    - 典型题：*"Apply FP-growth(T, NULL) on the given FP-tree and generate all the conditional FP-trees. What are the frequent patterns generated?"*（EX02）；*"Continue to generate all conditional FP-trees starting from the conditional FP-tree on {b}"*（2020 Final）。答题时每棵条件树都要标出"条件项集 + 其支持度"。
-    - 改造题（2026 HW1、历年 HW）：改 FP-growth 求闭项集 (closed itemsets) / Top-K，关键是伪代码中"输出模式"和"递归"的位置。
-    - 英文概括：*"FP-growth is a divide-and-conquer, pattern-growth method. For each frequent item (from the bottom of the header table), it outputs the item (appended to the current suffix), builds the item's conditional pattern base and conditional FP-tree, and recursively mines the conditional FP-tree. If a tree consists of a single path, all combinations of the nodes on the path are output directly, with support equal to the minimum count among the chosen nodes."*
+    - 典型题：*"Apply FP-growth(T, NULL) … generate all the conditional FP-trees. What are the frequent patterns generated?"*（EX02）；*"Continue to generate all conditional FP-trees starting from the conditional FP-tree on {b}"*（2020 Final）。每棵条件树标出条件项集及支持度。
+    - 改造题（HW）：求闭项集 / Top-K，关键是"输出模式"与"递归"的位置。
+    - *"FP-growth is a divide-and-conquer, pattern-growth method. For each frequent item (from the bottom of the header table), it outputs the item appended to the current suffix, builds the item's conditional pattern base and conditional FP-tree, and recursively mines it. If a tree is a single path, all combinations of its nodes are output directly, with support equal to the minimum count among the chosen nodes."*
 
 !!! quote "2026 课上老师补充（12 Sept）：单路径条件 FP-tree 怎么一次输出所有模式"
     单路径分支示例（假想条件树，阈值 = 3）。
 
-    **例 1**：Cond. FP-tree on "g"，sup({g}) = **14**。头表 a, b；树为 root — a:7 — b:5（single path）。
+    **例 1**：Cond. FP-tree on "g"，sup({g}) = **14**；树 root — a:7 — b:5。
 
-    - **Step 1**：{g}:14（先输出 g 本身）
-    - **Step 2**：
-        - (a) to enumerate all poss. itemsets from {a, b}（列出路径上结点的所有非空组合）
-        - (b) to append item "g" to each poss. itemset（每个组合都加上后缀 g）
+    - **Step 1**：{g}:14
+    - **Step 2**：(a) to enumerate all poss. itemsets from {a, b}；(b) to append item "g" to each poss. itemset
 
     | size | itemset | supp |
     |---|---|---|
@@ -652,10 +486,7 @@ Procedure FP-growth(Tree, α)
     | | {b, c, g} | 4 |
     | 3 | {a, b, c, g} | 4 |
 
-    **要点**：
-
-    - 每个组合的支持度 = 所选结点计数的**最小值**。路径越往下计数越小，所以也就是所选结点中**最深**那个的计数，例如 {a, c, g} 取 min(7, 4) = 4。
-    - 路径上有 k 个结点，就输出 $2^k-1$ 个组合模式，再加上 Step 1 的 {g} 本身。例 2 中 k = 3，$2^3-1=7$ 个。
+    **要点**：支持度 = 所选结点计数的最小值（{a, c, g} 取 min(7, 4) = 4）；k 个结点输出 $2^k-1$ 个组合（例 2：7 个）加 {g} 本身。
 
 !!! quote "2026 课上老师补充（12 Sept）：条件 FP-tree 不是单路径时——继续递归"
     假想的 Cond. FP-tree on "g"（sup = **14**，阈值 = 3）：
@@ -670,9 +501,9 @@ Procedure FP-growth(Tree, α)
       c:3
     ```
 
-    头表 a, b, c（node-link：a → a:10；b → b:6 → b:2；c → c:3 → c:1 → c:1 → c:1）。根有三个孩子，不是单路径，必须走伪代码的 **else 分支**，对头表中每个项（从下往上：c、b、a）分别建更深一层的条件树。
+    头表 a, b, c（node-link：a → a:10；b → b:6 → b:2；c → c:3 → c:1 → c:1 → c:1）。不是单路径 → **else 分支**，从下往上 c、b、a 建条件树。
 
-    用 ①–⑦ 模板建每棵条件树（与 Ex 2 相同）：① 条件模式基（前缀路径，写成**包含**条件项的集合）② 统计频率 ③ 去掉不频繁项 ④ 按频率降序排序 ⑤ 被条件化的项集的支持度⑥ 划掉条件项后的路径 ⑦ 画出条件树。
+    模板：① 条件模式基（含条件项）② 统计频率 ③ 去掉不频繁项 ④ 按频率降序 ⑤ 条件项集的支持度 ⑥ 划掉条件项后的路径 ⑦ 画条件树。
 
     **Cond. FP-tree on {c, g}**，⑤ = **6**（c 的 4 个结点 3 + 1 + 1 + 1）
 
@@ -682,7 +513,7 @@ Procedure FP-growth(Tree, α)
     - ⑥ {a, b}:3 ; {a}:1 ; {b}:1 ; { }:1（划掉 c）
     - ⑦ 头表 a, b；树：root → a:4 → b:3，以及 root → b:1（node-link b:3 → b:1）
 
-    这棵树仍然不是单路径（根有 a、b 两个孩子），所以还要再递归一层：
+    仍不是单路径，再递归一层：
 
     **Cond. FP-tree on {b, c, g}**，⑤ = **4**（b:3 + b:1）
 
@@ -703,9 +534,9 @@ Procedure FP-growth(Tree, α)
     | {b, g} | 8（6 + 2） | 前缀 {a}:6、{ }:2 → root—a:6（单路径） | {a, b, g}:6 |
     | {a, g} | 10 | 空 | — |
 
-    所以含 g 的频繁项集为：{g}:14，{c, g}:6，{b, c, g}:4，{a, b, c, g}:3，{a, c, g}:4，{b, g}:8，{a, b, g}:6，{a, g}:10。
+    含 g 的频繁项集：{g}:14，{c, g}:6，{b, c, g}:4，{a, b, c, g}:3，{a, c, g}:4，{b, g}:8，{a, b, g}:6，{a, g}:10。
 
-    **要点**：每深入一层，条件项集就多一个项（{g} → {c, g} → {b, c, g}）。一旦遇到单路径或空树就停止递归，这正是本页伪代码的结构。
+    **要点**：每深入一层条件项集多一个项；遇到单路径或空树停止递归。
 
 ### ✍️ 练习 · 2026 课堂练习（16 Sept）· In-class Exercise 2 Q1：在给定 FP-tree 上执行 FP-growth(T, NULL) { #EX26-16Sept-1 }
 
@@ -827,18 +658,17 @@ Procedure FP-growth(Tree, α)
     - *Frequent patterns: a:7, af:3, acf:3, ab:4, abc:4, ac:7, b:8, bc:4, c:9, cf:3, f:10.*
 
 !!! warning "易错点"
-    - 项的支持度是 node-link 上**所有**同名结点计数之和：b = 4 + 4 = 8，c = 3 + 6 = 9，不要只看一个结点。
-    - 前缀路径的计数取**条件项结点**的计数，不是路径上祖先的计数。例如 a:3 的前缀路径 (f, c) 计为 3，而不是 f:10、c:3。
-    - 建条件树前要按**条件频率**重新排序：在 {a} 的条件树中 c（7）排在 b（4）、f（3）前面，所以 f:3 挂在 c:7 下，而不是反过来。
-    - f 和 b 从未出现在同一条路径上，所以没有 {a, b, f}。不要凭空组合。
-    - {c, a} 的条件树为空，但 {c, a}:7 本身是要输出的（它在建树之前就输出了）。
+    - 支持度是所有同名结点计数之和：b = 4 + 4 = 8，c = 3 + 6 = 9。
+    - 前缀路径计数取**条件项结点**的计数：a:3 的前缀 (f, c) 计为 3。
+    - 按**条件频率**重排：{a} 的条件树中 c（7）在最前，f:3 挂在 c:7 下。
+    - f 和 b 不在同一路径，没有 {a, b, f}。
+    - {c, a} 条件树为空，但 {c, a}:7 本身要输出。
 
 ### ✍️ 练习 · 2026 HW1 Q2 · 改造 FP-growth 求 Top-K 闭项集 (closed itemsets) { #HW26-1-Q2 }
 
 <span class="src src-hw26">2026 HW1 Q2</span> <span class="ans ans-official">有官方解答</span> 知识点：[FP-tree 方法的四个步骤](#s5)、[Step 1 逐步演示：数频率 → 删不频繁项 → 排序](#s9)、[逐条插入事务，建出 FP-tree](#s14)、[条件 FP-tree on “g”](#s23)、[由条件 FP-tree 生成频繁项集](#s45)、[FP-growth(Tree, α) 伪代码](#s50)、[L01 · 支持度与大项集 / 频繁项集 (Support, Large / Frequent Itemsets)](L01-association-rules.md#s9)、[L18 · 关联分析与聚类的进阶问题](L18-advanced-topics.md#s2)
 
 !!! note "前置知识：闭项集 (closed itemset) 与极大频繁项集 (maximal frequent itemset)"
-    - **真超集 (proper super-itemset)**：$X\subset Y$ 且 $X\neq Y$。
     - **闭项集**：X 是闭的 ⇔ **不存在**真超集 Y 与 X 的支持度**相同**。换句话说，往 X 里再加任何一个项，支持度都会严格下降。
     - **闭频繁项集 (closed frequent itemset)**：既频繁又闭。
     - **极大频繁项集 (maximal frequent itemset)**：X 频繁，且**不存在**任何频繁的真超集（不管支持度是否相同）。
@@ -1205,9 +1035,9 @@ Procedure FP-growth(Tree, α)
     **考场标准答法（English，(a) 与 (c) 要点）**：*(a) F<sub>c</sub> = {⟨{A},3⟩, ⟨{C},3⟩, ⟨{D},4⟩, ⟨{C,D},3⟩}; {C} is not closed because its superset {C,D} has the same count 3, so C<sub>c</sub> = {⟨{A},3⟩, ⟨{D},4⟩, ⟨{C,D},3⟩}; {D} is not maximal because {C,D} is frequent, so M<sub>c</sub> = {⟨{A},3⟩, ⟨{C,D},3⟩}. (c) Run FP-growth processing header items from the bottom; on a single-path conditional tree generate only one pattern per segment of equal counts (the deepest node with all nodes above it) and insert it into A if A has no superset with the same count; keep the patterns $a_i\cup\alpha$ in B; finally check the itemsets of B in descending order of size and insert those without a same-count superset in A.*
 
 !!! warning "易错点"
-    - "闭"比较的是**支持度相同**的超集，"极大"只看有没有**频繁**超集。{D}:4 是闭的，但不是极大的。
-    - 本题的定义写了 "Y is frequent"，HW26-1-Q2 的"闭项集"定义没有这个条件。但 X 频繁时，与 X 支持度相同的超集 Y 自然也频繁，所以对频繁的 X 两种定义等价。答题时照抄所给题目的定义即可。
-    - 用 M<sub>c</sub> 不能还原所有频繁项集的**支持度**，这是 closed 相对 maximal 的核心优点。
+    - "闭"看**支持度相同**的超集，"极大"看有没有**频繁**超集：{D}:4 闭但不极大。
+    - 本题定义多了 "Y is frequent"，对频繁的 X 与 HW26-1-Q2 的定义等价；照抄题目定义即可。
+    - M<sub>c</sub> 不能还原频繁项集的**支持度**，这是 closed 相对 maximal 的核心优点。
 
 ### ✍️ 练习 · 历年作业 HW1 Q5 (A05) · S<sub>K,l</sub>：指定长度项集中支持度前 l 大，FP-growth 改造 { #PHW1-Q5 }
 
@@ -1336,9 +1166,9 @@ Procedure FP-growth(Tree, α)
     **考场标准答法（English，(b) 要点）**：*Yes. We run FP-growth with a dynamic support threshold s, initially 1, and keep for each K a current-best set $L_K$ and $x_K$, the l-th greatest support in $L_K$ (1 if fewer than l itemsets). Whenever FP-growth generates an itemset of size K, we insert it into $L_K$ if its support is at least $x_K$, recompute the l-th greatest support x of $L_K$, remove the itemsets with support below x, set $x_K$ = max{$x_K$, x}, and update s = min{$x_1, x_2, x_3$}. Conditional FP-trees are built with the current s. At the end, $L_K$ = $S_{K,l}$.*
 
 !!! warning "易错点"
-    - 第 l 大在**多重集**上取：K = 1 时多重集 {3, 3, 2, 1, 1, 1} 的第 2 大是 3，不是 2。
-    - 每个 K **各自**取阈值，不是所有长度混在一起取。
-    - 动态阈值 s 必须取各个 $x_K$ 的**最小值**：只要还有某个长度的阈值低，就不能剪掉对应的低支持度项集。
+    - 第 l 大在**多重集**上取：{3, 3, 2, 1, 1, 1} 的第 2 大是 3。
+    - 每个 K **各自**取阈值。
+    - 动态阈值 s 取各 $x_K$ 的**最小值**。
 
 ## 本章知识点速查 { #summary }
 
@@ -1346,68 +1176,50 @@ Procedure FP-growth(Tree, α)
 
 | 量 | 公式 / 规则 | 本章例子 |
 |---|---|---|
-| 支持度 | $\text{sup}(X)=\lvert\{t\in D\mid X\subseteq t\}\rvert$ | sup({a, g}) = 3 |
-| 频繁 | $\text{sup}(X)\ge$ 阈值 | 阈值 3 |
-| 项的支持度（从树上读） | x 的 node-link 链上所有结点计数之和 | b：3 + 1 = 4 |
-| 条件模式基中 y 的频率 | = sup({x, y}) | g 的表中 a = 3 = sup({a, g}) |
-| 前缀路径的计数 | 一律等于该 x 结点的计数 | d:2 → (a:2, b:2, d:2) |
-| 单路径组合的个数 | $2^k-1$ | k = 2 → 3 |
-| 单路径组合的支持度 | 所选结点计数的最小值 | min(3, 2) = 2 |
-| 扫描次数 | 2 次 | 第 1 次数频率，第 2 次建树 |
-| 插入一条事务的代价 | $\lvert t'\rvert$（频繁项个数） | TID 100：6 |
-| 树的大小上界 | $\#\text{nodes}\le\sum_t\lvert t'\rvert$ | 14 ≤ 20 |
-| 树的高度上界 | $\text{height}\le\max_t\lvert t'\rvert$ | 6 ≤ 6 |
+| 项的支持度（从树上读） | node-link 上所有结点计数之和 | b：3 + 1 = 4 |
+| 条件模式基中 y 的频率 | = sup({x, y}) | g 的表中 a = 3 |
+| 前缀路径的计数 | = 该 x 结点的计数 | d:2 → (a:2, b:2, d:2) |
+| 单路径组合 | $2^k-1$ 个，支持度取最小计数 | min(3, 2) = 2 |
+| 扫描次数 / 插入代价 | 2 次 / $\lvert t'\rvert$ | TID 100：6 |
+| 大小 / 高度上界 | $\#\text{nodes}\le\sum_t\lvert t'\rvert$ / $\text{height}\le\max_t\lvert t'\rvert$ | 14 ≤ 20 / 6 ≤ 6 |
 | 压缩 | 结点数 ≤ 频繁项出现次数 ≤ 原项总数 | 14 ≤ 20 ≤ 25 |
 
-**二、算法步骤清单（考试照此作答）**
+**二、算法步骤（照此作答）**
 
-1. **Step 1（第 1 次扫描）**：数每个项的频率 → 删掉频率 < 阈值的项 → 剩余项按频率降序、并列按字母序排序 → 写出每条事务的 ordered frequent items。
-2. **Step 2（第 2 次扫描）**：从空 root 开始逐条插入；共享前缀则计数 +1，否则新建 x:1；画头表 (Item / Head of node-link)，用 node-link 串起同名结点。
-3. **Step 3（从头表最下面往上，对每个项 x）**：
-    1. 沿 node-link 找到所有 x 结点；
-    2. 取每个结点的前缀路径，计数改成该 x 结点的计数，写成 (…, x:c)；
-    3. 数频率（x 自己的频率 = sup({x})）；
-    4. 删掉频率 < 阈值的项，剩下的按条件频率降序（并列按字母序）重排；
-    5. 去掉 x，插入新树得到条件 FP-tree（可能为空），标注 "Cond. FP-tree on x" 和 sup({x})。
-4. **Step 4**：处理 x 时先输出 {x}；条件树为单路径时，输出所有非空组合 ∪ {x}（支持度取最小计数）；条件树有分叉时，以 {x} 为后缀递归调用 FP-growth；条件树为空则停止。最后汇总列出全部频繁项集及支持度。
+1. **Step 1（扫描 1）**：数频率 → 删不频繁项 → 频率降序、并列字母序 → 每条事务的 ordered frequent items。
+2. **Step 2（扫描 2）**：逐条插入，共享前缀则 +1，否则新建 x:1；画头表与 node-link。
+3. **Step 3（头表从下往上，对每个 x）**：沿 node-link 取前缀路径（计数改为 x 结点的计数）→ 数频率 → 删不频繁项并按条件频率重排 → 去掉 x 插入新树，标注 sup({x})。
+4. **Step 4**：先输出 {x}；单路径输出所有非空组合 ∪ {x}（最小计数）；有分叉则以 {x} 为后缀递归；空树停止。最后汇总全部频繁项集。
 
-**三、本章例子的最终答案**（阈值 3）：{a}:4，{b}:4，{d}:3，{e}:3，{f}:3，{g}:3，{a, b}:3，{a, g}:3，{b, d}:3，{b, e}:3，共 10 个；没有频繁 3-项集。
+**三、本章答案**（阈值 3，10 个）：{a}:4，{b}:4，{d}:3，{e}:3，{f}:3，{g}:3，{a, b}:3，{a, g}:3，{b, d}:3，{b, e}:3。
 
 **四、关键英文定义**
 
-- **FP-tree (Frequent Pattern Tree)**: *A prefix tree that stores the sorted frequent items of every transaction as a path from the root; each node stores an item and a count (the number of transactions sharing that prefix), and nodes with the same item are linked by node-links.*
-- **Header table**: *A table listing all frequent items in descending order of frequency, each with a pointer (head of node-link) to the first node of that item in the tree.*
-- **Node-link**: *A pointer from a node to the next node in the tree carrying the same item.*
-- **Conditional pattern base of x**: *The set of prefix paths of x in the FP-tree, with the count of each path equal to the count of the corresponding x node (in this course, infrequent items are then removed).*
-- **Conditional FP-tree of x**: *The FP-tree constructed from the conditional pattern base of x after removing items whose frequencies are below the threshold.*
-- **FP-growth**: *A divide-and-conquer, pattern-growth algorithm that mines frequent itemsets from the FP-tree by recursively constructing conditional FP-trees, without candidate generation.*
+- **FP-tree**: *A prefix tree storing the sorted frequent items of every transaction as a path from the root; each node stores an item and a count, and nodes with the same item are linked by node-links.*
+- **Header table**: *Lists all frequent items in descending order of frequency, each with a pointer (head of node-link) to the first node of that item.*
+- **Conditional pattern base of x**: *The prefix paths of x, each with count equal to the count of the corresponding x node (infrequent items then removed).*
+- **Conditional FP-tree of x**: *The FP-tree built from the conditional pattern base of x.*
+- **FP-growth**: *A divide-and-conquer, pattern-growth algorithm that recursively constructs conditional FP-trees, without candidate generation.*
 
 **五、Apriori 与 FP-growth 对比**
 
-| 方面 | Apriori（L01） | FP-growth（L02） |
+| 方面 | Apriori | FP-growth |
 |---|---|---|
-| 扫描数据库次数 | 每层 1 次，最长频繁项集长度为 k 时约 k 或 k+1 次 | 2 次 |
-| 候选项集 | 需要（Join + Prune + Counting） | 不需要 |
-| 数据结构 | 候选集 + 原数据库 | FP-tree + 头表 |
+| 扫库次数 | 每层 1 次（约 k 或 k+1 次） | 2 次 |
+| 候选项集 | 需要 | 不需要 |
 | 搜索方式 | 逐层、广度优先 | 分而治之、递归、深度优先 |
-| 主要代价 | 候选太多、反复扫库 | 建树与递归构造条件树（树需能放入内存） |
-| 结果 | 相同的全部频繁项集 | 相同的全部频繁项集 |
+| 主要代价 | 候选太多、反复扫库 | 递归构造条件树（树需放入内存） |
 
 **六、常见陷阱**
 
-1. 排序必须**先按频率降序**，并列才按字母序（本例与字母序巧合相同，2022 Final 就不同）。
-2. 删除不频繁项要在排序、插入**之前**做。
-3. 只有从根开始完全相同的前缀才能共享；不同分支上的同名项是不同结点。
-4. 共享前缀时沿途**每个**结点计数都要 +1。
-5. 前缀路径的计数 = 该 x 结点的计数（d:2 → a:2, b:2），绝不能照抄 a:4、b:3。
-6. 前缀路径只向上取；排在 x 后面的项在 x 的频率表里必为 0。
-7. 项的支持度 = node-link 上所有结点计数之和。
-8. 条件模式基要按**条件频率**重新排序（课件 (b:3, a:3)、2020 Final 的 g, f, a, d 顺序）。
-9. 条件树为空时 {x} 本身仍要输出；{y, x} 的支持度取条件树中 y 结点的计数。
-10. 单路径组合要列出**全部非空组合**，支持度取最小计数。
-11. 建树是 **two scans**，不要被 "scan once" 误导。
+1. **先按频率降序**，并列才按字母序（2022 Final 与字母序不同）。
+2. 只有从根开始相同的前缀才共享；共享时沿途每个结点 +1。
+3. 前缀路径计数 = 该 x 结点的计数，不能照抄 a:4、b:3；只向上取。
+4. 条件模式基按**条件频率**重排（(b:3, a:3)；2020 Final 的 g, f, a, d）。
+5. 条件树为空时 {x} 仍要输出；{y, x} 的支持度取条件树中 y 结点的计数。
+6. 建树是 **two scans**。
 
 **七、常考变形**
 
-- **改造题**（HW）：求闭项集 / Top-K，关键是"何时输出模式、何时递归"。
-- **2020 Final 反推原 FP-tree**：项的支持度 = node-link 计数和；条件树中根的孩子计数之和 ≤ 条件项集的支持度（差值来自过滤后变空的前缀路径：b 的条件树 root → a:3 而 sup({b}) = 4，因 (b:1) 去掉 b 后为空；2020 题中恰好相等，9 + 4 = 13）。
+- **改造题**（HW）：求闭项集 / Top-K，关键是何时输出、何时递归。
+- **2020 Final 反推原 FP-tree**：项的支持度 = node-link 计数和；条件树根的孩子计数之和 ≤ 条件项集支持度（差值来自去掉条件项后变空的前缀路径，如 b 的条件树 root → a:3 而 sup({b}) = 4；2020 题中恰好相等，9 + 4 = 13）。
