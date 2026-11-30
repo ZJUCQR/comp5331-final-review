@@ -4,22 +4,22 @@
 
 2020-12-17 线上开卷 · 2 小时 · 10 题 × 20 分（Q2、Q3、Q7 有 A/B 两版）· 无官方答案。
 
-Q10（skyline）2026 仅在 [L19 · 决策 (Decision-Making)：基于模式的挖掘——skyline 与周期模式](../lectures/L19-advanced-topics.md#s5) 提及，复习优先级最低。
+Q10（skyline）2026 仅在 [L18 · 决策 (Decision-Making)：基于模式的挖掘——skyline 与周期模式](../lectures/L18-advanced-topics.md#s5) 提及，复习优先级最低。
 
 ## 本卷概览 { #overview }
 
 | 题号 | 分值 | 考点 | 知识点 |
 |---|---|---|---|
-| [Q1](#q1) | 20 | FP-growth 条件树递归；反推原始 FP-tree | [L03 FP-树](../lectures/L03-fp-tree.md) |
-| [Q2](#q2) | 20 | CART（Gini）+ 预测；支持度、置信度；Apriori | [L08 分类](../lectures/L08-classification.md)、[L02 关联规则挖掘](../lectures/L02-association-rules.md) |
-| [Q3](#q3) | 20 | median linkage 层次聚类 + dendrogram | [L04 聚类](../lectures/L04-clustering.md) |
-| [Q4](#q4) | 20 | 贪心选 4 个物化视图（benefit 表） | [L12 数据仓库](../lectures/L12-data-warehouse.md) |
-| [Q5](#q5) | 20 | 树状图切 2 簇；DBSCAN；BIRCH 直径 D | [L04 聚类](../lectures/L04-clustering.md)、[L05 其他聚类方法](../lectures/L05-other-clustering.md) |
-| [Q6](#q6) | 20 | SVM 二次规划；tanh 单神经元训练；NN vs RNN | [L09 支持向量机](../lectures/L09-svm.md)、[L10 神经网络](../lectures/L10-neural-network.md)、[L11 循环神经网络](../lectures/L11-rnn.md) |
-| [Q7](#q7) | 20 | BBN 由后验反推 x、y；BBN 缺点 | [L08 分类](../lectures/L08-classification.md) |
-| [Q8](#q8) | 20 | 稠密单元、熵方法；链式法则证明 | [L07 子空间聚类](../lectures/L07-subspace-clustering.md) |
-| [Q9](#q9) | 20 | PageRank：随机矩阵、spider trap、总和守恒 | [L15 Web 数据库](../lectures/L15-web-databases.md) |
-| [Q10](#q10) | 20 | Skyline 支配图、最少维数构造 | [L19 高级专题](../lectures/L19-advanced-topics.md) |
+| [Q1](#q1) | 20 | FP-growth 条件树递归；反推原始 FP-tree | [L02 FP-树](../lectures/L02-fp-tree.md) |
+| [Q2](#q2) | 20 | CART（Gini）+ 预测；支持度、置信度；Apriori | [L07 分类](../lectures/L07-classification.md)、[L01 关联规则挖掘](../lectures/L01-association-rules.md) |
+| [Q3](#q3) | 20 | median linkage 层次聚类 + dendrogram | [L03 聚类](../lectures/L03-clustering.md) |
+| [Q4](#q4) | 20 | 贪心选 4 个物化视图（benefit 表） | [L11 数据仓库](../lectures/L11-data-warehouse.md) |
+| [Q5](#q5) | 20 | 树状图切 2 簇；DBSCAN；BIRCH 直径 D | [L03 聚类](../lectures/L03-clustering.md)、[L04 其他聚类方法](../lectures/L04-other-clustering.md) |
+| [Q6](#q6) | 20 | SVM 二次规划；tanh 单神经元训练；NN vs RNN | [L08 支持向量机](../lectures/L08-svm.md)、[L09 神经网络](../lectures/L09-neural-network.md)、[L10 循环神经网络](../lectures/L10-rnn.md) |
+| [Q7](#q7) | 20 | BBN 由后验反推 x、y；BBN 缺点 | [L07 分类](../lectures/L07-classification.md) |
+| [Q8](#q8) | 20 | 稠密单元、熵方法；链式法则证明 | [L06 子空间聚类](../lectures/L06-subspace-clustering.md) |
+| [Q9](#q9) | 20 | PageRank：随机矩阵、spider trap、总和守恒 | [L14 Web 数据库](../lectures/L14-web-databases.md) |
+| [Q10](#q10) | 20 | Skyline 支配图、最少维数构造 | [L18 高级专题](../lectures/L18-advanced-topics.md) |
 
 ## Q1 · FP-growth：条件 FP-tree 递归与反推原始 FP-tree (20 分) { #q1 }
 
@@ -27,7 +27,7 @@ Q10（skyline）2026 仅在 [L19 · 决策 (Decision-Making)：基于模式的�
 
 类似题：[Final 2019 Q2](final-2019.md#q2)、[Final 2022 Q2](final-2022.md#q2)（本题反向：从条件树递归、反推原始树）。
 
-**知识点**：[L03 FP-树](../lectures/L03-fp-tree.md)
+**知识点**：[L02 FP-树](../lectures/L02-fp-tree.md)
 
 !!! question "题目（原文）· 题干"
     **Q1 (20 Marks)**
@@ -60,7 +60,7 @@ Q10（skyline）2026 仅在 [L19 · 决策 (Decision-Making)：基于模式的�
     (a) Please use the FP-growth method to continue generate all possible conditional FP-trees starting from the above conditional FP-tree (i.e., all conditional FP-trees with the conditional itemset involving {b}). You just need to write down each conditional FP-tree together with its conditional itemset and the support of this conditional itemset. You don't need to show the steps.
 
 ??? success "分步解析与答案"
-    **思路**：对 {b} 条件树调用 FP-growth(Tree, {b})（[L03 · FP-growth(Tree, α) 伪代码](../lectures/L03-fp-tree.md#s50)）：头表从下往上 d → a → f → g；β 的支持度 = 所有 x 结点计数之和；前缀路径删 < 3 的项后按条件频率降序重排（同频按字母序）；单一路径直接枚举组合。
+    **思路**：对 {b} 条件树调用 FP-growth(Tree, {b})（[L02 · FP-growth(Tree, α) 伪代码](../lectures/L02-fp-tree.md#s50)）：头表从下往上 d → a → f → g；β 的支持度 = 所有 x 结点计数之和；前缀路径删 < 3 的项后按条件频率降序重排（同频按字母序）；单一路径直接枚举组合。
 
     **Step 0 · 拆路径**（(b) 也要用）：结点上"在此结束"的路径条数 = 结点计数 − 孩子计数之和。
 
@@ -188,7 +188,7 @@ Q10（skyline）2026 仅在 [L19 · 决策 (Decision-Making)：基于模式的�
 ??? success "分步解析与答案"
     **结论先说：可以，而且原始 FP-tree 是唯一确定的。** 思路是把所有事务分成"含 b"和"不含 b"两部分：含 b 的部分由 {b} 条件树完全确定；不含 b 的部分由附加信息完全确定。
 
-    **Step 1 · 全局频繁项与排序**（[L03 · Step 1 逐步演示：数频率 → 删不频繁项 → 排序](../lectures/L03-fp-tree.md#s9)）。
+    **Step 1 · 全局频繁项与排序**（[L02 · Step 1 逐步演示：数频率 → 删不频繁项 → 排序](../lectures/L02-fp-tree.md#s9)）。
 
     | 项 | a | b | c | d | e | f | g |
     |---|---|---|---|---|---|---|---|
@@ -234,7 +234,7 @@ Q10（skyline）2026 仅在 [L19 · 决策 (Decision-Making)：基于模式的�
     - 只有 {a}：7 − 4 = 3 条
     - 只有 {d}：8 − 4 = 4 条
 
-    **Step 4 · 按全局顺序 f, g, d, a, b 插入所有事务**（[L03 · 逐条插入事务，建出 FP-tree](../lectures/L03-fp-tree.md#s14)）。
+    **Step 4 · 按全局顺序 f, g, d, a, b 插入所有事务**（[L02 · 逐条插入事务，建出 FP-tree](../lectures/L02-fp-tree.md#s14)）。
 
     | 排好序的频繁项 | 条数 | | 排好序的频繁项 | 条数 |
     |---|---|---|---|---|
@@ -281,9 +281,9 @@ Q10（skyline）2026 仅在 [L19 · 决策 (Decision-Making)：基于模式的�
 
 <span class="src src-final">历年 Final 2020 Q2</span> <span class="ans ans-site">无官方答案</span>
 
-类似题：[2026 HW2 Q3](../lectures/L08-classification.md#HW26-2-Q3)（Income 列与标签列相同，树形与 Gain 值一致）、[Final 2019 Q9](final-2019.md#q9)、[Final 2019 Q1](final-2019.md#q1)、[Final 2022 Q1](final-2022.md#q1)。
+类似题：[2026 HW2 Q3](../lectures/L07-classification.md#HW26-2-Q3)（Income 列与标签列相同，树形与 Gain 值一致）、[Final 2019 Q9](final-2019.md#q9)、[Final 2019 Q1](final-2019.md#q1)、[Final 2022 Q1](final-2022.md#q1)。
 
-**知识点**：[L08 分类](../lectures/L08-classification.md)、[L02 关联规则挖掘](../lectures/L02-association-rules.md)
+**知识点**：[L07 分类](../lectures/L07-classification.md)、[L01 关联规则挖掘](../lectures/L01-association-rules.md)
 
 Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，female ↔ medium），计算一一对应；两版关联规则小题相同，合并在 [(b) / (d)](#q2b)。
 
@@ -312,7 +312,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (ii) Consider a new young customer whose income is medium and he has iPhone. Please predict whether this new customer will buy AirPods Max or not.
 
 ??? success "分步解析与答案"
-    CART 用 Gini：$I=1-p_1^2-p_2^2$；Info(A, T) = 各分支 Gini 按记录数加权平均；Gain(A, T) = Info(T) − Info(A, T)，选 Gain 最大的属性（[L08 · CART 例子：属性 Race](../lectures/L08-classification.md#s26)）。
+    CART 用 Gini：$I=1-p_1^2-p_2^2$；Info(A, T) = 各分支 Gini 按记录数加权平均；Gain(A, T) = Info(T) − Info(A, T)，选 Gain 最大的属性（[L07 · CART 例子：属性 Race](../lectures/L07-classification.md#s26)）。
 
     **(i) Step 1 · 根结点：记录 {1, …, 8}，4 个 yes、4 个 no。**
 
@@ -478,7 +478,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     \text{conf}(\{R,S\}\rightarrow P)=\frac{\text{sup}(\{P,R,S\})}{\text{sup}(\{R,S\})}=\frac23\approx 66.7\%
     $$
 
-    **(iii) 用 Apriori 求所有频繁项集（支持度 ≥ 2）**（[L02 · 第一层：统计单个项，得到 L1](../lectures/L02-association-rules.md#s27)）。
+    **(iii) 用 Apriori 求所有频繁项集（支持度 ≥ 2）**（[L01 · 第一层：统计单个项，得到 L1](../lectures/L01-association-rules.md#s27)）。
 
     - **L1**：P 3（t3, t4, t5），Q 3（t1, t2, t4），R 3（t2, t4, t5），S 4（t1, t2, t4, t5），T 0 → L1 = {P}, {Q}, {R}, {S}（T 一次都没出现）。
     - **C2 → L2**：
@@ -515,7 +515,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 <span class="src src-final">历年 Final 2020 Q3</span> <span class="ans ans-site">无官方答案</span>
 
-**知识点**：[L04 聚类](../lectures/L04-clustering.md)
+**知识点**：[L03 聚类](../lectures/L03-clustering.md)
 
 !!! note "Median linkage"
     用欧氏距离（答卷写 "Euclidean distance is used"）。簇间距离 = 两中心的距离；合并后新中心 = **两个原簇中心的中点**（不是所有点的平均，那是 centroid linkage）。
@@ -695,7 +695,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     > 7. merge all points at 15.5925.
 
 !!! tip "考点"
-    要能说出 median 与 centroid linkage 的区别（[L04 · Median Clustering（中点法）](../lectures/L04-clustering.md#s45)）：*"After we have combined two groups, the mid-point of the original two cluster centres is used as the centre of the newly combined group, so that the characteristic properties of a small cluster are not lost when it is merged with a large one."*
+    要能说出 median 与 centroid linkage 的区别（[L03 · Median Clustering（中点法）](../lectures/L03-clustering.md#s45)）：*"After we have combined two groups, the mid-point of the original two cluster centres is used as the centre of the newly combined group, so that the characteristic properties of a small cluster are not lost when it is merged with a large one."*
 
 ## Q4 · 数据仓库：贪心算法选 4 个物化视图 (20 分) { #q4 }
 
@@ -703,7 +703,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 类似题：[Final 2022 Q6](final-2022.md#q6)（Gain 函数的性质）、[Final 2019 Q8](final-2019.md#q8)（由物化视图回答查询）。
 
-**知识点**：[L12 数据仓库](../lectures/L12-data-warehouse.md)
+**知识点**：[L11 数据仓库](../lectures/L11-data-warehouse.md)
 
 !!! question "题目（原文）"
     **Q4 (20 Marks)**
@@ -739,7 +739,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     Assume that we do not consider "none 1". Suppose 4 views are to be materialized (other than the top view). Apply the greedy algorithm and find the resulting views. Please show all steps (e.g., a table showing the benefit of each view for each possible view selection).
 
 ??? success "分步解析与答案"
-    cur(w) = 已物化视图中能回答 w 的最便宜代价（初始只有 a，全为 200）。每轮选 benefit 最大的视图（[L12 · 贪心算法：benefit 的定义](../lectures/L12-data-warehouse.md#s24)）：
+    cur(w) = 已物化视图中能回答 w 的最便宜代价（初始只有 a，全为 200）。每轮选 benefit 最大的视图（[L11 · 贪心算法：benefit 的定义](../lectures/L11-data-warehouse.md#s24)）：
 
     $$
     B(v,S)=\sum_{w\ \text{answerable by}\ v}\max\bigl(0,\ \text{cur}(w)-\text{cost}(v)\bigr)
@@ -767,7 +767,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
     **Step 4 · 第 4 轮（S = {a, b, d, g}）。** i：i、m 从 120 → 40 → 80 × 2 = **160** 最大（m 115，h 60，c 50）→ 选 **i**。
 
-    **Benefit 总表**（与课件 [手算第 1 轮：只物化 psc 时各视图的 benefit](../lectures/L12-data-warehouse.md#s26) 同样的格式；✔ 表示该轮选中，"—" 表示已被选中）
+    **Benefit 总表**（与课件 [手算第 1 轮：只物化 psc 时各视图的 benefit](../lectures/L11-data-warehouse.md#s26) 同样的格式；✔ 表示该轮选中，"—" 表示已被选中）
 
     | View | 1st Choice | 2nd Choice | 3rd Choice | 4th Choice |
     |---|---|---|---|---|
@@ -815,9 +815,9 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 <span class="src src-final">历年 Final 2020 Q5</span> <span class="ans ans-site">无官方答案</span>
 
-同题 / 类似题：(a) 类似 [Final 2019 Q4](final-2019.md#q4)；(b) 同 [2026 课堂练习（25 Sept）DBSCAN](../lectures/L05-other-clustering.md#EX26-25Sept-1)；(c) 同 [2026 课堂练习（25 Sept）BIRCH](../lectures/L05-other-clustering.md#EX26-25Sept-2)。
+同题 / 类似题：(a) 类似 [Final 2019 Q4](final-2019.md#q4)；(b) 同 [2026 课堂练习（25 Sept）DBSCAN](../lectures/L04-other-clustering.md#EX26-25Sept-1)；(c) 同 [2026 课堂练习（25 Sept）BIRCH](../lectures/L04-other-clustering.md#EX26-25Sept-2)。
 
-**知识点**：[L04 聚类](../lectures/L04-clustering.md)、[L05 其他聚类方法](../lectures/L05-other-clustering.md)
+**知识点**：[L03 聚类](../lectures/L03-clustering.md)、[L04 其他聚类方法](../lectures/L04-other-clustering.md)
 
 ### (a) 把树状图切成 2 个簇 { #q5a }
 
@@ -844,9 +844,9 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     Suppose that we are interested in finding two clusters. For each cluster, please state all data points in this cluster.
 
 ??? success "分步解析与答案"
-    同 [L04 · 树状图 (Dendrogram)](../lectures/L04-clustering.md#s21) 的图（叶子 3, 4, 5, 2, 1 改名为 c, d, e, b, a）：
+    同 [L03 · 树状图 (Dendrogram)](../lectures/L03-clustering.md#s21) 的图（叶子 3, 4, 5, 2, 1 改名为 c, d, e, b, a）：
 
-    ![L04 Slide 21](../assets/slides/L04/s021.jpg){ .slide loading=lazy }
+    ![L03 Slide 21](../assets/slides/L03/s021.jpg){ .slide loading=lazy }
 
     **读图。** 从右（距离 0）往左看，依次发生的合并是：b 与 a 在 2.0 合并；c 与 d 在 3.0 合并；{c, d} 与 e 在 4.0 合并；最后 {c, d, e} 与 {a, b} 在约 5 处合并成一个簇。
 
@@ -863,7 +863,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 !!! question "题目（原文）· (b)"
     (b) The following shows five data points, namely a, b, c, d and e. Let ε be a non-negative real number. For each data point, we draw a circle centered at this point with radius equal to ε. Consider algorithm DBSCAN. According to ε-neighborhoods, algorithm DBSCAN performs clustering.
 
-    *Figure (same figure as L05 s10–s12):* five small points, each with a circle of radius ε around it. Point **a** is far to the left and its circle contains no other point. Points **b, c, d, e** form a diamond to the right (b on the left, c at the top, d on the right, e at the bottom) and their four circles overlap heavily: b's circle contains c and e but not d; d's circle contains c and e but not b; c's circle contains b, d and e; e's circle contains b, c and d. (Every pair among b, c, d, e is within ε except the pair (b, d).)
+    *Figure (same figure as L04 s10–s12):* five small points, each with a circle of radius ε around it. Point **a** is far to the left and its circle contains no other point. Points **b, c, d, e** form a diamond to the right (b on the left, c at the top, d on the right, e at the bottom) and their four circles overlap heavily: b's circle contains c and e but not d; d's circle contains c and e but not b; c's circle contains b, d and e; e's circle contains b, c and d. (Every pair among b, c, d, e is within ε except the pair (b, d).)
 
     Let MinPts be the threshold used in DBSCAN to determine whether a point is a core point. Suppose MinPts is set to 4.
 
@@ -872,13 +872,13 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (ii) For each cluster, please state all data points in this cluster.
 
 ??? success "分步解析与答案"
-    题图即 [L05 · ε-邻域 (ε-neighborhood)](../lectures/L05-other-clustering.md#s10) 的图：
+    题图即 [L04 · ε-邻域 (ε-neighborhood)](../lectures/L04-other-clustering.md#s10) 的图：
 
-    ![L05 Slide 10](../assets/slides/L05/s010.jpg){ .slide loading=lazy }
+    ![L04 Slide 10](../assets/slides/L04/s010.jpg){ .slide loading=lazy }
 
-    **Step 1**：$N_\varepsilon(p)$ **包括 p 自己**（[L05 · ε-邻域 (ε-neighborhood)](../lectures/L05-other-clustering.md#s10)）。
+    **Step 1**：$N_\varepsilon(p)$ **包括 p 自己**（[L04 · ε-邻域 (ε-neighborhood)](../lectures/L04-other-clustering.md#s10)）。
 
-    **Step 2 · 按 MinPts = 4 给每个点分类**（[L05 · 三类点：核心点、边界点、噪声点](../lectures/L05-other-clustering.md#s11)）：
+    **Step 2 · 按 MinPts = 4 给每个点分类**（[L04 · 三类点：核心点、边界点、噪声点](../lectures/L04-other-clustering.md#s11)）：
 
     | 点 p | $N_\varepsilon(p)$（含自己） | 大小 | ≥ 4？ | 类型 |
     |---|---|---|---|---|
@@ -888,7 +888,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     | d | {c, d, e} | 3 | 否 | 边界点：邻域含核心点 c、e |
     | e | {b, c, d, e} | 4 | 是 | **核心点** |
 
-    **Step 3 · 成簇**（[L05 · DBSCAN 的四条成簇原则](../lectures/L05-other-clustering.md#s12)）：c、e 是核心点且 $e\in N_\varepsilon(c)$ → 同一簇；只有这两个核心点 → 只有 1 个簇；边界点 b、d 的邻域含 c、e → 归入该簇；噪声点 a 不属于任何簇。
+    **Step 3 · 成簇**（[L04 · DBSCAN 的四条成簇原则](../lectures/L04-other-clustering.md#s12)）：c、e 是核心点且 $e\in N_\varepsilon(c)$ → 同一簇；只有这两个核心点 → 只有 1 个簇；边界点 b、d 的邻域含 c、e → 归入该簇；噪声点 a 不属于任何簇。
 
     **最终答案**：(i) **1 个簇**。(ii) 该簇为 **{b, c, d, e}**；a 是噪声点，不属于任何簇。
 
@@ -924,7 +924,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     What are the contents of P, Q, R and S?
 
 ??? success "分步解析与答案"
-    老师白板推导（[L05 · 白板推导：用 n、LS、SS 表示 R 和 D](../lectures/L05-other-clustering.md#s21)），用 $SS=\sum_{i=1}^{n}x_i^2$、$LS=\sum_{i=1}^{n}x_i$。
+    老师白板推导（[L04 · 白板推导：用 n、LS、SS 表示 R 和 D](../lectures/L04-other-clustering.md#s21)），用 $SS=\sum_{i=1}^{n}x_i^2$、$LS=\sum_{i=1}^{n}x_i$。
 
     **推导**（先算根号里的部分 $D^2$）：
 
@@ -967,9 +967,9 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 <span class="src src-final">历年 Final 2020 Q6</span> <span class="ans ans-site">无官方答案</span>
 
-同题 / 类似题：(d) 同 [Final 2022 Q3(a)](final-2022.md#q3a)；(a)(b) 类似 Final 2022 Q3(b)（点各减 (3, 3)）、[2026 HW2 Q5(b)](../lectures/L09-svm.md#HW26-2-Q5b)；(c) 类似 [Final 2019 Q3](final-2019.md#q3) (a)（sigmoid）。
+同题 / 类似题：(d) 同 [Final 2022 Q3(a)](final-2022.md#q3a)；(a)(b) 类似 Final 2022 Q3(b)（点各减 (3, 3)）、[2026 HW2 Q5(b)](../lectures/L08-svm.md#HW26-2-Q5b)；(c) 类似 [Final 2019 Q3](final-2019.md#q3) (a)（sigmoid）。
 
-**知识点**：[L09 支持向量机](../lectures/L09-svm.md)、[L10 神经网络](../lectures/L10-neural-network.md)、[L11 循环神经网络](../lectures/L11-rnn.md)
+**知识点**：[L08 支持向量机](../lectures/L08-svm.md)、[L09 神经网络](../lectures/L09-neural-network.md)、[L10 循环神经网络](../lectures/L10-rnn.md)
 
 !!! question "题目（原文）· 题干"
     **Q6 (20 Marks)**
@@ -1016,7 +1016,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (b) Consider a classification task by SVM. Formulate this SVM problem by a quadratic programming. Please list the objective function and all constraints in this quadratic programming.
 
 ??? success "分步解析与答案"
-    最大化间隔 $\frac{2}{\sqrt{w_1^2+w_2^2}}$ ⇔ 最小化 $w_1^2+w_2^2$（[L09 · 间隔公式的推导](../lectures/L09-svm.md#s14)）；每个点一个约束 $y(w_1x_1+w_2x_2+b)\ge1$，负类两边乘 −1 时**连 b 一起变号**。目标二次、约束线性 ⇒ 二次规划。
+    最大化间隔 $\frac{2}{\sqrt{w_1^2+w_2^2}}$ ⇔ 最小化 $w_1^2+w_2^2$（[L08 · 间隔公式的推导](../lectures/L08-svm.md#s14)）；每个点一个约束 $y(w_1x_1+w_2x_2+b)\ge1$，负类两边乘 −1 时**连 b 一起变号**。目标二次、约束线性 ⇒ 二次规划。
 
     **最终答案**
 
@@ -1079,10 +1079,10 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     What are the values of $w_1$, $w_2$ and b after **each** of these six instances is processed? Please show each answer up to 4 decimal places.
 
 ??? success "分步解析与答案"
-    **公式**（[L10 · 第 1 个数据点 (0, 0)，d = 0](../lectures/L10-neural-network.md#s20) 的流程，激活函数换成 tanh）：
+    **公式**（[L09 · 第 1 个数据点 (0, 0)，d = 0](../lectures/L09-neural-network.md#s20) 的流程，激活函数换成 tanh）：
 
-    - Step 1（前向）：$net=w_1x_1+w_2x_2+b$，$y=\tanh(net)=\dfrac{e^{2net}-1}{e^{2net}+1}$（[L10 · tanh 函数（双曲正切）](../lectures/L10-neural-network.md#s16)）
-    - Step 2（更新）：$w_1\leftarrow w_1+\alpha(d-y)x_1$，$w_2\leftarrow w_2+\alpha(d-y)x_2$，$b\leftarrow b+\alpha(d-y)$（[L10 · 学习规则 (Learning)](../lectures/L10-neural-network.md#s18)）
+    - Step 1（前向）：$net=w_1x_1+w_2x_2+b$，$y=\tanh(net)=\dfrac{e^{2net}-1}{e^{2net}+1}$（[L09 · tanh 函数（双曲正切）](../lectures/L09-neural-network.md#s16)）
+    - Step 2（更新）：$w_1\leftarrow w_1+\alpha(d-y)x_1$，$w_2\leftarrow w_2+\alpha(d-y)x_2$，$b\leftarrow b+\alpha(d-y)$（[L09 · 学习规则 (Learning)](../lectures/L09-neural-network.md#s18)）
 
     期望输出 d 取自 (a) 的表 T'：6 个实例依次是元组 a–f，所以 d = 1, 1, 1, 1, −1, −1。每一步都用**上一步更新后**的权重。中间量保留 6 位小数，只在报告答案时四舍五入到 4 位。
 
@@ -1168,9 +1168,9 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 <span class="src src-final">历年 Final 2020 Q7</span> <span class="ans ans-site">无官方答案</span>
 
-同题 / 类似题：(b) 同 [2026 HW2 Q4(b)](../lectures/L08-classification.md#HW26-2-Q4)；(a) 与 2026 HW2 Q4 同网络（那题正向求后验，本题由后验反推 x、y）。
+同题 / 类似题：(b) 同 [2026 HW2 Q4(b)](../lectures/L07-classification.md#HW26-2-Q4)；(a) 与 2026 HW2 Q4 同网络（那题正向求后验，本题由后验反推 x、y）。
 
-**知识点**：[L08 分类](../lectures/L08-classification.md)
+**知识点**：[L07 分类](../lectures/L07-classification.md)
 
 ### Version A (a) · 由后验 0.765625 反推 x、y { #q7-va }
 
@@ -1232,7 +1232,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     P(LC=\text{Yes}\mid FH=\text{Yes},S=\text{Yes},PR=\text{No})=0.765625
     $$
 
-    **Step 2 · 用贝叶斯公式展开**（与 [L08 · 情景 ③：已知 E=Yes、D=Healthy、BP=High，结果 0.5862](../lectures/L08-classification.md#s51) 的写法相同，把 "FH = Yes, S = Yes" 当作背景条件）：
+    **Step 2 · 用贝叶斯公式展开**（与 [L07 · 情景 ③：已知 E=Yes、D=Healthy、BP=High，结果 0.5862](../lectures/L07-classification.md#s51) 的写法相同，把 "FH = Yes, S = Yes" 当作背景条件）：
 
     $$
     \begin{aligned}
@@ -1333,13 +1333,13 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (b) Although Bayesian Belief Network classifier does not have an independent assumption among all attributes (compared with the naïve Bayesian classifier), what are the disadvantages of this classifier?
 
 !!! tip "同题"
-    本题与 [2026 HW2 Q4(b)](../lectures/L08-classification.md#HW26-2-Q4) 相同，完整分步解析见该处。
+    本题与 [2026 HW2 Q4(b)](../lectures/L07-classification.md#HW26-2-Q4) 相同，完整分步解析见该处。
 
 ## Q8 · 子空间聚类：稠密单元、熵方法、链式法则证明 (20 分) { #q8 }
 
 <span class="src src-final">历年 Final 2020 Q8</span> <span class="ans ans-site">无官方答案</span>
 
-同题：(a) [Final 2022 Q5](final-2022.md#q5)；(b) 2026 课堂练习 [证明链式法则](../lectures/L07-subspace-clustering.md#EX26-2Oct-5)。同一组 10 个点：[Ex.4 Q1](../lectures/L07-subspace-clustering.md#EX26-30Sept-1)（40%）、[Ex.4 Q5](../lectures/L07-subspace-clustering.md#EX26-7Oct-1)（ω = 2.0，H(X, Y) = 1.52、H(X, Z) = 2.72）、[Final 2019 Q9](final-2019.md#q9) (b)。
+同题：(a) [Final 2022 Q5](final-2022.md#q5)；(b) 2026 课堂练习 [证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)。同一组 10 个点：[Ex.4 Q1](../lectures/L06-subspace-clustering.md#EX26-30Sept-1)（40%）、[Ex.4 Q5](../lectures/L06-subspace-clustering.md#EX26-7Oct-1)（ω = 2.0，H(X, Y) = 1.52、H(X, Z) = 2.72）、[Final 2019 Q9](final-2019.md#q9) (b)。
 
 !!! question "题目（原文）· 题干"
     **Q8 (20 Marks)**
@@ -1384,15 +1384,15 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     Prove that H(X, Y) = H(X) + H(Y | X).
 
 !!! tip "同题"
-    本题与 [2026 课堂练习（2 Oct）· 证明链式法则](../lectures/L07-subspace-clustering.md#EX26-2Oct-5) 相同，完整分步解析见该处。
+    本题与 [2026 课堂练习（2 Oct）· 证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5) 相同，完整分步解析见该处。
 
 ## Q9 · PageRank：邻接矩阵、随机矩阵、spider trap、总和守恒 (20 分) { #q9 }
 
 <span class="src src-final">历年 Final 2020 Q9</span> <span class="ans ans-site">无官方答案</span>
 
-类似题：[2026 课堂练习（11 Nov）](../lectures/L15-web-databases.md#EX26-11Nov-2)（证明 $r\leftarrow Mr$ 保持总和，(d) 是它加 0.8 和 c 的版本）、[Final 2022 Q7](final-2022.md#q7)。
+类似题：[2026 课堂练习（11 Nov）](../lectures/L14-web-databases.md#EX26-11Nov-2)（证明 $r\leftarrow Mr$ 保持总和，(d) 是它加 0.8 和 c 的版本）、[Final 2022 Q7](final-2022.md#q7)。
 
-**知识点**：[L15 Web 数据库](../lectures/L15-web-databases.md)
+**知识点**：[L14 Web 数据库](../lectures/L14-web-databases.md)
 
 !!! question "题目（原文）· 题干"
     **Q9 (20 Marks)**
@@ -1413,7 +1413,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (a) What is the adjacency matrix?
 
 ??? success "分步解析与答案"
-    **行 = from，列 = to**（[L15 · 邻接矩阵 M 与 h = Ma](../lectures/L15-web-databases.md#s12)），行列按 x, y, z：
+    **行 = from，列 = to**（[L14 · 邻接矩阵 M 与 h = Ma](../lectures/L14-web-databases.md#s12)），行列按 x, y, z：
 
     $$
     A=\begin{bmatrix}0&1&1\\1&1&0\\1&1&0\end{bmatrix}\qquad(\text{rows/columns: }x,y,z)
@@ -1429,7 +1429,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (b) What is the stochastic matrix?
 
 ??? success "分步解析与答案"
-    M **按列**组织（[L15 · 随机矩阵 (Stochastic matrix)](../lectures/L15-web-databases.md#s22)）：j 有 k 条出链，就给每个被链接的页面 $\frac1k$，每列和为 1。
+    M **按列**组织（[L14 · 随机矩阵 (Stochastic matrix)](../lectures/L14-web-databases.md#s22)）：j 有 k 条出链，就给每个被链接的页面 $\frac1k$，每列和为 1。
 
     - x 的出链：y、z（2 条）→ 第 x 列 = (0, 0.5, 0.5)
     - y 的出链：x、y（2 条）→ 第 y 列 = (0.5, 0.5, 0)
@@ -1452,7 +1452,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (c) Suppose that site x would like to become a "spider trap". Please list out all possible operations that site x has to do.
 
 ??? success "分步解析与答案"
-    **定义**（[L15 · Spider trap 的定义](../lectures/L15-web-databases.md#s27)）：spider trap 是没有任何链接指向组外的一组页面，最终吸走全部重要性。
+    **定义**（[L14 · Spider trap 的定义](../lectures/L14-web-databases.md#s27)）：spider trap 是没有任何链接指向组外的一组页面，最终吸走全部重要性。
 
     x 只能控制**自己的出链**（y → x、z → x 保留）。需要的操作：
 
@@ -1533,7 +1533,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 类似题：[Final 2019 Q6](final-2019.md#q6)（skyline 与子空间 skyline）、[Final 2019 Q7](final-2019.md#q7)（二维 skyline）、[Final 2022 Q8](final-2022.md#q8)（skyline 查询）。
 
-**知识点**：[L19 高级专题](../lectures/L19-advanced-topics.md)
+**知识点**：[L18 高级专题](../lectures/L18-advanced-topics.md)
 
 !!! note "支配与 skyline（越小越好）"
     p **支配** q ⇔ p 每一维都 ≤ q，且至少一维 <；两个相同的点互不支配，各有一维更好则**不可比**。**Skyline** = 不被任何点支配的点。支配有传递性，所以简洁图中 p 能走到 q ⇔ p 支配 q。

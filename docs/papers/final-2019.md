@@ -8,21 +8,21 @@
 
 | 题号 | 分值 | 考点 | 知识点 |
 |---|---|---|---|
-| [Q1](#q1) | 20 | Apriori + 关联规则（80%） | [L02 关联规则挖掘](../lectures/L02-association-rules.md) |
-| [Q2](#q2) | 20 | FP-growth 全过程 | [L03 FP-树](../lectures/L03-fp-tree.md) |
-| [Q3(a)](#q3a) | 20 中的一部分 | sigmoid 单神经元训练 | [L10 神经网络](../lectures/L10-neural-network.md) |
-| [Q3(b)](#q3b) | 20 中的一部分 | 集成投票反推属性 | [L08 分类](../lectures/L08-classification.md)、[L19 高级专题](../lectures/L19-advanced-topics.md) |
-| [Q4(a)](#q4a) | 20 中的一部分 | 树状图信息是否足够 | [L04 聚类](../lectures/L04-clustering.md) |
-| [Q4(b)](#q4b) | 20 中的一部分 | 3-NN 分类（欧氏距离） | [L08 分类](../lectures/L08-classification.md) |
-| [Q5](#q5) | 20 | GRU 在 t = 3 的前向传播与误差 | [L11 循环神经网络](../lectures/L11-rnn.md) |
-| [Q6](#q6) | 20 | Skyline、子空间 skyline、证明 | [L19 高级专题](../lectures/L19-advanced-topics.md) |
-| [Q7(a)](#q7a) | 20 中的一部分 | 从散点图读 skyline（越大越好） | [L19 高级专题](../lectures/L19-advanced-topics.md) |
-| [Q7(b)](#q7b) | 20 中的一部分 | Hoeffding tree：ε、分裂条件、Gain(Race)、是否分裂 | [L14 其他数据流模型](../lectures/L14-other-data-stream.md)、[L08 分类](../lectures/L08-classification.md) |
-| [Q8(a)](#q8a) | 20 中的一部分 | 由物化视图推 COUNT / AVG | [L12 数据仓库](../lectures/L12-data-warehouse.md) |
-| [Q8(b)](#q8b) | 20 中的一部分 | SVM：为什么改成最小化 $w_1^2+w_2^2$；约束个数 | [L09 支持向量机](../lectures/L09-svm.md) |
-| [Q9(a)](#q9a) | 20 中的一部分 | ID3 vs CART 反例 | [L08 分类](../lectures/L08-classification.md) |
-| [Q9(b)](#q9b) | 20 中的一部分 | 熵子空间聚类（阈值 2.0） | [L07 子空间聚类](../lectures/L07-subspace-clustering.md) |
-| [Q10](#q10) | 20 | Space-Saving 滑动窗口误差 | [L13 数据流](../lectures/L13-data-stream.md) |
+| [Q1](#q1) | 20 | Apriori + 关联规则（80%） | [L01 关联规则挖掘](../lectures/L01-association-rules.md) |
+| [Q2](#q2) | 20 | FP-growth 全过程 | [L02 FP-树](../lectures/L02-fp-tree.md) |
+| [Q3(a)](#q3a) | 20 中的一部分 | sigmoid 单神经元训练 | [L09 神经网络](../lectures/L09-neural-network.md) |
+| [Q3(b)](#q3b) | 20 中的一部分 | 集成投票反推属性 | [L07 分类](../lectures/L07-classification.md)、[L18 高级专题](../lectures/L18-advanced-topics.md) |
+| [Q4(a)](#q4a) | 20 中的一部分 | 树状图信息是否足够 | [L03 聚类](../lectures/L03-clustering.md) |
+| [Q4(b)](#q4b) | 20 中的一部分 | 3-NN 分类（欧氏距离） | [L07 分类](../lectures/L07-classification.md) |
+| [Q5](#q5) | 20 | GRU 在 t = 3 的前向传播与误差 | [L10 循环神经网络](../lectures/L10-rnn.md) |
+| [Q6](#q6) | 20 | Skyline、子空间 skyline、证明 | [L18 高级专题](../lectures/L18-advanced-topics.md) |
+| [Q7(a)](#q7a) | 20 中的一部分 | 从散点图读 skyline（越大越好） | [L18 高级专题](../lectures/L18-advanced-topics.md) |
+| [Q7(b)](#q7b) | 20 中的一部分 | Hoeffding tree：ε、分裂条件、Gain(Race)、是否分裂 | [L13 其他数据流模型](../lectures/L13-other-data-stream.md)、[L07 分类](../lectures/L07-classification.md) |
+| [Q8(a)](#q8a) | 20 中的一部分 | 由物化视图推 COUNT / AVG | [L11 数据仓库](../lectures/L11-data-warehouse.md) |
+| [Q8(b)](#q8b) | 20 中的一部分 | SVM：为什么改成最小化 $w_1^2+w_2^2$；约束个数 | [L08 支持向量机](../lectures/L08-svm.md) |
+| [Q9(a)](#q9a) | 20 中的一部分 | ID3 vs CART 反例 | [L07 分类](../lectures/L07-classification.md) |
+| [Q9(b)](#q9b) | 20 中的一部分 | 熵子空间聚类（阈值 2.0） | [L06 子空间聚类](../lectures/L06-subspace-clustering.md) |
+| [Q10](#q10) | 20 | Space-Saving 滑动窗口误差 | [L12 数据流](../lectures/L12-data-stream.md) |
 
 ---
 
@@ -32,7 +32,7 @@
 
 类似题：[Final 2022 Q1](final-2022.md#q1)（同样考支持度、置信度与大项集）。
 
-**知识点**：[L02 关联规则挖掘](../lectures/L02-association-rules.md)
+**知识点**：[L01 关联规则挖掘](../lectures/L01-association-rules.md)
 
 !!! question "题目（原文）"
     **Q1 (20 Marks)**
@@ -109,7 +109,7 @@
 
     **Step 3：生成 L3**
 
-    *Join step*（[L02 s33](../lectures/L02-association-rules.md#s33)）：第 1 项相同的 2-项集两两连接：
+    *Join step*（[L01 s33](../lectures/L01-association-rules.md#s33)）：第 1 项相同的 2-项集两两连接：
 
     - 以 AB 开头：{AB, CC}、{AB, CoC}、{AB, PD}，两两连接得 {AB, CC, CoC}、{AB, CC, PD}、{AB, CoC, PD}。
     - 以 CC 开头：只有 {CC, DM}，没有配对。
@@ -118,7 +118,7 @@
 
     C3（Join 之后）= {{AngryBird, CandyCrush, ClashOfClans}, {AngryBird, CandyCrush, PuzzleAndDragons}, {AngryBird, ClashOfClans, PuzzleAndDragons}, {ClashOfClans, DespicableMe, PuzzleAndDragons}}
 
-    *Prune step*（[L02 s35](../lectures/L02-association-rules.md#s35)）：
+    *Prune step*（[L01 s35](../lectures/L01-association-rules.md#s35)）：
 
     | 候选 | 2-子集 | 结果 |
     |---|---|---|
@@ -149,7 +149,7 @@
 
     **(b) 关联规则**
 
-    规则 $X\Rightarrow Y$ 的支持度是 $\text{sup}(X\cup Y)$，置信度是（[L02 s13](../lectures/L02-association-rules.md#s13)）：
+    规则 $X\Rightarrow Y$ 的支持度是 $\text{sup}(X\cup Y)$，置信度是（[L01 s13](../lectures/L01-association-rules.md#s13)）：
 
     $$
     \text{conf}(X\Rightarrow Y)=\frac{\text{sup}(X\cup Y)}{\text{sup}(X)}
@@ -200,7 +200,7 @@
 
 类似题：[Final 2020 Q1](final-2020.md#q1)（由条件 FP-tree 反推）、[Final 2022 Q2](final-2022.md#q2)。
 
-**知识点**：[L03 FP-树](../lectures/L03-fp-tree.md)
+**知识点**：[L02 FP-树](../lectures/L02-fp-tree.md)
 
 !!! question "题目（原文）"
     **Q2 (20 Marks)**
@@ -237,7 +237,7 @@
 
     阈值是 2，频繁项 (frequent items) 只有 a 3、b 3、c 5、d 5、f 6。
 
-    **Step 2：排序**（[L03 s5](../lectures/L03-fp-tree.md#s5)）：f 6, c 5, d 5, a 3, b 3，同频按字母序 → **f, c, d, a, b**。
+    **Step 2：排序**（[L02 s5](../lectures/L02-fp-tree.md#s5)）：f 6, c 5, d 5, a 3, b 3，同频按字母序 → **f, c, d, a, b**。
 
     **Step 3：每笔交易的有序频繁项**（删不频繁项，按 f, c, d, a, b 排序）
 
@@ -258,7 +258,7 @@
     | 13 | c, i | c |
     | 14 | a, d | d, a |
 
-    **Step 4：逐条插入，构造 FP-tree**（[L03 s14–s21](../lectures/L03-fp-tree.md#s14)）
+    **Step 4：逐条插入，构造 FP-tree**（[L02 s14–s21](../lectures/L02-fp-tree.md#s14)）
 
     FP-tree（root 的孩子从左到右 c:5、f:6、d:2、a:1）：
 
@@ -289,7 +289,7 @@
 
     **Step 5：从 header table 最底部开始，逐个构造条件 FP-tree**（处理顺序 b → a → d → c → f）
 
-    每项：沿 node-link 收集条件模式基（计数取该项结点的计数）→ 删次数 < 2 的项 → 建条件 FP-tree → 输出 {该项} 及条件树组合加该项（[L03 s23–s26](../lectures/L03-fp-tree.md#s23)、[L03 s45](../lectures/L03-fp-tree.md#s45)）。
+    每项：沿 node-link 收集条件模式基（计数取该项结点的计数）→ 删次数 < 2 的项 → 建条件 FP-tree → 输出 {该项} 及条件树组合加该项（[L02 s23–s26](../lectures/L02-fp-tree.md#s23)、[L02 s45](../lectures/L02-fp-tree.md#s45)）。
 
     *(1) Conditional FP-tree on "b"*，count(b) = 3
 
@@ -390,7 +390,7 @@
 
 类似题：[Final 2020 Q6](final-2020.md#q6)（单个神经元用 tanh 训练 6 次）。
 
-**知识点**：[L10 神经网络](../lectures/L10-neural-network.md)
+**知识点**：[L09 神经网络](../lectures/L09-neural-network.md)
 
 !!! question "题目（原文）"
     **Q3 (20 Marks)**
@@ -435,7 +435,7 @@
     | 1 | 0 | 0 |
     | 1 | 1 | 1 |
 
-    **(ii) 用到的公式**（[L10 s17](../lectures/L10-neural-network.md#s17)、[L10 s18](../lectures/L10-neural-network.md#s18)）
+    **(ii) 用到的公式**（[L09 s17](../lectures/L09-neural-network.md#s17)、[L09 s18](../lectures/L09-neural-network.md#s18)）
 
     $$
     net=w_1x_1+w_2x_2+b,\qquad y=\frac{1}{1+e^{-net}}
@@ -527,7 +527,7 @@
 
 <span class="src src-final">历年 Final 2019 Q3(b)</span> <span class="ans ans-official">有官方解答</span>
 
-**知识点**：[L08 分类](../lectures/L08-classification.md)、[L19 高级专题](../lectures/L19-advanced-topics.md)
+**知识点**：[L07 分类](../lectures/L07-classification.md)、[L18 高级专题](../lectures/L18-advanced-topics.md)
 
 !!! question "题目（原文）"
     (b) The insurance company is given a table with five input attributes, namely Race, Gender, Married, Income and Child, and one target attribute, namely Insurance. Based on this table, the insurance company constructed three classifiers based on different criteria, namely Classifier 1, Classifier 2 and Classifier 3.
@@ -605,7 +605,7 @@
 
 类似题：[Final 2020 Q5(a)](final-2020.md#q5)（给出的正是 a、b、c、d、e 在 2.0、3.0、4.0、5.0 处合并的树状图）。
 
-**知识点**：[L04 聚类](../lectures/L04-clustering.md)
+**知识点**：[L03 聚类](../lectures/L03-clustering.md)
 
 !!! question "题目（原文）"
     **Q4 (20 Marks)**
@@ -652,7 +652,7 @@
 
 <span class="src src-final">历年 Final 2019 Q4(b)</span> <span class="ans ans-official">有官方解答</span>
 
-**知识点**：[L08 分类](../lectures/L08-classification.md)
+**知识点**：[L07 分类](../lectures/L07-classification.md)
 
 !!! question "题目（原文）"
     (b) Consider that we want to conduct an experiment on a particular chemical. We want to test whether this chemical will have any reaction with another chemical of a fixed amount when the temperature is kept to be a certain value and the weight of this chemical is adjusted to be another certain value. The following table shows the experimental results. This table contains 2 numeric attributes, namely temperature and weight, and one binary attribute, namely react. Each record in the following table corresponds to a chemical test.
@@ -677,7 +677,7 @@
     We want to predict whether the chemical will have any reaction when the temperature is equal to 10 and the weight of this chemical is equal to 4. Suppose that we want to use a 3-nearest neighbor classifier and we adopt the Euclidean distance as a distance measurement between two given points/records. What is the prediction? Please write down the prediction (i.e., Yes or No) and the record IDs of the corresponding 3 nearest neighbors. Please explain how to come up with this prediction.
 
 ??? success "分步解析与答案"
-    按 [L08 s56](../lectures/L08-classification.md#s56)：算 (10, 4) 到各记录的欧氏距离，取最近 3 个，标签取多数（只比较远近可用平方距离）。
+    按 [L07 s56](../lectures/L07-classification.md#s56)：算 (10, 4) 到各记录的欧氏距离，取最近 3 个，标签取多数（只比较远近可用平方距离）。
 
     **Step 1：到 (10, 4) 的距离**（题目要求 explain，考试要写出来）
 
@@ -764,9 +764,9 @@
 
 <span class="src src-final">历年 Final 2019 Q6</span> <span class="ans ans-official">有官方解答</span>
 
-同题：历年作业 C10（[PHW3-Q10](../lectures/L19-advanced-topics.md#PHW3-Q10)，数据与问法完全相同）。类似题：[Final 2020 Q10](final-2020.md#q10)、[Final 2022 Q8(a)](final-2022.md#q8)。
+同题：历年作业 C10（[PHW3-Q10](../lectures/L18-advanced-topics.md#PHW3-Q10)，数据与问法完全相同）。类似题：[Final 2020 Q10](final-2020.md#q10)、[Final 2022 Q8(a)](final-2022.md#q8)。
 
-**知识点**：[L19 高级专题](../lectures/L19-advanced-topics.md)
+**知识点**：[L18 高级专题](../lectures/L18-advanced-topics.md)
 
 !!! question "题目（原文）"
     **Q6 (20 Marks)**
@@ -897,9 +897,9 @@
 
 <span class="src src-final">历年 Final 2019 Q7(a)</span> <span class="ans ans-official">有官方解答</span>
 
-类似题：历年课堂练习 Exercise 12 Q1（[PEX12-Q1](../lectures/L19-advanced-topics.md#PEX12-Q1)，同样是散点图、越大越好）、[Final 2022 Q8(a)](final-2022.md#q8)。
+类似题：历年课堂练习 Exercise 12 Q1（[PEX12-Q1](../lectures/L18-advanced-topics.md#PEX12-Q1)，同样是散点图、越大越好）、[Final 2022 Q8(a)](final-2022.md#q8)。
 
-**知识点**：[L19 高级专题](../lectures/L19-advanced-topics.md)
+**知识点**：[L18 高级专题](../lectures/L18-advanced-topics.md)
 
 !!! question "题目（原文）"
     **Q7 (20 Marks)**
@@ -961,7 +961,7 @@
 
 <span class="src src-final">历年 Final 2019 Q7(b)</span> <span class="ans ans-official">有官方解答</span>
 
-同题：[Final 2022 Q8(b)](final-2022.md#q8b)（更新后的计数、δ、答案完全相同）。类似题：2026 年课堂练习「用计数器表示 Info(T_black)」（[EX26-11Nov-1](../lectures/L14-other-data-stream.md#EX26-11Nov-1)）。
+同题：[Final 2022 Q8(b)](final-2022.md#q8b)（更新后的计数、δ、答案完全相同）。类似题：2026 年课堂练习「用计数器表示 Info(T_black)」（[EX26-11Nov-1](../lectures/L13-other-data-stream.md#EX26-11Nov-1)）。
 
 !!! question "题目（原文）"
     (b) Consider a classification over a data stream where each incoming record has 3 input attributes, namely "Race", "Income" and "Child", and 1 target attribute "Insurance". The goal is to build an ID3 decision tree over this data stream. We learnt in class that the data stream algorithm called "Hoeffding Tree Algorithm" stores the following variables starting from the beginning. Assume that up to the current moment, there is no node splitting in the decision tree. That is, there is only one root node in the tree at this moment.
@@ -1010,9 +1010,9 @@
 
 <span class="src src-final">历年 Final 2019 Q8(a)</span> <span class="ans ans-official">有官方解答</span>
 
-类似题：2026 HW3 Q1（[HW26-3-Q1](../lectures/L12-data-warehouse.md#HW26-3-Q1)，同一张表 T）。
+类似题：2026 HW3 Q1（[HW26-3-Q1](../lectures/L11-data-warehouse.md#HW26-3-Q1)，同一张表 T）。
 
-**知识点**：[L12 数据仓库](../lectures/L12-data-warehouse.md)
+**知识点**：[L11 数据仓库](../lectures/L11-data-warehouse.md)
 
 !!! question "题目（原文）"
     **Q8 (20 Marks)**
@@ -1097,9 +1097,9 @@
 
 <span class="src src-final">历年 Final 2019 Q8(b)</span> <span class="ans ans-official">有官方解答</span>
 
-同题：历年作业 B10（[PHW2-Q10](../lectures/L09-svm.md#PHW2-Q10)，题目与官方答案完全相同）。类似题：[Final 2020 Q6](final-2020.md#q6)（SVM 是二次规划）、[Final 2022 Q3(b)](final-2022.md#q3)（写出线性 SVM 的二次规划）。
+同题：历年作业 B10（[PHW2-Q10](../lectures/L08-svm.md#PHW2-Q10)，题目与官方答案完全相同）。类似题：[Final 2020 Q6](final-2020.md#q6)（SVM 是二次规划）、[Final 2022 Q3(b)](final-2022.md#q3)（写出线性 SVM 的二次规划）。
 
-**知识点**：[L09 支持向量机](../lectures/L09-svm.md)
+**知识点**：[L08 支持向量机](../lectures/L08-svm.md)
 
 !!! question "题目（原文）"
     (b) Consider a classification problem for the table with two input attributes, namely A1 and A2, and one target attribute Y, containing 200 records.
@@ -1119,11 +1119,11 @@
     **(i) 为什么改写**
 
     1. **最优解不变**：$\dfrac{2}{\sqrt{w_1^2+w_2^2}}$ 越大 ⇔ $w_1^2+w_2^2$ 越小。
-    2. **变成二次规划**：原目标含分式和根号，是非线性 (non-linear) 的；$w_1^2+w_2^2$ 是二次 (quadratic) 的，约束对 $w_1,w_2,b$ 是线性的 ⇒ quadratic programming，有成熟高效的解法（[L09 s17](../lectures/L09-svm.md#s17)）。
+    2. **变成二次规划**：原目标含分式和根号，是非线性 (non-linear) 的；$w_1^2+w_2^2$ 是二次 (quadratic) 的，约束对 $w_1,w_2,b$ 是线性的 ⇒ quadratic programming，有成熟高效的解法（[L08 s17](../lectures/L08-svm.md#s17)）。
 
     **(ii) 约束个数**
 
-    每条记录一个约束（[L09 s15](../lectures/L09-svm.md#s15)："for each data point"），200 条记录 ⇒ **200** 个约束。
+    每条记录一个约束（[L08 s15](../lectures/L08-svm.md#s15)："for each data point"），200 条记录 ⇒ **200** 个约束。
 
     **最终答案（官方）**
 
@@ -1148,9 +1148,9 @@
 
 <span class="src src-final">历年 Final 2019 Q9(a)</span> <span class="ans ans-official">有官方解答</span>
 
-同题：历年作业 B07(d)（[PHW2-Q7](../lectures/L08-classification.md#PHW2-Q7)，题目与官方答案相同）。类似题：[Final 2020 Q2](final-2020.md#q2)（CART 建树）。
+同题：历年作业 B07(d)（[PHW2-Q7](../lectures/L07-classification.md#PHW2-Q7)，题目与官方答案相同）。类似题：[Final 2020 Q2](final-2020.md#q2)（CART 建树）。
 
-**知识点**：[L08 分类](../lectures/L08-classification.md)
+**知识点**：[L07 分类](../lectures/L07-classification.md)
 
 !!! question "题目（原文）"
     **Q9 (20 Marks)**
@@ -1202,7 +1202,7 @@
 
     所以 ID3 下 Gain(A, T) = 0.1887 < Gain(B, T) = 0.1965，即 **Imp-ID3(A) < Imp-ID3(B)**。
 
-    **Step 3：按 CART（Gini）计算**，Gini $I(P)=1-\sum_j p_j^2$（[L08 s25](../lectures/L08-classification.md#s25)）。
+    **Step 3：按 CART（Gini）计算**，Gini $I(P)=1-\sum_j p_j^2$（[L07 s25](../lectures/L07-classification.md#s25)）。
 
     $$
     \text{Info}(T)=1-\left(\tfrac12\right)^2-\left(\tfrac12\right)^2=\tfrac12
@@ -1254,9 +1254,9 @@
 
 <span class="src src-final">历年 Final 2019 Q9(b)</span> <span class="ans ans-official">有官方解答</span>
 
-同题：2026 课堂练习 Exercise 4 Q5（[EX26-7Oct-1](../lectures/L07-subspace-clustering.md#EX26-7Oct-1)）。同一组 10 个点：[Final 2020 Q8](final-2020.md#q8)、[Final 2022 Q5](final-2022.md#q5)。
+同题：2026 课堂练习 Exercise 4 Q5（[EX26-7Oct-1](../lectures/L06-subspace-clustering.md#EX26-7Oct-1)）。同一组 10 个点：[Final 2020 Q8](final-2020.md#q8)、[Final 2022 Q5](final-2022.md#q5)。
 
-**知识点**：[L07 子空间聚类](../lectures/L07-subspace-clustering.md)
+**知识点**：[L06 子空间聚类](../lectures/L06-subspace-clustering.md)
 
 !!! question "题目（原文）"
     (b) Consider three dimensions (X, Y, Z). There are the following 10 three-dimensional data points.
@@ -1270,7 +1270,7 @@
     Find all subspaces containing good clusters. Please show your steps. All fractional numbers are required to be shown up to 2 decimal places.
 
 ??? success "分步解析与答案"
-    熵越小聚类越好。按 Apriori 逐层：一维熵 ≤ 2.0 进 L1 → 生成二维候选 → L2 → …（[L07 s48–s51](../lectures/L07-subspace-clustering.md#s48)；依据引理 [L07 s47](../lectures/L07-subspace-clustering.md#s47)：高维好 ⇒ 低维好）。
+    熵越小聚类越好。按 Apriori 逐层：一维熵 ≤ 2.0 进 L1 → 生成二维候选 → L2 → …（[L06 s48–s51](../lectures/L06-subspace-clustering.md#s48)；依据引理 [L06 s47](../lectures/L06-subspace-clustering.md#s47)：高维好 ⇒ 低维好）。
 
     常用值：$-0.1\log_2 0.1=0.1\times 3.3219=0.3322$，$-0.2\log_2 0.2=0.2\times 2.3219=0.4644$，$-0.4\log_2 0.4=0.4\times 1.3219=0.5288$；$0\log 0=0$。
 
@@ -1379,9 +1379,9 @@
 
 <span class="src src-final">历年 Final 2019 Q10</span> <span class="ans ans-official">有官方解答</span>
 
-类似题：2026 HW3 Q3（[HW26-3-Q3](../lectures/L13-data-stream.md#HW26-3-Q3)，同样是 batch-based 滑动窗口复用 Space-Saving；历年作业 C03 与该题逐字相同，已并入该题）。
+类似题：2026 HW3 Q3（[HW26-3-Q3](../lectures/L12-data-stream.md#HW26-3-Q3)，同样是 batch-based 滑动窗口复用 Space-Saving；历年作业 C03 与该题逐字相同，已并入该题）。
 
-**知识点**：[L13 数据流](../lectures/L13-data-stream.md)
+**知识点**：[L12 数据流](../lectures/L12-data-stream.md)
 
 !!! question "题目（原文）"
     **Q10 (20 Marks)**
@@ -1436,7 +1436,7 @@
     **End of Paper**
 
 ??? success "分步解析与答案"
-    核心：最多存 Y 个条目时最大误差是 1/Y（[L13 s40](../lectures/L13-data-stream.md#s40)）。算出每个摘要能存的条目数，再说明 4 批合起来误差比例不变。
+    核心：最多存 Y 个条目时最大误差是 1/Y（[L12 s40](../lectures/L12-data-stream.md#s40)）。算出每个摘要能存的条目数，再说明 4 批合起来误差比例不变。
 
     每份 4096/4 = 1024 bytes，减去 X.p 的 4 bytes 得 1020 bytes，1020/12 = 85 个条目（Y = 85），单批误差 1/85；4 批误差次数最多 4B/85，除以 N = 4B 仍为 1/85 = 0.011765（完整步骤见下方官方答案）。
 

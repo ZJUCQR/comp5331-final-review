@@ -14,7 +14,7 @@ hide:
 
 </div>
 
-**范围**：Lecture Notes 1–19、所有 In-class Exercises、所有 HWs。
+**范围**：所有 Lecture Notes、所有 In-class Exercises、所有 HWs。
 
 ## 考前速查 { #cheatsheet }
 

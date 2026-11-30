@@ -8,17 +8,17 @@
 
 | 题号 | 分值 | 考点 | 知识点 |
 |---|---|---|---|
-| [Q1](#q1) | 25 | 支持度、置信度；反推唯一交易表 | [L02 关联规则挖掘](../lectures/L02-association-rules.md) |
-| [Q2](#q2) | 25 | FP-growth：FP-tree、条件 FP-tree、频繁项集 | [L03 FP-树](../lectures/L03-fp-tree.md) |
-| [Q3(a)](#q3a) | Q3 共 25 | NN 的“记录独立”假设，为什么需要 RNN | [L11 循环神经网络](../lectures/L11-rnn.md) |
-| [Q3(b)](#q3b) | （同上） | 线性 SVM：±1 标签、二次规划、求 $w_1,w_2,b$ | [L09 支持向量机](../lectures/L09-svm.md) |
-| [Q4](#q4) | 25 | GRU 前向传播 t = 3 与误差 | [L11 循环神经网络](../lectures/L11-rnn.md) |
-| [Q5](#q5) | 25 | 稠密单元法、熵方法；链式法则 | [L07 子空间聚类](../lectures/L07-subspace-clustering.md) |
-| [Q6](#q6) | 25 | 视图物化 Gain 的三个性质 | [L12 数据仓库](../lectures/L12-data-warehouse.md) |
-| [Q7(a)–(d)](#q7a) | Q7 共 25 | 随机矩阵、hitting / commute time、嵌入距离 | [L15 Web 数据库](../lectures/L15-web-databases.md)、[L16 图：高级专题](../lectures/L16-graph-advanced.md) |
-| [Q7(e)](#q7e) | （同上） | 一层 GCN 与嵌入距离 | [L17 图神经网络](../lectures/L17-gnn.md) |
-| [Q8(a)](#q8a) | Q8 共 25 | Skyline | [L19 高级专题](../lectures/L19-advanced-topics.md) |
-| [Q8(b)](#q8b) | （同上） | Hoeffding tree：ε、分裂条件、信息增益 | [L14 其他数据流模型](../lectures/L14-other-data-stream.md)、[L08 分类](../lectures/L08-classification.md) |
+| [Q1](#q1) | 25 | 支持度、置信度；反推唯一交易表 | [L01 关联规则挖掘](../lectures/L01-association-rules.md) |
+| [Q2](#q2) | 25 | FP-growth：FP-tree、条件 FP-tree、频繁项集 | [L02 FP-树](../lectures/L02-fp-tree.md) |
+| [Q3(a)](#q3a) | Q3 共 25 | NN 的“记录独立”假设，为什么需要 RNN | [L10 循环神经网络](../lectures/L10-rnn.md) |
+| [Q3(b)](#q3b) | （同上） | 线性 SVM：±1 标签、二次规划、求 $w_1,w_2,b$ | [L08 支持向量机](../lectures/L08-svm.md) |
+| [Q4](#q4) | 25 | GRU 前向传播 t = 3 与误差 | [L10 循环神经网络](../lectures/L10-rnn.md) |
+| [Q5](#q5) | 25 | 稠密单元法、熵方法；链式法则 | [L06 子空间聚类](../lectures/L06-subspace-clustering.md) |
+| [Q6](#q6) | 25 | 视图物化 Gain 的三个性质 | [L11 数据仓库](../lectures/L11-data-warehouse.md) |
+| [Q7(a)–(d)](#q7a) | Q7 共 25 | 随机矩阵、hitting / commute time、嵌入距离 | [L14 Web 数据库](../lectures/L14-web-databases.md)、[L15 图：高级专题](../lectures/L15-graph-advanced.md) |
+| [Q7(e)](#q7e) | （同上） | 一层 GCN 与嵌入距离 | [L16 图神经网络](../lectures/L16-gnn.md) |
+| [Q8(a)](#q8a) | Q8 共 25 | Skyline | [L18 高级专题](../lectures/L18-advanced-topics.md) |
+| [Q8(b)](#q8b) | （同上） | Hoeffding tree：ε、分裂条件、信息增益 | [L13 其他数据流模型](../lectures/L13-other-data-stream.md)、[L07 分类](../lectures/L07-classification.md) |
 
 ---
 
@@ -28,7 +28,7 @@
 
 类似题：[Final 2020 Q2](final-2020.md#q2)（(b) 小题）
 
-**知识点**：[L02 关联规则挖掘](../lectures/L02-association-rules.md)
+**知识点**：[L01 关联规则挖掘](../lectures/L01-association-rules.md)
 
 !!! question "题目（根据参考解答还原）"
     具体条件（规则、项集、约束）无法还原。5 个项 A–E、5 笔交易的 binary（0/1）交易表：
@@ -54,7 +54,7 @@
 
     (There is an exactly one solution.)
 
-    **(a)** 置信度 100% ⇔ $\text{sup}(X\cup Y)=\text{sup}(X)$，即每笔含 $X$ 的交易都含 $Y$。判断是否关联规则要**同时**检查 $\text{sup}(X\cup Y)\ge$ 支持度阈值、$\text{conf}\ge$ 置信度阈值（[L02 · 问题定义：找出所有"有趣"的关联规则（两步法）](../lectures/L02-association-rules.md#s14)），并写出数字。
+    **(a)** 置信度 100% ⇔ $\text{sup}(X\cup Y)=\text{sup}(X)$，即每笔含 $X$ 的交易都含 $Y$。判断是否关联规则要**同时**检查 $\text{sup}(X\cup Y)\ge$ 支持度阈值、$\text{conf}\ge$ 置信度阈值（[L01 · 问题定义：找出所有"有趣"的关联规则（两步法）](../lectures/L01-association-rules.md#s14)），并写出数字。
 
     **(b)** 只有一笔交易同时含所问项集的全部项（支持度用计数）。
 
@@ -85,7 +85,7 @@
 
 类似题：[Final 2019 Q2](final-2019.md#q2)。
 
-**知识点**：[L03 FP-树](../lectures/L03-fp-tree.md)
+**知识点**：[L02 FP-树](../lectures/L02-fp-tree.md)
 
 !!! question "题目（根据参考解答还原）"
     数据取自参考解答，支持度阈值 = 2；英文措辞借用 2019 原题。
@@ -174,7 +174,7 @@
 
     **Step 4：条件 FP-tree（自下而上：k → a → q → p → h）**
 
-    记法同 [L03 · 条件 FP-tree on “g”](../lectures/L03-fp-tree.md#s23)：前缀路径计数改成该结点的计数 → 求 Item / Freq 表 → 删频率 < 2 的项并按表中频率重排（“⇒” 右边）→ 去掉该项本身建树。
+    记法同 [L02 · 条件 FP-tree on “g”](../lectures/L02-fp-tree.md#s23)：前缀路径计数改成该结点的计数 → 求 Item / Freq 表 → 删频率 < 2 的项并按表中频率重排（“⇒” 右边）→ 去掉该项本身建树。
 
     **(i) Conditional FP-tree on “k”**，count(k) = 3
 
@@ -281,7 +281,7 @@
 
 历年同题：[Final 2020 Q6](final-2020.md#q6d) 的 (d) 小题（2020 无官方答案，本题答案通用）。
 
-**知识点**：[L11 循环神经网络](../lectures/L11-rnn.md)、[L10 神经网络](../lectures/L10-neural-network.md)
+**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)、[L09 神经网络](../lectures/L09-neural-network.md)
 
 !!! question "题目（根据参考解答还原）"
     原题措辞未知，应与 Final 2020 Q6(d) 同问：
@@ -295,7 +295,7 @@
     >
     > In some cases, records in the training set are related/correlated to (or dependent on) other records in the training set. Thus, the neural network could not capture this "dependent" scenario well if the training set has dependent records.
 
-    **要点**：NN 每次更新只看当前一条记录（[L11 · NN 的隐含假设：记录相互独立](../lectures/L11-rnn.md#s8)）；但股价、气温、句子等数据里当前记录依赖之前的记录（[L11 · 记录之间有依赖：引出 RNN](../lectures/L11-rnn.md#s9)）；RNN 用“环”把上一时刻的输出 / 状态传给当前时刻（[L11 · RNN = 带环的神经网络 (Neural Network with a Loop)](../lectures/L11-rnn.md#s13)）。
+    **要点**：NN 每次更新只看当前一条记录（[L10 · NN 的隐含假设：记录相互独立](../lectures/L10-rnn.md#s8)）；但股价、气温、句子等数据里当前记录依赖之前的记录（[L10 · 记录之间有依赖：引出 RNN](../lectures/L10-rnn.md#s9)）；RNN 用“环”把上一时刻的输出 / 状态传给当前时刻（[L10 · RNN = 带环的神经网络 (Neural Network with a Loop)](../lectures/L10-rnn.md#s13)）。
 
     **考场标准答法（English）**
 
@@ -304,15 +304,15 @@
 !!! warning "易错点"
     - “依赖”是**不同记录（行）之间**的依赖，不是属性之间的相关性。
     - 得分关键词：**"independent" assumption**、**"dependent" records**。
-    - 别答反：[L11 · RNN 的局限 (Limitation)](../lectures/L11-rnn.md#s18) 是 RNN 自己的缺点，不是本题答案。
+    - 别答反：[L10 · RNN 的局限 (Limitation)](../lectures/L10-rnn.md#s18) 是 RNN 自己的缺点，不是本题答案。
 
 ### (b) 线性 SVM：标签、二次规划与最优解 { #q3b }
 
 <span class="src src-final">历年 Final 2022 Q3(b)</span> <span class="ans ans-official">有官方解答</span>
 
-类似题：[Final 2020 Q6](final-2020.md#q6) 的 (a)(b) 小题（坐标各大 3）；[Final 2019 Q8(b)](final-2019.md#q8b)；[2026 HW2 Q5(b)](../lectures/L09-svm.md#HW26-2-Q5b)。
+类似题：[Final 2020 Q6](final-2020.md#q6) 的 (a)(b) 小题（坐标各大 3）；[Final 2019 Q8(b)](final-2019.md#q8b)；[2026 HW2 Q5(b)](../lectures/L08-svm.md#HW26-2-Q5b)。
 
-**知识点**：[L09 支持向量机](../lectures/L09-svm.md)
+**知识点**：[L08 支持向量机](../lectures/L08-svm.md)
 
 !!! question "题目（根据参考解答还原）"
     8 个点的坐标和类别取自官方答案，确定；类名与措辞为推测。
@@ -373,7 +373,7 @@
 
     ---
 
-    **(ii)** 每个点一个约束 $y(w_1x_1+w_2x_2+b)\ge1$（[L09 · 把两个不等式合并成一个约束](../lectures/L09-svm.md#s13)）。负类点 e $(4,6)$：$-1\cdot(4w_1+6w_2+b)\ge1$，即 $-4w_1-6w_2-b\ge1$（$b$ 也变号）。minimize $w_1^2+w_2^2$ ⇔ 最大化间隔 $\frac{2}{\sqrt{w_1^2+w_2^2}}$；目标二次、约束线性，即二次规划。
+    **(ii)** 每个点一个约束 $y(w_1x_1+w_2x_2+b)\ge1$（[L08 · 把两个不等式合并成一个约束](../lectures/L08-svm.md#s13)）。负类点 e $(4,6)$：$-1\cdot(4w_1+6w_2+b)\ge1$，即 $-4w_1-6w_2-b\ge1$（$b$ 也变号）。minimize $w_1^2+w_2^2$ ⇔ 最大化间隔 $\frac{2}{\sqrt{w_1^2+w_2^2}}$；目标二次、约束线性，即二次规划。
 
     **(iii) 推导（官方答案只给结果）**
 
@@ -437,9 +437,9 @@
 
 <span class="src src-final">历年 Final 2022 Q4</span> <span class="ans ans-official">有官方解答</span>
 
-历年同题：[Final 2019 Q5](final-2019.md#q5)（逐字相同）。类似题：[2026 课堂练习 Ex.7 Q1(b)](../lectures/L11-rnn.md#EX26-30Oct-2)（另一组参数）。
+历年同题：[Final 2019 Q5](final-2019.md#q5)（逐字相同）。类似题：[2026 课堂练习 Ex.7 Q1(b)](../lectures/L10-rnn.md#EX26-30Oct-2)（另一组参数）。
 
-**知识点**：[L11 循环神经网络](../lectures/L11-rnn.md)、[L10 神经网络](../lectures/L10-neural-network.md)
+**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)、[L09 神经网络](../lectures/L09-neural-network.md)
 
 !!! question "题目（根据参考解答还原）"
     官方解答与 Final 2019 Q5 逐字相同，下为 2019 英文原题。
@@ -482,9 +482,9 @@
 ??? success "分步解析与答案"
     **官方答案**：$r_3=0.6548$，$a_3=0.3905$，$u_3=0.7110$，$y_3=0.5089$；error $=y_3-y=0.5089-0.5=0.0089$。
 
-    题目已给 $y_2=0.8$，t = 3 只需 $x_3$ 和 $y_2$（GRU 无内部状态，[L11 · GRU 没有内部状态变量](../lectures/L11-rnn.md#s77)）。$[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
+    题目已给 $y_2=0.8$，t = 3 只需 $x_3$ 和 $y_2$（GRU 无内部状态，[L10 · GRU 没有内部状态变量](../lectures/L10-rnn.md#s77)）。$[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
 
-    **Step 1：重置门 $r_3$**（[L11 · GRU 第 1 个门：重置门 r_t](../lectures/L11-rnn.md#s85)）
+    **Step 1：重置门 $r_3$**（[L10 · GRU 第 1 个门：重置门 r_t](../lectures/L10-rnn.md#s85)）
 
     $$
     \begin{aligned}
@@ -495,7 +495,7 @@
     \end{aligned}
     $$
 
-    **Step 2：输入激活门 $a_3$**（[L11 · GRU 第 2 个门：输入激活门 a_t](../lectures/L11-rnn.md#s86)）
+    **Step 2：输入激活门 $a_3$**（[L10 · GRU 第 2 个门：输入激活门 a_t](../lectures/L10-rnn.md#s86)）
 
     第三个分量是 $r_3\cdot y_2=0.654753\times0.8=0.523803\approx0.5238$，**不是** $y_2$。
 
@@ -508,7 +508,7 @@
     \end{aligned}
     $$
 
-    **Step 3：更新门 $u_3$**（[L11 · GRU 第 3 个门：更新门 u_t](../lectures/L11-rnn.md#s87)，用的是**原始的** $y_2$）
+    **Step 3：更新门 $u_3$**（[L10 · GRU 第 3 个门：更新门 u_t](../lectures/L10-rnn.md#s87)，用的是**原始的** $y_2$）
 
     $$
     \begin{aligned}
@@ -519,7 +519,7 @@
     \end{aligned}
     $$
 
-    **Step 4：最终输出 $y_3$**（[L11 · GRU 第 4 个门：最终输出门 y_t（完整结构）](../lectures/L11-rnn.md#s88)）
+    **Step 4：最终输出 $y_3$**（[L10 · GRU 第 4 个门：最终输出门 y_t（完整结构）](../lectures/L10-rnn.md#s88)）
 
     $$
     \begin{aligned}
@@ -564,11 +564,11 @@
 
 <span class="src src-final">历年 Final 2022 Q5</span> <span class="ans ans-official">有官方解答</span>
 
-历年同题：[Final 2020 Q8](final-2020.md#q8)。(b) 同 2026 课堂练习 [证明链式法则](../lectures/L07-subspace-clustering.md#EX26-2Oct-5)，本题只解 (a)。
+历年同题：[Final 2020 Q8](final-2020.md#q8)。(b) 同 2026 课堂练习 [证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)，本题只解 (a)。
 
-类似题：[Final 2019 Q9(b)](final-2019.md#q9b)；2026 课堂练习 [Ex.4 Q1](../lectures/L07-subspace-clustering.md#EX26-30Sept-1)、[Ex.4 Q5](../lectures/L07-subspace-clustering.md#EX26-7Oct-1)（同一组点）。
+类似题：[Final 2019 Q9(b)](final-2019.md#q9b)；2026 课堂练习 [Ex.4 Q1](../lectures/L06-subspace-clustering.md#EX26-30Sept-1)、[Ex.4 Q5](../lectures/L06-subspace-clustering.md#EX26-7Oct-1)（同一组点）。
 
-**知识点**：[L07 子空间聚类](../lectures/L07-subspace-clustering.md)
+**知识点**：[L06 子空间聚类](../lectures/L06-subspace-clustering.md)
 
 !!! question "题目（根据参考解答还原）"
     官方答案与 Final 2020 Q8 的 10 个点完全吻合，下为 2020 英文原题。
@@ -627,7 +627,7 @@
     >
     > (2) No. It does not contain any dense units. This is because the frequency of each unit wrt XZ is less than 4.
 
-    **解释**：稠密 ⇔ 点数 $\ge10\times40\%=4$（[L07 · 稠密单元 (Dense Unit) 的定义](../lectures/L07-subspace-clustering.md#s11)）。{X, Y} 两个单元恰好 $4\ge4$ → Yes；{X, Z} 最多 2 个点 → No。
+    **解释**：稠密 ⇔ 点数 $\ge10\times40\%=4$（[L06 · 稠密单元 (Dense Unit) 的定义](../lectures/L06-subspace-clustering.md#s11)）。{X, Y} 两个单元恰好 $4\ge4$ → Yes；{X, Z} 最多 2 个点 → No。
 
     **(a)(ii) 熵方法**
 
@@ -659,7 +659,7 @@
     H(XZ)=-0.1\log0.1\times4-0.2\log0.2\times3=2.72>2
     $$
 
-    **解释**：$H=-\sum_{x\in A}d(x)\log d(x)$（[L07 · 用单元格密度定义子空间的熵](../lectures/L07-subspace-clustering.md#s37)），空单元格 $0\log0=0$，log 以 2 为底。三个常用的项：
+    **解释**：$H=-\sum_{x\in A}d(x)\log d(x)$（[L06 · 用单元格密度定义子空间的熵](../lectures/L06-subspace-clustering.md#s37)），空单元格 $0\log0=0$，log 以 2 为底。三个常用的项：
 
     $$
     -0.4\log_2 0.4=0.4\times1.321928=0.528771,\quad
@@ -673,7 +673,7 @@
     H(X,Y)=2\times0.528771+0.464386=1.521928\approx1.52<2.0
     $$
 
-    熵 $\le\omega=2.0$ 即 good clustering（[L07 · Good clustering 的定义：H ≤ ω](../lectures/L07-subspace-clustering.md#s38)），**Yes**。
+    熵 $\le\omega=2.0$ 即 good clustering（[L06 · Good clustering 的定义：H ≤ ω](../lectures/L06-subspace-clustering.md#s38)），**Yes**。
 
     - {X, Z}：四个 0.1（(X2, Z1)、(X2, Z4)、(X3, Z1)、(X3, Z4)）、三个 0.2（(X2, Z3)、(X3, Z3)、(X4, Z1)）：
 
@@ -696,7 +696,7 @@
     > (2) No. The densities in {X, Z} are 0.1 (four cells) and 0.2 (three cells), so H(X, Z) = 4 × (−0.1 log 0.1) + 3 × (−0.2 log 0.2) = 2.72 > 2.0.
 
 !!! tip "同题"
-    (b) 见 [2026 课堂练习（2 Oct）· 证明链式法则](../lectures/L07-subspace-clustering.md#EX26-2Oct-5)。
+    (b) 见 [2026 课堂练习（2 Oct）· 证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)。
 
 !!! warning "易错点"
     - 40% × 10 = 4 个点，“at least” 含等号。
@@ -710,9 +710,9 @@
 
 <span class="src src-final">历年 Final 2022 Q6</span> <span class="ans ans-official">有官方解答</span>
 
-相关练习：[2026 课堂练习 Ex.8 Q1](../lectures/L12-data-warehouse.md#EX26-30Oct-3)（计算 Gain）、[2026 课堂练习 Ex.8 Q2](../lectures/L12-data-warehouse.md#EX26-4Nov-1)（贪心选视图）。
+相关练习：[2026 课堂练习 Ex.8 Q1](../lectures/L11-data-warehouse.md#EX26-30Oct-3)（计算 Gain）、[2026 课堂练习 Ex.8 Q2](../lectures/L11-data-warehouse.md#EX26-4Nov-1)（贪心选视图）。
 
-**知识点**：[L12 数据仓库](../lectures/L12-data-warehouse.md)
+**知识点**：[L11 数据仓库](../lectures/L11-data-warehouse.md)
 
 !!! question "题目（根据参考解答还原）"
     三个命题的式子取自官方答案，确定；英文措辞为补写。
@@ -729,7 +729,7 @@
     Gain({x} ∪ S ∪ {top view}, {top view}) − Gain(S ∪ {top view}, {top view}) ≥ Gain({x} ∪ T ∪ {top view}, {top view}) − Gain(T ∪ {top view}, {top view}).
 
 ??? success "分步解析与答案"
-    $\text{cost}(u,S)$ = $S$ 中 $u$ 的祖先（含 $u$）里**最小**的大小；$\text{Gain}(S',S)=\sum_{u}\big(\text{cost}(u,S)-\text{cost}(u,S')\big)$，对**所有视图**求和（[L12 · Gain 的定义与选择性物化问题](../lectures/L12-data-warehouse.md#s13)）。
+    $\text{cost}(u,S)$ = $S$ 中 $u$ 的祖先（含 $u$）里**最小**的大小；$\text{Gain}(S',S)=\sum_{u}\big(\text{cost}(u,S)-\text{cost}(u,S')\big)$，对**所有视图**求和（[L11 · Gain 的定义与选择性物化问题](../lectures/L11-data-warehouse.md#s13)）。
 
     ---
 
@@ -745,7 +745,7 @@
     >
     > Since materializing view A reduces the cost of accessing views which could be affected by the views in V, we know that Gain(V ∪ {top view}, {top view}) ≥ Gain(V ∪ {top view, view A}, {top view, view A}).
 
-    **解释**：两边都是“再物化 V 能省多少”，右边起点已有 A，部分视图已变便宜。**起点越好，再改进的空间越小**（[L12 · 反例：第 2 轮，贪心得到 b 与 c，Gain = 6241](../lectures/L12-data-warehouse.md#s43)：选了 c 后 b 的 benefit 从 4100 降到 2100）。
+    **解释**：两边都是“再物化 V 能省多少”，右边起点已有 A，部分视图已变便宜。**起点越好，再改进的空间越小**（[L11 · 反例：第 2 轮，贪心得到 b 与 c，Gain = 6241](../lectures/L11-data-warehouse.md#s43)：选了 c 后 b 的 benefit 从 4100 降到 2100）。
 
     ---
 
@@ -802,11 +802,11 @@
     =\text{Gain}(\{x\}\cup S\cup\{\text{top}\},\ S\cup\{\text{top}\})
     $$
 
-    即 $B(x,S\cup\{\text{top}\})$（[L12 · 贪心算法：benefit 的定义](../lectures/L12-data-warehouse.md#s24)），右边是 $B(x,T\cup\{\text{top}\})$。
+    即 $B(x,S\cup\{\text{top}\})$（[L11 · 贪心算法：benefit 的定义](../lectures/L11-data-warehouse.md#s24)），右边是 $B(x,T\cup\{\text{top}\})$。
 
     **② 左边 ≥ 右边**：$S\subseteq T$，每个视图在 T 下的代价不高于在 S 下，x 能再省的更少（同 (a)）。
 
-    **③** 这就是 **次模性 (submodularity)**（边际收益递减），贪心 ≥ 0.63 最优的保证依赖它（[L12 · 贪心 / 最优 = 0.7611；下界 0.63](../lectures/L12-data-warehouse.md#s46)）。
+    **③** 这就是 **次模性 (submodularity)**（边际收益递减），贪心 ≥ 0.63 最优的保证依赖它（[L11 · 贪心 / 最优 = 0.7611；下界 0.63](../lectures/L11-data-warehouse.md#s46)）。
 
     **考场标准答法（English）**
 
@@ -857,7 +857,7 @@
 
 类似题：[Final 2020 Q9](final-2020.md#q9)（(b) 小题：PageRank 的随机矩阵）。
 
-**知识点**：[L15 Web 数据库](../lectures/L15-web-databases.md)、[L16 图：高级专题](../lectures/L16-graph-advanced.md)
+**知识点**：[L14 Web 数据库](../lectures/L14-web-databases.md)、[L15 图：高级专题](../lectures/L15-graph-advanced.md)
 
 !!! question "题目（根据参考解答还原）"
     *[Reconstructed]* Using the graph and the embeddings above:
@@ -896,7 +896,7 @@
 
     ---
 
-    **(a)** 若 $j$ 指向 $i$，$M_{ij}=\dfrac{1}{\text{out-degree}(j)}$，否则为 0（[L15 · 随机矩阵 (Stochastic matrix)](../lectures/L15-web-databases.md#s22)）。
+    **(a)** 若 $j$ 指向 $i$，$M_{ij}=\dfrac{1}{\text{out-degree}(j)}$，否则为 0（[L14 · 随机矩阵 (Stochastic matrix)](../lectures/L14-web-databases.md#s22)）。
 
     | 出发结点 $j$ | 出边 | 出度 | 第 $j$ 列的非零元素 |
     |---|---|---|---|
@@ -957,7 +957,7 @@
 
 <span class="src src-final">历年 Final 2022 Q7(e)</span> <span class="ans ans-official">有官方解答</span>
 
-**知识点**：[L17 图神经网络](../lectures/L17-gnn.md)、[L16 图：高级专题](../lectures/L16-graph-advanced.md)、[L10 神经网络](../lectures/L10-neural-network.md)
+**知识点**：[L16 图神经网络](../lectures/L16-gnn.md)、[L15 图：高级专题](../lectures/L15-graph-advanced.md)、[L09 神经网络](../lectures/L09-neural-network.md)
 
 !!! question "题目（根据参考解答还原）"
     *[Reconstructed]* (e) Consider one layer of the graph convolution network (GCN) model learnt in class, with the learnable parameter
@@ -1027,7 +1027,7 @@
     x_a^{(l)}=\begin{bmatrix}0.608259\\0.598688\end{bmatrix}
     $$
 
-    a 自己的旧嵌入 $(0.3,0.5)$ 不参与（[L17 · 在 GCN 公式上标出两点差别](../lectures/L17-gnn.md#s37)）。
+    a 自己的旧嵌入 $(0.3,0.5)$ 不参与（[L16 · 在 GCN 公式上标出两点差别](../lectures/L16-gnn.md#s37)）。
 
     **Step 3：节点 e**
 
@@ -1090,7 +1090,7 @@
 
 类似题：[Final 2019 Q7(a)](final-2019.md#q7a)（散点图，越大越好）、[Final 2019 Q6](final-2019.md#q6)（子空间 skyline）、[Final 2020 Q10](final-2020.md#q10)（支配图）。
 
-**知识点**：[L19 高级专题](../lectures/L19-advanced-topics.md)
+**知识点**：[L18 高级专题](../lectures/L18-advanced-topics.md)
 
 !!! question "题目（根据参考解答还原）"
     原题数据无法还原（官方答案只有一行）：给出一组字母标记的点，求 skyline。同类题见 [Final 2019 Q7(a)](final-2019.md#q7a)。
@@ -1115,9 +1115,9 @@
 
 <span class="src src-final">历年 Final 2022 Q8(b)</span> <span class="ans ans-official">有官方解答</span>
 
-历年同题：[Final 2019 Q7(b)](final-2019.md#q7b)（完全相同）。相关练习：[2026 课堂练习（11 Nov）· 用计数器表示 Info(T_black)](../lectures/L14-other-data-stream.md#EX26-11Nov-1)。
+历年同题：[Final 2019 Q7(b)](final-2019.md#q7b)（完全相同）。相关练习：[2026 课堂练习（11 Nov）· 用计数器表示 Info(T_black)](../lectures/L13-other-data-stream.md#EX26-11Nov-1)。
 
-**知识点**：[L08 分类](../lectures/L08-classification.md)、[L14 其他数据流模型](../lectures/L14-other-data-stream.md)
+**知识点**：[L07 分类](../lectures/L07-classification.md)、[L13 其他数据流模型](../lectures/L13-other-data-stream.md)
 
 !!! question "题目（根据参考解答还原）"
     官方解答与 Final 2019 Q7(b) 逐字逐数相同，下为 2019 英文原题。
@@ -1199,9 +1199,9 @@
     \epsilon=\sqrt{\frac{\ln(1/0.1)}{2\times120}}=\sqrt{\frac{\ln10}{240}}=\sqrt{\frac{2.302585}{240}}=\sqrt{0.0095941}=0.097950
     $$
 
-    两类时 $R=\log_2 2=1$，即 [L14 · ε 的公式与 R = log c](../lectures/L14-other-data-stream.md#s15) 公式省略 $R^2$。
+    两类时 $R=\log_2 2=1$，即 [L13 · ε 的公式与 R = log c](../lectures/L13-other-data-stream.md#s15) 公式省略 $R^2$。
 
-    **(ii)** 若 $\text{Gain}(A,T)-\text{Gain}(B,T)>\epsilon$，则以至少 $1-\delta$ 的概率 A 真的是最好属性，按 A 分裂（[L14 · Hoeffding Tree Algorithm：分裂条件](../lectures/L14-other-data-stream.md#s14)）。
+    **(ii)** 若 $\text{Gain}(A,T)-\text{Gain}(B,T)>\epsilon$，则以至少 $1-\delta$ 的概率 A 真的是最好属性，按 A 分裂（[L13 · Hoeffding Tree Algorithm：分裂条件](../lectures/L13-other-data-stream.md#s14)）。
 
     **(iii) 计算 Gain(Race)**（log 以 2 为底）
 
@@ -1240,5 +1240,5 @@
     - **先更新计数器**：N 是 120，不是 119；black-yes 是 15，不是 14。
     - ε 用**自然对数** ln，信息增益用 **log 以 2 为底**，两者不要混。
     - 比较的是**最大与第二大增益之差**与 ε，严格 “>”。
-    - $c>2$ 类时必须用 $R=\log_2 c$ 代入 [L14 · ε 的公式与 R = log c](../lectures/L14-other-data-stream.md#s15) 的完整公式。
+    - $c>2$ 类时必须用 $R=\log_2 c$ 代入 [L13 · ε 的公式与 R = log c](../lectures/L13-other-data-stream.md#s15) 的完整公式。
 
