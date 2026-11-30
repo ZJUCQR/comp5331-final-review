@@ -22,7 +22,7 @@ L09 学过的激活函数 (activation function)：
 |---|---|---|---|
 | Threshold / Step / Hard Limiter | $y=1$（$\text{net}\ge0$）；$y=0$（$\text{net}<0$） | $\{0,1\}$ | [L09 · 阈值函数 / 阶跃函数 / 硬限幅器](L09-neural-network.md#s12) |
 | Linear (Identity) | $y=\text{net}$ | 全体实数 | [L09 · 线性函数（恒等函数）](L09-neural-network.md#s13) |
-| ReLU | $y=\text{net}$（$\text{net}\ge0$）；$y=0$（$\text{net}<0$），即 $y=\max(0,\text{net})$ | $[0,+\infty)$ | [L09 Slide 14](L09-neural-network.md#s14) |
+| ReLU | $y=\text{net}$（$\text{net}\ge0$）；$y=0$（$\text{net}<0$），即 $y=\max(0,\text{net})$ | $[0,+\infty)$ | [L09 · ReLU：整流线性单元](L09-neural-network.md#s14) |
 | Sigmoid | $y=\frac{1}{1+e^{-\text{net}}}$ | $(0,1)$ | [L09 · Sigmoid 函数](L09-neural-network.md#s15) |
 | tanh | $y=\frac{e^{2\text{net}}-1}{e^{2\text{net}}+1}$ | $(-1,1)$ | [L09 · tanh 函数（双曲正切）](L09-neural-network.md#s16) |
 

@@ -10,13 +10,13 @@
 |---|---|---|---|
 | [Q1](#q1) | 25 | 支持度、置信度；反推唯一交易表 | [L01 关联规则挖掘](../lectures/L01-association-rules.md) |
 | [Q2](#q2) | 25 | FP-growth：FP-tree、条件 FP-tree、频繁项集 | [L02 FP-树](../lectures/L02-fp-tree.md) |
-| [Q3(a)](#q3a) | Q3 共 25 | NN 的“记录独立”假设，为什么需要 RNN | [L10 循环神经网络](../lectures/L10-rnn.md) |
+| [Q3(a)](#q3a) | Q3 共 25 | NN 的“记录独立”假设，为什么需要 RNN | [L10 循环神经网络](../lectures/L10-rnn.md)、[L09 神经网络](../lectures/L09-neural-network.md) |
 | [Q3(b)](#q3b) | （同上） | 线性 SVM：±1 标签、二次规划、求 $w_1,w_2,b$ | [L08 支持向量机](../lectures/L08-svm.md) |
-| [Q4](#q4) | 25 | GRU 前向传播 t = 3 与误差 | [L10 循环神经网络](../lectures/L10-rnn.md) |
+| [Q4](#q4) | 25 | GRU 前向传播 t = 3 与误差 | [L10 循环神经网络](../lectures/L10-rnn.md)、[L09 神经网络](../lectures/L09-neural-network.md) |
 | [Q5](#q5) | 25 | 稠密单元法、熵方法；链式法则 | [L06 子空间聚类](../lectures/L06-subspace-clustering.md) |
 | [Q6](#q6) | 25 | 视图物化 Gain 的三个性质 | [L11 数据仓库](../lectures/L11-data-warehouse.md) |
 | [Q7(a)–(d)](#q7a) | Q7 共 25 | 随机矩阵、hitting / commute time、嵌入距离 | [L14 Web 数据库](../lectures/L14-web-databases.md)、[L15 图：高级专题](../lectures/L15-graph-advanced.md) |
-| [Q7(e)](#q7e) | （同上） | 一层 GCN 与嵌入距离 | [L16 图神经网络](../lectures/L16-gnn.md) |
+| [Q7(e)](#q7e) | （同上） | 一层 GCN 与嵌入距离 | [L16 图神经网络](../lectures/L16-gnn.md)、[L15 图：高级专题](../lectures/L15-graph-advanced.md)、[L09 神经网络](../lectures/L09-neural-network.md) |
 | [Q8(a)](#q8a) | Q8 共 25 | Skyline | [L18 高级专题](../lectures/L18-advanced-topics.md) |
 | [Q8(b)](#q8b) | （同上） | Hoeffding tree：ε、分裂条件、信息增益 | [L13 其他数据流模型](../lectures/L13-other-data-stream.md)、[L07 分类](../lectures/L07-classification.md) |
 

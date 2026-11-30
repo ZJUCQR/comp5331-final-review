@@ -109,7 +109,7 @@
 
     **Step 3：生成 L3**
 
-    *Join step*（[L01 s33](../lectures/L01-association-rules.md#s33)）：第 1 项相同的 2-项集两两连接：
+    *Join step*（[L01 · 连接步的形式化（SQL 写法）](../lectures/L01-association-rules.md#s33)）：第 1 项相同的 2-项集两两连接：
 
     - 以 AB 开头：{AB, CC}、{AB, CoC}、{AB, PD}，两两连接得 {AB, CC, CoC}、{AB, CC, PD}、{AB, CoC, PD}。
     - 以 CC 开头：只有 {CC, DM}，没有配对。
@@ -118,7 +118,7 @@
 
     C3（Join 之后）= {{AngryBird, CandyCrush, ClashOfClans}, {AngryBird, CandyCrush, PuzzleAndDragons}, {AngryBird, ClashOfClans, PuzzleAndDragons}, {ClashOfClans, DespicableMe, PuzzleAndDragons}}
 
-    *Prune step*（[L01 s35](../lectures/L01-association-rules.md#s35)）：
+    *Prune step*（[L01 · 剪枝步的伪代码](../lectures/L01-association-rules.md#s35)）：
 
     | 候选 | 2-子集 | 结果 |
     |---|---|---|
@@ -149,7 +149,7 @@
 
     **(b) 关联规则**
 
-    规则 $X\Rightarrow Y$ 的支持度是 $\text{sup}(X\cup Y)$，置信度是（[L01 s13](../lectures/L01-association-rules.md#s13)）：
+    规则 $X\Rightarrow Y$ 的支持度是 $\text{sup}(X\cup Y)$，置信度是（[L01 · 规则 B → C 的支持度与置信度](../lectures/L01-association-rules.md#s13)）：
 
     $$
     \text{conf}(X\Rightarrow Y)=\frac{\text{sup}(X\cup Y)}{\text{sup}(X)}
@@ -237,7 +237,7 @@
 
     阈值是 2，频繁项 (frequent items) 只有 a 3、b 3、c 5、d 5、f 6。
 
-    **Step 2：排序**（[L02 s5](../lectures/L02-fp-tree.md#s5)）：f 6, c 5, d 5, a 3, b 3，同频按字母序 → **f, c, d, a, b**。
+    **Step 2：排序**（[L02 · FP-tree 方法的四个步骤](../lectures/L02-fp-tree.md#s5)）：f 6, c 5, d 5, a 3, b 3，同频按字母序 → **f, c, d, a, b**。
 
     **Step 3：每笔交易的有序频繁项**（删不频繁项，按 f, c, d, a, b 排序）
 
@@ -258,7 +258,7 @@
     | 13 | c, i | c |
     | 14 | a, d | d, a |
 
-    **Step 4：逐条插入，构造 FP-tree**（[L02 s14–s21](../lectures/L02-fp-tree.md#s14)）
+    **Step 4：逐条插入，构造 FP-tree**（[L02 · 逐条插入事务，建出 FP-tree](../lectures/L02-fp-tree.md#s14)）
 
     FP-tree（root 的孩子从左到右 c:5、f:6、d:2、a:1）：
 
@@ -289,7 +289,7 @@
 
     **Step 5：从 header table 最底部开始，逐个构造条件 FP-tree**（处理顺序 b → a → d → c → f）
 
-    每项：沿 node-link 收集条件模式基（计数取该项结点的计数）→ 删次数 < 2 的项 → 建条件 FP-tree → 输出 {该项} 及条件树组合加该项（[L02 s23–s26](../lectures/L02-fp-tree.md#s23)、[L02 s45](../lectures/L02-fp-tree.md#s45)）。
+    每项：沿 node-link 收集条件模式基（计数取该项结点的计数）→ 删次数 < 2 的项 → 建条件 FP-tree → 输出 {该项} 及条件树组合加该项（[L02 · 条件 FP-tree on “g”](../lectures/L02-fp-tree.md#s23)、[L02 · 由条件 FP-tree 生成频繁项集](../lectures/L02-fp-tree.md#s45)）。
 
     *(1) Conditional FP-tree on "b"*，count(b) = 3
 
@@ -435,7 +435,7 @@
     | 1 | 0 | 0 |
     | 1 | 1 | 1 |
 
-    **(ii) 用到的公式**（[L09 s17](../lectures/L09-neural-network.md#s17)、[L09 s18](../lectures/L09-neural-network.md#s18)）
+    **(ii) 用到的公式**（[L09 · 选定 Sigmoid 激活函数的 OR 神经元](../lectures/L09-neural-network.md#s17)、[L09 · 学习规则 (Learning)](../lectures/L09-neural-network.md#s18)）
 
     $$
     net=w_1x_1+w_2x_2+b,\qquad y=\frac{1}{1+e^{-net}}
@@ -677,7 +677,7 @@
     We want to predict whether the chemical will have any reaction when the temperature is equal to 10 and the weight of this chemical is equal to 4. Suppose that we want to use a 3-nearest neighbor classifier and we adopt the Euclidean distance as a distance measurement between two given points/records. What is the prediction? Please write down the prediction (i.e., Yes or No) and the record IDs of the corresponding 3 nearest neighbors. Please explain how to come up with this prediction.
 
 ??? success "分步解析与答案"
-    按 [L07 s56](../lectures/L07-classification.md#s56)：算 (10, 4) 到各记录的欧氏距离，取最近 3 个，标签取多数（只比较远近可用平方距离）。
+    按 [L07 · k-最近邻分类器](../lectures/L07-classification.md#s56)：算 (10, 4) 到各记录的欧氏距离，取最近 3 个，标签取多数（只比较远近可用平方距离）。
 
     **Step 1：到 (10, 4) 的距离**（题目要求 explain，考试要写出来）
 
@@ -720,6 +720,8 @@
 <span class="src src-final">历年 Final 2019 Q5</span> <span class="ans ans-official">有官方解答</span>
 
 同题：[Final 2022 Q4](final-2022.md#q4)（参数、$x_3$、$y_2$、目标值完全相同，2022 年原样重考）。
+
+**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
 
 !!! question "题目（原文）"
     **Q5 (20 Marks)**
@@ -963,6 +965,8 @@
 
 同题：[Final 2022 Q8(b)](final-2022.md#q8b)（更新后的计数、δ、答案完全相同）。类似题：2026 年课堂练习「用计数器表示 Info(T_black)」（[EX26-11Nov-1](../lectures/L13-other-data-stream.md#EX26-11Nov-1)）。
 
+**知识点**：[L13 其他数据流模型](../lectures/L13-other-data-stream.md)、[L07 分类](../lectures/L07-classification.md)
+
 !!! question "题目（原文）"
     (b) Consider a classification over a data stream where each incoming record has 3 input attributes, namely "Race", "Income" and "Child", and 1 target attribute "Insurance". The goal is to build an ID3 decision tree over this data stream. We learnt in class that the data stream algorithm called "Hoeffding Tree Algorithm" stores the following variables starting from the beginning. Assume that up to the current moment, there is no node splitting in the decision tree. That is, there is only one root node in the tree at this moment.
 
@@ -1119,11 +1123,11 @@
     **(i) 为什么改写**
 
     1. **最优解不变**：$\dfrac{2}{\sqrt{w_1^2+w_2^2}}$ 越大 ⇔ $w_1^2+w_2^2$ 越小。
-    2. **变成二次规划**：原目标含分式和根号，是非线性 (non-linear) 的；$w_1^2+w_2^2$ 是二次 (quadratic) 的，约束对 $w_1,w_2,b$ 是线性的 ⇒ quadratic programming，有成熟高效的解法（[L08 s17](../lectures/L08-svm.md#s17)）。
+    2. **变成二次规划**：原目标含分式和根号，是非线性 (non-linear) 的；$w_1^2+w_2^2$ 是二次 (quadratic) 的，约束对 $w_1,w_2,b$ 是线性的 ⇒ quadratic programming，有成熟高效的解法（[L08 · 最小化 w1²+w2²：二次规划 (Quadratic Programming)](../lectures/L08-svm.md#s17)）。
 
     **(ii) 约束个数**
 
-    每条记录一个约束（[L08 s15](../lectures/L08-svm.md#s15)："for each data point"），200 条记录 ⇒ **200** 个约束。
+    每条记录一个约束（[L08 · 优化问题：在约束下最大化间隔](../lectures/L08-svm.md#s15)："for each data point"），200 条记录 ⇒ **200** 个约束。
 
     **最终答案（官方）**
 
@@ -1202,7 +1206,7 @@
 
     所以 ID3 下 Gain(A, T) = 0.1887 < Gain(B, T) = 0.1965，即 **Imp-ID3(A) < Imp-ID3(B)**。
 
-    **Step 3：按 CART（Gini）计算**，Gini $I(P)=1-\sum_j p_j^2$（[L07 s25](../lectures/L07-classification.md#s25)）。
+    **Step 3：按 CART（Gini）计算**，Gini $I(P)=1-\sum_j p_j^2$（[L07 · CART 的不纯度度量：Gini](../lectures/L07-classification.md#s25)）。
 
     $$
     \text{Info}(T)=1-\left(\tfrac12\right)^2-\left(\tfrac12\right)^2=\tfrac12
@@ -1270,7 +1274,7 @@
     Find all subspaces containing good clusters. Please show your steps. All fractional numbers are required to be shown up to 2 decimal places.
 
 ??? success "分步解析与答案"
-    熵越小聚类越好。按 Apriori 逐层：一维熵 ≤ 2.0 进 L1 → 生成二维候选 → L2 → …（[L06 s48–s51](../lectures/L06-subspace-clustering.md#s48)；依据引理 [L06 s47](../lectures/L06-subspace-clustering.md#s47)：高维好 ⇒ 低维好）。
+    熵越小聚类越好。按 Apriori 逐层：一维熵 ≤ 2.0 进 L1 → 生成二维候选 → L2 → …（[L06 · 用 Apriori 找出所有低熵子空间](../lectures/L06-subspace-clustering.md#s48)；依据引理 [L06 · 性质（引理）：good clustering 向下封闭](../lectures/L06-subspace-clustering.md#s47)：高维好 ⇒ 低维好）。
 
     常用值：$-0.1\log_2 0.1=0.1\times 3.3219=0.3322$，$-0.2\log_2 0.2=0.2\times 2.3219=0.4644$，$-0.4\log_2 0.4=0.4\times 1.3219=0.5288$；$0\log 0=0$。
 
@@ -1436,7 +1440,7 @@
     **End of Paper**
 
 ??? success "分步解析与答案"
-    核心：最多存 Y 个条目时最大误差是 1/Y（[L12 s40](../lectures/L12-data-stream.md#s40)）。算出每个摘要能存的条目数，再说明 4 批合起来误差比例不变。
+    核心：最多存 Y 个条目时最大误差是 1/Y（[L12 · 最大误差 E ≤ 1/M](../lectures/L12-data-stream.md#s40)）。算出每个摘要能存的条目数，再说明 4 批合起来误差比例不变。
 
     每份 4096/4 = 1024 bytes，减去 X.p 的 4 bytes 得 1020 bytes，1020/12 = 85 个条目（Y = 85），单批误差 1/85；4 批误差次数最多 4B/85，除以 N = 4B 仍为 1/85 = 0.011765（完整步骤见下方官方答案）。
 

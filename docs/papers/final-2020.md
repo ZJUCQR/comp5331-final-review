@@ -863,7 +863,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 !!! question "题目（原文）· (b)"
     (b) The following shows five data points, namely a, b, c, d and e. Let ε be a non-negative real number. For each data point, we draw a circle centered at this point with radius equal to ε. Consider algorithm DBSCAN. According to ε-neighborhoods, algorithm DBSCAN performs clustering.
 
-    *Figure (same figure as L04 s10–s12):* five small points, each with a circle of radius ε around it. Point **a** is far to the left and its circle contains no other point. Points **b, c, d, e** form a diamond to the right (b on the left, c at the top, d on the right, e at the bottom) and their four circles overlap heavily: b's circle contains c and e but not d; d's circle contains c and e but not b; c's circle contains b, d and e; e's circle contains b, c and d. (Every pair among b, c, d, e is within ε except the pair (b, d).)
+    *Figure:* five small points, each with a circle of radius ε around it. Point **a** is far to the left and its circle contains no other point. Points **b, c, d, e** form a diamond to the right (b on the left, c at the top, d on the right, e at the bottom) and their four circles overlap heavily: b's circle contains c and e but not d; d's circle contains c and e but not b; c's circle contains b, d and e; e's circle contains b, c and d. (Every pair among b, c, d, e is within ε except the pair (b, d).)
 
     Let MinPts be the threshold used in DBSCAN to determine whether a point is a core point. Suppose MinPts is set to 4.
 
@@ -1340,6 +1340,8 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 <span class="src src-final">历年 Final 2020 Q8</span> <span class="ans ans-site">无官方答案</span>
 
 同题：(a) [Final 2022 Q5](final-2022.md#q5)；(b) 2026 课堂练习 [证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)。同一组 10 个点：[Ex.4 Q1](../lectures/L06-subspace-clustering.md#EX26-30Sept-1)（40%）、[Ex.4 Q5](../lectures/L06-subspace-clustering.md#EX26-7Oct-1)（ω = 2.0，H(X, Y) = 1.52、H(X, Z) = 2.72）、[Final 2019 Q9](final-2019.md#q9) (b)。
+
+**知识点**：[L06 子空间聚类](../lectures/L06-subspace-clustering.md)
 
 !!! question "题目（原文）· 题干"
     **Q8 (20 Marks)**
