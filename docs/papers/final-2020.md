@@ -17,7 +17,6 @@
 | [Q7](#q7) | 20 | BBN 由后验反推 x、y，BBN 缺点 | [L07 分类](../lectures/L07-classification.md) |
 | [Q8](#q8) | 20 | 稠密单元、熵方法，链式法则证明 | [L06 子空间聚类](../lectures/L06-subspace-clustering.md) |
 | [Q9](#q9) | 20 | PageRank：随机矩阵、spider trap、总和守恒 | [L14 Web 数据库](../lectures/L14-web-databases.md) |
-| [Q10](#q10) | 20 | Skyline 支配图、最少维数构造 | [L18 高级专题](../lectures/L18-advanced-topics.md) |
 
 ## Q1 · FP-growth：条件 FP-tree 递归与反推原始 FP-tree (20 分) { #q1 }
 
@@ -947,100 +946,3 @@
     > Since M is a stochastic matrix, each column sums to 1, i.e., $m_{1j}+m_{2j}+m_{3j}=1$ for j = 1, 2, 3. For i = 1, 2, 3, $r_{n,i}=0.8(m_{i1}r_{0,1}+m_{i2}r_{0,2}+m_{i3}r_{0,3})+0.2$. Summing over i,
     >
     > $\sum_i r_{n,i}=0.8[(m_{11}+m_{21}+m_{31})r_{0,1}+(m_{12}+m_{22}+m_{32})r_{0,2}+(m_{13}+m_{23}+m_{33})r_{0,3}]+0.6=0.8(r_{0,1}+r_{0,2}+r_{0,3})+0.6=0.8\times3+0.6=3$.
-
-## Q10 · Skyline：简洁支配图与最少维数构造 (20 分) { #q10 }
-
-<span class="src src-final">历年 Final 2020 Q10</span> <span class="ans ans-site">无官方答案</span>
-
-类似题：[Final 2019 Q6](final-2019.md#q6)（skyline 与子空间 skyline）、[Final 2019 Q7](final-2019.md#q7)（二维 skyline）、[Final 2022 Q8](final-2022.md#q8)（skyline 查询）。
-
-**知识点**：[L18 高级专题](../lectures/L18-advanced-topics.md)
-
-!!! question "题目（原文）· 题干"
-    **Q10 (20 Marks)**
-
-    There are six n-dimensional data points, namely a, b, c, d, e and f, where n is the number of dimensions we use in the dataset. Assume that a smaller dimension value is more preferable. The dominance relationship among data points can be modeled as a graph. Specifically, for each data point, we construct a node representing this point. For any two points a and b such that a dominates b, we create a directed edge from the node for point a to the node for point b. This graph is called a *complete dominance graph*.
-
-    In order to minimize the storage of this graph, whenever there is a *transitive dominance* relationship, we remove some edges related to this relationship. Specifically, given three points a, b and c, these three points are said to have a *transitive dominance* relationship if (1) point a dominates point b, (2) point b dominates point c and (3) point a dominates point c. In this case, the relationship that a dominates c is said to be *redundant*. Given a complete dominance graph, whenever there exist three points a, b and c which have a transitive dominance relationship where the relationship that a dominates c is redundant, we remove the edge from the node for a to the node for c. We repeat this process until there do not exist any three points a, b and c which have a transitive dominance relationship. The resulting graph is called a *concise dominance graph*.
-
-    Suppose that we have the following concise dominance graph.
-
-    *Figure:* edges **e → a**, **f → a**, **a → b**, **a → d**, **b → c**. No other edges.
-
-    ```text
-     e ──┐
-         ├──> a ──> b ──> c
-     f ──┘      │
-                └──> d
-    ```
-
-### (a) Skyline 有哪些点 { #q10a }
-
-!!! question "题目（原文）· (a)"
-    (a) According to the concise dominance graph, which nodes/points are in the skyline?
-
-??? success "分步解析与答案"
-    **考场标准答法（English）**
-
-    > A point is in the skyline if it is not dominated by any other point, i.e., its node has no incoming edge in the dominance graph (dominance is transitive, so the concise graph keeps all reachability). Only e and f have no incoming edges, so the skyline is {e, f}.
-
-### (b) 删除 a 之后 { #q10b }
-
-!!! question "题目（原文）· (b)"
-    (b) Suppose that data point a is removed and we need to update the concise dominance graph accordingly.
-
-    (i) Please draw the resulting concise dominance graph.
-
-    (ii) Note that the graph obtained in (b)(i) shows the dominance relationship among the 5 data points, namely b, c, d, e and f. But, there is no information about the n dimension values of all these data points. Now, we want to find the n dimension values of all these data points according to the graph obtained in (b)(i). Please write down all dimension values of each of these data points where n is minimized. Note that there may be more than one possible solution, and you just need to give one solution only.
-
-??? success "分步解析与答案"
-    **(i)**
-
-    ```text
-         e           f
-         │ \       / │
-         │   \   /   │
-         │     X     │
-         │   /   \   │
-         v v       v v
-         b           d
-         │
-         v
-         c
-    ```
-
-    **考场标准答法（English）**
-
-    > (i) After removing a, e and f dominate b, c and d, and b dominates c. e→c and f→c are redundant. The concise dominance graph has edges e→b, e→d, f→b, f→d and b→c.
-    >
-    > (ii) n = 1 is impossible: in one dimension two points are incomparable only if they have the same value, so b = d and c = d would imply b = c, contradicting that b dominates c. With n = 2: e = (1, 2), f = (2, 1), b = (3, 4), c = (4, 5), d = (5, 3).
-
-### (c) 删除 a 和 c 之后 { #q10c }
-
-!!! question "题目（原文）· (c)"
-    (c) Suppose that data point a and data point c are removed and we need to update the concise dominance graph accordingly.
-
-    (i) Please draw the resulting concise dominance graph.
-
-    (ii) Please write down all dimension values of each of these data points (i.e., b, d, e, and f) where n is minimized. Note that there may be more than one possible solution, and you just need to give one solution only.
-
-    End of Paper
-
-??? success "分步解析与答案"
-    **(i)**
-
-    ```text
-         e           f
-         │ \       / │
-         │   \   /   │
-         │     X     │
-         │   /   \   │
-         v v       v v
-         b           d
-    ```
-
-    **考场标准答法（English）**
-
-    > (i) The concise dominance graph has edges e→b, e→d, f→b and f→d.
-    >
-    > (ii) n = 1 is enough: e = 1, f = 1, b = 2, d = 2. Since e and f have the same value, neither dominates the other, and similarly for b and d. Both e and f dominate b and d because 1 < 2.

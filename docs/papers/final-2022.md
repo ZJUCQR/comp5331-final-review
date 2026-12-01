@@ -15,8 +15,7 @@
 | [Q6](#q6) | 25 | 视图物化 Gain 的三个性质 | [L11 数据仓库](../lectures/L11-data-warehouse.md) |
 | [Q7(a)–(d)](#q7a) | Q7 共 25 | 随机矩阵、hitting / commute time、嵌入距离 | [L14 Web 数据库](../lectures/L14-web-databases.md)、[L15 图：高级专题](../lectures/L15-graph-advanced.md) |
 | [Q7(e)](#q7e) | （同上） | 一层 GCN 与嵌入距离 | [L16 图神经网络](../lectures/L16-gnn.md)、[L15 图：高级专题](../lectures/L15-graph-advanced.md)、[L09 神经网络](../lectures/L09-neural-network.md) |
-| [Q8(a)](#q8a) | Q8 共 25 | Skyline | [L18 高级专题](../lectures/L18-advanced-topics.md) |
-| [Q8(b)](#q8b) | （同上） | Hoeffding tree：ε、分裂条件、信息增益 | [L13 其他数据流模型](../lectures/L13-other-data-stream.md)、[L07 分类](../lectures/L07-classification.md) |
+| [Q8(b)](#q8b) | Q8 共 25 | Hoeffding tree：ε、分裂条件、信息增益 | [L13 其他数据流模型](../lectures/L13-other-data-stream.md)、[L07 分类](../lectures/L07-classification.md) |
 
 ---
 
@@ -687,21 +686,7 @@
 
 ---
 
-## Q8 · Skyline 与数据流上的 Hoeffding 树 (25 分) { #q8 }
-
-### (a) Skyline { #q8a }
-
-<span class="src src-final">历年 Final 2022 Q8(a)</span> <span class="ans ans-official">有官方解答</span>
-
-类似题：[Final 2019 Q7(a)](final-2019.md#q7a)（散点图，越大越好）、[Final 2019 Q6](final-2019.md#q6)（子空间 skyline）、[Final 2020 Q10](final-2020.md#q10)（支配图）。
-
-**知识点**：[L18 高级专题](../lectures/L18-advanced-topics.md)
-
-!!! question "题目（根据参考解答还原）"
-    原题数据无法还原（官方答案只有一行）：给出一组字母标记的点，求 skyline。同类题见 [Final 2019 Q7(a)](final-2019.md#q7a)。
-
-??? success "分步解析与答案"
-    **官方答案**：Skyline = {b, d, k, q}
+## Q8 · 数据流上的 Hoeffding 树 (25 分) { #q8 }
 
 ### (b) Hoeffding 树：ε、分裂条件与信息增益 { #q8b }
 

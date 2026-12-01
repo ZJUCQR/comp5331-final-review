@@ -155,32 +155,6 @@
 
     官方结论：*In conclusion, if we find k s.t. $d_k$ is maximized, we can find a good value for the number of clusters.*
 
-### ✍️ 练习 · 历年作业 HW1 Q8 · 只有类别属性时怎样用 k-medoids { #PHW1-Q8 }
-
-<span class="src src-hwpast">历年作业 HW1 Q8</span> <span class="ans ans-official">有官方解答</span> 知识点：[K-means 的基本设定 (K-mean Clustering)](#s6)、[K-means 算法流程 (Procedure for finding k-means)](#s7)
-
-!!! question "题目（原文）"
-    (a) In class, we learnt k-means where the center of each cluster is the "average" or "mean" of all data points assigned to this cluster. k-medoids is exactly the same as k-means except that the center of each cluster is defined to be one of the data points assigned to this cluster which has the minimum average distance between this point and another point assigned to this cluster.
-
-    One disadvantage of method k-medoids is that all data points given are based on numeric attributes only.
-
-    The major principle of k-medoids is to find the closest center for each data point and update the center of each cluster with all points assigned to this cluster iteratively.
-
-    Consider that the data points have only categorical attributes. We would like to adopt the major principle of k-medoids for clustering on these data points. Please write down how you adapt this k-medoids method for this purpose.
-
-??? success "分步解析与答案"
-    **官方答案**
-
-    *We could define a distance function $dist_i(.,.)$ between any 2 possible values for each categorical attribute i where the distance value is smaller whenever these 2 values are similar. For example, the distance between "Hong Kong" and "Macau" is smaller than the distance between "Hong Kong" and "New York".*
-
-    *The distance between a point $(a_1,a_2,\dots,a_d)$ and another point $(b_1,b_2,\dots,b_d)$ is defined to be*
-
-    $$
-    \sum_{i=1}^{d}dist_i(a_i,b_i)^2 .
-    $$
-
-    *Then, we could adopt the major principle of k-medoids.*
-
 ## 顺序 K-means { #sec-1-sequential-k-means }
 
 ### 为什么需要顺序 K-means (Sequential k-Means Clustering) { #s12 }

@@ -185,11 +185,6 @@ hide:
 
 | 概念 | 公式 |
 |---|---|
-| 极大 / 闭频繁项集 | 真超集都不频繁 / 真超集 support 都更小，$\text{maximal}\subseteq\text{closed}\subseteq\text{frequent}$，极大项集丢失子集 support |
-| 集成错误率（独立分类器，多数投票） | $\sum_{k>m/2}\binom{m}{k}e^k(1-e)^{m-k}$ |
-| 支配（越小越好，越大越好则取负） | $p\prec q\iff(\forall i:\ p_i\le q_i)\ \text{and}\ (\exists j:\ p_j<q_j)$ |
-| Skyline | $\text{SKY}(D)=\{p\in D\mid\nexists q\in D:\ q\prec p\}$，子空间 skyline 与全空间互不包含但交集非空 |
+| 闭频繁项集 | 真超集 support 都更小 |
 
-**Skyline 算法**：排序扫描按各维之和升序，不被 $S$ 支配即加入。BBS（R-tree）按 mindist 最小堆，被支配的 MBR（看左下角）/ 点剪掉，点直接入 $S$
-
-**隐私**：去掉姓名 ≠ 匿名，quasi-identifier 需泛化
+**隐私**：去掉姓名仍可识别个人，发布前泛化 Zipcode、Occupation 等属性

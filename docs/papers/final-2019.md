@@ -13,8 +13,6 @@
 | [Q4(a)](#q4a) | 20 中的一部分 | 树状图信息是否足够 | [L03 聚类](../lectures/L03-clustering.md) |
 | [Q4(b)](#q4b) | 20 中的一部分 | 3-NN 分类（欧氏距离） | [L07 分类](../lectures/L07-classification.md) |
 | [Q5](#q5) | 20 | GRU 在 t = 3 的前向传播与误差 | [L10 循环神经网络](../lectures/L10-rnn.md) |
-| [Q6](#q6) | 20 | Skyline、子空间 skyline、证明 | [L18 高级专题](../lectures/L18-advanced-topics.md) |
-| [Q7(a)](#q7a) | 20 中的一部分 | 从散点图读 skyline（越大越好） | [L18 高级专题](../lectures/L18-advanced-topics.md) |
 | [Q7(b)](#q7b) | 20 中的一部分 | Hoeffding tree：ε、分裂条件、Gain(Race)、是否分裂 | [L13 其他数据流模型](../lectures/L13-other-data-stream.md)、[L07 分类](../lectures/L07-classification.md) |
 | [Q8(a)](#q8a) | 20 中的一部分 | 由物化视图推 COUNT / AVG | [L11 数据仓库](../lectures/L11-data-warehouse.md) |
 | [Q8(b)](#q8b) | 20 中的一部分 | SVM：为什么改成最小化 $w_1^2+w_2^2$，约束个数 | [L08 支持向量机](../lectures/L08-svm.md) |
@@ -493,122 +491,7 @@
 
 ---
 
-## Q6 · Skyline 与子空间 skyline（含证明） (20 分) { #q6 }
-
-<span class="src src-final">历年 Final 2019 Q6</span> <span class="ans ans-official">有官方解答</span>
-
-同题：历年作业 C10（[PHW3-Q10](../lectures/L18-advanced-topics.md#PHW3-Q10)，数据与问法完全相同）。类似题：[Final 2020 Q10](final-2020.md#q10)、[Final 2022 Q8(a)](final-2022.md#q8)。
-
-**知识点**：[L18 高级专题](../lectures/L18-advanced-topics.md)
-
-!!! question "题目（原文）"
-    **Q6 (20 Marks)**
-
-    Consider three dimensions (D1, D2, D3). Let D = {D1, D2, D3}.
-    There are the following five data points:
-
-    a: (4, 2, 1), b: (6, 5, 5), c: (1, 2, 2), d: (7, 2, 1), e: (1, 2, 3)
-
-    Suppose that a smaller value is more preferable.
-
-    (a) Which points are in the skyline?
-
-    (b) If we project all data points to a subspace D' (D' ⊂ D), then we can determine the subspace skyline in D' (an object whose projection is not dominated by the projections of other objects is in the subspace skyline). We call D the full space.
-
-    (i) For the above data set, determine the skyline for each of the 2-dimensional subspaces, which are {D1, D2}, {D2, D3} and {D1, D3}. That is, which points are in the subspace skyline in each subspace?
-
-    (ii) Is it true that a skyline object in the full space D is always a skyline object in a subspace D' ⊂ D? Why?
-
-    (iii) Is it true that a skyline object in a subspace D' (D' ⊂ D) is always a skyline object in the full space D? Why?
-
-    (iv) Let S' be the subspace skyline for a subspace D' and S be the skyline for the full space D. Prove that there exists a point p in S' such that p is in S.
-
-??? success "分步解析与答案"
-    **(a)** a 支配 b、d，c 支配 e ⇒ **{a, c}**
-
-    **(b)(i)**
-
-    | 点 | {D1, D2} | {D2, D3} | {D1, D3} |
-    |---|---|---|---|
-    | a | (4, 2) | (2, 1) | (4, 1) |
-    | b | (6, 5) | (5, 5) | (6, 5) |
-    | c | (1, 2) | (2, 2) | (1, 2) |
-    | d | (7, 2) | (2, 1) | (7, 1) |
-    | e | (1, 2) | (2, 3) | (1, 3) |
-
-    {D1, D2} 中 c、e 同为 (1, 2)，{D2, D3} 中 a、d 同为 (2, 1)，相同的点互不支配。
-
-    **最终答案（官方）**
-
-    - (a) Skyline = {a, c}
-    - (b)(i) {D1, D2}：{c, e}，{D2, D3}：{a, d}，{D1, D3}：{a, c}
-    - (b)(ii) No. For example, a is a skyline point w.r.t. D, but not a skyline point w.r.t. {D1, D2}.
-    - (b)(iii) No. For example, e is a skyline point w.r.t. {D1, D2}, but not a skyline point w.r.t. D.
-    - (b)(iv) 反证法（分 D' 是否含 q 严格优于 p 的维度两种情况），见下方英文答法。
-
-    **考场标准答法（English）**
-
-    > (iv) Proof by contradiction. Suppose that for every p ∈ S', p ∉ S. Take p ∈ S'. Since p ∉ S, there exists q ∈ S which dominates p w.r.t. D, i.e., q.Di ≤ p.Di for all Di ∈ D and q.Di' < p.Di' for some Di' ∈ D.
-    >
-    > Case 1: D' contains such a Di'. Then q dominates p w.r.t. D', so p ∉ S', a contradiction.
-    >
-    > Case 2: D' contains no such Di'. Then q.Di ≤ p.Di for all Di ∈ D'. Since p ∈ S', no point (including q) dominates p w.r.t. D', so q.Di = p.Di for all Di ∈ D'. Hence q ∈ S'. Since q ∈ S, q is in both S' and S, a contradiction.
-    >
-    > Therefore, there exists a point p in S' such that p is in S.
-
----
-
-## Q7 · 散点图 skyline + Hoeffding tree (20 分) { #q7 }
-
-### (a) 从散点图读出 skyline（越大越好） { #q7a }
-
-<span class="src src-final">历年 Final 2019 Q7(a)</span> <span class="ans ans-official">有官方解答</span>
-
-类似题：历年课堂练习 Exercise 12 Q1（[PEX12-Q1](../lectures/L18-advanced-topics.md#PEX12-Q1)，同样是散点图、越大越好）、[Final 2022 Q8(a)](final-2022.md#q8)。
-
-**知识点**：[L18 高级专题](../lectures/L18-advanced-topics.md)
-
-!!! question "题目（原文）"
-    **Q7 (20 Marks)**
-
-    (a) Suppose we are given the following points. Their x coordinates and y coordinates are shown as follows.
-
-    [Figure: a scatter plot with x-axis ticks 1–10 and y-axis ticks 1–10, showing 13 points labelled a, b, c, d, e, f, g, h, i, k, l, m, n (there is no point "j").]
-
-    原卷只给散点图，下面是读图所得的**近似坐标**：
-
-    | Point | a | b | c | d | e | f | g | h | i | k | l | m | n |
-    |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-    | x | 1 | ≈2 | 3.6 | 6.4 | 4.4 | 5.4 | 5.8 | 4 | 3 | 9.1 | 8 | 5.9 | 7.9 |
-    | y | 9 | 10 | 6.6 | 8.1 | 5.5 | 4.3 | 6.9 | 2.8 | 2 | 3.7 | 1 | 3 | 3 |
-
-    示意图：
-
-    ```text
-    10 | .  b  .  .  .  .  .  .  .  .
-     9 | a  .  .  .  .  .  .  .  .  .
-     8 | .  .  .  .  .  d  .  .  .  .
-     7 | .  .  .  c  .  g  .  .  .  .
-     6 | .  .  .  e  .  .  .  .  .  .
-     5 | .  .  .  .  .  .  .  .  .  .
-     4 | .  .  .  .  f  .  .  .  k  .
-     3 | .  .  .  h  .  m  .  n  .  .
-     2 | .  .  i  .  .  .  .  .  .  .
-     1 | .  .  .  .  .  .  .  l  .  .
-       +------------------------------
-         1  2  3  4  5  6  7  8  9 10
-    ```
-
-    Suppose that, for each coordinate, a larger value is more preferable. What is the skyline in this example?
-
-??? success "分步解析与答案"
-    | 点 | 被谁支配 |
-    |---|---|
-    | a (1, 9) | b (2, 10) |
-    | c、e、f、g、h、i、m | d |
-    | l (8, 1)、n (7.9, 3) | k (9.1, 3.7) |
-
-    **最终答案（官方）**：Skyline = **{b, d, k}**
+## Q7 · Hoeffding tree (20 分) { #q7 }
 
 ### (b) Hoeffding tree：ε、分裂条件、信息增益、是否分裂 { #q7b }
 
