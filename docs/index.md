@@ -22,237 +22,174 @@ hide:
 
 | 概念 | 公式 |
 |---|---|
-| 支持度 / 置信度 | $\text{sup}(X\Rightarrow Y)=\text{sup}(X\cup Y)$（计数）；$\text{conf}(X\Rightarrow Y)=\text{sup}(X\cup Y)/\text{sup}(X)$ |
-| 有趣规则 (interesting rule) | support ≥ minsup **且** confidence ≥ minconf |
-| Property 1 / 2 | $T\subseteq S\Rightarrow\text{sup}(T)\ge\text{sup}(S)$：S large ⇒ 任一真子集 large；S NOT large ⇒ 任一真超集 NOT large |
-| 个数 | $m$ 项非空项集 $2^m-1$；一个 k-项集生成规则 $2^k-2$ 条 |
-| FP-tree | 项支持度 = node-link 上计数之和；$\#\text{nodes}\le\sum_t\lvert t'\rvert$，$\text{height}\le\max_t\lvert t'\rvert$ |
+| sup / conf | $\text{sup}(X\Rightarrow Y)=\text{sup}(X\cup Y)$（计数），$\text{conf}(X\Rightarrow Y)=\text{sup}(X\cup Y)/\text{sup}(X)$ |
+| interesting rule | sup ≥ minsup **且** conf ≥ minconf |
+| Property 1 / 2 | $T\subseteq S\Rightarrow\text{sup}(T)\ge\text{sup}(S)$：large 的真子集 large，非 large 的真超集非 large |
+| 个数 | 非空项集 $2^m-1$，k-项集生成规则 $2^k-2$ 条 |
+| FP-tree | 项支持度 = node-link 计数和，$\#\text{nodes}\le\sum_t\lvert t'\rvert$，$\text{height}\le\max_t\lvert t'\rvert$ |
 
-**Apriori**：扫库得 $L_1$ → 对 $k=2,3,\ldots$：Join（$L_{k-1}$ 前 k−2 项相同且 $p.\text{item}_{k-1}\lt q.\text{item}_{k-1}$）→ Prune（有 (k−1)-子集不在 $L_{k-1}$ 则删，不扫库）→ Count（扫库一次）得 $L_k$，至 $L_{k-1}$ 或 $C_k$ 为空。规则：对大项集 $I$ 的非空真子集 $X$，$\text{sup}(I)/\text{sup}(X)\ge\text{minconf}$ 则输出 $X\Rightarrow I\setminus X$（不扫库）。
+**Apriori**：$L_1$ → Join（前 k−2 项相同，$p.\text{item}_{k-1}\lt q.\text{item}_{k-1}$）→ Prune（有 (k−1)-子集 ∉ $L_{k-1}$ 则删，不扫库）→ Count（扫库）得 $L_k$ → 至为空。规则：$\text{sup}(I)/\text{sup}(X)\ge\text{minconf}$ 则输出 $X\Rightarrow I\setminus X$（不扫库）
 
-**NP-hardness**：Balanced Complete Bipartite Subgraph（NP-complete）多项式归约**到** Finding Large J-itemsets：一侧顶点 → 交易，另一侧 → 项，边 (u, v) → 交易 u 买 v，$f\leftarrow K$，$J\leftarrow K$；存在 $K_{K,K}$ ⇔ 存在支持度 ≥ K 的 K-项集 ⇒ NP-hard（属于 NP，故 NP-complete）。
+**NP-hardness**：Balanced Complete Bipartite Subgraph 归约**到** Finding Large J-itemsets：一侧顶点 → 交易，另一侧 → 项，边 (u, v) → u 买 v，$f\leftarrow K$，$J\leftarrow K$，$K_{K,K}$ ⇔ 支持度 ≥ K 的 K-项集 ⇒ NP-hard
 
-**FP-tree / FP-growth**
+**FP-growth**
 
-1. 扫描数频率，删 < 阈值的项，按频率降序（并列字母序）排每条事务；从空 root 插入，共享前缀计数 +1，否则新建 x:1；头表 + node-link。
-2. 头表自下而上对每个 x：取前缀路径（计数改为该 x 结点计数），删条件频率 < 阈值的项、按条件频率重排 → 条件 FP-tree。
-3. 输出 {x}；单路径 → 全部组合 ∪ {x}（支持度取最小）；有分叉 → 递归；为空 → 停。
-
-**易错**
-
-- 阈值含等号，百分比阈值先乘交易数；高置信度但支持度不够不是 interesting rule。
-- Join 只拼前 k−2 项相同的对，k = 2 时 Prune 不删任何东西；子集全 large 只说明是候选，仍须计数。
-- 先删不频繁项再排序插入；不同分支同名项是不同结点；条件树为空时 {x} 仍要输出。
+1. 删不频繁项，按频率降序（并列字母序）排每条事务后插入，共享前缀计数 +1，建头表 + node-link
+2. 头表自下而上对每个 x：前缀路径（计数取 x 结点计数）→ 删条件不频繁项、重排 → 条件 FP-tree
+3. 输出 {x}，单路径 → 全部组合 ∪ {x}（支持度取最小），分叉 → 递归
 
 ### 聚类 Clustering
 
 | 概念 | 公式 |
 |---|---|
 | Sequential k-means | $n_i\leftarrow n_i+1$，$\mathbf{m}_i\leftarrow\mathbf{m}_i+\frac{1}{n_i}(\mathbf{x}-\mathbf{m}_i)$ |
-| Forgetful sequential k-means | $\mathbf{m}_i\leftarrow(1-a)\mathbf{m}_i+a\mathbf{x}$，$0<a<1$；$\mathbf{m}_n=(1-a)^n\mathbf{m}_0+a\sum_{k=1}^{n}(1-a)^{n-k}\mathbf{x}_k$ |
-| Single / Complete / Group average | $\min_{i\in A,j\in B}d_{ij}$ / $\max_{i\in A,j\in B}d_{ij}$ / $\frac{1}{\lvert A\rvert\lvert B\rvert}\sum_{i\in A}\sum_{j\in B}d_{ij}$ |
-| Centroid / Median | 距离 $\lVert\mathbf{a}-\mathbf{b}\rVert$；新中心 $\frac{\lvert A\rvert\mathbf{a}+\lvert B\rvert\mathbf{b}}{\lvert A\rvert+\lvert B\rvert}$ / $\frac{\mathbf{a}+\mathbf{b}}{2}$ |
-| Monothetic χ² | $\chi^2_{XY}=\frac{(ad-bc)^2N}{(a+b)(a+c)(b+d)(c+d)}$ |
-| EM E 步 / M 步 | $p(x\in C_i)=\frac{p(x\mid\langle\mu_i,\sigma_i\rangle)}{\sum_j p(x\mid\langle\mu_j,\sigma_j\rangle)}$；$\mu_i=\sum_x x\cdot\frac{p(x\in C_i)}{\sum_y p(y\in C_i)}$ |
-| ε-邻域 (DBSCAN / 距离模型) | $N(p)=\lbrace q\mid \operatorname{dist}(p,q)\le\varepsilon\rbrace$（含 p）；核心点 $\lvert N(p)\rvert\ge\text{MinPts}$；离群 $\lvert N(p)\rvert\le N_o$ |
-| CF (BIRCH) | $\langle n,\ LS=\sum x_i,\ SS=\sum x_i^2\rangle$；更新 $\langle n+1,\ LS+x,\ SS+x^2\rangle$，O(1) |
-| 半径 R / 直径 D | $R=\sqrt{\frac{\sum(x_i-\mu)^2}{n}}=\sqrt{\frac{n\cdot SS-LS^2}{n^2}}$；$D=\sqrt{\frac{\sum_i\sum_j(x_i-x_j)^2}{n(n-1)}}=\sqrt{\frac{2n\cdot SS-2LS^2}{n(n-1)}}$；$D^2=\frac{2n}{n-1}R^2$ |
-| k 近邻邻域 | $N_k(p)=\lbrace q\neq p\mid \operatorname{dist}(p,q)\le\varepsilon_k(p)\rbrace$（不含 p） |
-| 可达距离 / lrd | $\text{reach\_dist}_k(p,o)=\max\lbrace \operatorname{dist}(p,o),\varepsilon_k(p)\rbrace$；$\operatorname{lrd}_k(p)=1/\varepsilon_k(p)$ |
-| LOF | $\operatorname{LOF}_k(p)=\frac{1}{k}\sum_{o\in N_k(p)}\frac{\operatorname{lrd}_k(o)}{\operatorname{lrd}_k(p)}=\frac{\varepsilon_k(p)}{k}\sum_{o\in N_k(p)}\frac{1}{\varepsilon_k(o)}$；≈1 正常，≫1 离群 |
-| 子空间熵 | $H(X_1,\dots,X_k)=-\sum_{x\in A}d(x)\log_2 d(x)$，$d(x)$ = 格子中点的比例；good：$H\le\omega$ |
+| Forgetful | $\mathbf{m}_i\leftarrow(1-a)\mathbf{m}_i+a\mathbf{x}$，$\mathbf{m}_n=(1-a)^n\mathbf{m}_0+a\sum_{k=1}^{n}(1-a)^{n-k}\mathbf{x}_k$ |
+| Single / Complete / Group average | min / max / $\frac{1}{\lvert A\rvert\lvert B\rvert}\sum_{i\in A}\sum_{j\in B}d_{ij}$ |
+| Centroid / Median 新中心 | $\frac{\lvert A\rvert\mathbf{a}+\lvert B\rvert\mathbf{b}}{\lvert A\rvert+\lvert B\rvert}$ / $\frac{\mathbf{a}+\mathbf{b}}{2}$，距离 = 中心距离 |
+| Monothetic χ²（a = 都为 1，d = 都为 0） | $\chi^2_{XY}=\frac{(ad-bc)^2N}{(a+b)(a+c)(b+d)(c+d)}$ |
+| EM | E：$p(x\in C_i)=\frac{p(x\mid\langle\mu_i,\sigma_i\rangle)}{\sum_j p(x\mid\langle\mu_j,\sigma_j\rangle)}$，M：$\mu_i=\sum_x x\cdot\frac{p(x\in C_i)}{\sum_y p(y\in C_i)}$ |
+| ε-邻域 | $N(p)=\lbrace q\mid \operatorname{dist}(p,q)\le\varepsilon\rbrace$（含 p），核心点 $\lvert N(p)\rvert\ge\text{MinPts}$，离群 $\lvert N(p)\rvert\le N_o$ |
+| CF | $\langle n,\ LS=\sum x_i,\ SS=\sum x_i^2\rangle$，加点 $\langle n+1,\ LS+x,\ SS+x^2\rangle$ |
+| R / D（多维各维相加） | $R=\sqrt{\frac{\sum(x_i-\mu)^2}{n}}=\sqrt{\frac{n\cdot SS-LS^2}{n^2}}$，$D=\sqrt{\frac{\sum_i\sum_j(x_i-x_j)^2}{n(n-1)}}=\sqrt{\frac{2n\cdot SS-2LS^2}{n(n-1)}}$ |
+| $N_k(p)$ | $\lbrace q\neq p\mid \operatorname{dist}(p,q)\le\varepsilon_k(p)\rbrace$（并列时可 > k） |
+| reach_dist / lrd | $\text{reach\_dist}_k(p,o)=\max\lbrace \operatorname{dist}(p,o),\varepsilon_k(p)\rbrace$，$\operatorname{lrd}_k(p)=1/\varepsilon_k(p)$ |
+| LOF | $\frac{1}{k}\sum_{o\in N_k(p)}\frac{\operatorname{lrd}_k(o)}{\operatorname{lrd}_k(p)}$，≈1 正常，≫1 离群 |
+| 子空间熵 | $H(X_1,\dots,X_k)=-\sum_{x}d(x)\log_2 d(x)$（$d(x)$ = 格内点比例），good：$H\le\omega$ |
 
-**k-means 缺点**：坏初值可能空簇、次优划分 (suboptimal partition)，k 需预先知道
+**k-means 缺点**：可能空簇、次优划分，k 需预知
 
-**Agglomerative**：合并距离矩阵最小的两簇 → 按 linkage 更新新簇那一行 → 至只剩一簇；合并距离 = dendrogram 高度
+**Agglomerative**：合并最近两簇 → 按 linkage 更新距离 → 至一簇，合并距离 = 树高
 
-**Polythetic divisive**：$D(i,*)$ 最大者作 A 首个成员 → 每轮对 B 中各对象算 $\Delta_i=D(i,B)-D(i,A)$，只移 Δ 最大且 > 0 者入 A，全部重算 → 全部 Δ ≤ 0 停止 → 两子组递归
+**Polythetic divisive**：$D(i,*)$ 最大者入 A → 每轮移 $\Delta_i=D(i,B)-D(i,A)$ 最大且 > 0 者，重算 → 全部 Δ ≤ 0 停 → 递归
 
-**Monothetic divisive**：每对属性算 2×2 列联表与 χ² → 每属性把其参与的 χ² 相加 → 选总和最大者 → 按取 1 / 取 0 分两组 → 递归
+**Monothetic divisive**：每对属性算 χ² → 每属性 χ² 求和 → 取最大者按 1 / 0 分组 → 递归
 
-**EM**：初始化 $\mu_i,\sigma_i$ → E 步 → M 步 → 重复至收敛
+**EM**：初始化 $\mu_i,\sigma_i$ → E → M → 至收敛
 
-**DBSCAN**：$\lvert N(p)\rvert\ge$ MinPts 为核心点 → 互在 ε 内的核心点同簇（传递）→ 非核心但 $N(p)$ 含核心点为边界点，任意归入其一 → 其余为噪声
+**DBSCAN**：互在 ε 内的核心点同簇（传递）→ 邻域含核心点的非核心点为边界点（任归一簇）→ 其余为噪声
 
-**BIRCH**：L 空则新建簇；否则插入最近簇 C，O(1) 更新 CF、求 D；$D>T$ 则把 C 拆成 $C_1,C_2$
+**BIRCH**：插入最近簇 C（L 空则新建），O(1) 更新 CF 求 D，$D>T$ 则拆 C
 
-**离群点 (Outlier)**：统计模型假设分布，尾部值为离群点；距离模型不假设分布，但全局参数找不到局部离群点；LOF 能找到部分局部离群点。LOF：排序得 $\varepsilon_k(p)$、$N_k(p)$（注意并列）→ 邻居 lrd ÷ 自己 lrd 求和再除以 k
+**离群点**：统计模型假设分布（尾部值），距离模型不假设分布但找不到局部离群点，LOF 能找到部分局部离群点
 
-**稠密单元 (Dense unit)**：density = 单元内点数 / 总点数 $\ge T$；Apriori 逐维（join 只连不同维度的单元，有 (k−1) 维投影不稠密则 prune）；每个子空间里簇 = maximal set of connected dense units
+**稠密单元**：density = 单元内点数 / 总点数 ≥ T。Apriori 逐维（join 只连不同维，有 (k−1) 维投影不稠密则 prune）。簇 = maximal set of connected dense units
 
-**熵方法 (Entropy)**：每维切等长区间 → $H\le\omega$ 进 $L_1$ → join + prune 得 $C_k$ → 算联合熵，$H\le\omega$ 进 $L_k$ → 至 $L_k$ 为空 → 选出的子空间里再跑 k-means 等
+**熵方法**：每维等长切分 → $H\le\omega$ 进 $L_1$ → join + prune → $H\le\omega$ 进 $L_k$ → 至空 → 子空间内再聚类
 
-**引理**：k 维 good ⇒ 每个 (k−1) 维投影 good。链式法则 $H(X_1,\dots,X_k)=H(X_1,\dots,X_{k-1})+H(X_k\mid X_1,\dots,X_{k-1})$，条件熵 $\ge 0$ ⇒ $H(X_1,\dots,X_{k-1})\le H(X_1,\dots,X_k)\le\omega$
+**引理**：k 维 good ⇒ (k−1) 维投影 good（$H(X_1,\dots,X_k)=H(X_1,\dots,X_{k-1})+H(X_k\mid X_1,\dots,X_{k-1})$，条件熵 ≥ 0）
 
-**KL 变换**：中心化 → $\Sigma=\frac{1}{N}YY^{T}$ → 解 $\det(\Sigma-\lambda I)=0$，特征向量单位化 → 按特征值降序作 $\Phi$ 的列 → $Y=\Phi^{T}X$（原始 X）→ 只保留最小 K 个特征值的分量
-
-**易错**
-
-- Complete linkage 用 max 算距离，但每步仍合并距离**最小**的两簇；group average 更新按簇大小加权
-- Monothetic：a = 都为 1，d = 都为 0，分子乘 N；按属性 χ² **之和**选属性
-- $N(p)$ 含 p、取 $\le$，离群条件 $\le N_o$；$N_k(p)$ 不含 p，并列时可 > k，LOF 分母仍为 k
-- 边界点不能把两簇连起来，噪声不属于任何簇；EM E 步分母对簇求和、M 步分母对点求和
-- D 分母 $n(n-1)$ 对应有序点对；多维逐维算 LS、SS，R²、D² 各维相加
-- 引理只有高维 good ⇒ 低维 good；KL 协方差除以 N（非 N−1）
+**KL 变换**：中心化 → $\Sigma=\frac{1}{N}YY^{T}$ → 特征值降序、单位特征向量作 $\Phi$ 的列 → $Y=\Phi^{T}X$ → 只保留最小 K 个特征值的分量
 
 ### 分类 Classification
 
 | 概念 | 公式 |
 |---|---|
-| 分裂后期望熵 | $\text{Info}(A,T)=\sum_v\frac{\lvert T_v\rvert}{\lvert T\rvert}\text{Info}(T_v)$ |
-| ID3 信息增益 | $\text{Gain}(A,T)=\text{Info}(T)-\text{Info}(A,T)$ |
-| C4.5 SplitInfo | $\text{SplitInfo}(A)=-\sum_{v}p(v)\log_2 p(v)$，$p(v)=\frac{\lvert T_v\rvert}{\lvert T\rvert}$ |
-| C4.5 增益率（惩罚多值属性） | $\text{Gain}(A,T)=\frac{\text{Info}(T)-\text{Info}(A,T)}{\text{SplitInfo}(A)}$ |
-| CART Gini | $I(P)=1-\sum_j p_j^2$；Gain = 父节点 Gini − 子节点加权 Gini |
-| 朴素贝叶斯 | $P(x_1,\dots,x_m\mid C)=\prod_i P(x_i\mid C)$；选 $\arg\max_C P(C)\prod_i P(x_i\mid C)$ |
-| SVM | 分隔线 $w_1x_1+w_2x_2+b=0$；约束 $y(w_1x_1+w_2x_2+b)\ge 1$（每条记录一个）；margin $\frac{2}{\lVert\mathbf{w}\rVert}$（与 $b$ 无关） |
-| 阈值函数 | $y=1$（若 $\text{net}\ge0$），否则 $0$ |
-| 权重 / 偏置更新 | $w_i\leftarrow w_i+\alpha(d-y)x_i$；$b\leftarrow b+\alpha(d-y)$ |
+| ID3 | $\text{Info}(A,T)=\sum_v\frac{\lvert T_v\rvert}{\lvert T\rvert}\text{Info}(T_v)$，$\text{Gain}(A,T)=\text{Info}(T)-\text{Info}(A,T)$ |
+| C4.5（惩罚多值属性） | $\text{SplitInfo}(A)=-\sum_{v}p(v)\log_2 p(v)$，$p(v)=\frac{\lvert T_v\rvert}{\lvert T\rvert}$，$\text{Gain}=\frac{\text{Info}(T)-\text{Info}(A,T)}{\text{SplitInfo}(A)}$ |
+| CART | $I(P)=1-\sum_j p_j^2$，Gain = 父 Gini − 子加权 Gini |
+| 朴素贝叶斯 | $\arg\max_C P(C)\prod_i P(x_i\mid C)$（给定类属性条件独立，$P(x_i\mid C)$ 分母 = 类内记录数，$P(X)$ 可约掉） |
+| SVM | 分隔线 $w_1x_1+w_2x_2+b=0$，每条记录一个约束 $y(w_1x_1+w_2x_2+b)\ge 1$，margin $\frac{2}{\lVert\mathbf{w}\rVert}$ |
+| 神经元 | 阈值：$\text{net}\ge0$ 则 $y=1$ 否则 0，$w_i\leftarrow w_i+\alpha(d-y)x_i$，$b\leftarrow b+\alpha(d-y)$（不乘导数） |
 | Basic RNN | $s_t=\tanh(W\cdot[x_t,s_{t-1}]+b)$，$y_t=s_t$ |
-| LSTM forget / input gate | $f_t=\sigma(W_f\cdot[x_t,y_{t-1}]+b_f)$；$i_t=\sigma(W_i\cdot[x_t,y_{t-1}]+b_i)$ |
-| LSTM input activation / internal state | $a_t=\tanh(W_a\cdot[x_t,y_{t-1}]+b_a)$；$s_t=f_t\cdot s_{t-1}+i_t\cdot a_t$ |
-| LSTM output / final output | $o_t=\sigma(W_o\cdot[x_t,y_{t-1}]+b_o)$；$y_t=o_t\cdot\tanh(s_t)$ |
-| GRU reset / update gate | $r_t=\sigma(W_r\cdot[x_t,y_{t-1}]+b_r)$；$u_t=\sigma(W_u\cdot[x_t,y_{t-1}]+b_u)$ |
-| GRU input activation | $a_t=\tanh(W_a\cdot[x_t,r_t\cdot y_{t-1}]+b_a)$ |
-| GRU final output | $y_t=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t$ |
+| LSTM | $g_t=\sigma(W_g\cdot[x_t,y_{t-1}]+b_g)$（$g=f,i,o$），$a_t=\tanh(W_a\cdot[x_t,y_{t-1}]+b_a)$，$s_t=f_t\cdot s_{t-1}+i_t\cdot a_t$，$y_t=o_t\cdot\tanh(s_t)$ |
+| GRU | $g_t=\sigma(W_g\cdot[x_t,y_{t-1}]+b_g)$（$g=r,u$），$a_t=\tanh(W_a\cdot[x_t,r_t\cdot y_{t-1}]+b_a)$，$y_t=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t$ |
 
-**决策树**：满足终止条件（纯、无属性、无记录、题给阈值）→ 叶子标多数类；否则选 Gain 最大的属性分裂并递归；Info(T) 和权重分母都用**当前节点**的记录
+**决策树**：终止（纯、无属性、无记录、题给阈值）→ 多数类叶子，否则按 Gain 最大属性分裂递归，分母用**当前节点**记录数
 
-**朴素贝叶斯**：假设给定类时属性条件独立；$P(x_i\mid C)$ 分母 = 类内记录数；$P(X)$ 可约掉但要说明理由
+**BBN**：给定父节点与**非后代**条件独立。推断：贝叶斯 → 条件独立化简 → 分母全概率 → 比较
 
-**贝叶斯信念网络 (BBN)**：给定父节点，与**非后代**条件独立；推断：带条件贝叶斯 → 条件独立化简 → 分母用全概率（CPT 行对应已知条件）→ $1-$ 得另一类 → 比较
+**k-NN**：写出邻居编号，两类问题 k 取奇数
 
-**k-NN**：写出邻居编号；两类问题 $k$ 取奇数
+**SVM QP**：Yes → 1，No → −1，minimize $w_1^2+w_2^2$ subject to 每条记录一个约束（−1 类写 $-x_1w_1-x_2w_2-b\ge 1$），$w_1,w_2,b$ are real numbers。变量数 = 属性数 + 1。解：最近异类点对约束取等号，代回检查全部约束。非线性 SVM：映射到高维
 
-**SVM 二次规划 (QP)**：Yes → $1$，No → $-1$；minimize $w_1^2+w_2^2$（二次目标 + 线性约束）；$+1$ 写 $x_1w_1+x_2w_2+b\ge 1$，$-1$ 写 $-x_1w_1-x_2w_2-b\ge 1$；注明 $w_1,w_2,b$ are real numbers；约束数 = 记录数，变量数 = 属性数 + 1。求解：最近异类点对的约束取等号，再代回检查**所有**约束（支持向量满足 $y(\cdot)=1$）。非线性 SVM：映射到高维 → 线性 SVM
+**单个神经元**：只能解线性可分（XOR 不行），1 epoch = 每点一次。sigmoid / 阈值 Yes→1, No→0，tanh Yes→1, No→−1。每实例 Step 1 (Input Forward Propagation) 用当前 $w,b$ 算 net、$y$ → Step 2 (Error Backward Propagation) 更新。MLP 前向 隐藏 → 输出，反向 输出 → 隐藏
 
-**单个神经元**：只能解线性可分问题（不能解 XOR）；1 epoch = 所有数据点各处理一次。Sigmoid / 阈值 Yes→1, No→0；tanh Yes→1, No→−1。Step 1 (Input Forward Propagation) 用**更新前**的 $w,b$ 算 net、$y$（4 位小数）；Step 2 (Error Backward Propagation) 算 $\alpha(d-y)$ 更新后再处理下一实例。MLP：前向 隐藏层 → 输出层，反向 输出层 → 隐藏层
-
-**RNN / LSTM / GRU 前向传播**：Basic RNN 1 个激活函数；LSTM 6 个组件；GRU 4 个组件、无内部状态 $s_t$；Step 2 交给现成优化工具。初值 Basic RNN $s_0$，LSTM $y_0,s_0$，GRU $y_0$（未给通常为 0）；输入 $[x_{t,1},x_{t,2},\cdot]$ 中 Basic RNN 用 $s_{t-1}$，LSTM/GRU 用 $y_{t-1}$；顺序 LSTM $f\to i\to a\to s\to o\to y$，GRU $r\to(r\cdot y_{t-1})\to a\to u\to y$；误差 $=y_t-y$（预测 − 真实）
-
-**易错**
-
-- SplitInfo 用**属性值**比例，不是类比例；CART 在 50/50 时 Gini 为 0.5，不是 1
-- SVM：负类约束整体乘 $-1$，**$b$ 也变号**；间隔是 $\frac{2}{\lVert\mathbf{w}\rVert}$ 不是 $\frac{1}{\lVert\mathbf{w}\rVert}$；标签 $+1/-1$ 不是 $1/0$
-- 神经元：用 $d-y$ 不是 $y-d$；$b$ 更新不乘 $x$；**不乘**导数因子 $y(1-y)$；阈值函数 $\text{net}=0$ 时输出 1
-- LSTM/GRU 门用 $y_{t-1}$ 不是 $s_{t-1}$；GRU 只有 $a_t$ 用 $r_t\cdot y_{t-1}$；LSTM 输出别漏 $\tanh(s_t)$，GRU 输出外无 tanh
+**RNN 前向**：Basic RNN 1 个激活函数，LSTM 6 个组件，GRU 4 个组件、无 $s_t$。初值 RNN $s_0$，LSTM $y_0,s_0$，GRU $y_0$（未给为 0）。顺序 LSTM $f\to i\to a\to s\to o\to y$，GRU $r\to a\to u\to y$。误差 $=y_t-y$
 
 ### 数据仓库 Data Warehouse
 
-- 视图 = $2^d$ 个 group-by 组合；u 可由 v 算出 ⇔ attrs(u) ⊆ attrs(v)；top view 必须物化；选择性物化：选 k 个视图 V 使 Gain(V ∪ {top view}, {top view}) 最大
+- 视图 = $2^d$ 个 group-by，u 可由 v 算 ⇔ attrs(u) ⊆ attrs(v)，top view 必物化。目标：选 k 个视图 V 使 Gain(V ∪ {top view}, {top view}) 最大
 
 | 概念 | 公式 |
 |---|---|
-| 代价 | $\operatorname{cost}(u,S)=\min\{\lvert w\rvert : w\in S,\ u\preceq w\}$ |
+| cost | $\operatorname{cost}(u,S)=\min\{\lvert w\rvert : w\in S,\ u\preceq w\}$ |
 | Gain | $\text{Gain}(S',S)=\sum_{u\neq\text{none}}\big(\operatorname{cost}(u,S)-\operatorname{cost}(u,S')\big)$ |
 | benefit | $B(v,S)=\text{Gain}(S\cup\{v\},S)=\sum_{u\preceq v,\ u\neq\text{none}}\max\big(0,\ \operatorname{cost}(u,S)-\lvert v\rvert\big)$ |
 | Gain 分解 | $\text{Gain}(S_2,S_0)=\text{Gain}(S_2,S_1)+\text{Gain}(S_1,S_0)\quad(S_0\subseteq S_1\subseteq S_2)$ |
 | AVG 上卷 | $\text{AVG}(p)=\frac{\sum_{c}S_{p,c}}{\sum_{c}C_{p,c}}=\frac{\sum_{c}A_{p,c}\cdot C_{p,c}}{\sum_{c}C_{p,c}}$ |
 
-**贪心算法 (Greedy)**：S ← {top view}，当前代价 = top view 大小 → 重复 k 次：对每个 v ∉ S 算 B(v,S)（v 的后代含 v、不含 none），选最大者（平局任取，注明），后代当前代价 = min(原代价, $\lvert v\rvert$) → 总 Gain = 各轮 benefit 之和；保证 ≥ 0.63（≈ 1 − 1/e）× 最优
+**Greedy**：S ← {top view} → 重复 k 次：选 B(v,S) 最大的 v（平局注明），其后代当前代价 = min(原, $\lvert v\rvert$) → 总 Gain = benefit 之和 ≥ 0.63（≈ 1 − 1/e）× 最优
 
-**NP-hardness 归约 (XC → SMD)**：root size 200；每个三元组 $a\in C$：$N_a$ size 100，连 root 与它的 3 个元素节点；每个元素 $x\in X$：$N_x$ size 50，连 bottom；bottom size 1；$k=q$，$J=400q$（每个 $N_a$ 最多贡献 $100+3\times100=400$）
-
-**易错**
-
-- 不计 none；代价取**已物化**祖先中**最小**者；每轮**更新当前代价**再重算 benefit，当前代价不同时分段相加
-- AVG 用 COUNT 加权；被聚合掉的维度只能回原表；归约方向：已知难题 XC → 新问题 SMD；0.63 是**下界**
+**XC → SMD 归约**：root 200，每个三元组 $N_a$ 100（连 root 与其 3 个元素节点），每个元素 $N_x$ 50（连 bottom），bottom 1，$k=q$，$J=400q$（每个 $N_a$ 最多贡献 $100+3\times100$）
 
 ### 数据流 Data Stream
 
 | 概念 | 公式 |
 |---|---|
-| ε-deficient | 频繁 ⇔ 真实频率 $\ge sN$；(1) 无漏报；(2) $\lvert\hat f-f_0\rvert\le\varepsilon N$；(3) $f_0<(s-\varepsilon)N$ 判为不频繁；灰色地带 $[(s-\varepsilon)N,sN)$ 允许误报 |
-| Sticky Sampling | $t=\lceil\frac{1}{\varepsilon}\ln(s^{-1}\delta^{-1})\rceil$；$1\sim 2t$：$r=1$，$2t+1\sim 4t$：$r=2$，$4t+1\sim 8t$：$r=4$，…；内存平均 $\le\lceil\frac{2}{\varepsilon}\ln(s^{-1}\delta^{-1})\rceil$（与 $N$ 无关）；ε-deficient 概率 $\ge 1-\delta$；输出 $f+\varepsilon N\ge sN$ |
-| Lossy Counting | $w=\lceil\frac{1}{\varepsilon}\rceil$，$b_{\text{current}}=\lceil\frac{N}{w}\rceil$；内存 $\le\lceil\frac{1}{\varepsilon}\log(\varepsilon N)\rceil$（ln）；ε-deficient 100%；输出 $f+\varepsilon N\ge sN$ |
-| Space-Saving | $E\le\frac{1}{M}$；$E\le\varepsilon$ 时 ε-deficient；输出 $f+\Delta\ge sN$ |
-| 按批滑动窗口 | $g(e)=\sum_{i=1}^{4}h(e,X_i)\ge sN$，$N=4B$；Space-Saving 摘要下误差仍 $\le\frac{1}{M}$；不在摘要中的项取该摘要的 $p_e$ |
-| Hoeffding 界 | $\epsilon=\sqrt{\frac{R^2\ln(1/\delta)}{2N}}$，$R=\log_2 c$（$c$ 为目标属性类别数） |
-| 分裂条件 | $\overline{\text{Gain}}(A,T)-\overline{\text{Gain}}(B,T)>\epsilon$ ⇒ $P(\text{Gain}(A,T)-\text{Gain}(B,T)>0)\ge1-\delta$；所需点数 $N>\frac{R^2\ln(1/\delta)}{2g^2}$（$g$ 为领先幅度） |
+| ε-deficient | 频繁 ⇔ 真实频率 $\ge sN$。(1) 无漏报 (2) $\lvert\hat f-f_0\rvert\le\varepsilon N$ (3) $f_0<(s-\varepsilon)N$ 不输出 |
+| Sticky Sampling | $t=\lceil\frac{1}{\varepsilon}\ln(s^{-1}\delta^{-1})\rceil$，前 $2t$：$r=1$，下 $2t$：$r=2$，下 $4t$：$r=4$，…，平均内存 $\le\lceil\frac{2}{\varepsilon}\ln(s^{-1}\delta^{-1})\rceil$，概率 $\ge 1-\delta$，输出 $f+\varepsilon N\ge sN$ |
+| Lossy Counting | $w=\lceil\frac{1}{\varepsilon}\rceil$，$b_{\text{current}}=\lceil\frac{N}{w}\rceil$，内存 $\le\lceil\frac{1}{\varepsilon}\ln(\varepsilon N)\rceil$，100%，输出 $f+\varepsilon N\ge sN$ |
+| Space-Saving | $E\le\frac{1}{M}$，$E\le\varepsilon$ 时 ε-deficient，输出 $f+\Delta\ge sN$ |
+| 按批滑动窗口 | $g(e)=\sum_{i=1}^{4}h(e,X_i)\ge sN$，$N=4B$，误差仍 $\le\frac{1}{M}$，不在摘要中取 $p_e$ |
+| Hoeffding | $\epsilon=\sqrt{\frac{R^2\ln(1/\delta)}{2N}}$，$R=\log_2 c$，分裂：$\overline{\text{Gain}}(A)-\overline{\text{Gain}}(B)>\epsilon$，所需 $N>\frac{R^2\ln(1/\delta)}{2g^2}$（$c$ = 类别数，$g$ = 领先幅度） |
 
-**算法步骤**
-
-1. Sticky：在 S 中则 $f$+1，否则以概率 $1/r$ 加入 $(e,1)$；$r$ 刚变时每个条目抛 P(head)=$1/r$ 硬币至正面，每次反面 $f$−1，$f=0$ 即删并停
-2. Lossy：在 D 中则 $f$+1，否则加入 $(e,1,b_{\text{current}}-1)$；$N\equiv 0\bmod w$ 时删所有 $f+\Delta\le b_{\text{current}}$
-3. Space-Saving：在 D 中则 $f$+1；否则（若 D 满）$p_e\leftarrow\min\{f+\Delta\}$ 并删所有 $f+\Delta\le p_e$，再加入 $(e,1,p_e)$（$p_e$ 初值 0）
-4. Hoeffding 树：新点走到叶子，计数器 $n(A,v,k)$ 各 +1 → 只用计数器算 $\overline{\text{Gain}}$，取最大 A、第二大 B，用当前 $N,\delta,R$ 算 $\epsilon$ → 满足分裂条件则按 A 分裂（新叶子 storage 全 0），否则等更多数据
-
-**易错**
-
-- $t$、内存、$\epsilon$ 用 ln，信息增益用 $\log_2$；$t$、$w$、内存算完再上取整；输出时 $N$ = 到目前为止读到的个数
-- Lossy：$\Delta$ 按含新数据的 $N$ 算；删除只在桶边界，"$\le$" 含等号；被删项再来按新项
-- Space-Saving：一次删**所有** $f+\Delta\le p_e$；输出用 $f+\Delta$，不是 $f+\varepsilon N$
-- Hoeffding：先更新计数器和 $N$ 再算；严格大于才分裂；$c>2$ 时 $R\neq1$
+1. Sticky：在 S 中 $f$+1，否则以概率 $1/r$ 加入 $(e,1)$。$r$ 变时每条目抛 P(head)=$1/r$ 硬币至正面，每次反面 $f$−1，$f=0$ 即删
+2. Lossy：在 D 中 $f$+1，否则加入 $(e,1,b_{\text{current}}-1)$。$N\equiv 0\bmod w$ 时删所有 $f+\Delta\le b_{\text{current}}$
+3. Space-Saving：在 D 中 $f$+1，否则（D 满）$p_e\leftarrow\min\{f+\Delta\}$ 并删所有 $f+\Delta\le p_e$，再加入 $(e,1,p_e)$（$p_e$ 初值 0）
+4. Hoeffding 树：新点到叶子，$n(A,v,k)$ +1 → 算 $\overline{\text{Gain}}$ 最大 A、第二 B 与 $\epsilon$ → 满足则按 A 分裂，否则等数据
 
 ### Web 数据库
 
 | 概念 | 公式 |
 |---|---|
-| HITS | $a(v)=\sum_{u\to v}h(u)$，$h(v)=\sum_{v\to u}a(u)$；邻接矩阵 $M_{ij}=1$ 当且仅当 $i\to j$；$h=MM^Th$，$a=M^TMa$ |
-| PageRank | 随机矩阵 $M_{ij}=1/\text{out-degree}(j)$ 当 $j\to i$；$r=Mr$，初值 $(1,\dots,1)^T$ 迭代至收敛，按 $r$ 降序排；taxation：$r=0.8Mr+c$，$c=(0.2,\dots,0.2)^T$ |
-| Spider trap | 一组网页无指向组外的出链，最终吸走全部重要性；用 taxation 解决 |
+| HITS | $a(v)=\sum_{u\to v}h(u)$，$h(v)=\sum_{v\to u}a(u)$，$M_{ij}=1$ ⇔ $i\to j$，$h=MM^Th$，$a=M^TMa$ |
+| PageRank | $M_{ij}=1/\text{out-degree}(j)$ 当 $j\to i$，$r=Mr$（联立总和 = 网页数），taxation $r=0.8Mr+c$，$c=(0.2,\dots,0.2)^T$ |
+| Spider trap | 一组网页无出链指向组外，吸走全部重要性，用 taxation 解决 |
 
-**HITS**：root set = 含查询词的网页；base set = root set ∪ 一跳 link pages → $h=a=(1,\dots,1)$，迭代 $h\leftarrow MM^Th$，$a\leftarrow M^TMa$，每轮缩放到分量和 = 网页数 → 按 hub、authority 或 hub + authority 排序
+**HITS**：root set = 含查询词的网页，base set = root set ∪ 一跳 link pages → $h=a=(1,\dots,1)$ 迭代，每轮缩放到分量和 = 网页数 → 按 hub / authority / 两者和排序。缺点：不知 hub、authority 哪个更重要
 
-**易错**
-
-- 邻接矩阵行 = from，随机矩阵列 = from
-- $r=Mr$ 须联立“总和 = 网页数”才唯一；$r=0.8Mr+c$ 本身唯一；总和守恒证明靠每列和为 1，按列归并
-- HITS 缺点：hub、authority 两个概念，不知哪个对排名更重要
+**PageRank**：初值 $(1,\dots,1)^T$ 迭代至收敛，按 $r$ 降序。taxation 版本解唯一，总和守恒靠每列和为 1
 
 ### 图数据库 Graph
 
 | 概念 | 公式 |
 |---|---|
-| Hitting / Commute time | $H(a,e)=\sum_{P}\Pr(P)\cdot\text{len}(P)$（随机路径，不走回头路）；$\text{CT}(a,e)=H(a,e)+H(e,a)$ |
+| Hitting / Commute time | $H(a,e)=\sum_{P}\Pr(P)\cdot\text{len}(P)$（不走回头路），$\text{CT}(a,e)=H(a,e)+H(e,a)$ |
 | Personalized PageRank | 从 a 出发的随机游走者走到 e 的可能性 |
-| Vertex / graph embedding distance | 两个嵌入的欧氏距离；图嵌入由节点嵌入读出 |
+| Embedding distance | 两个嵌入的欧氏距离 |
 | MCS / GED | 最大公共（带标签同构）子图 / $G_1$ 变 $G_2$ 最少编辑操作数（增删节点/边、改标签） |
-| Readout | $z_G=R(\{x_i^{(l)}\mid i\text{ is a node}\})$，$R$ = max / min / avg（逐维）或神经网络 |
-| MPNN | $\text{agg}_a^{(l)}=\sum_{j\in N(a)}[x_j^{(l-1)}\,\Vert\,x_a^{(l-1)}]$；$U$ 为神经网络 |
-| GCN | $\text{agg}_a^{(l)}=\sum_{j\in N(a)}\frac{1}{\sqrt{\lvert N(j)\rvert\times\lvert N(a)\rvert}}W^{(l)}x_j^{(l-1)}$；$x_a^{(l)}=\sigma(\text{agg}_a^{(l)})$ |
-| GAN (Graph Attention Network) | $\text{agg}_a^{(l)}=\sum_{j\in N(a)\cup\{a\}}\alpha_{ja}^{(l)}W^{(l)}x_j^{(l-1)}$；$\alpha_{ja}^{(l)}=\operatorname{softmax}(\operatorname{LeakyReLU}((u^{(l)})^{T}[W^{(l)}x_a^{(l-1)}\,\Vert\,W^{(l)}x_j^{(l-1)}]))$；$x_a^{(l)}=\sigma(\text{agg}_a^{(l)})$ |
-| GraphSAGE | $\text{agg}_a^{(l)}=\operatorname{avg}_{j\in N(a)\cup\{a\}}x_j^{(l-1)}$（采样邻居）；$x_a^{(l)}=\sigma(W\cdot\text{agg}_a^{(l)})$ |
-| RecGNN (GGNN) | $\text{agg}_a^{(l)}=\sum_{j\in N(a)}Wx_j^{(l-1)}$；$x_a^{(l)}=\operatorname{GRU}(x_a^{(l-1)},\text{agg}_a^{(l)})$；各层共用 $A$、$U$ |
+| Readout | $z_G=R(\{x_i^{(l)}\})$，$R$ = 逐维 max / min / avg 或神经网络 |
+| MPNN | $\text{agg}_a^{(l)}=\sum_{j\in N(a)}[x_j^{(l-1)}\,\Vert\,x_a^{(l-1)}]$，$U$ 为神经网络 |
+| GCN | $\text{agg}_a^{(l)}=\sum_{j\in N(a)}\frac{1}{\sqrt{\lvert N(j)\rvert\times\lvert N(a)\rvert}}W^{(l)}x_j^{(l-1)}$，$x_a^{(l)}=\sigma(\text{agg}_a^{(l)})$ |
+| GAN (Graph Attention Network) | $\text{agg}_a^{(l)}=\sum_{j\in N(a)\cup\{a\}}\alpha_{ja}^{(l)}W^{(l)}x_j^{(l-1)}$，$\alpha_{ja}^{(l)}=\operatorname{softmax}(\operatorname{LeakyReLU}((u^{(l)})^{T}[W^{(l)}x_a^{(l-1)}\,\Vert\,W^{(l)}x_j^{(l-1)}]))$，$x_a^{(l)}=\sigma(\text{agg}_a^{(l)})$ |
+| GraphSAGE | $\text{agg}_a^{(l)}=\operatorname{avg}_{j\in N(a)\cup\{a\}}x_j^{(l-1)}$（采样邻居），$x_a^{(l)}=\sigma(W\cdot\text{agg}_a^{(l)})$ |
+| RecGNN (GGNN) | $\text{agg}_a^{(l)}=\sum_{j\in N(a)}Wx_j^{(l-1)}$，$x_a^{(l)}=\operatorname{GRU}(x_a^{(l-1)},\text{agg}_a^{(l)})$，各层共用 $A$、$U$ |
 
-**GNN 手算一层**：列 $N(a)$（有向图取入邻居；GAN、GraphSAGE 含 $a$ 自己）→ 先算各 $Wx_j$；系数：GCN 度归一化，GAN 拼接 → 与 $u$ 点积 → LeakyReLU → softmax，GraphSAGE $1/(\lvert S(a)\rvert+1)$ → 加权求和得 $\text{agg}_a^{(l)}$，按模型更新
+**GNN 一层**：$N(a)$ 取入邻居 → 算各 $Wx_j$ → 按模型系数加权求和 → 更新
 
-**易错**
-
-- hitting time 有方向，有向图 commute time 不能直接 ×2
-- 越小越像：各类 distance、hitting/commute time；越大越像：PPR、MCS
-- GCN 不含自己；RecGNN 无归一化；GraphSAGE 只用采样邻居；同层都用上一层嵌入；softmax 分母含 $j=a$
+**方向**：越小越像：distance、hitting/commute time。越大越像：PPR、MCS
 
 ### 向量数据库 Vector DB
 
 | 概念 | 公式 |
 |---|---|
-| 压缩率 | 原始 bits / 量化后 bits（float32 每维 32 bits，码本不计） |
-| SQ | 每维 $b$ bits（$2^b$ 个取值），压缩率 $32/b$；code = 最近格点的整数坐标 |
-| PQ | $M$ 段各自 k-means 得 $k$ 个质心，code = 最近质心 ID；$M\log_2k$ bits，压缩率 $\dfrac{32D}{M\log_2k}$ |
-| PQ 估计距离 (ADC) | $\hat{d}=\sqrt{\sum_{m}\lVert\mathbf{q}^{(m)}-\mathbf{c}^{(m)}_{\text{code}_m(\mathbf{o})}\rVert^2}$；相对误差 $\dfrac{\lvert\hat{d}-d\rvert}{d}$ |
-| RaBitQ | 归一化到单位球；码本 = 随机旋转超立方体顶点 $(\pm\frac{1}{\sqrt D},\dots,\pm\frac{1}{\sqrt D})$，取符号，1 bit/维；误差 $O(1/\sqrt{D})$ |
+| 压缩率 | 原始 bits / 量化后 bits（float32，码本不计） |
+| SQ | 每维 $b$ bits，压缩率 $32/b$，code = 最近格点坐标 |
+| PQ | $M$ 段各自 k-means 得 $k$ 个质心，code = 质心 ID，压缩率 $\dfrac{32D}{M\log_2k}$ |
+| ADC | $\hat{d}=\sqrt{\sum_{m}\lVert\mathbf{q}^{(m)}-\mathbf{c}^{(m)}_{\text{code}_m(\mathbf{o})}\rVert^2}$，相对误差 $\dfrac{\lvert\hat{d}-d\rvert}{d}$ |
+| RaBitQ | 归一化到单位球，码本 = 随机旋转的 $(\pm\frac{1}{\sqrt D},\dots,\pm\frac{1}{\sqrt D})$，取符号，1 bit/维，误差 $O(1/\sqrt{D})$ |
 
-**PQ 计算题**：每段各自 k-means 至分组不变，按题目约定编号，code = 各段簇号；估计距离时 $q$ 用原始坐标，$o$ 每段换成所属质心，各段平方距离相加，最后开一次根号
-
-**易错**
-
-- 不同段相同簇号不是同一质心；相对误差分母 = 真实距离
-- SQ 宜低压缩率；PQ 宜高压缩率，利用数据分布但无理论保证；RaBitQ 全压缩率最优且有误差界
+**比较**：SQ 宜低压缩率，PQ 宜高压缩率（无理论保证），RaBitQ 全压缩率最优且有误差界
 
 ### 高级专题
 
 | 概念 | 公式 |
 |---|---|
-| 极大 / 闭频繁项集 | 频繁且所有真超集都不频繁 / 频繁且所有真超集 support 严格小于自己；$\text{maximal}\subseteq\text{closed}\subseteq\text{frequent}$ |
+| 极大 / 闭频繁项集 | 真超集都不频繁 / 真超集 support 都更小，$\text{maximal}\subseteq\text{closed}\subseteq\text{frequent}$，极大项集丢失子集 support |
 | 集成错误率（独立分类器，多数投票） | $\sum_{k>m/2}\binom{m}{k}e^k(1-e)^{m-k}$ |
-| 支配（越小越好；越大越好则坐标取负） | $p\prec q\iff(\forall i:\ p_i\le q_i)\ \text{and}\ (\exists j:\ p_j<q_j)$ |
-| Skyline | $\text{SKY}(D)=\{p\in D\mid\nexists q\in D:\ q\prec p\}$；子空间 skyline：投影后不被支配 |
+| 支配（越小越好，越大越好则取负） | $p\prec q\iff(\forall i:\ p_i\le q_i)\ \text{and}\ (\exists j:\ p_j<q_j)$ |
+| Skyline | $\text{SKY}(D)=\{p\in D\mid\nexists q\in D:\ q\prec p\}$，子空间 skyline 与全空间互不包含但交集非空 |
 
-**Skyline 算法**：排序扫描按各维之和升序，不被 $S$ 支配即加入，进 $S$ 不再移出；BBS（R-tree）按 mindist 最小堆，被 $S$ 支配的项丢弃（MBR 看左下角，整棵子树剪掉），数据点直接入 $S$
+**Skyline 算法**：排序扫描按各维之和升序，不被 $S$ 支配即加入。BBS（R-tree）按 mindist 最小堆，被支配的 MBR（看左下角）/ 点剪掉，点直接入 $S$
 
-**易错**
-
-- 只给极大频繁项集，丢失的是各子集 support
-- 相同点互不支配，都保留；支配须至少一维严格更好；全空间与子空间 skyline 互不包含，但交集非空
-- 去掉姓名 ≠ 匿名：quasi-identifier 需泛化
+**隐私**：去掉姓名 ≠ 匿名，quasi-identifier 需泛化

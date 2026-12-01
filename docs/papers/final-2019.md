@@ -17,7 +17,7 @@
 | [Q7(a)](#q7a) | 20 中的一部分 | 从散点图读 skyline（越大越好） | [L18 高级专题](../lectures/L18-advanced-topics.md) |
 | [Q7(b)](#q7b) | 20 中的一部分 | Hoeffding tree：ε、分裂条件、Gain(Race)、是否分裂 | [L13 其他数据流模型](../lectures/L13-other-data-stream.md)、[L07 分类](../lectures/L07-classification.md) |
 | [Q8(a)](#q8a) | 20 中的一部分 | 由物化视图推 COUNT / AVG | [L11 数据仓库](../lectures/L11-data-warehouse.md) |
-| [Q8(b)](#q8b) | 20 中的一部分 | SVM：为什么改成最小化 $w_1^2+w_2^2$；约束个数 | [L08 支持向量机](../lectures/L08-svm.md) |
+| [Q8(b)](#q8b) | 20 中的一部分 | SVM：为什么改成最小化 $w_1^2+w_2^2$，约束个数 | [L08 支持向量机](../lectures/L08-svm.md) |
 | [Q9(a)](#q9a) | 20 中的一部分 | ID3 vs CART 反例 | [L07 分类](../lectures/L07-classification.md) |
 | [Q9(b)](#q9b) | 20 中的一部分 | 熵子空间聚类（阈值 2.0） | [L06 子空间聚类](../lectures/L06-subspace-clustering.md) |
 | [Q10](#q10) | 20 | Space-Saving 滑动窗口误差 | [L12 数据流](../lectures/L12-data-stream.md) |
@@ -53,38 +53,30 @@
 
 ??? success "分步解析与答案"
 
-    缩写：AB = AngryBird，CC = CandyCrush，CoC = ClashOfClans，DM = DespicableMe，PD = PuzzleAndDragons，WB = WalkBand（考试写全名或先声明缩写）；Ti = 第 i 行交易。
+    缩写：AB = AngryBird，CC = CandyCrush，CoC = ClashOfClans，DM = DespicableMe，PD = PuzzleAndDragons，WB = WalkBand，Ti = 第 i 行交易。
 
     **Step 1**：AB 4、CC 3、CoC 4、DM 4、PD 4、WB 1（< 2，淘汰）⇒ L1 = {{AngryBird}, {CandyCrush}, {ClashOfClans}, {DespicableMe}, {PuzzleAndDragons}}
 
-    **Step 2**：C2 = L1 两两组合（10 个，无可剪）= {{AB, CC}, {AB, CoC}, {AB, DM}, {AB, PD}, {CC, CoC}, {CC, DM}, {CC, PD}, {CoC, DM}, {CoC, PD}, {DM, PD}}
+    **Step 2**：C2 = L1 两两组合（10 个）
 
-    *Counting step*：
-
-    | C2 候选 | 出现在哪些交易 | 支持度 | ≥ 2？ |
-    |---|---|---|---|
-    | {AB, CC} | T1, T2 | 2 | ✓ |
-    | {AB, CoC} | T1, T3 | 2 | ✓ |
-    | {AB, DM} | T2 | 1 | ✗ |
-    | {AB, PD} | T3, T7 | 2 | ✓ |
-    | {CC, CoC} | T1 | 1 | ✗ |
-    | {CC, DM} | T2, T4 | 2 | ✓ |
-    | {CC, PD} | 无 | 0 | ✗ |
-    | {CoC, DM} | T5, T6 | 2 | ✓ |
-    | {CoC, PD} | T3, T5, T6 | 3 | ✓ |
-    | {DM, PD} | T5, T6 | 2 | ✓ |
+    | C2 | 交易 | 支持度 |
+    |---|---|---|
+    | {AB, CC} | T1, T2 | 2 |
+    | {AB, CoC} | T1, T3 | 2 |
+    | {AB, DM} | T2 | 1 ✗ |
+    | {AB, PD} | T3, T7 | 2 |
+    | {CC, CoC} | T1 | 1 ✗ |
+    | {CC, DM} | T2, T4 | 2 |
+    | {CC, PD} | 无 | 0 ✗ |
+    | {CoC, DM} | T5, T6 | 2 |
+    | {CoC, PD} | T3, T5, T6 | 3 |
+    | {DM, PD} | T5, T6 | 2 |
 
     L2 = {{AngryBird, CandyCrush}, {AngryBird, ClashOfClans}, {AngryBird, PuzzleAndDragons}, {CandyCrush, DespicableMe}, {ClashOfClans, DespicableMe}, {ClashOfClans, PuzzleAndDragons}, {DespicableMe, PuzzleAndDragons}}
 
-    **Step 3：生成 L3**
+    **Step 3**：Join 得 C3 = {{AngryBird, CandyCrush, ClashOfClans}, {AngryBird, CandyCrush, PuzzleAndDragons}, {AngryBird, ClashOfClans, PuzzleAndDragons}, {ClashOfClans, DespicableMe, PuzzleAndDragons}}
 
-    *Join step*（[L01 · 连接步的形式化（SQL 写法）](../lectures/L01-association-rules.md#s33)）：第 1 项相同的 2-项集两两连接（AB 开头 3 个、CoC 开头 2 个）：
-
-    C3（Join 之后）= {{AngryBird, CandyCrush, ClashOfClans}, {AngryBird, CandyCrush, PuzzleAndDragons}, {AngryBird, ClashOfClans, PuzzleAndDragons}, {ClashOfClans, DespicableMe, PuzzleAndDragons}}
-
-    *Prune step*（[L01 · 剪枝步的伪代码](../lectures/L01-association-rules.md#s35)）：
-
-    | 候选 | 2-子集 | 结果 |
+    | Prune | 2-子集 | 结果 |
     |---|---|---|
     | {AB, CC, CoC} | {AB, CC} ✓，{AB, CoC} ✓，{CC, CoC} ✗ | 删除 |
     | {AB, CC, PD} | {AB, CC} ✓，{AB, PD} ✓，{CC, PD} ✗ | 删除 |
@@ -93,57 +85,23 @@
 
     C3（Prune 之后）= {{AngryBird, ClashOfClans, PuzzleAndDragons}, {ClashOfClans, DespicableMe, PuzzleAndDragons}}
 
-    *Counting step*：{AB, CoC, PD} 只出现在 T3，支持度 1，删除；{CoC, DM, PD} 出现在 T5、T6，支持度 2，保留。
+    Counting：{AB, CoC, PD} 1 ✗，{CoC, DM, PD} 2 ⇒ L3 = {{ClashOfClans, DespicableMe, PuzzleAndDragons}}
 
-    L3 = {{ClashOfClans, DespicableMe, PuzzleAndDragons}}
+    **Step 4**：C4 = ∅, so the algorithm stops. Large itemsets = L1 ∪ L2 ∪ L3（13 个）。
 
-    **Step 4**：L3 只有一个 3-项集，C4 = ∅，结束（写上 "C4 = ∅, so the algorithm stops"）。
+    **(b)**
 
-    **(a) 最终答案**
-
-    Large itemsets = L1 ∪ L2 ∪ L3 =
-    {{AngryBird}, {CandyCrush}, {ClashOfClans}, {DespicableMe}, {PuzzleAndDragons},
-    {AngryBird, CandyCrush}, {AngryBird, ClashOfClans}, {AngryBird, PuzzleAndDragons},
-    {CandyCrush, DespicableMe}, {ClashOfClans, DespicableMe}, {ClashOfClans, PuzzleAndDragons}, {DespicableMe, PuzzleAndDragons},
-    {ClashOfClans, DespicableMe, PuzzleAndDragons}}
-
-    共 5 + 7 + 1 = 13 个大项集。
-
-    **(b) 关联规则**：每个大小 ≥ 2 的大项集里轮流把一个项放到右边，$\text{conf}=\text{sup}(X\cup Y)/\text{sup}(X)$（[L01 · 规则 B → C 的支持度与置信度](../lectures/L01-association-rules.md#s13)）：
-
-    | 大项集 | 规则 | 置信度 | ≥ 80%？ |
-    |---|---|---|---|
-    | {AB, CC} (2) | AB → CC；CC → AB | 2/4 = 50%；2/3 = 66.7% | ✗；✗ |
-    | {AB, CoC} (2) | AB → CoC；CoC → AB | 2/4；2/4 | ✗；✗ |
-    | {AB, PD} (2) | AB → PD；PD → AB | 2/4；2/4 | ✗；✗ |
-    | {CC, DM} (2) | CC → DM；DM → CC | 2/3 = 66.7%；2/4 | ✗；✗ |
-    | {CoC, DM} (2) | CoC → DM；DM → CoC | 2/4；2/4 | ✗；✗ |
-    | {CoC, PD} (3) | CoC → PD；PD → CoC | 3/4 = 75%；3/4 = 75% | ✗；✗ |
-    | {DM, PD} (2) | DM → PD；PD → DM | 2/4；2/4 | ✗；✗ |
-    | {CoC, DM, PD} (2) | {CoC, DM} → PD | 2/2 = 100% | ✓ |
-    | | {CoC, PD} → DM | 2/3 = 66.7% | ✗ |
-    | | {DM, PD} → CoC | 2/2 = 100% | ✓ |
+    | 规则 | 置信度 |
+    |---|---|
+    | 所有 2-项集规则 | ≤ 3/4 = 75%（CoC ↔ PD）✗ |
+    | {CoC, DM} → PD | 2/2 = 100% ✓ |
+    | {CoC, PD} → DM | 2/3 = 66.7% ✗ |
+    | {DM, PD} → CoC | 2/2 = 100% ✓ |
 
     **最终答案（官方）**：
 
     - {ClashOfClans, DespicableMe} → PuzzleAndDragons
     - {DespicableMe, PuzzleAndDragons} → ClashOfClans
-
-    **考场标准答法（English）**
-
-    > (a) Counting 1-itemsets: AngryBird 4, CandyCrush 3, ClashOfClans 4, DespicableMe 4, PuzzleAndDragons 4, WalkBand 1. So L1 = {{AngryBird}, {CandyCrush}, {ClashOfClans}, {DespicableMe}, {PuzzleAndDragons}}.
-    >
-    > Join/prune: C2 = all 10 pairs of items in L1. Counting: L2 = {{AngryBird, CandyCrush}, {AngryBird, ClashOfClans}, {AngryBird, PuzzleAndDragons}, {CandyCrush, DespicableMe}, {ClashOfClans, DespicableMe}, {ClashOfClans, PuzzleAndDragons}, {DespicableMe, PuzzleAndDragons}}.
-    >
-    > Join: C3 = {{AngryBird, CandyCrush, ClashOfClans}, {AngryBird, CandyCrush, PuzzleAndDragons}, {AngryBird, ClashOfClans, PuzzleAndDragons}, {ClashOfClans, DespicableMe, PuzzleAndDragons}}. Prune ({CandyCrush, ClashOfClans} and {CandyCrush, PuzzleAndDragons} are not in L2): C3 = {{AngryBird, ClashOfClans, PuzzleAndDragons}, {ClashOfClans, DespicableMe, PuzzleAndDragons}}. Counting: L3 = {{ClashOfClans, DespicableMe, PuzzleAndDragons}}. C4 = ∅, so we stop.
-    >
-    > Large itemsets = L1 ∪ L2 ∪ L3 (13 itemsets listed above).
-    >
-    > (b) {ClashOfClans, DespicableMe} → PuzzleAndDragons (conf = 2/2 = 100%); {DespicableMe, PuzzleAndDragons} → ClashOfClans (conf = 2/2 = 100%). All other rules have confidence below 80% (e.g., ClashOfClans → PuzzleAndDragons has 3/4 = 75%).
-
-!!! warning "易错点"
-    - 字典序 CandyCrush < ClashOfClans；Prune 后仍要 Counting（{AB, CoC, PD} 支持度只有 1）。
-    - CoC ↔ PD 置信度 3/4 = 75% < 80%。
 
 ---
 
@@ -186,7 +144,7 @@
     |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
     | Freq | 3 | 3 | 5 | 5 | 1 | 6 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 
-    **Step 2：排序**（[L02 · FP-tree 方法的四个步骤](../lectures/L02-fp-tree.md#s5)）：f 6, c 5, d 5, a 3, b 3，同频按字母序 → **f, c, d, a, b**。
+    **Step 2：排序**：同频按字母序 → **f, c, d, a, b**
 
     **Step 3：每笔交易的有序频繁项**
 
@@ -207,7 +165,7 @@
     | 13 | c, i | c |
     | 14 | a, d | d, a |
 
-    **Step 4：逐条插入，构造 FP-tree**（[L02 · 逐条插入事务，建出 FP-tree](../lectures/L02-fp-tree.md#s14)）
+    **Step 4：FP-tree**
 
     ```text
     root
@@ -234,7 +192,7 @@
     | a | a:1（在 f–d 下）→ a:1（在 root–d 下）→ a:1（root 的孩子） |
     | b | b:1（在 c–d 下）→ b:1（在 f–d 下）→ b:1（在 root–d 下） |
 
-    **Step 5：条件 FP-tree**（自下而上 b → a → d → c → f；[L02 · 条件 FP-tree on “g”](../lectures/L02-fp-tree.md#s23)）
+    **Step 5：条件 FP-tree**（b → a → d → c → f）
 
     *(1) Conditional FP-tree on "b"*，count(b) = 3
 
@@ -293,29 +251,13 @@
 
     输出 {d}:5 和 **{d, f}:2**。
 
-    *(4) Conditional FP-tree on "c"*，count(c) = 5：c:5 挂在 root 下，前缀为空 → 条件树只有 root，输出 {c}:5。
+    *(4) on "c"*，count(c) = 5：条件树只有 root，输出 {c}:5。
 
-    *(5) Conditional FP-tree on "f"*，count(f) = 6：同理只有 root，输出 {f}:6。
+    *(5) on "f"*，count(f) = 6：只有 root，输出 {f}:6。
 
     **最终答案（官方）**
 
     Freq itemsets = {{b}, {b, d}, {a}, {a, d}, {d}, {d, f}, {c}, {f}}
-
-    带上支持度：{f}:6，{c}:5，{d}:5，{a}:3，{b}:3，{b, d}:3，{a, d}:2，{d, f}:2，共 8 个。
-
-    **考场标准答法（English）**
-
-    > Item frequencies: f 6, c 5, d 5, a 3, b 3; all other items have frequency 1 and are removed. Sorted frequent items (ties broken alphabetically): f, c, d, a, b.
-    >
-    > (Then give the ordered-frequent-items table, the FP-tree with the header table and node-links, and for each item b, a, d, c, f its conditional pattern base, frequency table and conditional FP-tree, as above.)
-    >
-    > Conditional FP-tree on b: root–d:3, giving {b} and {b, d}:3. On a: root–d:2, giving {a} and {a, d}:2. On d: root–f:2, giving {d} and {d, f}:2. On c and f: empty trees, giving {c} and {f}.
-    >
-    > All frequent itemsets: {b}, {b, d}, {a}, {a, d}, {d}, {d, f}, {c}, {f}.
-
-!!! warning "易错点"
-    - 同频按字母序：TID 11 是 **c, d, b**；模式基计数取条件项结点的计数，如 (f:2, d:2)。
-    - 空条件树也要画（c、f：root only）；别漏单项集。
 
 ---
 
@@ -362,13 +304,15 @@
     What are the values of w1, w2 and b after **each** of these five instances is processed? Please show each answer up to 4 decimal places.
 
 ??? success "分步解析与答案"
-    **(ii)**（[L09 · 选定 Sigmoid 激活函数的 OR 神经元](../lectures/L09-neural-network.md#s17)、[L09 · 学习规则 (Learning)](../lectures/L09-neural-network.md#s18)；先算 $\alpha(d-y)$，每步保留 4 位）
+    **(i)** Yes → 1，No → 0：(0, 0, 0), (0, 1, 0), (1, 0, 0), (1, 1, 1)
 
-    1. $(0,0,0)$：$net=0.1$，$y=0.5250$，$\alpha(d-y)=-0.2625$ ⇒ $w_1=0.1$，$w_2=0.1$，$b=-0.1625$
-    2. $(0,1,0)$：$net=-0.0625$，$y=0.4844$，$\alpha(d-y)=-0.2422$ ⇒ $w_1=0.1$，$w_2=-0.1422$，$b=-0.4047$
-    3. $(1,0,0)$：$net=-0.3047$，$y=0.4244$，$\alpha(d-y)=-0.2122$ ⇒ $w_1=-0.1122$，$w_2=-0.1422$，$b=-0.6169$
-    4. $(1,1,1)$：$net=-0.8713$，$y=0.2950$，$\alpha(d-y)=0.3525$ ⇒ $w_1=0.2403$，$w_2=0.2103$，$b=-0.2644$
-    5. $(0,0,0)$：$net=-0.2644$，$y=0.4343$，$\alpha(d-y)=-0.21715$ ⇒ $w_1=0.2403$，$w_2=0.2103$，$b=-0.48155\approx-0.4816$
+    **(ii)**
+
+    1. $(0,0,0)$：$net=0.1$，$y=0.5250$，$\alpha(d-y)=-0.2625$
+    2. $(0,1,0)$：$net=-0.0625$，$y=0.4844$，$\alpha(d-y)=-0.2422$
+    3. $(1,0,0)$：$net=-0.3047$，$y=0.4244$，$\alpha(d-y)=-0.2122$
+    4. $(1,1,1)$：$net=-0.8713$，$y=0.2950$，$\alpha(d-y)=0.3525$
+    5. $(0,0,0)$：$net=-0.2644$，$y=0.4343$，$\alpha(d-y)=-0.21715$ ⇒ $b=-0.48155\approx-0.4816$
 
     **最终答案（官方）**
 
@@ -379,25 +323,6 @@
     | 3 | −0.1122 | −0.1422 | −0.6169 |
     | 4 | 0.2403 | 0.2103 | −0.2644 |
     | 5 | 0.2403 | 0.2103 | −0.4816 |
-
-    **考场标准答法（English）**
-
-    > (i) Mapping Yes → 1 and No → 0: (0, 0, 0), (0, 1, 0), (1, 0, 0), (1, 1, 1).
-    >
-    > (ii) For each instance, Step 1 (input forward propagation): net = w1·x1 + w2·x2 + b and y = 1/(1 + e^(−net)). Step 2 (error backward propagation): w1 ← w1 + α(d − y)x1, w2 ← w2 + α(d − y)x2, b ← b + α(d − y), where d is the desired output.
-    >
-    > Instance 1: net = 0.1, y = 0.5250 → w1 = 0.1, w2 = 0.1, b = −0.1625.
-    >
-    > Instance 2: net = −0.0625, y = 0.4844 → w1 = 0.1, w2 = −0.1422, b = −0.4047.
-    >
-    > Instance 3: net = −0.3047, y = 0.4244 → w1 = −0.1122, w2 = −0.1422, b = −0.6169.
-    >
-    > Instance 4: net = −0.8713, y = 0.2950 → w1 = 0.2403, w2 = 0.2103, b = −0.2644.
-    >
-    > Instance 5: net = −0.2644, y = 0.4343 → w1 = 0.2403, w2 = 0.2103, b = −0.4816.
-
-!!! warning "易错点"
-    - b 的更新不乘 x；用**更新后**的值算下一个样本，5 组 (w1, w2, b) 都要写。
 
 ### (b) 三棵决策树的集成（多数投票）：反推顾客的属性值 { #q3b }
 
@@ -441,6 +366,8 @@
     Consider a group of 3 classifiers called an "ensemble" studied in class. Consider a new customer. **All input attribute values of this new customer are known to the insurance company. The company uses this "ensemble" to do the prediction and predicts that this new customer will not buy an insurance policy.** Suppose that we are very "curious" about the input attribute values of this new customer. What we know about the new customer is that he or she has a low income and the "predicted" result is that this new customer will not buy an insurance policy. We also know the 3 exact classifiers used in the insurance company. Is it possible for us to find the values of some input attribute values of this customer? If yes, please state (1) all these input attribute values and (2) all input attribute(s) that could not be found with their values. Otherwise, please write down the reason why we could not find those values.
 
 ??? success "分步解析与答案"
+    income = low ⇒ Classifier 3 predicts Yes ⇒ Classifier 1 and 2 must both predict No ⇒ child = no, gender = female, race = white. "married" is only tested under income = high.
+
     **最终答案（官方）**
 
     Yes. It is possible.
@@ -448,19 +375,6 @@
     (1) gender = female，race = white，child = no
 
     (2) However, we could not know the exact value of the input attribute "married".
-
-    **考场标准答法（English）**
-
-    > Yes, it is possible. The ensemble uses majority voting over the 3 classifiers. Since income = low, Classifier 3 predicts Yes. For the ensemble to predict No, at least 2 classifiers must predict No, so both Classifier 1 and Classifier 2 must predict No.
-    >
-    > Classifier 1 (income = low) predicts No only if child = no. Classifier 2 predicts No only if gender = female and race = white.
-    >
-    > (1) gender = female, race = white, child = no (and income = low is given).
-    >
-    > (2) The attribute "married" cannot be found: it is only tested in Classifier 3 under income = high, so it does not affect any prediction for this customer.
-
-!!! warning "易错点"
-    - 先找票已确定的分类器（Classifier 3 在 income = low 时必投 Yes）；(2) 要写出 Married 及原因。
 
 ---
 
@@ -495,13 +409,6 @@
     Consider cluster {c, d, e}. We do not know the hierarchy for points c, d, and e.
     We need two kinds of additional information, D({c}, {e}) and D({d}, {e}), to draw the dendrogram.
 
-    **考场标准答法（English）**
-
-    > No. From the given information, the whole dataset is split into {a, b} and {c, d, e} at distance 5.0, and a and b are merged at 2.0. However, we do not know the hierarchy inside {c, d, e}: we only know D({c}, {d}) = 3.0, so we cannot tell whether c and d are merged first, or c and e, or d and e. We need two additional pieces of information, D({c}, {e}) and D({d}, {e}), to draw the dendrogram.
-
-!!! warning "易错点"
-    - 不要直接画图：D({c}, {e})、D({d}, {e}) 未知，c–d 最先合并没有保证，答 No。
-
 ### (b) 3-NN 分类：预测化学反应 { #q4b }
 
 <span class="src src-final">历年 Final 2019 Q4(b)</span> <span class="ans ans-official">有官方解答</span>
@@ -531,25 +438,11 @@
     We want to predict whether the chemical will have any reaction when the temperature is equal to 10 and the weight of this chemical is equal to 4. Suppose that we want to use a 3-nearest neighbor classifier and we adopt the Euclidean distance as a distance measurement between two given points/records. What is the prediction? Please write down the prediction (i.e., Yes or No) and the record IDs of the corresponding 3 nearest neighbors. Please explain how to come up with this prediction.
 
 ??? success "分步解析与答案"
-    **到 (10, 4) 的距离**
-
-    | Record | (Temp, Weight) | 差值平方和 | 距离 | React |
-    |---|---|---|---|---|
-    | 13 | (12, 4) | 4 + 0 = 4 | 2.00 | Yes |
-    | 8 | (8, 6) | 4 + 4 = 8 | 2.83 | No |
-    | 9 | (6, 4) | 16 + 0 = 16 | 4.00 | Yes |
-    | 14 | (16, 6) | 36 + 4 = 40 | 6.32 | Yes |
-    | 6 | (14, 10) | 16 + 36 = 52 | 7.21 | No |
-
-    最近 3 个：13（Yes）、8（No）、9（Yes），第 4 名 14（6.32）不并列 ⇒ 预测 **Yes**。
+    到 (10, 4) 的距离：13 → 2.00（Yes），8 → 2.83（No），9 → 4.00（Yes），14 → 6.32 ⇒ 2 Yes : 1 No ⇒ **Yes**
 
     **最终答案（官方）**
 
     We predict that the chemical will have a reaction when the temperature is equal to 10 and the weight of this chemical is equal to 4. The 3 nearest neighbors are 8, 9 and 13.
-
-    **考场标准答法（English）**
-
-    > Prediction: Yes. We compute the Euclidean distance from the query (10, 4) to every record. The three smallest are record 13 (12, 4) with distance 2, record 8 (8, 6) with distance √8 ≈ 2.83, and record 9 (6, 4) with distance 4 (the next one, record 14, has distance √40 ≈ 6.32). Their labels are Yes, No and Yes, so by majority voting the 3-NN classifier predicts Yes (a reaction occurs).
 
 ---
 
@@ -631,9 +524,9 @@
     (iv) Let S' be the subspace skyline for a subspace D' and S be the skyline for the full space D. Prove that there exists a point p in S' such that p is in S.
 
 ??? success "分步解析与答案"
-    **(a)** a 支配 b、d；c 支配 e；a、c 不可比 ⇒ Skyline = **{a, c}**
+    **(a)** a 支配 b、d，c 支配 e ⇒ **{a, c}**
 
-    **(b)(i) 三个二维子空间**
+    **(b)(i)**
 
     | 点 | {D1, D2} | {D2, D3} | {D1, D3} |
     |---|---|---|---|
@@ -643,28 +536,18 @@
     | d | (7, 2) | (2, 1) | (7, 1) |
     | e | (1, 2) | (2, 3) | (1, 3) |
 
-    - **{D1, D2}**：c、e 都投影成 (1, 2)，相同的点互不支配；(1, 2) 支配 a (4, 2)、d (7, 2)、b (6, 5)。Skyline = **{c, e}**。
-    - **{D2, D3}**：a、d 都投影成 (2, 1)，互不支配；(2, 1) 支配 c (2, 2)、e (2, 3)、b (5, 5)。Skyline = **{a, d}**。
-    - **{D1, D3}**：a (4, 1) 支配 d (7, 1) 和 b；c (1, 2) 支配 e (1, 3) 和 b；a 和 c 不可比。Skyline = **{a, c}**。
+    {D1, D2} 中 c、e 同为 (1, 2)，{D2, D3} 中 a、d 同为 (2, 1)，相同的点互不支配。
 
     **最终答案（官方）**
 
     - (a) Skyline = {a, c}
-    - (b)(i) {D1, D2}：{c, e}；{D2, D3}：{a, d}；{D1, D3}：{a, c}
+    - (b)(i) {D1, D2}：{c, e}，{D2, D3}：{a, d}，{D1, D3}：{a, c}
     - (b)(ii) No. For example, a is a skyline point w.r.t. D, but not a skyline point w.r.t. {D1, D2}.
     - (b)(iii) No. For example, e is a skyline point w.r.t. {D1, D2}, but not a skyline point w.r.t. D.
     - (b)(iv) 反证法（分 D' 是否含 q 严格优于 p 的维度两种情况），见下方英文答法。
 
     **考场标准答法（English）**
 
-    > (a) Skyline = {a, c}. (a dominates b and d; c dominates e; a and c do not dominate each other.)
-    >
-    > (b)(i) Subspace {D1, D2}: skyline = {c, e}. Subspace {D2, D3}: skyline = {a, d}. Subspace {D1, D3}: skyline = {a, c}.
-    >
-    > (ii) No. For example, a is a skyline point w.r.t. D, but it is not a skyline point w.r.t. {D1, D2} because its projection (4, 2) is dominated by c's projection (1, 2).
-    >
-    > (iii) No. For example, e is a skyline point w.r.t. {D1, D2}, but it is not a skyline point w.r.t. D because it is dominated by c.
-    >
     > (iv) Proof by contradiction. Suppose that for every p ∈ S', p ∉ S. Take p ∈ S'. Since p ∉ S, there exists q ∈ S which dominates p w.r.t. D, i.e., q.Di ≤ p.Di for all Di ∈ D and q.Di' < p.Di' for some Di' ∈ D.
     >
     > Case 1: D' contains such a Di'. Then q dominates p w.r.t. D', so p ∉ S', a contradiction.
@@ -672,10 +555,6 @@
     > Case 2: D' contains no such Di'. Then q.Di ≤ p.Di for all Di ∈ D'. Since p ∈ S', no point (including q) dominates p w.r.t. D', so q.Di = p.Di for all Di ∈ D'. Hence q ∈ S'. Since q ∈ S, q is in both S' and S, a contradiction.
     >
     > Therefore, there exists a point p in S' such that p is in S.
-
-!!! warning "易错点"
-    - 投影相同的点互不支配：{D1, D2} 中 c、e 都是 (1, 2)，**都在** skyline；{D2, D3} 中 a、d 同理。
-    - (ii)(iii) 必须举具体反例。
 
 ---
 
@@ -723,23 +602,13 @@
     Suppose that, for each coordinate, a larger value is more preferable. What is the skyline in this example?
 
 ??? success "分步解析与答案"
-    越大越好：一个点被支配 ⇔ 它的**右上方**（含正右、正上）还有别的点。
-
     | 点 | 被谁支配 |
     |---|---|
     | a (1, 9) | b (2, 10) |
-    | c、e、f、g | d（右上方） |
-    | h、i、m | d（也被其他点支配） |
+    | c、e、f、g、h、i、m | d |
     | l (8, 1)、n (7.9, 3) | k (9.1, 3.7) |
 
     **最终答案（官方）**：Skyline = **{b, d, k}**
-
-    **考场标准答法（English）**
-
-    > Skyline = {b, d, k}. With larger values preferred, b has the largest y and k has the largest x, so neither is dominated; d is not dominated because every point with a larger x (k, l, n) has a much smaller y. Every other point has some point with both a larger (or equal) x and a larger (or equal) y, e.g., a is dominated by b, c/e/f/g are dominated by d, and l/n are dominated by k.
-
-!!! warning "易错点"
-    - 越大越好；不要漏掉中间的 d。
 
 ### (b) Hoeffding tree：ε、分裂条件、信息增益、是否分裂 { #q7b }
 
@@ -824,17 +693,15 @@
     (ii) Is it a must that we can find the answer of Q6 from the answer of Q5 only? If yes, please explain it. Otherwise, please give what kinds of additional information (in addition to the answer of Q5) we can use with the minimum overall access cost (in terms of the total size of all materialized views accessed) and explain it.
 
 ??? success "分步解析与答案"
-    Q1/Q3/Q5 按 (part, customer) 分组（细），Q2/Q4/Q6 只按 part 分组（粗）。SUM、COUNT 可由细到粗直接相加；AVG 不行。
+    **(i)** $\text{COUNT}(p)=\sum_{c}C_{p,c}$，只读 Q3（1GB）。
 
-    **(i) 能**：$\text{COUNT}(p)=\sum_{c}C_{p,c}$，只读 Q3（1GB）。
-
-    **(ii) 不能**：各 (p, c) 组记录数不同，须按记录数 $C_{p,c}$（来自 Q3）加权：
+    **(ii)** $C_{p,c}$ 来自 Q3：
 
     $$
     \text{AVG}(p)=\frac{\sum_c A_{p,c}\times C_{p,c}}{\sum_c C_{p,c}}
     $$
 
-    读 Q5 + Q3 = **2GB**，最小（单个视图不够，原表要 10GB）。
+    Q5 + Q3 = **2GB**（原表 10GB）。
 
     官方给的伪代码：
 
@@ -856,16 +723,7 @@
     - (i) Yes. For each part p, we count the total number of records in the answer of Q3 and insert a record (p, C) into the answer of Q4.
     - (ii) No. We need one additional kind of information, the answer of Q3, in addition to the answer of Q5. The total access cost is 2GB only (the minimum access cost). 然后是上面的伪代码。
 
-    **考场标准答法（English）**
-
-    > (i) Yes. Each row of the answer of Q3 is (p, c, C), where C is the number of records in T with part p and customer c. For each part p, we sum up the counts C over all customers c with part p, obtaining the total number of records for p, and insert (p, total) into the answer of Q4. Only the answer of Q3 (1GB) is accessed.
-    >
-    > (ii) No. AVG is not distributive: the average price of a part is not the average of the per-(part, customer) averages, because different combinations have different numbers of records. We need one additional kind of information, the answer of Q3 (the count C for each combination). For each part p, AVG(p) = Σ_c (A × C) / Σ_c C, where A comes from Q5 and C comes from Q3. The total access cost is 1GB + 1GB = 2GB, which is the minimum.
-
-!!! warning "易错点"
-    - COUNT 合并是把 Q3 的计数**相加**，不是数 Q3 有多少行。
-
-### (b) SVM：为什么要改写目标函数；约束有多少个 { #q8b }
+### (b) SVM：为什么要改写目标函数，约束有多少个 { #q8b }
 
 <span class="src src-final">历年 Final 2019 Q8(b)</span> <span class="ans ans-official">有官方解答</span>
 
@@ -892,15 +750,6 @@
     - (i) We want to transform the objective function from a non-linear form to a quadratic form. Then, the problem becomes a form of quadratic programming which has many existing efficient techniques for that.
     - (ii) 200
 
-    **考场标准答法（English）**
-
-    > (i) Maximizing 2/sqrt(w1² + w2²) is equivalent to minimizing w1² + w2², so the optimal solution is unchanged. We re-write it to transform the objective function from a non-linear form into a quadratic form. Since the constraints y(w1x1 + w2x2 + b) ≥ 1 are linear, the problem becomes a quadratic programming problem, which has many existing efficient techniques.
-    >
-    > (ii) 200. There is one constraint for each record (data point), and there are 200 records.
-
-!!! warning "易错点"
-    - (i) 关键词 **non-linear → quadratic**、**quadratic programming**；(ii) 是记录数 200，不是属性数 2 或变量数 3。
-
 ---
 
 ## Q9 · ID3 vs CART 反例 + 基于熵的子空间聚类 (20 分) { #q9 }
@@ -919,8 +768,6 @@
     (a) We know how to compute the impurity measurement of an attribute A under the ID3 decision tree, denoted by Imp-ID3(A) (where Imp-ID3(A) is defined to be the information gain used with attribute A for splitting (i.e., Gain(A, T) defined under ID3)). We also know how to compute the impurity measurement of an attribute A under the CART decision tree, denoted by Imp-CART(A) (where Imp-CART(A) is defined to be the information gain used with attribute A for splitting (i.e., Gain(A, T) defined under CART)). Consider two attributes A and B. Is it always true that if **Imp-CART(A) > Imp-CART(B), then Imp-ID3(A) > Imp-ID3(B)?** If yes, please show that it is true. Otherwise, please give a counter example showing that this is not true and then explain it.
 
 ??? success "分步解析与答案"
-    ID3 用熵、CART 用 Gini，属性排序不一定相同；构造反例：CART 下 A 更好、ID3 下 B 更好。
-
     **官方反例**
 
     | 量 | 值 |
@@ -933,24 +780,11 @@
     | P(Yes \| B = 0)，P(No \| B = 0) | 1，0 |
     | P(Yes \| B = 1)，P(No \| B = 1) | 1/3，2/3 |
 
-    **ID3**：Info(T) = 1；A 两支都是 (3/4, 1/4)，Info = 0.8113，Gain(A, T) = 0.1887；B：Info(T₀) = 0，Info(T₁) = 0.9183，Info(B, T) = 7/8 × 0.9183 = 0.8035，Gain(B, T) = 0.1965 ⇒ **Imp-ID3(A) < Imp-ID3(B)**。
+    **ID3**：Info(T) = 1，Info(A, T) = 0.8113，Gain(A, T) = 0.1887。Info(B, T) = 7/8 × 0.9183 = 0.8035，Gain(B, T) = 0.1965 ⇒ **Imp-ID3(A) < Imp-ID3(B)**
 
-    **CART**（[L07 · CART 的不纯度度量：Gini](../lectures/L07-classification.md#s25)）：Info(T) = 1/2；A：1 − 9/16 − 1/16 = 0.375，Gain(A, T) = 0.125；B：Info(T₁) = 1 − 1/9 − 4/9 = 0.444，Info(B, T) = 0.3885，Gain(B, T) = 0.1115 ⇒ **Imp-CART(A) > Imp-CART(B)**。
+    **CART**：Info(T) = 1/2，Info(A, T) = 1 − 9/16 − 1/16 = 0.375，Gain(A, T) = 0.125。Info(T₁) = 1 − 1/9 − 4/9 = 0.444，Info(B, T) = 0.3885，Gain(B, T) = 0.1115 ⇒ **Imp-CART(A) > Imp-CART(B)**
 
     **最终答案（官方）**：No. 给出上面的反例，在该例中 "Imp-CART(A) > Imp-CART(B)" but "Imp-ID3(A) < Imp-ID3(B)"。
-
-    **考场标准答法（English）**
-
-    > No. Counter example: P(Insurance = Yes) = P(Insurance = No) = 1/2. For attribute A: P(A = 0) = P(A = 1) = 1/2, P(Yes | A = 0) = P(Yes | A = 1) = 3/4. For attribute B: P(B = 0) = 1/8 with P(Yes | B = 0) = 1, and P(B = 1) = 7/8 with P(Yes | B = 1) = 1/3.
-    >
-    > ID3: Info(T) = 1. Info(A, T) = 1/2·0.8113 + 1/2·0.8113 = 0.8113, so Gain(A, T) = 0.1887. Info(B, T) = 1/8·0 + 7/8·0.9183 = 0.8035, so Gain(B, T) = 0.1965. Thus Imp-ID3(A) < Imp-ID3(B).
-    >
-    > CART: Info(T) = 1 − (1/2)² − (1/2)² = 1/2. Info(A, T) = 0.375, so Gain(A, T) = 0.125. Info(B, T) = 7/8·0.444 = 0.3885, so Gain(B, T) = 0.1115. Thus Imp-CART(A) > Imp-CART(B).
-    >
-    > In conclusion, it is possible that Imp-CART(A) > Imp-CART(B) but Imp-ID3(A) < Imp-ID3(B).
-
-!!! warning "易错点"
-    - 答 No 必须给具体反例并算出数值；CART 的 Info(T) 是 1/2，不是 1。
 
 ### (b) 基于熵的子空间聚类（网格 4×4×4，阈值 2.0） { #q9b }
 
@@ -972,9 +806,7 @@
     Find all subspaces containing good clusters. Please show your steps. All fractional numbers are required to be shown up to 2 decimal places.
 
 ??? success "分步解析与答案"
-    按 Apriori 逐层，熵 ≤ 2.0 进 $L_k$（[L06 · 用 Apriori 找出所有低熵子空间](../lectures/L06-subspace-clustering.md#s48)）。
-
-    各点所在格子见英文答法首段。
+    Cells: (11,13,5) → (X2,Y2,Z1), (12,11,21) → (X2,Y2,Z3), (11,17,27) → (X2,Y2,Z3), (13,14,38) → (X2,Y2,Z4), (22,37,36) → (X3,Y4,Z4), (24,31,27) → (X3,Y4,Z3), (25,35,21) → (X3,Y4,Z3), (29,34,4) → (X3,Y4,Z1), (35,5,4) → (X4,Y1,Z1), (36,6,5) → (X4,Y1,Z1).
 
     **Size 1**
 
@@ -984,7 +816,7 @@
     | Y | Y1: 0.2 | Y2: 0.4 | Y3: 0 | Y4: 0.4 | 1.52 |
     | Z | Z1: 0.4 | Z2: 0 | Z3: 0.4 | Z4: 0.2 | 1.52 |
 
-    $H(X)=-0.4\log 0.4-0.4\log 0.4-0.2\log 0.2=1.52$，Y、Z 同为 1.52，都 ≤ 2.0 ⇒ L1 = {{X}, {Y}, {Z}}
+    $H(X)=-0.4\log 0.4-0.4\log 0.4-0.2\log 0.2=1.52$ ⇒ L1 = {{X}, {Y}, {Z}}
 
     **Size 2**：C2 = {XY, XZ, YZ}。
 
@@ -1029,24 +861,9 @@
 
     所以 L2 = {XY}。
 
-    **Size 3**：XYZ 的子集 XZ、YZ 不在 L2，被 Prune，C3 = ∅。
+    **Size 3**：XZ、YZ 不在 L2 ⇒ XYZ 被 Prune，C3 = ∅。
 
     **最终答案（官方）**：Subspaces = {{X}, {Y}, {Z}, {X, Y}}
-
-    **考场标准答法（English）**
-
-    > Cells: (11,13,5) → (X2,Y2,Z1), (12,11,21) → (X2,Y2,Z3), (11,17,27) → (X2,Y2,Z3), (13,14,38) → (X2,Y2,Z4), (22,37,36) → (X3,Y4,Z4), (24,31,27) → (X3,Y4,Z3), (25,35,21) → (X3,Y4,Z3), (29,34,4) → (X3,Y4,Z1), (35,5,4) → (X4,Y1,Z1), (36,6,5) → (X4,Y1,Z1).
-    >
-    > Size 1: densities of X are X1 0, X2 0.4, X3 0.4, X4 0.2, so H(X) = −0.4 log 0.4 − 0.4 log 0.4 − 0.2 log 0.2 = 1.52. Similarly H(Y) = 1.52 and H(Z) = 1.52. All ≤ 2.0, so L1 = {{X}, {Y}, {Z}}.
-    >
-    > Size 2: C2 = {XY, XZ, YZ}. H(XY) = 1.52 (cells 0.4, 0.4, 0.2). H(XZ) = −0.1 log 0.1 × 4 − 0.2 log 0.2 × 3 = 2.72. H(YZ) = 2.72. So L2 = {XY}.
-    >
-    > Size 3: the only candidate XYZ is pruned because XZ and YZ are not in L2, so C3 = ∅.
-    >
-    > Subspaces containing good clusters: {X}, {Y}, {Z}, {X, Y}.
-
-!!! warning "易错点"
-    - 格子边界：Z = 21 → Z3；答案要包含一维子空间 {X}、{Y}、{Z}。
 
 ---
 
@@ -1111,22 +928,11 @@
     **End of Paper**
 
 ??? success "分步解析与答案"
-    核心：最多存 Y 个条目时最大误差是 1/Y（[L12 · 最大误差 E ≤ 1/M](../lectures/L12-data-stream.md#s40)）；算出每个摘要的条目数，再说明 4 批合起来误差比例不变。
-
     **最终答案（官方）**
 
     Since the memory is divided into four equal parts, each part occupies 4096/4 = 1024 bytes.
     Consider a single part. This part stores a summary X which contains two components. The second component X.p occupies 4 bytes. Thus, the first component X.E occupies 1024 − 4 = 1020 bytes. Since each entry occupies 12 bytes, the first component X.E can store 1020/12 = 85 entries. The greatest error in any estimated frequency (in fraction) within this summary X is equal to 1/85 = 0.011765.
     Consider 4 parts together. The greatest error in any estimated frequency (in count) is equal to 1/85 × 4B = 4B/85. The greatest error in any estimated frequency (in fraction) is equal to 4B/85 × 1/4B = 1/85 = **0.011765**.
-
-    **考场标准答法（English）**
-
-    > Each of the four parts of M2 has 4096/4 = 1024 bytes. In one part, X.p takes 4 bytes, so X.E has 1024 − 4 = 1020 bytes and can store 1020/12 = 85 entries (Y = 85). Hence the greatest error in any estimated frequency (in fraction) within one summary is 1/85, i.e., at most B/85 in count for one batch.
-    >
-    > Over the 4 recent batches, the greatest error in count is 4 × B/85 = 4B/85, and in fraction it is (4B/85)/(4B) = 1/85 = 0.011765.
-
-!!! warning "易错点"
-    - 先减 X.p 的 4 bytes 再除以 12（1020/12 = 85）；4 批合并不改变误差比例，不是 4/85。
 
 ---
 

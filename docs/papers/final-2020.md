@@ -8,14 +8,14 @@
 
 | 题号 | 分值 | 考点 | 知识点 |
 |---|---|---|---|
-| [Q1](#q1) | 20 | FP-growth 条件树递归；反推原始 FP-tree | [L02 FP-树](../lectures/L02-fp-tree.md) |
-| [Q2](#q2) | 20 | CART（Gini）+ 预测；支持度、置信度；Apriori | [L07 分类](../lectures/L07-classification.md)、[L01 关联规则挖掘](../lectures/L01-association-rules.md) |
+| [Q1](#q1) | 20 | FP-growth 条件树递归，反推原始 FP-tree | [L02 FP-树](../lectures/L02-fp-tree.md) |
+| [Q2](#q2) | 20 | CART（Gini）+ 预测，支持度、置信度，Apriori | [L07 分类](../lectures/L07-classification.md)、[L01 关联规则挖掘](../lectures/L01-association-rules.md) |
 | [Q3](#q3) | 20 | median linkage 层次聚类 + dendrogram | [L03 聚类](../lectures/L03-clustering.md) |
 | [Q4](#q4) | 20 | 贪心选 4 个物化视图（benefit 表） | [L11 数据仓库](../lectures/L11-data-warehouse.md) |
-| [Q5](#q5) | 20 | 树状图切 2 簇；DBSCAN；BIRCH 直径 D | [L03 聚类](../lectures/L03-clustering.md)、[L04 其他聚类方法](../lectures/L04-other-clustering.md) |
-| [Q6](#q6) | 20 | SVM 二次规划；tanh 单神经元训练；NN vs RNN | [L08 支持向量机](../lectures/L08-svm.md)、[L09 神经网络](../lectures/L09-neural-network.md)、[L10 循环神经网络](../lectures/L10-rnn.md) |
-| [Q7](#q7) | 20 | BBN 由后验反推 x、y；BBN 缺点 | [L07 分类](../lectures/L07-classification.md) |
-| [Q8](#q8) | 20 | 稠密单元、熵方法；链式法则证明 | [L06 子空间聚类](../lectures/L06-subspace-clustering.md) |
+| [Q5](#q5) | 20 | 树状图切 2 簇，DBSCAN，BIRCH 直径 D | [L03 聚类](../lectures/L03-clustering.md)、[L04 其他聚类方法](../lectures/L04-other-clustering.md) |
+| [Q6](#q6) | 20 | SVM 二次规划，tanh 单神经元训练，NN vs RNN | [L08 支持向量机](../lectures/L08-svm.md)、[L09 神经网络](../lectures/L09-neural-network.md)、[L10 循环神经网络](../lectures/L10-rnn.md) |
+| [Q7](#q7) | 20 | BBN 由后验反推 x、y，BBN 缺点 | [L07 分类](../lectures/L07-classification.md) |
+| [Q8](#q8) | 20 | 稠密单元、熵方法，链式法则证明 | [L06 子空间聚类](../lectures/L06-subspace-clustering.md) |
 | [Q9](#q9) | 20 | PageRank：随机矩阵、spider trap、总和守恒 | [L14 Web 数据库](../lectures/L14-web-databases.md) |
 | [Q10](#q10) | 20 | Skyline 支配图、最少维数构造 | [L18 高级专题](../lectures/L18-advanced-topics.md) |
 
@@ -58,9 +58,7 @@
     (a) Please use the FP-growth method to continue generate all possible conditional FP-trees starting from the above conditional FP-tree (i.e., all conditional FP-trees with the conditional itemset involving {b}). You just need to write down each conditional FP-tree together with its conditional itemset and the support of this conditional itemset. You don't need to show the steps.
 
 ??? success "分步解析与答案"
-    调用 FP-growth(Tree, {b})（[L02 · FP-growth(Tree, α) 伪代码](../lectures/L02-fp-tree.md#s50)），头表从下往上 d → a → f → g。
-
-    **Step 0 · 拆路径**（(b) 也要用）：在此结束的路径条数 = 结点计数 − 孩子计数之和。
+    **Step 0 · 拆路径**：在此结束的条数 = 结点计数 − 孩子计数之和。
 
     | {b} 树中的路径 | 在此结束的条数 | 对应的含 b 事务（只看频繁项） |
     |---|---|---|
@@ -71,26 +69,6 @@
     | f | 4 − 3 = 1 | {f, b} × 1 |
     | f → a → d | 3 | {f, a, d, b} × 3 |
     | 合计 | 13 | = sup({b}) ✓ |
-
-    - **d**：{d, b}:6，前缀 (g:3)、(f:3, a:3)，a、f、g 同为 3 按字母序；递归 g、f、a，只有 {f, d, b} 非空（root → a:3，生成 {a, f, d, b}:3）。
-    - **a**：{a, b}:6，前缀 (g:3, f:3)、(f:3) → f:6 → g:3，单一路径枚举（支持度取最小）。
-    - **f**：{f, b}:8，前缀 (g:4) 和空路径 → g:4。
-    - **g**：{g, b}:9，前缀为空 → 空树。
-
-    **最终答案（所有含 {b} 的条件 FP-tree）**
-
-    | 处理顺序 | 条件项集 (conditional itemset) | 支持度 | 条件 FP-tree |
-    |---|---|---|---|
-    | — | {b}（题目给出） | 13 | 题目中的树 |
-    | 1 | {d, b} | 6 | root → a:3 → f:3；root → g:3（头表 a, f, g） |
-    | 1.1 | {g, d, b} | 3 | 空树（只有 root） |
-    | 1.2 | {f, d, b} | 3 | root → a:3 |
-    | 1.3 | {a, d, b} | 3 | 空树 |
-    | 2 | {a, b} | 6 | root → f:6 → g:3 |
-    | 3 | {f, b} | 8 | root → g:4 |
-    | 4 | {g, b} | 9 | 空树 |
-
-    由这些树得到的、含 b 的全部频繁项集（共 13 个）：{b}:13，{d, b}:6，{g, d, b}:3，{f, d, b}:3，{a, f, d, b}:3，{a, d, b}:3，{a, b}:6，{f, a, b}:6，{g, a, b}:3，{f, g, a, b}:3，{f, b}:8，{g, f, b}:4，{g, b}:9。
 
     **考场标准答法（English）**
 
@@ -105,8 +83,7 @@
     > 4. Conditional itemset {g, b}, support = 9: empty tree.
 
 !!! warning "易错点"
-    - 条件树按条件频率重排：{a, b} 的树是 f:6 → g:3；β 的支持度是所有 x 结点计数之和：{f, b} = 4 + 4 = 8。
-    - 空树也要写出来；单一路径枚举时支持度取最小值：{f, g, a, b} = min(6, 3) = 3。
+    - 条件树按条件频率重排：{a, b} 的树是 f:6 → g:3。{f, b} = 4 + 4 = 8。
 
 ### (b) 能否反推出原始 FP-tree？ { #q1b }
 
@@ -132,16 +109,6 @@
     Is it possible that we could construct the original FP-tree (i.e., the first FP-tree generated from the set S)? If yes, please draw this original FP-tree. If not, please give the reasons why we could not construct the original FP-tree, and state all possible information sources needed in order to construct this FP-tree.
 
 ??? success "分步解析与答案"
-    **可以，且唯一**：含 b 的事务由 {b} 条件树确定，不含 b 的由附加信息确定。
-
-    **Step 1 · 全局顺序**：c 2、e 1 不频繁；**f 28, g 19, d 14, a 13, b 13**（a、b 并列按字母序），b 排最后。
-
-    **Step 2 · 含 b 的事务**：b 排最后，所以每个 b 结点的前缀路径就是该事务除 b 外的全部频繁项（9 + 4 = 13 = sup({b})）。换回全局顺序：{g, b}×2，{f, g, b}×1，{f, g, a, b}×3，{g, d, b}×3，{f, b}×1，{f, d, a, b}×3；其中 f = **8**，g = **9**，d = **6**，a = **6**，{f, g} = **4**，{a, d} = **3**。
-
-    **Step 3 · 不含 b 的事务** = 总数 − 含 b 的：f 20，g 10，d 8，a 7，{f, g} 5，{a, d} 4；附加信息 ⇒ 只能是：{f, g} 5，{f} 20 − 5 = 15，{g} 10 − 5 = 5，{d, a} 4，{a} 7 − 4 = 3，{d} 8 − 4 = 4。
-
-    **Step 4 · 按全局顺序 f, g, d, a, b 插入所有事务**（[L02 · 逐条插入事务，建出 FP-tree](../lectures/L02-fp-tree.md#s14)）。
-
     **最终答案：原始 FP-tree**
 
     ```text
@@ -168,9 +135,6 @@
 
     > Yes. Items c (2) and e (1) are infrequent (threshold 3), so they do not appear in the FP-tree. The order of frequent items is f (28), g (19), d (14), a (13), b (13), where a is placed before b by alphabetical order. Since b is the last item, the conditional pattern base of b contains all other frequent items of every transaction containing b, so the conditional FP-tree on {b} gives exactly the transactions containing b: {g,b}×2, {f,g,b}×1, {f,g,a,b}×3, {g,d,b}×3, {f,b}×1, {f,d,a,b}×3. Among them f occurs 8 times, g 9, d 6, a 6, {f,g} 4 and {a,d} 3. Hence, among transactions without b: {f,g} = 9 − 4 = 5, {f} = 28 − 8 − 5 = 15, {g} = 19 − 9 − 5 = 5, {a,d} = 7 − 3 = 4, {a} = 13 − 6 − 4 = 3, {d} = 14 − 6 − 4 = 4. Inserting all these transactions gives the original FP-tree shown above.
 
-!!! warning "易错点"
-    - 全局顺序（f, g, d, a, b）≠ {b} 树顺序（g, f, a, d）：g → f → a 还原为 f → g → a → b；a、b 同为 13，a 在前。
-
 ## Q2 · CART 决策树 + 关联规则 (20 分) { #q2 }
 
 <span class="src src-final">历年 Final 2020 Q2</span> <span class="ans ans-site">无官方答案</span>
@@ -178,8 +142,6 @@
 类似题：[2026 HW2 Q3](../lectures/L07-classification.md#HW26-2-Q3)（Income 列与标签列相同，树形与 Gain 值一致）、[Final 2019 Q9](final-2019.md#q9)、[Final 2019 Q1](final-2019.md#q1)、[Final 2022 Q1](final-2022.md#q1)。
 
 **知识点**：[L07 分类](../lectures/L07-classification.md)、[L01 关联规则挖掘](../lectures/L01-association-rules.md)
-
-Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，female ↔ medium），计算一一对应；两版关联规则小题相同，合并在 [(b) / (d)](#q2b)。
 
 ### Version A (a) · CART 决策树：会不会买 AirPods Max { #q2-va }
 
@@ -206,44 +168,6 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (ii) Consider a new young customer whose income is medium and he has iPhone. Please predict whether this new customer will buy AirPods Max or not.
 
 ??? success "分步解析与答案"
-    （[L07 · CART 例子：属性 Race](../lectures/L07-classification.md#s26)）
-
-    **(i) Step 1 · 根结点**：4 yes / 4 no，Info(T) = 0.5。
-
-    | 属性 | 分支（记录号） | 各分支 yes / no | 各分支 Gini | Info(A, T) | Gain |
-    |---|---|---|---|---|---|
-    | Have_iPhone | yes {1, 2}；no {3, 4, 5, 6, 7, 8} | 2/0；2/4 | 0；$1-(\frac13)^2-(\frac23)^2=0.4444$ | $\frac28\cdot0+\frac68\cdot0.4444=0.3333$ | **0.1667** |
-    | Income | high {1, 2, 4}；medium {3, 5, 6, 7, 8} | 3/0；1/4 | 0；$1-0.2^2-0.8^2=0.32$ | $\frac38\cdot0+\frac58\cdot0.32=0.2$ | **0.3** |
-    | Age | old {1, 4, 7, 8}；young {2, 3, 5, 6} | 2/2；2/2 | 0.5；0.5 | $\frac48\cdot0.5+\frac48\cdot0.5=0.5$ | **0** |
-
-    **根按 Income 分裂**（Gain 0.3 最大）。
-
-    **Step 2**：Income = high {1, 2, 4} 只有 3 条，停止，全 yes → 叶子 **yes**。Income = medium {3, 5, 6, 7, 8}（1 yes / 4 no，Info = 0.32）继续分裂：
-
-    | 属性 | 分支（记录号） | 各分支 yes / no | 各分支 Gini | Info(A, T) | Gain |
-    |---|---|---|---|---|---|
-    | Have_iPhone | 只有 no {3, 5, 6, 7, 8} | 1/4 | 0.32 | 0.32 | 0（只有一个取值，分不开） |
-    | Income | 只有 medium（已用过） | 1/4 | 0.32 | 0.32 | 0 |
-    | Age | young {3, 5, 6}；old {7, 8} | 1/2；0/2 | $1-(\frac13)^2-(\frac23)^2=0.4444$；0 | $\frac35\cdot0.4444+\frac25\cdot0=0.2667$ | **0.0533** |
-
-    **按 Age 分裂**；young {3, 5, 6}（1 yes / 2 no）→ 多数 **no**，old {7, 8} → **no**，都 ≤ 3 条，停止。
-
-    **最终决策树：**
-
-    ```text
-                         root  {1,...,8}   4 yes / 4 no
-                       /                            \
-            Income = high                      Income = medium
-            {1, 2, 4}                          {3, 5, 6, 7, 8}   1 yes / 4 no
-            100% yes, 0% no                   /                 \
-            => yes                     Age = young            Age = old
-                                       {3, 5, 6}              {7, 8}
-                                       33.3% yes, 66.7% no    0% yes, 100% no
-                                       => no                  => no
-    ```
-
-    **(ii)** medium → young → 叶子 {3, 5, 6} → **no**。
-
     **考场标准答法（English）**
 
     > Root: Info(T) = 1 − 0.5² − 0.5² = 0.5.
@@ -258,9 +182,19 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     >
     > (ii) Income = medium and Age = young, so the prediction is **No** (he will not buy AirPods Max).
 
-!!! warning "易错点"
-    - 记录数 **≤ 3** 即停止，叶子不纯按多数类；medium 结点里 Have_iPhone 只有一个取值，Gain = 0。
-    - 加权分母是**当前结点**记录数（medium 结点是 5，不是 8）。
+    **最终决策树：**
+
+    ```text
+                         root  {1,...,8}   4 yes / 4 no
+                       /                            \
+            Income = high                      Income = medium
+            {1, 2, 4}                          {3, 5, 6, 7, 8}   1 yes / 4 no
+            100% yes, 0% no                   /                 \
+            => yes                     Age = young            Age = old
+                                       {3, 5, 6}              {7, 8}
+                                       33.3% yes, 66.7% no    0% yes, 100% no
+                                       => no                  => no
+    ```
 
 ### Version B (c) · CART 决策树：会不会买 AirPods Pro { #q2-vb }
 
@@ -291,7 +225,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
     **考场标准答法（English）**
 
-    > Root: Info(T) = 0.5. Gain(Have_iPad) = 0.5 − 0.3333 = 0.1667, Gain(Gender) = 0.5 − 0.2 = 0.3, Gain(Age) = 0.5 − 0.5 = 0. Split on Gender. Gender = male {1, 2, 4}: 3 records, all yes → leaf yes. Gender = female {3, 5, 6, 7, 8}: Info = 0.32; Gain(Have_iPad) = 0, Gain(Age) = 0.32 − 0.2667 = 0.0533 → split on Age. Age = young {3, 5, 6} → no (1 yes, 2 no); Age = old {7, 8} → no.
+    > Root: Info(T) = 0.5. Gain(Have_iPad) = 0.5 − 0.3333 = 0.1667, Gain(Gender) = 0.5 − 0.2 = 0.3, Gain(Age) = 0.5 − 0.5 = 0. Split on Gender. Gender = male {1, 2, 4}: 3 records, all yes → leaf yes. Gender = female {3, 5, 6, 7, 8}: Info = 0.32, Gain(Have_iPad) = 0, Gain(Age) = 0.32 − 0.2667 = 0.0533 → split on Age. Age = young {3, 5, 6} → no (1 yes, 2 no), Age = old {7, 8} → no.
     >
     > (iv) Gender = female, Age = young → **No**.
 
@@ -315,30 +249,12 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (iii) What are the frequent itemsets? You do not need to give the frequency of each frequent itemset.
 
 ??? success "分步解析与答案"
-    事务 t1–t5：{Q, S}、{Q, R, S}、{P}、{P, Q, R, S}、{P, R, S}。
+    事务 t1–t5：{Q, S}、{Q, R, S}、{P}、{P, Q, R, S}、{P, R, S}
 
-    **(i)** {P, R, S} 在 t4、t5 ⇒ support = 2（2/5 = 40%）。**(ii)** {R, S} 在 t2、t4、t5 ⇒ conf = 2/3 ≈ 66.7%。
-
-    **(iii) Apriori**（[L01 · 第一层：统计单个项，得到 L1](../lectures/L01-association-rules.md#s27)）
-
-    - **L1**：P 3，Q 3，R 3，S 4，T 0 → L1 = {P}, {Q}, {R}, {S}。
-    - **C2 → L2**：
-
-        | 候选 | PQ | PR | PS | QR | QS | RS |
-        |---|---|---|---|---|---|---|
-        | 支持度 | 1（t4） | 2（t4, t5） | 2（t4, t5） | 2（t2, t4） | 3（t1, t2, t4） | 3（t2, t4, t5） |
-        | 频繁？ | 否 | 是 | 是 | 是 | 是 | 是 |
-
-        L2 = {P, R}, {P, S}, {Q, R}, {Q, S}, {R, S}。
-
-    - **C3**：Join 得 {P, R, S}、{Q, R, S}，Prune 都保留；计数都是 2 → L3 = {P, R, S}, {Q, R, S}。
-    - **C4**：前 2 项不同，连接不出候选，结束。
-
-    **最终答案**
-
-    - (i) support = 2（即 2/5 = 40%）
-    - (ii) confidence = 2/3 ≈ 66.7%
-    - (iii) 频繁项集共 11 个：{P}, {Q}, {R}, {S}, {P, R}, {P, S}, {Q, R}, {Q, S}, {R, S}, {P, R, S}, {Q, R, S}
+    - **L1**：P 3，Q 3，R 3，S 4，T 0
+    - **C2**：PQ 1 ✗，PR 2，PS 2，QR 2，QS 3，RS 3
+    - **C3**：{P, R, S} 2，{Q, R, S} 2
+    - **C4**：前 2 项不同，无候选
 
     **考场标准答法（English）**
 
@@ -366,7 +282,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     Please use the agglomerative approach to find the dendrogram by using the median linkage as a distance measurement. Please write down the distances (in the x-axis) in the dendrogram. Please show each step of how you do the computation to know that the two (small) clusters are merged into one cluster in the agglomerative approach.
 
 ??? success "分步解析与答案"
-    **Step 1 · 初始距离矩阵**（括号里是距离的平方）
+    **Step 1**（括号内为距离平方）
 
     | | $x_1$ | $x_2$ | $x_3$ | $x_4$ | $x_5$ | $x_6$ | $x_7$ |
     |---|---|---|---|---|---|---|---|
@@ -378,64 +294,50 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     | $x_7$ | 12.0416 (145) | 11.6619 (136) | 2.2361 (5) | 5.0000 (25) | 25.4558 (648) | 20.0000 (400) | |
     | $x_8$ | 1.4142 (2) | **1.0000 (1)** | 13.4164 (180) | 7.6158 (58) | 13.6015 (185) | 7.8102 (61) | 12.2066 (149) |
 
-    **第 1 次合并：$C_1=\{x_2,x_8\}$，距离 1.0000**，中心 $(7,\ 5.5)$。
+    → $C_1=\{x_2,x_8\}$
 
-    **Step 2 · $C_1$ (7, 5.5) 到其余各点：**
+    **Step 2**
 
     | | $x_1$ | $x_3$ | $x_4$ | $x_5$ | $x_6$ | $x_7$ |
     |---|---|---|---|---|---|---|
     | $C_1$ | **1.8028** (3.25) | 13.2004 (174.25) | 7.4330 (55.25) | 14.0089 (196.25) | 8.1394 (66.25) | 11.9269 (142.25) |
 
-    全局最小 1.8028（其余点对最小 $d(x_3,x_7)=2.2361$）→ **第 2 次合并：$C_2=\{x_1,x_2,x_8\}$，距离 1.8028**，中心 $(6.5,\ 6.25)$。
+    → $C_2=\{x_1,x_2,x_8\}$（$d(x_3,x_7)=2.2361$ 更大）
 
-    **Step 3 · $C_2$ (6.5, 6.25) 到其余各点：**
+    **Step 3**
 
     | | $x_3$ | $x_4$ | $x_5$ | $x_6$ | $x_7$ |
     |---|---|---|---|---|---|
     | $C_2$ | 13.0886 (171.3125) | 7.2672 (52.8125) | 13.7045 (187.8125) | 8.0506 (64.8125) | 11.9504 (142.8125) |
 
-    → **第 3 次合并：$C_3=\{x_3,x_7\}$，距离 2.2361**，中心 $(-4,\ -0.5)$。
+    → $C_3=\{x_3,x_7\}$
 
-    **Step 4 · $C_3$ (−4, −0.5) 到其余各簇：**
+    **Step 4**
 
     | | $x_4$ | $x_5$ | $x_6$ | $C_2$ |
     |---|---|---|---|---|
     | $C_3$ | **5.3151** (28.25) | 25.8312 (667.25) | 20.5244 (421.25) | 12.4825 (155.8125) |
 
-    → **第 4 次合并：$C_4=\{x_3,x_4,x_7\}$，距离 5.3151**，中心 $(-2,\ 1.25)$。
+    → $C_4=\{x_3,x_4,x_7\}$
 
-    **Step 5 · $C_4$ (−2, 1.25) 到其余各簇：**
+    **Step 5**
 
     | | $x_5$ | $x_6$ | $C_2$ |
     |---|---|---|---|
     | $C_4$ | 23.1746 (537.0625) | 17.8903 (320.0625) | 9.8615 (97.25) |
 
-    全局最小 $d(x_5,x_6)=6.3246$ → **第 5 次合并：$C_5=\{x_5,x_6\}$，距离 6.3246**，中心 $(14,\ 14)$。
+    → $C_5=\{x_5,x_6\}$（6.3246 更小）
 
-    **Step 6 · 剩 $C_2$、$C_4$、$C_5$：**
+    **Step 6**
 
     | | $C_2$ (6.5, 6.25) | $C_4$ (−2, 1.25) |
     |---|---|---|
     | $C_4$ (−2, 1.25) | **9.8615** (97.25) | |
     | $C_5$ (14, 14) | 10.7848 (116.3125) | 20.4588 (418.5625) |
 
-    → **第 6 次合并：$C_6=C_2\cup C_4$，距离 9.8615**，中心 $(2.25,\ 3.75)$。
+    → $C_6=C_2\cup C_4$
 
-    **Step 7**：$d(C_5,C_6)=\sqrt{243.125}=15.5925$ → **第 7 次合并**。
-
-    **最终答案：合并顺序与树状图**
-
-    | 次序 | 合并的两个簇 | 合并距离 | 新簇中心 |
-    |---|---|---|---|
-    | 1 | $\{x_2\}$ + $\{x_8\}$ | 1.0000 | (7, 5.5) |
-    | 2 | $\{x_1\}$ + $\{x_2,x_8\}$ | 1.8028 | (6.5, 6.25) |
-    | 3 | $\{x_3\}$ + $\{x_7\}$ | 2.2361 | (−4, −0.5) |
-    | 4 | $\{x_4\}$ + $\{x_3,x_7\}$ | 5.3151 | (−2, 1.25) |
-    | 5 | $\{x_5\}$ + $\{x_6\}$ | 6.3246 | (14, 14) |
-    | 6 | $\{x_1,x_2,x_8\}$ + $\{x_3,x_4,x_7\}$ | 9.8615 | (2.25, 3.75) |
-    | 7 | $\{x_5,x_6\}$ + $\{x_1,x_2,x_3,x_4,x_7,x_8\}$ | 15.5925 | (8.125, 8.875) |
-
-    树状图（叶子在右，距离从右向左增大；"┤" 旁的 k 表示第 k 次合并）：
+    树状图（"┤" 旁的 k 表示第 k 次合并）：
 
     ```text
                                                                   ┌─── x2
@@ -459,7 +361,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
     **考场标准答法（English）**
 
-    > We use the Euclidean distance. In median linkage, the distance between two clusters is the distance between their centres; after two clusters are merged, the mid-point of the two original cluster centres is used as the centre of the new cluster.
+    > We use the Euclidean distance. In median linkage, the distance between two clusters is the distance between their centres. After two clusters are merged, the mid-point of the two original cluster centres is used as the centre of the new cluster.
     >
     > Step 1: the smallest distance is d(x2, x8) = 1. Merge {x2, x8}, centre (7, 5.5).
     >
@@ -474,12 +376,9 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     > Step 6: d({x1, x2, x8}, {x3, x4, x7}) = √97.25 = 9.8615 (vs 10.7848 and 20.4588). Merge them, centre (2.25, 3.75).
     >
     > Step 7: d({x5, x6}, {x1, x2, x3, x4, x7, x8}) = √243.125 = 15.5925.
-    >
-    > The dendrogram has merge distances 1.0000, 1.8028, 2.2361, 5.3151, 6.3246, 9.8615 and 15.5925 (shown above).
 
 !!! warning "易错点"
     - 中点 ≠ 质心：$\{x_1,x_2,x_8\}$ 的中心是 (6.5, 6.25)，不是三点平均 $(\frac{20}{3},6)$。
-    - 每步在**所有当前簇对**中找最小，包括未变的距离（如 $d(x_3,x_7)$）。
 
 ### Version B { #q3-vb }
 
@@ -495,30 +394,17 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 ??? success "分步解析与答案"
     Version B = Version A 各点 − (2, 2)：合并顺序、距离、树状图与 [Version A](#q3-va) 相同，中心坐标减 (2, 2)。
 
-    | 次序 | 合并的两个簇 | 合并距离 | 新簇中心（Version B） |
-    |---|---|---|---|
-    | 1 | $\{x_2\}$ + $\{x_8\}$ | 1.0000 | (5, 3.5) |
-    | 2 | $\{x_1\}$ + $\{x_2,x_8\}$ | 1.8028 | (4.5, 4.25) |
-    | 3 | $\{x_3\}$ + $\{x_7\}$ | 2.2361 | (−6, −2.5) |
-    | 4 | $\{x_4\}$ + $\{x_3,x_7\}$ | 5.3151 | (−4, −0.75) |
-    | 5 | $\{x_5\}$ + $\{x_6\}$ | 6.3246 | (12, 12) |
-    | 6 | $\{x_1,x_2,x_8\}$ + $\{x_3,x_4,x_7\}$ | 9.8615 | (0.25, 1.75) |
-    | 7 | $\{x_5,x_6\}$ + 其余 6 点 | 15.5925 | (6.125, 6.875) |
-
     **考场标准答法（English）**
 
     > Using the Euclidean distance and median linkage (the centre of a merged cluster is the mid-point of the two original centres):
     >
-    > 1. merge {x2, x8} at 1.0000, centre (5, 3.5);
-    > 2. merge {x1, x2, x8} at 1.8028, centre (4.5, 4.25);
-    > 3. merge {x3, x7} at 2.2361, centre (−6, −2.5);
-    > 4. merge {x3, x4, x7} at 5.3151, centre (−4, −0.75);
-    > 5. merge {x5, x6} at 6.3246, centre (12, 12);
-    > 6. merge {x1, x2, x8} and {x3, x4, x7} at 9.8615, centre (0.25, 1.75);
-    > 7. merge all points at 15.5925.
-
-!!! tip "考点"
-    median vs centroid linkage（[L03 · Median Clustering（中点法）](../lectures/L03-clustering.md#s45)）：*"After we have combined two groups, the mid-point of the original two cluster centres is used as the centre of the newly combined group, so that the characteristic properties of a small cluster are not lost when it is merged with a large one."*
+    > 1. merge {x2, x8} at 1.0000, centre (5, 3.5)
+    > 2. merge {x1, x2, x8} at 1.8028, centre (4.5, 4.25)
+    > 3. merge {x3, x7} at 2.2361, centre (−6, −2.5)
+    > 4. merge {x3, x4, x7} at 5.3151, centre (−4, −0.75)
+    > 5. merge {x5, x6} at 6.3246, centre (12, 12)
+    > 6. merge {x1, x2, x8} and {x3, x4, x7} at 9.8615, centre (0.25, 1.75)
+    > 7. merge all points at 15.5925
 
 ## Q4 · 数据仓库：贪心算法选 4 个物化视图 (20 分) { #q4 }
 
@@ -562,9 +448,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     Assume that we do not consider "none 1". Suppose 4 views are to be materialized (other than the top view). Apply the greedy algorithm and find the resulting views. Please show all steps (e.g., a table showing the benefit of each view for each possible view selection).
 
 ??? success "分步解析与答案"
-    $B(v,S)=\sum_{w\ \text{answerable by}\ v}\max\bigl(0,\ \text{cur}(w)-\text{cost}(v)\bigr)$，cur(w) = 当前能回答 w 的最小代价（[L11 · 贪心算法：benefit 的定义](../lectures/L11-data-warehouse.md#s24)）。
-
-    **Step 0 · 每个视图能回答的视图**（含自己及所有间接后代，不含 none）：
+    **Step 0 · 每个视图能回答的视图**（不含 none）：
 
     | v | v 能回答的视图 | 个数 |
     |---|---|---|
@@ -578,9 +462,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     | i | i, m | 2 |
     | j / k / l / m | 只有自己 | 1 |
 
-    每轮更新当前代价：选 b 后 b、e、f、g、j、k、l 为 100；第 2 轮 d、i 并列 320，按字母序选 d，d、h、i、m 变为 120（g、j、k、l 仍 100）；选 g 后 g、j、k、l 为 55；第 4 轮选 i。
-
-    **Benefit 总表**（格式同 [手算第 1 轮：只物化 psc 时各视图的 benefit](../lectures/L11-data-warehouse.md#s26)；✔ 该轮选中，— 已选）
+    **Benefit 总表**（✔ 该轮选中，— 已选）
 
     | View | 1st Choice | 2nd Choice | 3rd Choice | 4th Choice |
     |---|---|---|---|---|
@@ -597,33 +479,19 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     | l | 180 × 1 = 180 | 80 × 1 = 80 | 80 × 1 = 80 | 35 × 1 = 35 |
     | m | 195 × 1 = 195 | 195 × 1 = 195 | 115 × 1 = 115 | 115 × 1 = 115 |
 
-    **并列**：第 2 轮若选 i，第 3 轮 g = 180、d = 160，选 g；第 4 轮选 d，结果同为 {b, d, g, i}。
-
-    **最终答案**：**b, d, g, i**（顺序 b → d → g → i，不计顶层 a），总 benefit = 700 + 320 + 180 + 160 = **1360**。
-
     **考场标准答法（English）**
 
     > Initially S = {a}, and every query costs 200. The benefit of v is B(v, S) = Σ max(0, current cost of w − cost of v) over all views w that can be answered by v (v and all its descendants, excluding "none").
     >
-    > 1st choice: b = 100 × 7 = 700 (largest; others: c 350, d 640, e 360, f 390, g 580, h 330, i 320, j 190, k 185, l 180, m 195). Select b.
+    > 1st choice: b (700). 2nd choice: d and i tie at 320. Select d (selecting i first leads to the same final result). 3rd choice: g (180). 4th choice: i (160).
     >
-    > 2nd choice: d = 80 × 4 = 320 and i = 160 × 2 = 320 tie (others: c 50, e 60, f 90, g 180, h 230, j 90, k 85, l 80, m 195). Select d (selecting i first leads to the same final result).
-    >
-    > 3rd choice: g = 45 × 4 = 180 (i 160, m 115, h 70, ...). Select g.
-    >
-    > 4th choice: i = 80 × 2 = 160 (m 115, h 60, c 50, ...). Select i.
-    >
-    > The resulting views are **b, d, g and i** (together with the top view a). The total benefit is 1360.
-
-!!! warning "易错点"
-    - 后代要算全（d 第 1 轮是 80 × 8），none 不算；只计正的节省量（第 2 轮 d 对 g 节省 0）。
-    - 并列要写出来并说明选哪一个。
+    > The resulting views are **b, d, g and i** (together with the top view a). The total benefit is 700 + 320 + 180 + 160 = 1360.
 
 ## Q5 · 树状图切分、DBSCAN、BIRCH 直径 (20 分) { #q5 }
 
 <span class="src src-final">历年 Final 2020 Q5</span> <span class="ans ans-site">无官方答案</span>
 
-同题 / 类似题：(a) 类似 [Final 2019 Q4](final-2019.md#q4)；(b) 同 [2026 课堂练习（25 Sept）DBSCAN](../lectures/L04-other-clustering.md#EX26-25Sept-1)；(c) 同 [2026 课堂练习（25 Sept）BIRCH](../lectures/L04-other-clustering.md#EX26-25Sept-2)。
+同题 / 类似题：(a) 类似 [Final 2019 Q4](final-2019.md#q4)，(b) 同 [2026 课堂练习（25 Sept）DBSCAN](../lectures/L04-other-clustering.md#EX26-25Sept-1)，(c) 同 [2026 课堂练习（25 Sept）BIRCH](../lectures/L04-other-clustering.md#EX26-25Sept-2)。
 
 **知识点**：[L03 聚类](../lectures/L03-clustering.md)、[L04 其他聚类方法](../lectures/L04-other-clustering.md)
 
@@ -652,13 +520,9 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     Suppose that we are interested in finding two clusters. For each cluster, please state all data points in this cluster.
 
 ??? success "分步解析与答案"
-    同 [L03 · 树状图 (Dendrogram)](../lectures/L03-clustering.md#s21) 的图（叶子 3, 4, 5, 2, 1 改名为 c, d, e, b, a）：
+    同 L03 树状图（叶子 3, 4, 5, 2, 1 → c, d, e, b, a）：
 
     ![L03 Slide 21](../assets/slides/L03/s021.jpg){ .slide loading=lazy }
-
-    切成 k 个簇 = 撤销最后 k − 1 次合并：在 4.0 与 5.0 之间切。
-
-    **最终答案**：Cluster 1 = **{c, d, e}**，Cluster 2 = **{a, b}**。
 
     **考场标准答法（English）**
 
@@ -678,32 +542,17 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (ii) For each cluster, please state all data points in this cluster.
 
 ??? success "分步解析与答案"
-    题图即 [L04 · ε-邻域 (ε-neighborhood)](../lectures/L04-other-clustering.md#s10) 的图：
+    题图即 L04 ε-邻域的图：
 
     ![L04 Slide 10](../assets/slides/L04/s010.jpg){ .slide loading=lazy }
 
-    按 MinPts = 4 分类（[L04 · 三类点：核心点、边界点、噪声点](../lectures/L04-other-clustering.md#s11)）：
-
-    | 点 p | $N_\varepsilon(p)$（含自己） | 大小 | ≥ 4？ | 类型 |
-    |---|---|---|---|---|
-    | a | {a} | 1 | 否 | noise |
-    | b | {b, c, e} | 3 | 否 | border |
-    | c | {b, c, d, e} | 4 | 是 | **core** |
-    | d | {c, d, e} | 3 | 否 | border |
-    | e | {b, c, d, e} | 4 | 是 | **core** |
-
-    **最终答案**：(i) **1 个簇**。(ii) 该簇为 **{b, c, d, e}**；a 是噪声点，不属于任何簇。
-
     **考场标准答法（English）**
 
-    > N(a) = {a}, N(b) = {b, c, e}, N(c) = {b, c, d, e}, N(d) = {c, d, e}, N(e) = {b, c, d, e} (each ε-neighborhood includes the point itself). With MinPts = 4, c and e are core points; b and d are border points (not core, but their neighborhoods contain core points c and e); a is a noise point.
+    > N(a) = {a}, N(b) = {b, c, e}, N(c) = {b, c, d, e}, N(d) = {c, d, e}, N(e) = {b, c, d, e} (each ε-neighborhood includes the point itself). With MinPts = 4, c and e are core points, b and d are border points (not core, but their neighborhoods contain core points c and e), and a is a noise point.
     >
     > Since c and e are core points with e ∈ N(c), they are in the same cluster, and the border points b and d join this cluster.
     >
-    > (i) There is 1 cluster. (ii) The cluster is {b, c, d, e}; a does not belong to any cluster (noise).
-
-!!! warning "易错点"
-    - $N_\varepsilon(p)$ **含 p 自己**，否则没有核心点，错成 0 个簇；噪声点 a 不是单独一簇。
+    > (i) There is 1 cluster. (ii) The cluster is {b, c, d, e}. a does not belong to any cluster (noise).
 
 ### (c) BIRCH：用 n、LS、SS 表示直径 D { #q5c }
 
@@ -725,14 +574,6 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     What are the contents of P, Q, R and S?
 
 ??? success "分步解析与答案"
-    老师白板推导：[L04 · 白板推导：用 n、LS、SS 表示 R 和 D](../lectures/L04-other-clustering.md#s21)。
-
-    **最终答案**
-
-    $$
-    P=\frac{2}{n-1},\qquad Q=0,\qquad R=0,\qquad S=-\frac{2}{n(n-1)}
-    $$
-
     **考场标准答法（English）**
 
     > $\sum_i\sum_j(x_i-x_j)^2=\sum_i\sum_j(x_i^2-2x_ix_j+x_j^2)=n\cdot SS-2\cdot LS^2+n\cdot SS=2n\cdot SS-2\cdot LS^2$.
@@ -741,14 +582,11 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     >
     > Therefore $P=\frac{2}{n-1}$, $Q=0$, $R=0$, $S=-\frac{2}{n(n-1)}$.
 
-!!! warning "易错点"
-    - Q、R 要明确写成 0；S 是**负数**。
-
 ## Q6 · 标签变换、SVM 二次规划、tanh 单神经元训练、NN vs RNN (20 分) { #q6 }
 
 <span class="src src-final">历年 Final 2020 Q6</span> <span class="ans ans-site">无官方答案</span>
 
-同题 / 类似题：(d) 同 [Final 2022 Q3(a)](final-2022.md#q3a)；(a)(b) 类似 Final 2022 Q3(b)（点各减 (3, 3)）、[2026 HW2 Q5(b)](../lectures/L08-svm.md#HW26-2-Q5b)；(c) 类似 [Final 2019 Q3](final-2019.md#q3) (a)（sigmoid）。
+同题 / 类似题：(d) 同 [Final 2022 Q3(a)](final-2022.md#q3a)，(a)(b) 类似 Final 2022 Q3(b)（点各减 (3, 3)）、[2026 HW2 Q5(b)](../lectures/L08-svm.md#HW26-2-Q5b)，(c) 类似 [Final 2019 Q3](final-2019.md#q3) (a)（sigmoid）。
 
 **知识点**：[L08 支持向量机](../lectures/L08-svm.md)、[L09 神经网络](../lectures/L09-neural-network.md)、[L10 循环神经网络](../lectures/L10-rnn.md)
 
@@ -787,7 +625,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     | g | 9 | 9 | −1 |
     | h | 7 | 5 | −1 |
 
-    **考场标准答法（English）**：写出上表即可，可加一句 *"Yes is mapped to 1 and No is mapped to −1; the input attributes are unchanged."*
+    **考场标准答法（English）**：*"Yes is mapped to 1 and No is mapped to −1."*
 
 ### (b) 把 SVM 写成二次规划 { #q6b }
 
@@ -818,19 +656,6 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
     where $w_1$, $w_2$ and $b$ are real numbers.
 
-    **考场标准答法（English）**
-
-    > Minimize $w_1^2+w_2^2$ subject to $y(w_1x_1+w_2x_2+b)\ge1$ for each tuple, i.e.,
-    >
-    > $13w_1+13w_2+b\ge1$, $19w_1+9w_2+b\ge1$, $21w_1+15w_2+b\ge1$, $15w_1+19w_2+b\ge1$,
-    >
-    > $-7w_1-9w_2-b\ge1$, $-5w_1-7w_2-b\ge1$, $-9w_1-9w_2-b\ge1$, $-7w_1-5w_2-b\ge1$,
-    >
-    > where $w_1$, $w_2$ and $b$ are real numbers. The objective function is quadratic and all constraints are linear, so this is a quadratic programming problem.
-
-!!! warning "易错点"
-    - **8 个约束全写**；负类约束 b 也要变号：$-7w_1-9w_2-b\ge1$；右边是 1 不是 0。
-
 ### (c) tanh 单神经元：依次训练 6 个实例 { #q6c }
 
 !!! question "题目（原文）· (c)"
@@ -856,13 +681,13 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     What are the values of $w_1$, $w_2$ and b after **each** of these six instances is processed? Please show each answer up to 4 decimal places.
 
 ??? success "分步解析与答案"
-    （[L09 · tanh 函数（双曲正切）](../lectures/L09-neural-network.md#s16)、[L09 · 学习规则 (Learning)](../lectures/L09-neural-network.md#s18)）d 取自表 T'：1, 1, 1, 1, −1, −1；中间量保留 6 位，报告时四舍五入到 4 位。
+    d = 1, 1, 1, 1, −1, −1（来自表 T'），中间量保留 6 位。
 
-    1. $net=2.7$，$y=0.991007$，$\alpha(d-y)=0.004496$ ⇒ $w_1=w_2=0.158452$，$b=0.104496$
-    2. $net=4.541140$，$y=0.999773$，$\alpha(d-y)=0.000114$ ⇒ $w_1=0.160611$，$w_2=0.159474$，$b=0.104610$
-    3. $net=5.869554$，$y=0.999984$，$\alpha(d-y)=0.000008$ ⇒ $w_1=0.160778$，$w_2=0.159594$，$b=0.104618$
-    4. $net=5.548580$，$y=0.999970$，$\alpha(d-y)=0.000015$ ⇒ $w_1=0.161006$，$w_2=0.159882$，$b=0.104633$
-    5. **d = −1**：$net=2.670611$，$y=0.990466$，$\alpha(d-y)=-0.995233$ ⇒ $w_1=-6.805624$，$w_2=-8.797213$，$b=-0.890600$
+    1. $net=2.7$，$y=0.991007$，$\alpha(d-y)=0.004496$
+    2. $net=4.541140$，$y=0.999773$，$\alpha(d-y)=0.000114$
+    3. $net=5.869554$，$y=0.999984$，$\alpha(d-y)=0.000008$
+    4. $net=5.548580$，$y=0.999970$，$\alpha(d-y)=0.000015$
+    5. $net=2.670611$，$y=0.990466$，$\alpha(d-y)=-0.995233$
     6. $net\approx-96.4992$，$y=-1.000000$，$d-y=0$ ⇒ 不变
 
     **最终答案**
@@ -876,25 +701,8 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     | 5 | (7, 9) | −1 | 0.9905 | −6.8056 | −8.7972 | −0.8906 |
     | 6 | (5, 7) | −1 | −1.0000 | −6.8056 | −8.7972 | −0.8906 |
 
-    **考场标准答法（English）**
-
-    > We use net = w1·x1 + w2·x2 + b, y = (e^{2net} − 1)/(e^{2net} + 1), w_i ← w_i + α(d − y)x_i, b ← b + α(d − y) with α = 0.5, and d from T′ (1, 1, 1, 1, −1, −1).
-    >
-    > Instance 1: net = 2.7, y = 0.9910 → w1 = 0.1585, w2 = 0.1585, b = 0.1045.
-    >
-    > Instance 2: net = 4.5411, y = 0.9998 → w1 = 0.1606, w2 = 0.1595, b = 0.1046.
-    >
-    > Instance 3: net = 5.8696, y = 1.0000 → w1 = 0.1608, w2 = 0.1596, b = 0.1046.
-    >
-    > Instance 4: net = 5.5486, y = 1.0000 → w1 = 0.1610, w2 = 0.1599, b = 0.1046.
-    >
-    > Instance 5: net = 2.6706, y = 0.9905, d − y = −1.9905 → w1 = −6.8056, w2 = −8.7972, b = −0.8906.
-    >
-    > Instance 6: net = −96.4992, y = −1.0000, d − y = 0 → w1 = −6.8056, w2 = −8.7972, b = −0.8906.
-
 !!! warning "易错点"
-    - tanh 下 d 取 ±1（来自 (a)）；偏置更新不乘 $x$。
-    - 若每步先舍入到 4 位（[Final 2019 Q3](final-2019.md#q3) 官方做法），实例 2 得 $w_1=0.1604$，$w_2=0.1594$；实例 5 得 $w_1\approx-6.8057$，$w_2\approx-8.7970$，$b\approx-0.8906$，仅末位差异。
+    - 若按 [Final 2019 Q3](final-2019.md#q3) 官方做法每步舍入到 4 位，实例 2 得 $w_1=0.1604$，$w_2=0.1594$，实例 5 得 $w_1\approx-6.8057$，$w_2\approx-8.7970$。
 
 ### (d) 传统神经网络相对 RNN 的主要缺点 { #q6d }
 
@@ -908,7 +716,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 <span class="src src-final">历年 Final 2020 Q7</span> <span class="ans ans-site">无官方答案</span>
 
-同题 / 类似题：(b) 同 [2026 HW2 Q4(b)](../lectures/L07-classification.md#HW26-2-Q4)；(a) 与 2026 HW2 Q4 同网络（那题正向求后验，本题由后验反推 x、y）。
+同题 / 类似题：(b) 同 [2026 HW2 Q4(b)](../lectures/L07-classification.md#HW26-2-Q4)，(a) 与 2026 HW2 Q4 同网络（那题正向求后验，本题由后验反推 x、y）。
 
 **知识点**：[L07 分类](../lectures/L07-classification.md)
 
@@ -966,10 +774,6 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (a) Is it possible to know the values of variable x and variable y? If yes, please write down the values of x and y, and give the derivations/explanations. Otherwise, please describe why it is not possible and give the minimal information so that we could derive the values of x and y.
 
 ??? success "分步解析与答案"
-    X 光阴性即 PR = No；展开同 [L07 · 情景 ③：已知 E=Yes、D=Healthy、BP=High，结果 0.5862](../lectures/L07-classification.md#s51)（FH = Y, S = Y 作背景条件），PR 只依赖 LC，0.7 / 0.3 取 CPT 第一行，$P(FH)$、$P(S)$ 约掉。技巧：$0.765625=\frac{49}{64}$ ⇒ $15A=49B$（$A=0.7(1-x)$，$B=0.3(1-2.5x)$）。
-
-    **最终答案**：**可以**确定。$x=P(PR=\text{Yes}\mid LC=\text{Yes})=0.16$，$y=P(PR=\text{Yes}\mid LC=\text{No})=0.4$。
-
     **考场标准答法（English）**
 
     > Yes. Since PR is conditionally independent of FH and S given LC,
@@ -1006,16 +810,9 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (a) Is it possible to know the values of variable x and variable y? If yes, please write down the values of x and y, and give the derivations/explanations. Otherwise, please describe why it is not possible and give the minimal information so that we could derive the values of x and y.
 
 ??? success "分步解析与答案"
-    同 [Version A](#q7-va)：$0.875=\frac78\Rightarrow A=7B$，代入 y = 2x。
-
-    **最终答案**：**可以**确定。$x=0.4$，$y=0.8$。
-
     **考场标准答法（English）**
 
     > Yes. P(LC=Y | FH=Y, S=Y, PR=N) = 0.7(1 − x) / [0.7(1 − x) + 0.3(1 − y)] = 0.875 (PR depends only on its parent LC). With y = 2x: 0.7(1 − x) = 7 × 0.3(1 − 2x) ⇒ 0.7 − 0.7x = 2.1 − 4.2x ⇒ x = 0.4, y = 0.8. Check: 0.42 / (0.42 + 0.06) = 0.875.
-
-!!! warning "易错点（两个版本通用）"
-    - X 光**阴性** ⇒ 用 $1-x$、$1-y$；只用 FH = Yes、S = Yes 那一行（0.7 / 0.3）。
 
 ### (b) BBN 分类器的缺点（两版相同） { #q7b }
 
@@ -1029,7 +826,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 
 <span class="src src-final">历年 Final 2020 Q8</span> <span class="ans ans-site">无官方答案</span>
 
-同题：(a) [Final 2022 Q5](final-2022.md#q5)；(b) 2026 课堂练习 [证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)。同一组 10 个点：[Ex.4 Q1](../lectures/L06-subspace-clustering.md#EX26-30Sept-1)（40%）、[Ex.4 Q5](../lectures/L06-subspace-clustering.md#EX26-7Oct-1)（ω = 2.0，H(X, Y) = 1.52、H(X, Z) = 2.72）、[Final 2019 Q9](final-2019.md#q9) (b)。
+同题：(a) [Final 2022 Q5](final-2022.md#q5)，(b) 2026 课堂练习 [证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)。同一组 10 个点：[Ex.4 Q1](../lectures/L06-subspace-clustering.md#EX26-30Sept-1)（40%）、[Ex.4 Q5](../lectures/L06-subspace-clustering.md#EX26-7Oct-1)（ω = 2.0，H(X, Y) = 1.52、H(X, Z) = 2.72）、[Final 2019 Q9](final-2019.md#q9) (b)。
 
 **知识点**：[L06 子空间聚类](../lectures/L06-subspace-clustering.md)
 
@@ -1105,15 +902,11 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (a) What is the adjacency matrix?
 
 ??? success "分步解析与答案"
-    **行 = from，列 = to**（[L14 · 邻接矩阵 M 与 h = Ma](../lectures/L14-web-databases.md#s12)）：
-
     $$
     A=\begin{bmatrix}0&1&1\\1&1&0\\1&1&0\end{bmatrix}\qquad(\text{rows/columns: }x,y,z)
     $$
 
-    y → y 自环 ⇒ (y, y) = 1。
-
-    **考场标准答法（English）**：写出上面的矩阵，并注明 *"Rows and columns are ordered x, y, z; entry (i, j) = 1 if site i links to site j."*
+    **考场标准答法（English）**：*"Entry (i, j) = 1 if site i links to site j."*
 
 ### (b) 随机矩阵 { #q9b }
 
@@ -1121,18 +914,11 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (b) What is the stochastic matrix?
 
 ??? success "分步解析与答案"
-    M **按列**（[L14 · 随机矩阵 (Stochastic matrix)](../lectures/L14-web-databases.md#s22)）：x 列 (0, 0.5, 0.5)，y 列、z 列都是 (0.5, 0.5, 0)。
-
-    **最终答案**
-
     $$
     M=\begin{bmatrix}0&0.5&0.5\\0.5&0.5&0.5\\0.5&0&0\end{bmatrix}\qquad(\text{rows/columns: }x,y,z)
     $$
 
-    **考场标准答法（English）**：写出 M，并注明 *"Column j distributes the importance of site j equally among the sites it links to, so each column sums to 1 (rows/columns ordered x, y, z)."*
-
-!!! warning "易错点"
-    邻接矩阵行 = from，随机矩阵列 = from；把邻接矩阵按行归一化得到的是 M 的转置。
+    **考场标准答法（English）**：*"Column j distributes the importance of site j equally among the sites it links to, so each column sums to 1."*
 
 ### (c) 让 x 变成 spider trap { #q9c }
 
@@ -1140,10 +926,6 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (c) Suppose that site x would like to become a "spider trap". Please list out all possible operations that site x has to do.
 
 ??? success "分步解析与答案"
-    （[L14 · Spider trap 的定义](../lectures/L14-web-databases.md#s27)）x 只能改**自己的出链**：删 x → y、删 x → z、加自环 x → x。只删不加则 x 列全 0，重要性会消失而不是积累。
-
-    验证：操作后 r 从 (1, 1, 1) 迭代到 (3, 0, 0)。
-
     **考场标准答法（English）**
 
     > Site x should (1) remove its link to y, (2) remove its link to z, and (3) add a link to itself (a self-loop), i.e., x links only to itself. Then there is no link out of {x}, so x becomes a spider trap and eventually accumulates all the importance (the links y → x and z → x are kept).
@@ -1160,16 +942,11 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     $$
 
 ??? success "分步解析与答案"
-    关键：随机矩阵**每一列之和为 1**，三个分量相加后按 $r_{0,j}$ 合并同类项。
-
     **考场标准答法（English）**
 
     > Since M is a stochastic matrix, each column sums to 1, i.e., $m_{1j}+m_{2j}+m_{3j}=1$ for j = 1, 2, 3. For i = 1, 2, 3, $r_{n,i}=0.8(m_{i1}r_{0,1}+m_{i2}r_{0,2}+m_{i3}r_{0,3})+0.2$. Summing over i,
     >
     > $\sum_i r_{n,i}=0.8[(m_{11}+m_{21}+m_{31})r_{0,1}+(m_{12}+m_{22}+m_{32})r_{0,2}+(m_{13}+m_{23}+m_{33})r_{0,3}]+0.6=0.8(r_{0,1}+r_{0,2}+r_{0,3})+0.6=0.8\times3+0.6=3$.
-
-!!! warning "易错点"
-    - 明确写出用到「**每一列**之和为 1」（行和不一定是 1）；c 三个分量共 0.6；用题目指定的记号。
 
 ## Q10 · Skyline：简洁支配图与最少维数构造 (20 分) { #q10 }
 
@@ -1178,9 +955,6 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
 类似题：[Final 2019 Q6](final-2019.md#q6)（skyline 与子空间 skyline）、[Final 2019 Q7](final-2019.md#q7)（二维 skyline）、[Final 2022 Q8](final-2022.md#q8)（skyline 查询）。
 
 **知识点**：[L18 高级专题](../lectures/L18-advanced-topics.md)
-
-!!! note "支配图"
-    支配有传递性：简洁图中 p 能走到 q ⇔ p 支配 q；相同的点互不支配。
 
 !!! question "题目（原文）· 题干"
     **Q10 (20 Marks)**
@@ -1206,8 +980,6 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (a) According to the concise dominance graph, which nodes/points are in the skyline?
 
 ??? success "分步解析与答案"
-    skyline = **没有入边**的结点 ⇒ **最终答案**：Skyline = **{e, f}**。
-
     **考场标准答法（English）**
 
     > A point is in the skyline if it is not dominated by any other point, i.e., its node has no incoming edge in the dominance graph (dominance is transitive, so the concise graph keeps all reachability). Only e and f have no incoming edges, so the skyline is {e, f}.
@@ -1222,7 +994,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     (ii) Note that the graph obtained in (b)(i) shows the dominance relationship among the 5 data points, namely b, c, d, e and f. But, there is no information about the n dimension values of all these data points. Now, we want to find the n dimension values of all these data points according to the graph obtained in (b)(i). Please write down all dimension values of each of these data points where n is minimized. Note that there may be more than one possible solution, and you just need to give one solution only.
 
 ??? success "分步解析与答案"
-    **(i)** 删点不改变剩余点间的支配关系：e、f 支配 b、c、d；b 支配 c。去掉冗余的 e → c、f → c，剩 **e → b，e → d，f → b，f → d，b → c**。
+    **(i)**
 
     ```text
          e           f
@@ -1237,15 +1009,11 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
          c
     ```
 
-    **(ii)** 不可比的点对：e–f，b–d，c–d；1 维不够（见英文答法）。2 维构造：每维一个与支配关系一致的排名，不可比的点对在两维上顺序相反——第 1 维 e, f, b, c, d，第 2 维 f, e, d, b, c，各取值 1–5。
-
-    **最终答案**：n = 2，例如 e = (1, 2)，f = (2, 1)，b = (3, 4)，c = (4, 5)，d = (5, 3)。
-
     **考场标准答法（English）**
 
-    > (i) After removing a, e and f dominate b, c and d, and b dominates c; e→c and f→c are redundant. The concise dominance graph has edges e→b, e→d, f→b, f→d and b→c.
+    > (i) After removing a, e and f dominate b, c and d, and b dominates c. e→c and f→c are redundant. The concise dominance graph has edges e→b, e→d, f→b, f→d and b→c.
     >
-    > (ii) n = 1 is impossible: in one dimension two points are incomparable only if they have the same value, so b = d and c = d would imply b = c, contradicting that b dominates c. With n = 2: e = (1, 2), f = (2, 1), b = (3, 4), c = (4, 5), d = (5, 3). (e and f are incomparable; b, d and c, d are incomparable; e and f dominate b, c, d; b dominates c.)
+    > (ii) n = 1 is impossible: in one dimension two points are incomparable only if they have the same value, so b = d and c = d would imply b = c, contradicting that b dominates c. With n = 2: e = (1, 2), f = (2, 1), b = (3, 4), c = (4, 5), d = (5, 3).
 
 ### (c) 删除 a 和 c 之后 { #q10c }
 
@@ -1259,7 +1027,7 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
     End of Paper
 
 ??? success "分步解析与答案"
-    **(i)** 无长度为 2 的路径，没有冗余边：**e → b，e → d，f → b，f → d**：
+    **(i)**
 
     ```text
          e           f
@@ -1271,16 +1039,8 @@ Version B = Version A 改名（Have_iPad ↔ Have_iPhone，male ↔ high，femal
          b           d
     ```
 
-    **(ii)** 1 维即可：不可比的 e–f、b–d 各取**相同的值**。
-
-    **最终答案**：n = 1，例如 e = (1)，f = (1)，b = (2)，d = (2)。
-
     **考场标准答法（English）**
 
     > (i) The concise dominance graph has edges e→b, e→d, f→b and f→d.
     >
-    > (ii) n = 1 is enough: e = 1, f = 1, b = 2, d = 2. Since e and f have the same value, neither dominates the other; similarly for b and d. Both e and f dominate b and d because 1 < 2.
-
-!!! warning "易错点"
-    - 删点后要补边（e、f → b、d），再删冗余边（e → c、f → c）。
-    - 相等的点互不支配，(c) 因此 1 维即可；证 n 最小要说明更少维为何不行。
+    > (ii) n = 1 is enough: e = 1, f = 1, b = 2, d = 2. Since e and f have the same value, neither dominates the other, and similarly for b and d. Both e and f dominate b and d because 1 < 2.
