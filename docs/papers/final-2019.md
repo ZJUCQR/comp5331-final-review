@@ -1,6 +1,6 @@
 # 历年 Final 2019 真题精讲
 
-2019-12-13 线上开卷 · 2 小时 · 10 题 × 20 分 · 有官方答案。
+2019-12-13 线上开卷 · 2 小时 · 10 题 × 20 分。
 
 **题目总览**
 
@@ -25,8 +25,6 @@
 ## Q1 · Apriori 求大项集与关联规则 (20 分) { #q1 }
 
 <span class="src src-final">历年 Final 2019 Q1</span> <span class="ans ans-official">有官方解答</span>
-
-类似题：[Final 2022 Q1](final-2022.md#q1)（同样考支持度、置信度与大项集）。
 
 **知识点**：[L01 关联规则挖掘](../lectures/L01-association-rules.md)
 
@@ -106,8 +104,6 @@
 ## Q2 · FP-growth 求全部频繁项集 (20 分) { #q2 }
 
 <span class="src src-final">历年 Final 2019 Q2</span> <span class="ans ans-official">有官方解答</span>
-
-类似题：[Final 2020 Q1](final-2020.md#q1)（由条件 FP-tree 反推）、[Final 2022 Q2](final-2022.md#q2)。
 
 **知识点**：[L02 FP-树](../lectures/L02-fp-tree.md)
 
@@ -265,8 +261,6 @@
 
 <span class="src src-final">历年 Final 2019 Q3(a)</span> <span class="ans ans-official">有官方解答</span>
 
-类似题：[Final 2020 Q6](final-2020.md#q6)（单个神经元用 tanh 训练 6 次）。
-
 **知识点**：[L09 神经网络](../lectures/L09-neural-network.md)
 
 !!! question "题目（原文）"
@@ -310,7 +304,7 @@
     2. $(0,1,0)$：$net=-0.0625$，$y=0.4844$，$\alpha(d-y)=-0.2422$
     3. $(1,0,0)$：$net=-0.3047$，$y=0.4244$，$\alpha(d-y)=-0.2122$
     4. $(1,1,1)$：$net=-0.8713$，$y=0.2950$，$\alpha(d-y)=0.3525$
-    5. $(0,0,0)$：$net=-0.2644$，$y=0.4343$，$\alpha(d-y)=-0.21715$ ⇒ $b=-0.48155\approx-0.4816$
+    5. $(0,0,0)$：$net=-0.2644$，$y=0.4343$，$\alpha(d-y)=-0.21715$
 
     **最终答案（官方）**
 
@@ -364,7 +358,7 @@
     Consider a group of 3 classifiers called an "ensemble" studied in class. Consider a new customer. **All input attribute values of this new customer are known to the insurance company. The company uses this "ensemble" to do the prediction and predicts that this new customer will not buy an insurance policy.** Suppose that we are very "curious" about the input attribute values of this new customer. What we know about the new customer is that he or she has a low income and the "predicted" result is that this new customer will not buy an insurance policy. We also know the 3 exact classifiers used in the insurance company. Is it possible for us to find the values of some input attribute values of this customer? If yes, please state (1) all these input attribute values and (2) all input attribute(s) that could not be found with their values. Otherwise, please write down the reason why we could not find those values.
 
 ??? success "分步解析与答案"
-    income = low ⇒ Classifier 3 predicts Yes ⇒ Classifier 1 and 2 must both predict No ⇒ child = no, gender = female, race = white. "married" is only tested under income = high.
+    income = low ⇒ Classifier 3 predicts Yes ⇒ Classifier 1 and 2 must both predict No. "married" is only tested under income = high.
 
     **最终答案（官方）**
 
@@ -381,8 +375,6 @@
 ### (a) 已知部分簇间距离，能否画出树状图？ { #q4a }
 
 <span class="src src-final">历年 Final 2019 Q4(a)</span> <span class="ans ans-official">有官方解答</span>
-
-类似题：[Final 2020 Q5(a)](final-2020.md#q5)（给出的正是 a、b、c、d、e 在 2.0、3.0、4.0、5.0 处合并的树状图）。
 
 **知识点**：[L03 聚类](../lectures/L03-clustering.md)
 
@@ -448,8 +440,6 @@
 
 <span class="src src-final">历年 Final 2019 Q5</span> <span class="ans ans-official">有官方解答</span>
 
-同题：[Final 2022 Q4](final-2022.md#q4)（参数、$x_3$、$y_2$、目标值完全相同，2022 年原样重考）。
-
 **知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
 
 !!! question "题目（原文）"
@@ -486,8 +476,19 @@
 
     (b) What are the errors of the final output variables when t = 3? Please show each answer up to 4 decimal places. Here, the error is defined to the estimated value minus the exact value.
 
-!!! tip "同题"
-    本题与 [Final 2022 Q4](final-2022.md#q4) 相同，完整分步解析见该处。
+??? success "分步解析与答案"
+    **最终答案（官方）**：$r_3=0.6548$，$a_3=0.3905$，$u_3=0.7110$，$y_3=0.5089$，error $=y_3-y=0.5089-0.5=0.0089$。
+
+    $[x_3,y_2]=(0.4,0.6,0.8)$
+
+    $$
+    \begin{aligned}
+    r_3&=\sigma(0.1\times0.4+0.3\times0.6+0.4\times0.8+0.1)=\sigma(0.64)=0.654753\approx0.6548\\
+    a_3&=\tanh(0.2\times0.4+0.3\times0.6+0.1\times0.5238+0.1)=\tanh(0.4124)=0.390492\approx0.3905\\
+    u_3&=\sigma(0.5\times0.4+0.4\times0.6+0.2\times0.8+0.3)=\sigma(0.9)=0.71095\approx0.7110\\
+    y_3&=(1-u_3)\cdot y_2+u_3\cdot a_3=0.231240+0.277620=0.508860\approx0.5089
+    \end{aligned}
+    $$
 
 ---
 
@@ -496,8 +497,6 @@
 ### (b) Hoeffding tree：ε、分裂条件、信息增益、是否分裂 { #q7b }
 
 <span class="src src-final">历年 Final 2019 Q7(b)</span> <span class="ans ans-official">有官方解答</span>
-
-同题：[Final 2022 Q8(b)](final-2022.md#q8b)（更新后的计数、δ、答案完全相同）。类似题：2026 年课堂练习「用计数器表示 Info(T_black)」（[EX26-11Nov-1](../lectures/L13-other-data-stream.md#EX26-11Nov-1)）。
 
 **知识点**：[L13 其他数据流模型](../lectures/L13-other-data-stream.md)、[L07 分类](../lectures/L07-classification.md)
 
@@ -537,8 +536,27 @@
 
     (iv) You are given that the information gain of attribute "Income" and the information gain of attribute "Child" computed based on the updated variables are 0.1775 and 0.1272, respectively. Please state whether we need to perform this splitting operation and explain it.
 
-!!! tip "同题"
-    本题与 [Final 2022 Q8(b)](final-2022.md#q8b) 相同，完整分步解析见该处。
+??? success "分步解析与答案"
+    **最终答案（官方）**
+
+    **(i)** $\epsilon=\sqrt{\dfrac{\ln(1/\delta)}{2N}}=\sqrt{\dfrac{\ln(1/0.1)}{2\cdot120}}=0.097950$
+
+    **(ii)** Let A be the attribute where the information gain of this attribute calculated based on the updated variables, says Gain(A), is the greatest. Let B be the attribute where the information gain of this attribute calculated based on the updated variables, says Gain(B), is the second greatest. The condition is "Gain(A) − Gain(B) > ε".
+
+    **(iii)**
+
+    $$
+    \begin{aligned}
+    \text{Info}(T)&=-(55/120)\log(55/120)-(65/120)\log(65/120)=0.994985\\
+    \text{Info}(T_{black})&=-(15/70)\log(15/70)-(55/70)\log(55/70)=0.749595\\
+    \text{Info}(T_{white})&=-(40/50)\log(40/50)-(10/50)\log(10/50)=0.721928\\
+    \text{Info}(\text{Race},T)&=(70/120)\,\text{Info}(T_{black})+(50/120)\,\text{Info}(T_{white})=0.738067\\
+    \text{Gain}(\text{Race},T)&=0.994985-0.738067=0.256918
+    \end{aligned}
+    $$
+
+    **(iv)** Attribute Race has the greatest Gain (0.256918). We call this attribute as A. Attribute Income has the second greatest Gain (0.177507). We call this attribute as B.
+    Gain(A) − Gain(B) = 0.256918 − 0.177507 = 0.079411 < 0.097950 = ε. Thus, we do not perform any node splitting operation.
 
 ---
 
@@ -547,8 +565,6 @@
 ### (a) 由物化视图推出 COUNT 与 AVG 查询 { #q8a }
 
 <span class="src src-final">历年 Final 2019 Q8(a)</span> <span class="ans ans-official">有官方解答</span>
-
-类似题：2026 HW3 Q1（[HW26-3-Q1](../lectures/L11-data-warehouse.md#HW26-3-Q1)，同一张表 T）。
 
 **知识点**：[L11 数据仓库](../lectures/L11-data-warehouse.md)
 
@@ -576,17 +592,10 @@
     (ii) Is it a must that we can find the answer of Q6 from the answer of Q5 only? If yes, please explain it. Otherwise, please give what kinds of additional information (in addition to the answer of Q5) we can use with the minimum overall access cost (in terms of the total size of all materialized views accessed) and explain it.
 
 ??? success "分步解析与答案"
-    **(i)** $\text{COUNT}(p)=\sum_{c}C_{p,c}$，只读 Q3（1GB）。
+    **最终答案（官方）**
 
-    **(ii)** $C_{p,c}$ 来自 Q3：
-
-    $$
-    \text{AVG}(p)=\frac{\sum_c A_{p,c}\times C_{p,c}}{\sum_c C_{p,c}}
-    $$
-
-    Q5 + Q3 = **2GB**（原表 10GB）。
-
-    官方给的伪代码：
+    - (i) Yes. For each part p, we count the total number of records in the answer of Q3 and insert a record (p, C) into the answer of Q4.
+    - (ii) No. We need one additional kind of information, the answer of Q3, in addition to the answer of Q5. The total access cost is 2GB only (the minimum access cost).
 
     ```text
     For each part p, we do the following.
@@ -601,16 +610,9 @@
       we insert this record into the answer of Q6.
     ```
 
-    **最终答案（官方）**
-
-    - (i) Yes. For each part p, we count the total number of records in the answer of Q3 and insert a record (p, C) into the answer of Q4.
-    - (ii) No. We need one additional kind of information, the answer of Q3, in addition to the answer of Q5. The total access cost is 2GB only (the minimum access cost). 然后是上面的伪代码。
-
 ### (b) SVM：为什么要改写目标函数，约束有多少个 { #q8b }
 
 <span class="src src-final">历年 Final 2019 Q8(b)</span> <span class="ans ans-official">有官方解答</span>
-
-同题：历年作业 B10（[PHW2-Q10](../lectures/L08-svm.md#PHW2-Q10)，题目与官方答案完全相同）。类似题：[Final 2020 Q6](final-2020.md#q6)（SVM 是二次规划）、[Final 2022 Q3(b)](final-2022.md#q3)（写出线性 SVM 的二次规划）。
 
 **知识点**：[L08 支持向量机](../lectures/L08-svm.md)
 
@@ -641,8 +643,6 @@
 
 <span class="src src-final">历年 Final 2019 Q9(a)</span> <span class="ans ans-official">有官方解答</span>
 
-同题：历年作业 B07(d)（[PHW2-Q7](../lectures/L07-classification.md#PHW2-Q7)，题目与官方答案相同）。类似题：[Final 2020 Q2](final-2020.md#q2)（CART 建树）。
-
 **知识点**：[L07 分类](../lectures/L07-classification.md)
 
 !!! question "题目（原文）"
@@ -651,7 +651,7 @@
     (a) We know how to compute the impurity measurement of an attribute A under the ID3 decision tree, denoted by Imp-ID3(A) (where Imp-ID3(A) is defined to be the information gain used with attribute A for splitting (i.e., Gain(A, T) defined under ID3)). We also know how to compute the impurity measurement of an attribute A under the CART decision tree, denoted by Imp-CART(A) (where Imp-CART(A) is defined to be the information gain used with attribute A for splitting (i.e., Gain(A, T) defined under CART)). Consider two attributes A and B. Is it always true that if **Imp-CART(A) > Imp-CART(B), then Imp-ID3(A) > Imp-ID3(B)?** If yes, please show that it is true. Otherwise, please give a counter example showing that this is not true and then explain it.
 
 ??? success "分步解析与答案"
-    **官方反例**
+    **最终答案（官方）**：No. 反例：
 
     | 量 | 值 |
     |---|---|
@@ -667,13 +667,9 @@
 
     **CART**：Info(T) = 1/2，Info(A, T) = 1 − 9/16 − 1/16 = 0.375，Gain(A, T) = 0.125。Info(T₁) = 1 − 1/9 − 4/9 = 0.444，Info(B, T) = 0.3885，Gain(B, T) = 0.1115 ⇒ **Imp-CART(A) > Imp-CART(B)**
 
-    **最终答案（官方）**：No. 给出上面的反例，在该例中 "Imp-CART(A) > Imp-CART(B)" but "Imp-ID3(A) < Imp-ID3(B)"。
-
 ### (b) 基于熵的子空间聚类（网格 4×4×4，阈值 2.0） { #q9b }
 
 <span class="src src-final">历年 Final 2019 Q9(b)</span> <span class="ans ans-official">有官方解答</span>
-
-同题：2026 课堂练习 Exercise 4 Q5（[EX26-7Oct-1](../lectures/L06-subspace-clustering.md#EX26-7Oct-1)）。同一组 10 个点：[Final 2020 Q8](final-2020.md#q8)、[Final 2022 Q5](final-2022.md#q5)。
 
 **知识点**：[L06 子空间聚类](../lectures/L06-subspace-clustering.md)
 
@@ -754,8 +750,6 @@
 
 <span class="src src-final">历年 Final 2019 Q10</span> <span class="ans ans-official">有官方解答</span>
 
-类似题：2026 HW3 Q3（[HW26-3-Q3](../lectures/L12-data-stream.md#HW26-3-Q3)，同样是 batch-based 滑动窗口复用 Space-Saving）。
-
 **知识点**：[L12 数据流](../lectures/L12-data-stream.md)
 
 !!! question "题目（原文）"
@@ -817,9 +811,3 @@
     Consider a single part. This part stores a summary X which contains two components. The second component X.p occupies 4 bytes. Thus, the first component X.E occupies 1024 − 4 = 1020 bytes. Since each entry occupies 12 bytes, the first component X.E can store 1020/12 = 85 entries. The greatest error in any estimated frequency (in fraction) within this summary X is equal to 1/85 = 0.011765.
     Consider 4 parts together. The greatest error in any estimated frequency (in count) is equal to 1/85 × 4B = 4B/85. The greatest error in any estimated frequency (in fraction) is equal to 4B/85 × 1/4B = 1/85 = **0.011765**.
 
----
-
-!!! abstract "小结"
-    - GRU：$r_t=\sigma(W_r[x_t,y_{t-1}]+b_r)$，$a_t=\tanh(W_a[x_t,r_t\cdot y_{t-1}]+b_a)$，$u_t=\sigma(W_u[x_t,y_{t-1}]+b_u)$，$y_t=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t$
-    - Hoeffding：$\varepsilon=\sqrt{R^2\ln(1/\delta)/(2N)}$，分裂条件 Gain(A) − Gain(B) > ε
-    - Space-Saving：$E\le 1/M$（M = 能存的条目数）

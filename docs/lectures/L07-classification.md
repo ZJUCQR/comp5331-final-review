@@ -9,9 +9,6 @@
 
 ![L07 Slide 2](../assets/slides/L07/s002.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    2019 Q3b：给几棵树预测新记录（多数投票），写出根到叶的路径：*"Since Child = no and Income = high, we reach the leaf with 100% Yes. Thus, we predict Insurance = Yes."*
-
 ### 训练集 → 决策树 → 预测测试数据 { #s3 }
 
 ![L07 Slide 3](../assets/slides/L07/s003.jpg){ .slide loading=lazy }
@@ -19,9 +16,6 @@
 ### 分类与聚类的异同 (Same/Difference) { #s6 }
 
 ![L07 Slide 6](../assets/slides/L07/s006.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    *Similarity: both group records according to their attribute values. Difference: classification is supervised (training records have predefined class labels, and we predict the label of a new record). Clustering is unsupervised (no labels, records in the same cluster are similar and records in different clusters are dissimilar).*
 
 ---
 
@@ -39,9 +33,6 @@
 
 ![L07 Slide 10](../assets/slides/L07/s010.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    用 $\log_2$，不是 L13 Hoeffding bound 的 $\ln$（2019 Q7b 题干强调）。
-
 ### 熵的三个例子：越小越"有信息" { #s11 }
 
 ![L07 Slide 11](../assets/slides/L07/s011.jpg){ .slide loading=lazy }
@@ -58,15 +49,9 @@
 
 ![L07 Slide 14](../assets/slides/L07/s014.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    每个节点写 Info(T)、各子集 Info、Info(A, T)、Gain(A, T)，最后：*"Since Gain(Child, T) is the largest, we choose attribute Child for splitting."*
-
 ### 第二层（child=no 分支）：Race 的增益 { #s15 }
 
 ![L07 Slide 15](../assets/slides/L07/s015.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    第二层的 $\text{Info}(T)$ 用**当前节点**重算（0.7219，不是 1），权重分母是 5。
 
 ### 第二层：Income 增益最大 → 按 Income 分裂 { #s16 }
 <span id="s17"></span>
@@ -85,9 +70,6 @@
 
 ![L07 Slide 19](../assets/slides/L07/s019.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    考题会给终止条件（2026 HW2 Q3："at most 3 records"，历年 HW2 Q7："at least 80% records with the same label, or at most 2 records"）。每个节点先查终止条件，满足就写叶子（多数类 + 百分比）。
-
 ---
 
 ## 决策树（二）：C4.5 与增益率 { #sec-1-c45-gain-ratio }
@@ -95,9 +77,6 @@
 ### C4.5：用 SplitInfo 惩罚多值属性 { #s21 }
 
 ![L07 Slide 21](../assets/slides/L07/s021.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    SplitInfo 用**属性取值比例**（high 2/8、low 6/8），不是 yes / no 比例。
 
 ### C4.5 例子：属性 Race { #s22 }
 
@@ -107,11 +86,9 @@
 
 ![L07 Slide 23](../assets/slides/L07/s023.jpg){ .slide loading=lazy }
 
-Child（课件留空）= 0.5750 → 根选 Child。第二层 child=no：Race 0.1010，Income 1 → 选 Income，树同 ID3。
-
 ### ✍️ 练习 · 2026 课堂练习 Ex.5 Q1(a) · C4.5 下的 Gain(Child, T) { #EX26-9Oct-1 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.5 Q1(a)（9 Oct）</span> <span class="ans ans-official">有官方解答</span> 知识点：[根节点：Info(T) 与属性 Race 的信息增益](#s12)、[属性 Child 增益最大 → 用 Child 分裂根节点](#s14)、[C4.5：用 SplitInfo 惩罚多值属性](#s21)、[C4.5 例子：Income（以及留空的 Child）](#s23)
+<span class="src src-ex26">2026 课堂练习 Ex.5 Q1(a)（9 Oct）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 Decision Tree**
@@ -149,28 +126,17 @@ Child（课件留空）= 0.5750 → 根选 Child。第二层 child=no：Race 0.1
 
 ![L07 Slide 25](../assets/slides/L07/s025.jpg){ .slide loading=lazy }
 
-课件和官方解答把 Gini 值也写成 "Info"，Gain 不除 SplitInfo。
-
 ### CART 例子：属性 Race { #s26 }
 
 ![L07 Slide 26](../assets/slides/L07/s026.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    CART 根节点 $\text{Info}(T)=\frac{1}{2}$，**不是 1**。
 
 ### CART 例子：Income（以及留空的 Child） { #s27 }
 
 ![L07 Slide 27](../assets/slides/L07/s027.jpg){ .slide loading=lazy }
 
-Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32$）：Race 0.02，Income 0.32 → 选 Income。
-
-!!! tip "考点"
-    - CART 手工建树：2020 Final Q2、2026 HW2 Q3、历年 HW2 Q6。
-    - 2019 Final Q9a："if Imp-CART(A) > Imp-CART(B), then Imp-ID3(A) > Imp-ID3(B)?" **No**（构造反例）。
-
 ### ✍️ 练习 · 2026 课堂练习 Ex.5 Q1(b) · CART 下的 Gain(Child, T) { #EX26-14Oct-1 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.5 Q1(b)（14 Oct）</span> <span class="ans ans-official">有官方解答</span> 知识点：[CART 的不纯度度量：Gini](#s25)、[CART 例子：属性 Race](#s26)、[CART 例子：Income（以及留空的 Child）](#s27)
+<span class="src src-ex26">2026 课堂练习 Ex.5 Q1(b)（14 Oct）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     （表格同 [Ex.5 Q1(a)](#EX26-9Oct-1)：Race / Income / Child / Insurance 的 8 条记录。）
@@ -189,7 +155,7 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
 
 ### ✍️ 练习 · 2026 HW2 Q3 · CART 建树、预测与 C4.5 vs ID3 { #HW26-2-Q3 }
 
-<span class="src src-hw26">2026 HW2 Q3</span> <span class="ans ans-official">有官方解答</span> 知识点：[根节点：Info(T) 与属性 Race 的信息增益](#s12)、[什么时候停止分裂：终止条件](#s19)、[C4.5：用 SplitInfo 惩罚多值属性](#s21)、[CART 的不纯度度量：Gini](#s25)、[CART 例子：Income（以及留空的 Child）](#s27)
+<span class="src src-hw26">2026 HW2 Q3</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Q3 [20 Marks]
@@ -260,7 +226,7 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
 
 ### ✍️ 练习 · 历年作业 HW2 Q7 · C4.5 建树、泛化讨论与指标比较 { #PHW2-Q7 }
 
-<span class="src src-hwpast">历年作业 HW2 Q7</span> <span class="ans ans-official">有官方解答</span> 知识点：[什么时候停止分裂：终止条件](#s19)、[C4.5：用 SplitInfo 惩罚多值属性](#s21)、[C4.5 例子：属性 Race](#s22)、[C4.5 例子：Income（以及留空的 Child）](#s23)、[CART 例子：Income（以及留空的 Child）](#s27)
+<span class="src src-hwpast">历年作业 HW2 Q7</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     The following shows a history of PhD students with their numbers of published papers, their ages and their majors. We also indicate whether they become professors or not after their PhD graduation in the last column. Note that the first column "No." is for us to refer the record number only.
@@ -341,9 +307,9 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
     - (ii) Person B said this because he thought that the result is just based on this "instance" of the training set. It is possible that other attributes could be found in X based on other instances of the training set.
     - (iii) Person A is more unreasonable since the "instance" of the training set is just a "small" snapshot of the whole population.
 
-    **(c)** 同 [2026 HW2 Q3(b)](#HW26-2-Q3)。
+    **(c)** 答案同 [2026 HW2 Q3(b)](#HW26-2-Q3)。
 
-    **(d)** 同 [Final 2019 Q9(a)](../papers/final-2019.md#q9a)：**No**，可构造 A、B 使 CART 下 A 的 Gain 大于 B，而 ID3 下 A 的 Gain 小于 B。
+    **(d)** **No**，答案同 [Final 2019 Q9(a)](../papers/final-2019.md#q9a)。
 
 ## 贝叶斯分类器（一）：朴素贝叶斯 { #sec-1-naive-bayes }
 
@@ -375,9 +341,6 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
     ![L07 Slide 37](../assets/slides/L07/s037.jpg){ .slide loading=lazy }
     ![L07 Slide 38](../assets/slides/L07/s038.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    $P(x_i\mid C)$ 的分母是**该类记录数**（4），不是 8。
-
 ### 用贝叶斯公式写出两个后验概率 { #s39 }
 <span id="s40"></span>
 
@@ -391,20 +354,11 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
 
 ![L07 Slide 41](../assets/slides/L07/s041.jpg){ .slide loading=lazy }
 
-!!! abstract "朴素贝叶斯四步"
-    先验 $P(C)$ → 类内数出 $P(x_i\mid C)$ → $P(C)\prod_i P(x_i\mid C)$ → 取最大的类。
-
-!!! tip "考点"
-    *$P(X\mid\text{Yes})P(\text{Yes})=\frac{3}{4}\times\frac{1}{2}\times\frac{1}{4}\times\frac{1}{2}=0.046875$ and $P(X\mid\text{No})P(\text{No})=\frac{1}{4}\times 0\times 1\times\frac{1}{2}=0$. Since $P(X)$ is the same for all classes, $P(\text{Yes}\mid X)>P(\text{No}\mid X)$, so we predict that the new person will buy an insurance.*
-
 ## 贝叶斯分类器（二）：贝叶斯信念网络 { #sec-1-bayesian-belief-network }
 
 ### 朴素贝叶斯 vs 贝叶斯信念网络 { #s43 }
 
 ![L07 Slide 43](../assets/slides/L07/s043.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    2020 Final Q7(b)、2026 HW2 Q4(b) 问 BBN 的缺点：*It requires a predefined knowledge about the network, and it cannot work directly when the network contains cycles.*
 
 ### 属性之间有依赖：心脏病数据 { #s44 }
 
@@ -420,7 +374,7 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
 
 ### ✍️ 练习 · 2026 课堂练习（16 Oct）· 证明条件独立引理 { #EX26-16Oct-1 }
 
-<span class="src src-ex26">2026 课堂练习（16 Oct）</span> <span class="ans ans-official">有官方解答</span> 知识点：[条件概率](#s31)、[条件独立的定义与一个引理](#s46)、[关键性质：给定父节点，节点与非后代条件独立](#s47)
+<span class="src src-ex26">2026 课堂练习（16 Oct）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Show that [if X is conditionally independent of Y given Z,] $P(X, Y\mid Z) = P(X\mid Z)\cdot P(Y\mid Z)$
@@ -457,15 +411,6 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
 
 ![L07 Slide 51](../assets/slides/L07/s051.jpg){ .slide loading=lazy }
 
-!!! abstract "信念网络推断题的通用模板"
-    带条件的贝叶斯（子节点证据放似然，父节点证据放条件）→ 删掉似然里的非后代条件 → 分母对类变量求和 → 比较后验。
-
-!!! tip "考点"
-    2026 HW2 Q4、历年 HW2 Q8、Ex.5 Q2 与情景 ③ 同构。2020 Final Q7(a) 已知后验，反解 CPT 中缺失的 $x,y$。
-
-!!! warning "易错点"
-    分母的 $P(\text{HD}=x\mid\cdot)$ 用**对应已知条件那一行**（0.25 / 0.75），不是边缘概率 0.49 / 0.51。
-
 !!! quote "2026 课上老师补充（21 Oct）"
     ① $P(A\mid B,E,F)=\frac{P(B\mid A,E,F)\,P(A\mid E,F)}{P(B\mid E,F)}$　② $P(C,D\mid E,F)=\sum_{\text{case}}P(C,D\mid\text{case},E,F)\,P(\text{case}\mid E,F)$
 
@@ -473,7 +418,7 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.5 Q2 · 信念网络预测心脏病 { #EX26-21Oct-1 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.5 Q2（21 Oct）</span> <span class="ans ans-official">有官方解答</span> 知识点：[条件独立的定义与一个引理](#s46)、[关键性质：给定父节点，节点与非后代条件独立](#s47)、[情景 ①：什么都不知道，P(HD=Yes) = 0.49](#s49)、[情景 ③：已知 E=Yes、D=Healthy、BP=High，结果 0.5862](#s51)
+<span class="src src-ex26">2026 课堂练习 Ex.5 Q2（21 Oct）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q2 Bayes Classifier**
@@ -551,12 +496,9 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
 
     $P(HD=\text{Yes}\mid\ldots)=\frac{0.17}{0.26}=0.65$，$P(HD=\text{No}\mid\ldots)=0.35$。官方结论：**It is likely that this person will suffer from Heart Disease.**
 
-!!! warning "易错点"
-    $P(E=\text{Yes})=0.7$ 用不到。$P(HD=\text{No}\mid E=\text{Yes})=0.75$，不是 0.45。
-
 ### ✍️ 练习 · 2026 HW2 Q4 · 信念网络预测肺癌与 BBN 的缺点 { #HW26-2-Q4 }
 
-<span class="src src-hw26">2026 HW2 Q4</span> <span class="ans ans-official">有官方解答</span> 知识点：[朴素贝叶斯 vs 贝叶斯信念网络](#s43)、[网络结构与条件概率表](#s45)、[关键性质：给定父节点，节点与非后代条件独立](#s47)、[情景 ③：已知 E=Yes、D=Healthy、BP=High，结果 0.5862](#s51)
+<span class="src src-hw26">2026 HW2 Q4</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Q4 [20 Marks]
@@ -647,12 +589,9 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
 
 ![L07 Slide 56](../assets/slides/L07/s056.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    2019 Final Q4b 要写预测和 3 个最近邻的**编号**：*"The 3 nearest neighbors are records 8, 9 and 13 with labels No, Yes and Yes. The majority label is Yes, so we predict Yes."*
-
 ### ✍️ 练习 · 2026 HW2 Q5(a) · 3-最近邻预测 { #HW26-2-Q5a }
 
-<span class="src src-hw26">2026 HW2 Q5(a)</span> <span class="ans ans-official">有官方解答</span> 知识点：[1-最近邻分类器](#s55)、[k-最近邻分类器](#s56)
+<span class="src src-hw26">2026 HW2 Q5(a)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Q5 [20 Marks]
@@ -684,4 +623,4 @@ Child（课件留空）= 0.3 → 根选 Child。第二层（$\text{Info}(T)=0.32
 | 朴素贝叶斯 | $\arg\max_C P(C)\prod_i P(x_i\mid C)$ |
 | 条件独立 | $P(X\mid Y,Z)=P(X\mid Z)\Rightarrow P(X,Y\mid Z)=P(X\mid Z)P(Y\mid Z)$ |
 | 信念网络 | 给定父节点，与非后代条件独立 |
-| k-NN | 算距离 → 取最近 $k$ 个（写编号）→ 多数投票 |
+| k-NN | 算距离 → 取最近 $k$ 个 → 多数投票 |

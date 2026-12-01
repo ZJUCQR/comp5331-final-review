@@ -34,10 +34,6 @@
 
 ![L05 Slide 10](../assets/slides/L05/s010.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    - $N(p)$ **含** $p$ 自己，密度模型的 $N_k(p)$ **不**含。
-    - 条件是 $\le N_o$，距离恰好等于 $\varepsilon$ 的点算在邻域内。
-
 ### 图例：谁是离群点（No = 2） { #s11 }
 
 ![L05 Slide 11](../assets/slides/L05/s011.jpg){ .slide loading=lazy }
@@ -45,9 +41,6 @@
 ### 反例：局部离群点 b 抓不到 { #s13 }
 
 ![L05 Slide 13](../assets/slides/L05/s013.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    *Weakness: ε and N_o are global parameters, so the distance-based model cannot detect local outliers such as b near the dense cluster C1. Decreasing ε to catch b wrongly reports many points in the sparse cluster C2.*
 
 ## 基于密度的模型 { #sec-1-density-based-model }
 
@@ -75,30 +68,17 @@
 
 ![L05 Slide 20](../assets/slides/L05/s020.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    有并列 (tie) 时 $\lvert N_k(p)\rvert$ 可能大于 $k$，距离 $\le\varepsilon_k(p)$ 的点都要放进去。
-
 ### 形式化定义 ②：可达距离 Reach_dist { #s21 }
 
 ![L05 Slide 21](../assets/slides/L05/s021.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    **可达距离不对称**：$\text{reach\_dist}_k(p,o)$ 用 $\varepsilon_k(p)$，$\text{reach\_dist}_k(o,p)$ 用 $\varepsilon_k(o)$。
 
 ### 形式化定义 ③：平均可达距离与局部可达密度 lrd { #s22 }
 
 ![L05 Slide 22](../assets/slides/L05/s022.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    "Why?"：*For every o in N_k(p), dist(p, o) ≤ ε, so Reach_dist_k(p, o) = max{dist(p, o), ε} = ε. Hence the average reachability distance of p is ε, and lrd_k(p) = 1/ε.*
-
 ### 形式化定义 ④：局部离群因子 LOF { #s23 }
 
 ![L05 Slide 23](../assets/slides/L05/s023.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    - 比值是 $\frac{\operatorname{lrd}(o)}{\operatorname{lrd}(p)}$（邻居 ÷ 自己），不要倒过来。
-    - 分母是 $k$，不是 $\lvert N_k(p)\rvert$（有并列时也除以 $k$）。
 
 ### 回到直觉：用局部可达密度重述核心思想 { #s24 }
 
@@ -114,7 +94,7 @@
 
 **LOF 手算步骤**
 
-1. 每个点求 $\varepsilon_k(p)$ 和 $N_k(p)$（不含 $p$，注意并列）。
+1. 每个点求 $\varepsilon_k(p)$ 和 $N_k(p)$（不含 $p$）。
 2. $\operatorname{lrd}_k(p)=1/\varepsilon_k(p)$（$\text{reach\_dist}_k(p,o)=\max\lbrace \operatorname{dist}(p,o),\varepsilon_k(p)\rbrace$）。
 3. $\operatorname{LOF}_k(p)=\frac{1}{k}\sum_{o\in N_k(p)}\frac{\operatorname{lrd}_k(o)}{\operatorname{lrd}_k(p)}=\frac{\varepsilon_k(p)}{k}\sum_{o\in N_k(p)}\frac{1}{\varepsilon_k(o)}$。
 4. LOF 明显大于 1（或最大）的点为离群点。

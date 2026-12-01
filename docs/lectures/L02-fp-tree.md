@@ -17,17 +17,11 @@
 
 ![L02 Slide 4](../assets/slides/L02/s004.jpg){ .slide loading=lazy }
 
-!!! warning "易错点：到底扫描几次？"
-    本页说 "scan **once**"，但建树需 **two scans**（数频率 + 插入），问扫描次数答 **two**。
-
 ## FP-tree 方法四步总览 { #sec-1-four-steps }
 
 ### FP-tree 方法的四个步骤 { #s5 }
 
 ![L02 Slide 5](../assets/slides/L02/s005.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    官方答案格式（2019、2022）：Item–Frequency 表 + ordered frequent items 表 → FP-tree + header table → 每个项的 conditional pattern base、频率表、conditional FP-tree → 全部频繁项集及支持度。
 
 ## Step 1：求有序频繁项 { #sec-1-step1-ordered-items }
 
@@ -41,10 +35,6 @@
     ![L02 Slide 10](../assets/slides/L02/s010.jpg){ .slide loading=lazy }
     ![L02 Slide 11](../assets/slides/L02/s011.jpg){ .slide loading=lazy }
     ![L02 Slide 12](../assets/slides/L02/s012.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    - 频率降序、并列按字母序。本例恰好等于字母序。2022 Final：a 3, h 6, k 3, p 5, q 5 → **h, p, q, a, k**。
-    - 项全被删光的事务不插入树，但仍计入事务总数。
 
 ## Step 2：构建 FP-tree { #sec-1-step2-build-tree }
 
@@ -60,12 +50,6 @@
     ![L02 Slide 17](../assets/slides/L02/s017.jpg){ .slide loading=lazy }
     ![L02 Slide 18](../assets/slides/L02/s018.jpg){ .slide loading=lazy }
     ![L02 Slide 19](../assets/slides/L02/s019.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    只有**从根开始的相同前缀**才共享（TID 300 以 b 开头，在 root 下新开 b:1）。
-
-!!! tip "考点"
-    画图要点：结点写 item:count，画头表 (Item / Head of node-link) 并用箭头串起同名结点，头表顺序 = 全局排序。
 
 ## Step 3：为每个项构造条件 FP-tree { #sec-1-step3-conditional-trees }
 
@@ -88,13 +72,6 @@
     ![L02 Slide 24](../assets/slides/L02/s024.jpg){ .slide loading=lazy }
     ![L02 Slide 25](../assets/slides/L02/s025.jpg){ .slide loading=lazy }
     ![L02 Slide 26](../assets/slides/L02/s026.jpg){ .slide loading=lazy }
-
-!!! abstract "通用方法：对项 x 构造条件 FP-tree 的五步"
-    1. 沿 node-link 找到所有 x 结点。
-    2. 取每个 x 结点的前缀路径，**各结点计数改为该 x 结点的计数**（本课程把 x 也写进去）。
-    3. 数频率：y 的频率 = sup({x, y})。
-    4. 删去频率 < 阈值的项，按条件频率降序（并列字母序）重排，得条件模式基。
-    5. **去掉 x** 插入新树（带头表），标注 sup({x})。
 
 ### 条件 FP-tree on “f” { #s27 }
 <span id="s28"></span><span id="s29"></span><span id="s30"></span>
@@ -134,9 +111,6 @@
     ![L02 Slide 35](../assets/slides/L02/s035.jpg){ .slide loading=lazy }
     ![L02 Slide 36](../assets/slides/L02/s036.jpg){ .slide loading=lazy }
 
-!!! warning "易错点：条件树内部要按条件频率重新排序"
-    2020 Final Q1 的 {b} 条件树头表为 g, f, a, d（g 9 > f 8 > a 6 = d 6），不是全局顺序 f, g, d, a。
-
 ### 条件 FP-tree on “a” { #s37 }
 <span id="s38"></span>
 
@@ -151,10 +125,6 @@
 ### 由条件 FP-tree 生成频繁项集 { #s45 }
 
 ![L02 Slide 45](../assets/slides/L02/s045.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    最后**汇总列出所有频繁项集**（官方 2019、2022："Freq itemsets = {{g}, {a,g}, {f}, {e}, {b,e}, {d}, {b,d}, {b}, {a,b}, {a}}"），最好带支持度。
-    "draw all (conditional) FP-trees"（2019 Final）时空条件树也要画（只画 root）。
 
 ## FP-tree 的复杂度与性质 { #sec-1-complexity }
 
@@ -183,16 +153,9 @@
 
 ![L02 Slide 50](../assets/slides/L02/s050.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    - 单路径组合的支持度取所选结点计数的**最小值**，共 $2^k-1$ 个。
-    - 递归时 α 变大（在 $\text{Tree}_{\{d\}}$ 里处理 c 得 β = {c, d}）。
-
-!!! tip "考点"
-    典型题：在给定 FP-tree / 条件树上执行 FP-growth 并画出所有条件 FP-tree（EX02、2020 Final），每棵标出条件项集及支持度。
-
 ### ✍️ 练习 · 2026 课堂练习（16 Sept）· In-class Exercise 2 Q1：在给定 FP-tree 上执行 FP-growth(T, NULL) { #EX26-16Sept-1 }
 
-<span class="src src-ex26">2026 课堂练习（16 Sept）</span> <span class="ans ans-official">有官方解答</span> 知识点：[最终的 FP-tree 与头表](#s21)、[条件 FP-tree on “g”](#s23)、[由条件 FP-tree 生成频繁项集](#s45)、[由条件 FP-tree 生成频繁项集](#s45)、[FP-growth(Tree, α) 伪代码](#s50)
+<span class="src src-ex26">2026 课堂练习（16 Sept）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 FP-tree**
@@ -225,7 +188,7 @@
     What are the frequent patterns generated?
 
 ??? success "分步解析与答案"
-    官方第一句："The given tree does NOT contain a single path"。头表从下往上 a → b → c → f。步骤：① 条件模式基 ② 频率 ③ 删 < 3 ④ 降序 ⑤ 支持度 ⑥ 划掉条件项 ⑦ 条件 FP-tree。输出：**①** = β，**②** = 单路径组合（✗ = 无）。支持度：f 10，c 3 + 6 = 9，b 4 + 4 = 8，a 3 + 4 = 7。
+    官方第一句："The given tree does NOT contain a single path"。头表从下往上 a → b → c → f。步骤：① 条件模式基 ② 频率 ③ 删 < 3 ④ 降序 ⑤ 支持度 ⑥ 划掉条件项 ⑦ 条件 FP-tree。输出：**①** = β，**②** = 单路径组合（✗ = 无）。
 
     ---
 
@@ -278,16 +241,9 @@
 
     freq. patterns = { {a}:7, {f, a}:3, {f, a, c}:3, {b, a}:4, {b, a, c}:4, {c, a}:7, {b}:8, {b, c}:4, {c}:9, {c, f}:3, {f}:10 }
 
-    共 11 个频繁模式。
-
-!!! warning "易错点"
-    - {a} 条件树按条件频率重排，c（7）在最前。
-    - f 和 b 不在同一路径，没有 {a, b, f}。
-    - {c, a} 条件树为空，但 {c, a}:7 仍要输出。
-
 ### ✍️ 练习 · 2026 HW1 Q2 · 改造 FP-growth 求 Top-K 闭项集 (closed itemsets) { #HW26-1-Q2 }
 
-<span class="src src-hw26">2026 HW1 Q2</span> <span class="ans ans-official">有官方解答</span> 知识点：[FP-tree 方法的四个步骤](#s5)、[Step 1 逐步演示：数频率 → 删不频繁项 → 排序](#s9)、[逐条插入事务，建出 FP-tree](#s14)、[条件 FP-tree on “g”](#s23)、[由条件 FP-tree 生成频繁项集](#s45)、[FP-growth(Tree, α) 伪代码](#s50)、[L01 · 支持度与大项集 / 频繁项集 (Support, Large / Frequent Itemsets)](L01-association-rules.md#s9)、[L18 · 关联分析与聚类的进阶问题](L18-advanced-topics.md#s2)
+<span class="src src-hw26">2026 HW1 Q2</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q2 [20 Marks]**
@@ -320,8 +276,6 @@
 
     1. The major adaption is that we define a new concept of "segment" which corresponds to a sequence of several consecutive items *with the same support* along a path in a conditioned FP-tree. This helps to prune a lot of pattern candidates which cannot be "closed" itemsets.
     2. Another adaption is that we maintain a set containing the set generated closed itemsets, based on which, we can obtain a lower bound of the k-th greatest support of the closed itemsets. Also note that this lower bound is used to prune some closed itemsets and is *dynamically* maintained.
-
-    segment 例：a:5 → b:5 → c:3 → d:3 → e:1 分为 {a, b}:5、{c, d}:3、{e}:1，每段只生成"最深结点到根"一个模式。
 
     **官方伪代码**（First, we will give a procedure FP-growth and then give the main algorithm.）
 
@@ -363,7 +317,7 @@
        Output A.
     ```
 
-    读法：PDF 两处 "If ∄" 印成了 "If ∃"，应读作 ∄。main 第 3 步的 "(β∪α).count" 指 $I_B$ 的支持度。A、B、thr 是全局变量。
+    官方 PDF 两处印作 "If ∃"，按 ∄ 读。
 
     ---
 
@@ -389,7 +343,6 @@
 
     - **处理 B**：官方 "When processing item B, we first generate pattern β = (B:1) and put it into B. Along the conditional FP-tree of β, we have no segments and thus we generate nothing in A. At this moment, A = {} and B = {B:1}."
     - **处理 C**：官方 "When processing item C, we first generate pattern β = (C:2) and put it into B. Along the conditional FP-tree of β, which is a single path D-A-root, we have only one segment, i.e., D-A, with the corresponding support equal to 3. Thus, we generate pattern (CDA:2) and put it into A. At this moment, A = {CDA:2} and B = {C:2, B:1}."
-        - 官方说该段 support 为 3，是原树计数，条件树中为 2。
     - **处理 D**：官方 "When processing item D, we first generate pattern β = (D:3) and put it into B. Along the conditional FP-tree of β, which is a single path A-root, we have only one segment, i.e., A, with the corresponding support equal to 3. Thus, we generate pattern (DA:3) and put it into A. At this moment, A = {DA:3, CDA:2} and B = {D:3, C:2, B:1}."
     - **处理 A**：官方 "When processing item A, we first generate pattern β = (A:3) and put it into B. Along the conditional FP-tree of β, which is a single path root, we have no segments. At this moment, A = {DA:3, CDA:2} and B = {A:3, D:3, C:2, B:1}."
 
@@ -426,7 +379,7 @@
 
 ### ✍️ 练习 · 历年作业 HW1 Q3 (A03) · 频繁 / 闭频繁 / 极大频繁项集，以及用 FP-growth 求闭频繁项集 { #PHW1-Q3 }
 
-<span class="src src-hwpast">历年作业 HW1 Q3 (A03)</span> <span class="ans ans-official">有官方解答</span> 知识点：[L01 · 支持度与大项集 / 频繁项集 (Support, Large / Frequent Itemsets)](L01-association-rules.md#s9)、[FP-tree 方法的四个步骤](#s5)、[逐条插入事务，建出 FP-tree](#s14)、[条件 FP-tree on “g”](#s23)、[FP-growth(Tree, α) 伪代码](#s50)、[L18 · 关联分析与聚类的进阶问题](L18-advanced-topics.md#s2)
+<span class="src src-hwpast">历年作业 HW1 Q3 (A03)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     An itemset X is said to be a *frequent itemset* if the frequency count of X is at least a given support threshold.
@@ -489,8 +442,6 @@
     1. The number of possible closed frequent itemsets is much larger than that of frequent itemsets. So the storage is larger.
     2. It is not easy for users to understand the closed frequent itemsets directly.
 
-    缺点 1 的比较对象应是 maximal：M ⊆ C ⊆ F（本例 2、3、4 个）。
-
     **(c) 官方答案**
 
     We can use the same FP-growth approach to mine closed frequent itemset. We just need to make the following adaptions.
@@ -522,8 +473,6 @@
        (c) Check whether there exists an itemset IA in A s.t. IA is a super-itemset of IB and IA.count = IB.count. If no, insert IB into A
        (d) Output A.
     ```
-
-    读法："an itemset I in A" 指 β∪α 的**超集** I。
 
     **官方演示**
 
@@ -571,14 +520,11 @@
     - {A}:3：A 中没有它的超集 → 插入
     - {D}:4：{C, D} 是超集，但支持度 3 ≠ 4 → 插入
 
-    Finally, A = {<{C,D},3>, <{D},4>, <{A},3>}，与 (a)(ii) 的 C<sub>c</sub> 一致。
-
-!!! warning "易错点"
-    "闭"看**支持度相同**的超集，"极大"看有没有**频繁**超集（{D}:4 闭但不极大）。
+    Finally, A = {<{C,D},3>, <{D},4>, <{A},3>}
 
 ### ✍️ 练习 · 历年作业 HW1 Q5 (A05) · S<sub>K,l</sub>：指定长度项集中支持度前 l 大，FP-growth 改造 { #PHW1-Q5 }
 
-<span class="src src-hwpast">历年作业 HW1 Q5 (A05)</span> <span class="ans ans-official">有官方解答</span> 知识点：[FP-tree 方法的四个步骤](#s5)、[Step 1 逐步演示：数频率 → 删不频繁项 → 排序](#s9)、[逐条插入事务，建出 FP-tree](#s14)、[条件 FP-tree on “g”](#s23)、[由条件 FP-tree 生成频繁项集](#s45)、[FP-growth(Tree, α) 伪代码](#s50)、[L01 · 把 Step 1 改写成"对每个 J 找大 J-项集"](L01-association-rules.md#s16)
+<span class="src src-hwpast">历年作业 HW1 Q5 (A05)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Given a positive integer K, we denote S<sub>K</sub> to be a set of K-itemsets with support at least 1.
@@ -618,11 +564,11 @@
     - (ii) S<sub>2,2</sub> = {C, D}, {A, C}, {A, D}
     - (iii) S<sub>3,2</sub> = {A, C, D}, {B, E, F}
 
-    | K | 支持度 ≥ 1 的 K-项集 | 支持度多重集 | 第 2 大 $s_2$ | S<sub>K,2</sub> |
-    |---|---|---|---|---|
-    | 1 | A 2，B 1，C 3，D 3，E 1，F 1 | {3, 3, 2, 1, 1, 1} | 3 | {C}, {D} |
-    | 2 | CD 3，AC 2，AD 2，BE 1，BF 1，EF 1 | {3, 2, 2, 1, 1, 1} | 2 | {C,D}, {A,C}, {A,D} |
-    | 3 | ACD 2，BEF 1 | {2, 1} | 1 | {A,C,D}, {B,E,F} |
+    | K | 支持度 ≥ 1 的 K-项集 | 支持度多重集 | 第 2 大 $s_2$ |
+    |---|---|---|---|
+    | 1 | A 2，B 1，C 3，D 3，E 1，F 1 | {3, 3, 2, 1, 1, 1} | 3 |
+    | 2 | CD 3，AC 2，AD 2，BE 1，BF 1，EF 1 | {3, 2, 2, 1, 1, 1} | 2 |
+    | 3 | ACD 2，BEF 1 | {2, 1} | 1 |
 
     **(b) 官方答案：Yes. It can be adapted.**
 
@@ -640,8 +586,6 @@
     - d. Remove all itemsets in LK with support smaller than x
     - e. Update xK to max{xK, x}
     - f. Update the support threshold s to be min{x1, x2, x3}
-
-    步骤 b 实际按 "≥ x" 执行（官方演示中 x = 1 时 F:1 等都被插入）。
 
     **官方演示**
 
@@ -677,16 +621,12 @@
     | D（count 3） | C:3, D:3 → root→C:3 | D:3，CD:3 | {A:2, D:3} | {CD:3, AC:2, AD:2} | {ACD:2, BEF:1} |
     | C（count 3） | C:3 → 空 | C:3 | **{C:3, D:3}** | **{CD:3, AC:2, AD:2}** | **{ACD:2, BEF:1}** |
 
-    最后一行即官方框出的 "Final result"（官方在 D、C 两行把 CD:3 印成了 "AD: 3"）。
+    最后一行即官方 Final result（官方 D、C 两行的 "AD: 3" 应为 CD:3）。
 
     **(c) 官方答案**
 
     1. By finding S<sub>k,l</sub>, we control the number of the resulting frequent itemsets (e.g., in case that finding frequent itemsets in the traditional problem returns a huge number of frequent itemsets, finding the frequent itemsets of S<sub>k,l</sub> can reduce the resulting frequent itemsets by returning some top ones only.).
     2. In the traditional problem of finding frequent itemsets, setting the hard threshold of support is not user-friendly. To deal with this issue, instead of specifying a hard "absolute" threshold, we can use a soft "relative" threshold.
-
-!!! warning "易错点"
-    - 第 l 大在**多重集**上取（{3, 3, 2, 1, 1, 1} 的第 2 大是 3），每个 K **各自**取阈值。
-    - 动态阈值 s 取各 $x_K$ 的**最小值**。
 
 ## 本章知识点速查 { #summary }
 
@@ -702,5 +642,5 @@
 
 1. 扫描 1：数频率 → 删不频繁项 → 频率降序、并列字母序。
 2. 扫描 2：逐条插入，共享前缀 +1，否则新建 x:1，画头表与 node-link。
-3. 头表从下往上对每个 x：取前缀路径（计数改为 x 结点计数）→ 删不频繁项并按条件频率重排 → 去掉 x 建条件树。
+3. 头表从下往上对每个 x：取前缀路径 → 删不频繁项并按条件频率重排 → 去掉 x 建条件树。
 4. 先输出 {x}，单路径输出所有组合 ∪ {x}，有分叉则递归，空树停止。最后汇总全部频繁项集。

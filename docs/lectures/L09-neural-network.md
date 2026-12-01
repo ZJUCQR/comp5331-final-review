@@ -17,9 +17,6 @@
 
 ![L09 Slide 5](../assets/slides/L09/s005.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    "List two advantages of neural network"：*Parallel processing (each neuron operates individually). Fault tolerance (if a small number of neurons break down, the whole system still operates with slight degradation in performance).*
-
 ## 单个神经元：结构与 net 值 { #sec-1-single-neuron }
 
 ### 用神经网络实现 OR 函数：从"黑盒"到单个神经元 { #s6 }
@@ -53,9 +50,6 @@
 
 ![L09 Slide 12](../assets/slides/L09/s012.jpg){ .slide loading=lazy }
 
-!!! warning "易错点：net 恰好等于 0"
-    $\text{net}=0$ 时输出 **1**，不是 0。
-
 ### 线性函数（恒等函数） { #s13 }
 
 ![L09 Slide 13](../assets/slides/L09/s013.jpg){ .slide loading=lazy }
@@ -67,9 +61,6 @@
 ### Sigmoid 函数 { #s15 }
 
 ![L09 Slide 15](../assets/slides/L09/s015.jpg){ .slide loading=lazy }
-
-!!! warning "易错点：不要拿 2.718 去算"
-    用 `e^x` 键：$\sigma(1)=$ **0.7311**，用 2.718 会算得 0.7310。
 
 ### tanh 函数（双曲正切） { #s16 }
 
@@ -84,10 +75,6 @@
 ### 学习规则 (Learning) { #s18 }
 
 ![L09 Slide 18](../assets/slides/L09/s018.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    - 用 $d-y$，$b$ 的更新不乘 $x$。
-    - **不乘**导数因子 $y(1-y)$。
 
 ### 训练前的准备：目标列改记为 d { #s19 }
 
@@ -109,14 +96,6 @@
 
 ![L09 Slide 23](../assets/slides/L09/s023.jpg){ .slide loading=lazy }
 
-!!! abstract "第 1 个 epoch 全过程（α = 0.8，数值保留 4 位小数）"
-    | $(x_1,x_2)$ | $d$ | 更新前 $(b,w_1,w_2)$ | net | $y$ | $\alpha(d-y)$ | 更新后 $(b,w_1,w_2)$ |
-    |---|---|---|---|---|---|---|
-    | (0, 0) | 0 | (1, 1, 1) | 1 | 0.7311 | −0.5849 | (0.4151, 1, 1) |
-    | (0, 1) | 1 | (0.4151, 1, 1) | 1.4151 | 0.8046 | 0.1563 | (0.5714, 1, 1.1563) |
-    | (1, 0) | 1 | (0.5714, 1, 1.1563) | 1.5714 | 0.8280 | 0.1376 | (0.7090, 1.1376, 1.1563) |
-    | (1, 1) | 1 | (0.7090, 1.1376, 1.1563) | 3.0029 | 0.9527 | 0.0378 | (0.7468, 1.1754, 1.1941) |
-
 ### 一个 epoch 的概念 { #s24 }
 
 ![L09 Slide 24](../assets/slides/L09/s024.jpg){ .slide loading=lazy }
@@ -131,7 +110,7 @@
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.6 Q1 · 单个神经元学习 AND（阈值函数，α = 0.5） { #EX26-28Oct-1 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.6 Q1（28 Oct）</span> <span class="ans ans-official">有官方解答</span> 知识点：[Front：加权和 net = w1x1 + w2x2 + b](#s9)、[阈值函数 / 阶跃函数 / 硬限幅器](#s12)、[学习规则 (Learning)](#s18)、[第 1 个数据点 (0, 0)，d = 0](#s20)、[一个 epoch 的概念](#s24)
+<span class="src src-ex26">2026 课堂练习 Ex.6 Q1（28 Oct）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 Neural Network**
@@ -171,12 +150,9 @@
     What are the final values of $w_1$, $w_2$ and b after these five instances are processed?
 
 ??? success "分步解析与答案"
-    - 实例 1：net = 0.1 → y = 1 → $b=0.1+0.5\times(0-1)=-0.4$
-    - 实例 2、3：net = −0.3 → y = 0，不变
-    - 实例 4：net = −0.2 → y = 0 → $w_1=w_2=0.1+0.5=0.6$，$b=-0.4+0.5=0.1$
-    - 实例 5：net = 0.1 → y = 1 → $b=0.1-0.5=-0.4$
+    net 依次为 0.1、−0.3、−0.3、−0.2、0.1，y 依次为 1、0、0、0、1。
 
-    **2026 老师板书的汇总表（官方答案）**：
+    **官方答案（2026 老师板书）**：
 
     | | $b$ | $w_1$ | $w_2$ |
     |---|---|---|---|
@@ -189,7 +165,7 @@
 
 ### ✍️ 练习 · 2026 HW2 Q5(c) · 单个神经元训练（阈值函数，α = 0.6） { #HW26-2-Q5c }
 
-<span class="src src-hw26">2026 HW2 Q5(c)</span> <span class="ans ans-official">有官方解答</span> 知识点：[Front：加权和 net = w1x1 + w2x2 + b](#s9)、[阈值函数 / 阶跃函数 / 硬限幅器](#s12)、[学习规则 (Learning)](#s18)、[训练前的准备：目标列改记为 d](#s19)、[一个 epoch 的概念](#s24)
+<span class="src src-hw26">2026 HW2 Q5(c)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     （Q5 的数据表：）
@@ -250,16 +226,13 @@
     | 4 | (2, 4) | 1 | 3.9 | 1 | 0 | (1.5, 0.3, −0.3) |
     | 5 | (2, 0) | 0 | 2.7 | 1 | −1 | (0.3, 0.3, −0.9) |
 
-    **最终答案（官方）**：$w_1=0.3,\ w_2=0.3,\ b=-0.9$。
+    **官方答案**：$w_1=0.3,\ w_2=0.3,\ b=-0.9$。
 
 ## 单个神经元的局限：线性可分 { #sec-1-limitation }
 
 ### 局限：只能解决线性可分问题 { #s28 }
 
 ![L09 Slide 28](../assets/slides/L09/s028.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    "What is the limitation of a neural network with a single neuron?"：*It can only solve linearly separable problems (e.g., AND and OR). It cannot solve non-linearly separable problems such as XOR, because its decision boundary $w_1x_1+w_2x_2+b=0$ is a straight line.*
 
 ## 多层感知机 MLP 与深度学习 { #sec-1-mlp-deep-learning }
 
@@ -277,14 +250,9 @@
 
 ![L09 Slide 32](../assets/slides/L09/s032.jpg){ .slide loading=lazy }
 
-"Hidden"：该层的值在训练数据里**没有期望值**。
-
 ### MLP 的优点 { #s33 }
 
 ![L09 Slide 33](../assets/slides/L09/s033.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    "What are the advantages of MLP (compared with a single neuron)?"：*MLP can solve both linearly separable and non-linearly separable problems. Besides, MLP has been proven to be a universal approximator, i.e., it can model all types of functions y = f(x).*
 
 ### 深度网络与深度学习 { #s34 }
 
@@ -306,9 +274,6 @@
     ![L09 Slide 38](../assets/slides/L09/s038.jpg){ .slide loading=lazy }
     ![L09 Slide 39](../assets/slides/L09/s039.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    "Describe the two steps of training an MLP"：*Step 1 (input forward propagation): based on the input and the current values of the weight and bias variables, we compute the output y. Step 2 (error backward propagation): based on the output y and the desired output d, we compute the error d − y and update the variables.*
-
 ### 推广到一般 MLP：逐层前向，逐层反向 { #s40 }
 
 ![L09 Slide 40](../assets/slides/L09/s040.jpg){ .slide loading=lazy }
@@ -322,4 +287,3 @@
 | 更新规则 | $w_i\leftarrow w_i+\alpha(d-y)x_i$，$b\leftarrow b+\alpha(d-y)$ |
 | epoch | 所有数据点各处理一次（停止条件例：100 个 epoch） |
 | MLP | hidden 用 ReLU、output 用 Sigmoid。Step 1 隐藏 → 输出，Step 2 输出 → 隐藏 |
-| 训练题 | 标签映射（Yes→1，No→0，tanh 时 No→−1）→ 每个实例算 net、$y$（4 位小数）→ 更新 $w_1,w_2,b$ → 用新值处理下一个 |

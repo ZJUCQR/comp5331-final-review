@@ -51,11 +51,6 @@
 
 ![L06 Slide 14](../assets/slides/L06/s014.jpg){ .slide loading=lazy }
 
-依据：$k$ 维单元的点都落在其 $(k-1)$ 维投影单元里，count 只增不减。
-
-!!! warning "易错点"
-    **只能往下推**：A3、I1 都稠密，(A3, I1) 却没有点，候选单元一定要数点确认。
-
 ### 把点投影到每一维：一维稠密单元 { #s15 }
 
 ![L06 Slide 15](../assets/slides/L06/s015.jpg){ .slide loading=lazy }
@@ -63,8 +58,6 @@
 ### 用 Apriori 思路求解 Step 1 { #s16 }
 
 ![L06 Slide 16](../assets/slides/L06/s016.jpg){ .slide loading=lazy }
-
-项 = 一个一维单元（如 A3），$k$ 项集 = 从 $k$ 个**不同**维度各取一个区间的 $k$ 维单元（"A3A4" 不合法），support = density，min_sup = $T$。
 
 ### 给区间命名：一维稠密单元 L1 { #s17 }
 
@@ -79,9 +72,6 @@
     ![L06 Slide 18](../assets/slides/L06/s018.jpg){ .slide loading=lazy }
     ![L06 Slide 19](../assets/slides/L06/s019.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    "Show $L_1$, $C_2$, $L_2$, …"：*Join dense units from **different** dimensions, prune candidates having a non-dense $(k-1)$-dimensional projection, then scan the data and keep candidates with density $\ge T$. Repeat until no new candidates.*
-
 ### Step 2：在子空间里把稠密单元连成簇 { #s21 }
 
 ![L06 Slide 21](../assets/slides/L06/s021.jpg){ .slide loading=lazy }
@@ -90,7 +80,7 @@
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.4 Q1 · 稠密单元法：找含稠密单元的子空间与簇 { #EX26-30Sept-1 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.4 Q1（30 Sept 课上讲解）</span> <span class="ans ans-official">有官方解答</span> 知识点：[稠密单元 (Dense Unit) 的定义](#s11)、[簇 (Cluster) = 最大的连通稠密单元集合](#s12)、[Step 1 的关键性质：向下封闭](#s14)、[Apriori 流程：L1 → C2 → L2 → C3 → L3](#s18)、[Step 2：在子空间里把稠密单元连成簇](#s21)
+<span class="src src-ex26">2026 课堂练习 Ex.4 Q1（30 Sept 课上讲解）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 Density-Based Subspace Clustering**
@@ -120,14 +110,9 @@
 
     *(b) For {X}: X2 and X3 are connected, so cluster 1: X = [11, 30]. For {Y}: cluster 1: Y ∈ [11, 20], cluster 2: Y ∈ [31, 40]. For {Z}: cluster 1: Z ∈ [1, 10], cluster 2: Z ∈ [21, 30]. For {X, Y}: cluster 1: {X = [11, 20], Y = [11, 20]}, cluster 2: {X = [21, 30], Y = [31, 40]}.*
 
-!!! warning "易错点"
-    - 边界：11 属 [11, 20]，21 属 [21, 30]（(12, 11, 21) 是 (X2, Y2, Z3)）。
-    - (a) 列出**所有大小**的子空间，包括 {X}、{Y}、{Z}。
-    - (b) 相邻单元要合并：X2、X3 是 **1 个**簇 $X=[11,30]$，(X2, Y2) 与 (X3, Y4) 不相邻，是 **2 个**簇。
-
 ### ✍️ 练习 · 2026 HW2 Q1 · 按数据分布划分区间的子空间聚类（函数 Generate） { #HW26-2-Q1 }
 
-<span class="src src-hw26">2026 HW2 Q1</span> <span class="ans ans-official">有官方解答</span> 知识点：[稠密单元 (Dense Unit) 的定义](#s11)、[簇 (Cluster) = 最大的连通稠密单元集合](#s12)、[Step 1 的关键性质：向下封闭](#s14)、[用 Apriori 思路求解 Step 1](#s16)、[Apriori 流程：L1 → C2 → L2 → C3 → L3](#s18)
+<span class="src src-hw26">2026 HW2 Q1</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Q1 [20 Marks]
@@ -188,7 +173,7 @@
     (d) What are the advantages of using this approach for subspace clustering compared with the density-based subspace clustering you learnt in class?
 
 ??? success "分步解析与答案"
-    **(a) 官方答案：Yes.**
+    **(a) 官方答案：Yes.** *The intervals generated are X1: p, X1: q, X2: r, X2: s. Note that p and q are overlapping.*
 
     ```text
      X2
@@ -206,21 +191,11 @@
             |-q-|          q：下组的 X1 区间（与 p 部分重叠）
     ```
 
-    **(b) 官方答案：No.**
+    **(b) 官方答案：No.** *Let U be a dense unit with k dimensions. At least one interval of U has length at most t, and it is possible that U contains exactly one such interval $i_1$, while all other intervals have length larger than t. Let U′ be the (k−1)-dimensional unit consisting of all intervals of U except $i_1$. No interval of U′ has length at most t, so U′ is not dense although U is dense. Thus the Apriori-like property does not hold.*
 
-    **(c) 官方答案：No.**
+    **(c) 官方答案：No.** *Let t = 1. The unit "A₁: [1, 1.1], A₂: [2, 3.1]" has volume 0.1 × 1.1 = 0.11 ≤ t² = 1, so it is dense (assume it has at least 4 points). But the unit "A₂: [2, 3.1]" has volume 1.1 > t = 1, so it is not dense. The Apriori property is not satisfied.*
 
-    **(d) 官方答案**：单元形状更灵活，能把很多靠近的点装进同一单元。
-
-    **考场标准答法（English）**
-
-    *(a) Yes. Generate only separates the two halves on the splitting attribute $A_i$. On every other attribute, each leaf group takes its own [min, max] independently, so intervals from different groups along the same attribute can overlap. E.g., in the figure the split is on $X_2$, the generated intervals are $X_1$: p, $X_1$: q, $X_2$: r, $X_2$: s, and p and q overlap.*
-
-    *(b) No. Let U be a dense unit with k dimensions. At least one interval of U has length at most t, and it is possible that U contains exactly one such interval $i_1$, while all other intervals have length larger than t. Let U′ be the (k−1)-dimensional unit consisting of all intervals of U except $i_1$. No interval of U′ has length at most t, so U′ is not dense although U is dense. Thus the Apriori-like property does not hold, and the Apriori-like algorithm cannot be adopted.*
-
-    *(c) No. Let t = 1. The unit "A₁: [1, 1.1], A₂: [2, 3.1]" has volume 0.1 × 1.1 = 0.11 ≤ t² = 1, so it is dense (assume it has at least 4 points). But the unit "A₂: [2, 3.1]" has volume 1.1 > t = 1, so it is not dense. The Apriori property is not satisfied, so the Apriori-like algorithm cannot be adopted.*
-
-    *(d) 1. It can generate units with more flexible shapes compared with the regular shapes in the density-based subspace clustering. 2. It can pack a lot of close data points together in a single unit.*
+    **(d) 官方答案**：*1. It can generate units with more flexible shapes compared with the regular shapes in the density-based subspace clustering. 2. It can pack a lot of close data points together in a single unit.*
 
 ## 方法二（上）：熵的基础知识 { #sec-1-entropy-basics }
 
@@ -260,8 +235,6 @@
 
 ![L06 Slide 32](../assets/slides/L06/s032.jpg){ .slide loading=lazy }
 
-子空间中 $X_i$ = 点在第 $i$ 维落在哪个区间：**子空间的熵就是这些维度的联合熵**。
-
 ### 联合熵例子：1.5 比特 { #s33 }
 
 ![L06 Slide 33](../assets/slides/L06/s033.jpg){ .slide loading=lazy }
@@ -270,7 +243,7 @@
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.4 Q2 · 由联合分布表求 H(X) 和 H(Y) { #EX26-2Oct-1 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.4 Q2（2 Oct 课上讲解）</span> <span class="ans ans-official">有官方解答</span> 知识点：[熵的正式定义](#s30)、[多个变量：联合熵 (Joint Entropy)](#s32)、[联合熵例子：1.5 比特](#s33)
+<span class="src src-ex26">2026 课堂练习 Ex.4 Q2（2 Oct 课上讲解）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q2 Entropy**
@@ -300,16 +273,13 @@
 
 ![L06 Slide 37](../assets/slides/L06/s037.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    $d(x)$ 课件称 "percentage"，代入时用**小数/分数**（0.25），不能用 25。
-
 ### Good clustering 的定义：H ≤ ω { #s38 }
 
 ![L06 Slide 38](../assets/slides/L06/s038.jpg){ .slide loading=lazy }
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.4 Q3 · 三种网格分布的熵 H(Age, Rating) { #EX26-2Oct-2 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.4 Q3（2 Oct 课上讲解）</span> <span class="ans ans-official">有官方解答</span> 知识点：[把每一维切成长度为 Δ 的区间，形成网格](#s35)、[用单元格密度定义子空间的熵](#s37)、[Good clustering 的定义：H ≤ ω](#s38)
+<span class="src src-ex26">2026 课堂练习 Ex.4 Q3（2 Oct 课上讲解）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q3 Density-Based Entropy**
@@ -364,19 +334,13 @@
 
 ![L06 Slide 41](../assets/slides/L06/s041.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    先把每行归一化成 $p(y\mid x)$（第 2 行用 $(\frac12,\frac12)$，直接用 $(\frac18,\frac18)$ 得 0.75 是错的），权重是边缘概率 $p(x)$。
-
 ### 条件熵的等价公式 { #s42 }
 
 ![L06 Slide 42](../assets/slides/L06/s042.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    权重是**联合概率** $p(x,y)$，对数里是**条件概率** $p(y\mid x)$，写成 $\log p(x,y)$ 就成了联合熵。
-
 ### ✍️ 练习 · 2026 课堂练习（2 Oct）· 证明 H(Y|X) = −ΣΣ p(x,y) log p(y|x) { #EX26-2Oct-4 }
 
-<span class="src src-ex26">2026 课堂练习（2 Oct 课上推导）</span> <span class="ans ans-official">有官方解答</span> 知识点：[熵的正式定义](#s30)、[条件熵 (Conditional Entropy) 的定义](#s40)、[条件熵的等价公式](#s42)
+<span class="src src-ex26">2026 课堂练习（2 Oct 课上推导）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（据老师板书标题整理）"
     Show that
@@ -399,7 +363,7 @@
     \end{aligned}
     $$
 
-    *The last step uses $p(x,y)=p(x)\,p(y\mid x)$ (definition of conditional probability).*
+    *The last step uses $p(x,y)=p(x)\,p(y\mid x)$.*
 
 ### 用等价公式再算一次：仍是 0.25 { #s43 }
 
@@ -407,7 +371,7 @@
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.4 Q4 · 条件熵 H(X|Y) 的两种算法 { #EX26-2Oct-3 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.4 Q4（2 Oct 课上讲解）</span> <span class="ans ans-official">有官方解答</span> 知识点：[条件熵 (Conditional Entropy) 的定义](#s40)、[条件熵例子：0.25 比特](#s41)、[条件熵的等价公式](#s42)、[用等价公式再算一次：仍是 0.25](#s43)
+<span class="src src-ex26">2026 课堂练习 Ex.4 Q4（2 Oct 课上讲解）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q4 Conditional Entropy**
@@ -434,7 +398,7 @@
 
 ### ✍️ 练习 · 2026 HW2 Q2(a) · 3×3 联合分布表求条件熵 H(X|Y)（两种方法） { #HW26-2-Q2a }
 
-<span class="src src-hw26">2026 HW2 Q2(a)</span> <span class="ans ans-official">有官方解答</span> 知识点：[熵的正式定义](#s30)、[多个变量：联合熵 (Joint Entropy)](#s32)、[条件熵 (Conditional Entropy) 的定义](#s40)、[条件熵的等价公式](#s42)、[用等价公式再算一次：仍是 0.25](#s43)
+<span class="src src-hw26">2026 HW2 Q2(a)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Q2 [20 Marks]
@@ -475,7 +439,7 @@
 
 ### ✍️ 练习 · 2026 课堂练习（2 Oct）· 证明链式法则 H(X,Y) = H(X) + H(Y|X) { #EX26-2Oct-5 }
 
-<span class="src src-ex26">2026 课堂练习（2 Oct 课上推导）</span> <span class="ans ans-official">有官方解答</span> 知识点：[熵的正式定义](#s30)、[多个变量：联合熵 (Joint Entropy)](#s32)、[条件熵的等价公式](#s42)、[链式法则 (Chain Rule)](#s44)、[性质（引理）：good clustering 向下封闭](#s47)
+<span class="src src-ex26">2026 课堂练习（2 Oct 课上推导）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（据老师板书标题整理）"
     Show that
@@ -507,12 +471,9 @@
 
 ![L06 Slide 47](../assets/slides/L06/s047.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    证明要写出两步依据：第一个 $\le$ 用 *conditional entropy is non-negative*，等号用 *chain rule*。
-
 ### ✍️ 练习 · 历年作业 HW2 Q3 (B03) · 子空间越大，越不容易有好聚类（证明） { #PHW2-Q3 }
 
-<span class="src src-hwpast">历年作业 HW2 Q3 (B03)</span> <span class="ans ans-official">有官方解答</span> 知识点：[用单元格密度定义子空间的熵](#s37)、[Good clustering 的定义：H ≤ ω](#s38)、[链式法则 (Chain Rule)](#s44)、[性质（引理）：good clustering 向下封闭](#s47)
+<span class="src src-hwpast">历年作业 HW2 Q3 (B03)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Consider the entropy-based subspace clustering. The size of a subspace is defined to be the total number of dimensions for this subspace. For example, subspace {A, B} is of size 2.
@@ -522,9 +483,7 @@
     "When the size of the subspace is larger, it is less likely or equally likely that the subspace has a good clustering."
 
 ??? success "分步解析与答案"
-    **官方答案：Yes.**
-
-    *Yes. Consider a subspace S of size k with s units containing data points, $u_1,\dots,u_s$, where $u_i$ has density $d_i$. Consider a subspace $S'\subset S$ of size $k'<k$ with $s'$ units containing data points, $u_1',\dots,u_{s'}'$, with densities $d_i'$ ($s'\le s$). For each unit $u_i'$ of $S'$, there is a set $X_i$ of units of S such that the data points in $u_i'$ are exactly the data points of all units in $X_i$, so $d_i'=\sum_{u_j\in X_i}d_j$. Hence $d_i'\ge d_j$ and $\log d_i'\ge\log d_j$ for all $u_j\in X_i$. Then*
+    **官方答案：Yes.** *Consider a subspace S of size k with s units containing data points, $u_1,\dots,u_s$, where $u_i$ has density $d_i$. Consider a subspace $S'\subset S$ of size $k'<k$ with $s'$ units containing data points, $u_1',\dots,u_{s'}'$, with densities $d_i'$ ($s'\le s$). For each unit $u_i'$ of $S'$, there is a set $X_i$ of units of S such that the data points in $u_i'$ are exactly the data points of all units in $X_i$, so $d_i'=\sum_{u_j\in X_i}d_j$. Hence $d_i'\ge d_j$ and $\log d_i'\ge\log d_j$ for all $u_j\in X_i$. Then*
 
     $$
     \begin{aligned}
@@ -533,13 +492,9 @@
     \end{aligned}
     $$
 
-    *Since good clustering requires $H\le\omega$ and the entropy of a larger subspace is at least that of its subspaces, a larger subspace is less likely or equally likely to have a good clustering.*
-
 ### 用 Apriori 找出所有低熵子空间 { #s48 }
 
 ![L06 Slide 48](../assets/slides/L06/s048.jpg){ .slide loading=lazy }
-
-项 = 一个**维度**（稠密单元法是一个区间），$k$ 项集 = $k$ 维子空间，"频繁" = $H\le\omega$。Counting = 扫描数据，数候选子空间**每个格子**的点，算熵。
 
 ### 熵方法的 Apriori 例子：先算一维子空间的熵 { #s49 }
 
@@ -564,10 +519,9 @@
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.4 Q5 · 熵方法找出所有好子空间（ω = 2.0） { #EX26-7Oct-1 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.4 Q5（7 Oct 课上讲解）</span> <span class="ans ans-official">有官方解答</span> 知识点：[用单元格密度定义子空间的熵](#s37)、[Good clustering 的定义：H ≤ ω](#s38)、[性质（引理）：good clustering 向下封闭](#s47)、[熵方法的 Apriori 流程：候选生成 + 好子空间生成](#s50)
+<span class="src src-ex26">2026 课堂练习 Ex.4 Q5（7 Oct 课上讲解）</span> <span class="ans ans-official">有官方解答</span>
 
-!!! info "此题与历年 Final 同题"
-    与 [Final 2019 Q9(b)](../papers/final-2019.md#q9b) 相同，数据与 [Ex.4 Q1](#EX26-30Sept-1) 相同，$\omega=2.0$。
+数据同 [Ex.4 Q1](#EX26-30Sept-1)，$\omega=2.0$。
 
 ??? success "2026 课上老师解答要点（7 Oct）"
     - **Size 1**：X：X1 0、X2 0.4、X3 0.4、X4 0.2，Y：Y1 0.2、Y2 0.4、Y3 0、Y4 0.4，Z：Z1 0.4、Z2 0、Z3 0.4、Z4 0.2。
@@ -592,10 +546,6 @@
 
     **答案**：subspaces containing good clusters $=\{\{X\},\{Y\},\{Z\},\{X,Y\}\}$。
 
-!!! warning "易错点"
-    - 最终答案列出**所有大小**的好子空间（$L_1\cup L_2$），不是只写 {X, Y}。
-    - 沿用老师的步骤名：*Candidate Generation (Join / Prune Step)*、*Good Subspace Generation (Counting Step)*。
-
 ## 方法三：基于变换的方法——KL 变换 { #sec-2-kl-transform }
 
 ### KL 变换：把数据变换到新的维度 { #s54 }
@@ -615,17 +565,11 @@
 
 ![L06 Slide 57](../assets/slides/L06/s057.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    Step 4 **降序**，Step 6 保留**最小** $K$ 个特征值的分量（即排序后**最后** $K$ 个）。
-
-!!! tip "考点"
-    KL 手算题先写出 6 步英文原文，再逐步代数字（官方解答也如此）。
-
 ---
 
 ### ✍️ 练习 · 历年作业 HW2 Q1 (B01) · 网格子空间：维数、阈值与网格划分 { #PHW2-Q1 }
 
-<span class="src src-hwpast">历年作业 HW2 Q1 (B01)</span> <span class="ans ans-official">有官方解答</span> 知识点：[维度灾难 (Curse of Dimensionality)](#s9)、[稠密单元 (Dense Unit) 的定义](#s11)、[Step 1 的关键性质：向下封闭](#s14)、[用 Apriori 思路求解 Step 1](#s16)、[Apriori 流程：L1 → C2 → L2 → C3 → L3](#s18)、[KL 变换：把数据变换到新的维度](#s54)、[KL 变换的 6 个步骤](#s57)
+<span class="src src-hwpast">历年作业 HW2 Q1 (B01)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Consider the density-based subspace clustering. The size of a subspace is defined to be the total number of dimensions for this subspace. For example, subspace {A, B} is of size 2. For each single dimension, the number of grid units is fixed to a constant c where c is a positive integer greater than 1.
@@ -653,34 +597,20 @@
     ```
 
 ??? success "分步解析与答案"
-    **(a) 官方答案：No.**
+    **(a) 官方答案：No.** *Counter example: 4 points lie on a diagonal line in a 2 × 2 grid (2 in the lower-left cell and 2 in the upper-right cell), and the threshold is 4 points. In the original coordinate system, no grid unit is involved in any cluster. In the new coordinate system, all 4 points have the same y′ value, so we can find one dense grid unit on the 1-dimensional axis y′ with the same threshold. Thus, the total number of grid units involved in all clusters based on the new coordinate system is greater than that based on the original one.*
 
     **(b) 官方答案**：When the size of the subspace is larger, the no. of grid units is larger. The probability that a grid unit contains a sufficient number of points is smaller.
 
-    **(c)(i) 官方答案：No.**
+    **(c)(i) 官方答案：No.** *The Apriori-like algorithm is valid only if: whenever there is a dense unit w.r.t. a subspace S, there is a dense unit w.r.t. every subspace S′ ⊆ S. Counter example: $T_2=4$, $T_1=5$ (in counts), so Condition 1 holds. 4 points lie in the upper-right cell of the 2-D grid {x, y}, which is dense. In subspace {x}, the right unit contains these 4 points only, and 4 < 5, so it is not dense. There is a dense unit in {x, y} but not in {x}.*
 
-    **(c)(ii) 官方答案：$\alpha=1$.**
+    **(c)(ii) 官方答案：$\alpha=1$.** *α = 1 corresponds to Condition 2, under which the Apriori-like algorithm works. If α is slightly larger than 1, e.g., α = 5/4 with $T_2=4$ and $T_1=5$, the same example has a dense unit in {x, y} but not in {x}.*
 
     **(d) 官方两种答案都接受**：
 
-    - **Option 1：No.**
+    - **Option 1：No.** *Counter example with T = 4 and N = 4: 4 points lie in the upper-right cell of the 2-D grid {x, y}, so it is dense. In the 1-D subspace {x} (4 units), these points are split 2 and 2 into two units, so no unit is dense. There is a dense unit in {x, y} but not in {x}.*
     - **Option 2：Yes**（所有维度单元长度相同的前提下）：低维里把两个相邻常规单元合并成"大单元"，则有
 
     > If a grid in (k+1)-dimension space is dense, then a larger grid (formed from two adjacent regular grids) in any k-subset of (k+1)-dimension is also dense.
-
-    **考场标准答法（English）**
-
-    *(a) No. Counter example: 4 points lie on a diagonal line in a 2 × 2 grid (2 in the lower-left cell and 2 in the upper-right cell), and the threshold is 4 points. In the original coordinate system, no unit in any subspace contains 4 points, so no grid unit is involved in any cluster. In the new coordinate system, all 4 points have the same y′ value, so we can find one dense grid unit on the 1-dimensional axis y′ with the same threshold. Thus, the total number of grid units involved in all clusters based on the new coordinate system is greater than that based on the original one.*
-
-    *(c)(i) No. The Apriori-like algorithm is valid only if: whenever there is a dense unit w.r.t. a subspace S, there is a dense unit w.r.t. every subspace S′ ⊆ S. Counter example: $T_2=4$, $T_1=5$ (in counts), so Condition 1 holds. 4 points lie in the upper-right cell of the 2-D grid {x, y}, which is dense. In subspace {x}, the right unit contains these 4 points only, and 4 < 5, so it is not dense. There is a dense unit in {x, y} but not in {x}.*
-
-    *(c)(ii) α = 1. α = 1 corresponds to Condition 2, under which the Apriori-like algorithm works. If α is slightly larger than 1, e.g., α = 5/4 with $T_2=4$ and $T_1=5$, the same example has a dense unit in {x, y} but not in {x}. Hence the greatest α is 1.*
-
-    *(d) No. Counter example with T = 4 and N = 4: 4 points lie in the upper-right cell of the 2-D grid {x, y}, so it is dense. In the 1-D subspace {x} (4 units), these points are split 2 and 2 into two units, so no unit is dense. There is a dense unit in {x, y} but not in {x}.*
-
-!!! warning "易错点"
-    - (a) 题目**不做 Step 6**，所有新维度都保留。
-    - (c)(i) 反例要同时说明 Condition 1 成立（$T_2<T_1$）。
 
 ## KL 变换完整算例：四个二维点降到一维 { #sec-2-kl-worked-example }
 
@@ -717,9 +647,6 @@
     ![L06 Slide 65](../assets/slides/L06/s065.jpg){ .slide loading=lazy }
     ![L06 Slide 66](../assets/slides/L06/s066.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    **按课件除以 $N$**（2026 HW2 官方同），不是 $N-1$。用**中心化后**的差向量。
-
 ### Step 3（上）：解特征方程求特征值 { #s67 }
 <span id="s68"></span>
 
@@ -737,9 +664,6 @@
 ??? abstract "查看第 69–70 页原图（逐步展示）"
     ![L06 Slide 69](../assets/slides/L06/s069.jpg){ .slide loading=lazy }
     ![L06 Slide 70](../assets/slides/L06/s070.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    必须**单位化**（用 $(1,1)$ 会放大 $\sqrt2$ 倍），按课件让第一个分量取正。
 
 ### Step 3（下）：λ = 1 的单位特征向量 { #s71 }
 <span id="s72"></span><span id="s73"></span>
@@ -760,9 +684,6 @@
     ![L06 Slide 74](../assets/slides/L06/s074.jpg){ .slide loading=lazy }
     ![L06 Slide 75](../assets/slides/L06/s075.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    特征向量放在 $\Phi$ 的**列**上。
-
 ### Step 5（上）：用特征向量矩阵做变换 Y = ΦᵀX { #s76 }
 <span id="s77"></span><span id="s78"></span>
 
@@ -772,10 +693,6 @@
     ![L06 Slide 76](../assets/slides/L06/s076.jpg){ .slide loading=lazy }
     ![L06 Slide 77](../assets/slides/L06/s077.jpg){ .slide loading=lazy }
     ![L06 Slide 78](../assets/slides/L06/s078.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    - **一定要转置**（本例 $\Phi^{T}=\Phi$ 只是巧合，2026 HW2 Q2(b) 的 $\Phi$ 不对称）。
-    - $X$ 是**原始**数据向量（如 (3,3)），不是中心化后的（课件和官方都如此）。
 
 ### Step 5（下）：逐点计算变换结果 { #s79 }
 <span id="s80"></span><span id="s81"></span>
@@ -793,7 +710,7 @@
 
 ### ✍️ 练习 · 2026 HW2 Q2(b) · KL 变换（L = 2, K = 1）完整手算与作图 { #HW26-2-Q2b }
 
-<span class="src src-hw26">2026 HW2 Q2(b)</span> <span class="ans ans-official">有官方解答</span> 知识点：[KL 变换的 6 个步骤](#s57)、[Step 1（上）：求每一维的均值](#s59)、[Step 2：协方差矩阵 Σ](#s63)、[Step 3（上）：解特征方程求特征值](#s67)、[Step 4：按特征值从大到小排列特征向量](#s74)、[Step 5（上）：用特征向量矩阵做变换 Y = ΦᵀX](#s76)、[Step 6：只保留最小特征值对应的分量](#s82)、[一个数据集和它的两个特征向量](#s84)、[子空间聚类（KL 变换）的目标](#s95)
+<span class="src src-hw26">2026 HW2 Q2(b)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     (b) Consider the four 2-dimensional data points:
@@ -803,7 +720,7 @@
     We can make use of the KL-Transform to find a transformed subspace containing a cluster. Let L be the total number of dimensions in the original space and K be the total number of dimensions in the projected subspace. Please illustrate the KL-transform technique with the above example when L=2 and K=1. Also, shows your results in a diagram indicating all the points in the original coordinate system and the two transformed axes.
 
 ??? success "分步解析与答案"
-    **Algorithm**（官方先写出）
+    **官方解答**
 
     1. For each dimension i, calculate the mean $e_i$ (expected value). For each L-dimensional data $\{x_1,x_2,\dots,x_L\}$, find $\{x_1-e_1,x_2-e_2,\dots,x_L-e_L\}$.
     2. Obtain the covariance matrix Σ.
@@ -812,9 +729,7 @@
     5. Transform the given L-dimensional vectors by eigenvector matrix.
     6. For each "transformed" L-dimensional vector, keep only the K values $\{y_1,y_2,\dots,y_K\}$ corresponding to the smallest K eigenvalues.
 
-    官方 Step 5 中 (1, 5)、(5, 1) 的第一个分量误把 $\Phi$ 当 $\Phi^T$ 乘，印成 2.83、−2.83，应为 −2.83、2.83。保留的 4.24 不受影响。
-
-    **考场标准答法（English）**
+    官方 Step 5 中 (1, 5)、(5, 1) 的第一个分量印成 2.83、−2.83（误乘 $\Phi$），下面已按 $\Phi^T$ 更正。
 
     ```text
     Step 1: mean vector = ((2+4+1+5)/4, (2+4+5+1)/4) = (3, 3)
@@ -832,14 +747,13 @@
             (1,5) -> (-2.83, 4.24)    (5,1) -> (2.83, 4.24)
     Step 6: keep the value corresponding to the smallest eigenvalue (λ = 1):
             (2,2) -> (2.83), (4,4) -> (5.66), (1,5) -> (4.24), (5,1) -> (4.24)
-    Diagram: plot the 4 points in the original x1-x2 plane, and draw the two new
-             axes through the origin along e1 = (√2/2, -√2/2) and e2 = (√2/2, √2/2);
-             the points projected on e2 (the kept axis) are close and form a cluster.
+    Diagram: the 4 points in the original x1-x2 plane and the two new axes
+             through the origin along e1 = (√2/2, -√2/2) and e2 = (√2/2, √2/2)
     ```
 
 ### ✍️ 练习 · 历年作业 HW2 Q5 (B05) · KL 变换：平移缩放后的数据与重复数据 { #PHW2-Q5 }
 
-<span class="src src-hwpast">历年作业 HW2 Q5 (B05)</span> <span class="ans ans-official">有官方解答</span> 知识点：[KL 变换的 6 个步骤](#s57)、[Step 2：协方差矩阵 Σ](#s63)、[Step 3（上）：解特征方程求特征值](#s67)、[Step 5（上）：用特征向量矩阵做变换 Y = ΦᵀX](#s76)、[Step 6：只保留最小特征值对应的分量](#s82)、[子空间聚类（KL 变换）的目标](#s95)
+<span class="src src-hwpast">历年作业 HW2 Q5 (B05)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     (a) Consider a set P containing the following four 2-dimensional data points.
@@ -872,22 +786,17 @@
     [Figure 2: the same blue cluster with e₁ and e₂, plus a second group of white points in the upper middle lying in a band running down and to the right; red arrow e₄ points along that band and e₃ is perpendicular to it (up-right); green arrows show the white points projected onto e₃.]
 
 ??? success "分步解析与答案"
-    *(a) 作图*（官方）：原坐标系 0–10。(6, 6)、(8, 8) 在过原点的 45° 实线上，标 "$v_{\min}=(1,1)/\sqrt2,\ \lambda_{\min}=1$"（保留的轴）。(5, 9)、(9, 5) 用垂直于它的虚线连接，交于约 (7, 7)。另一条过原点的 −45° 实线标 "$v_{\max}=(1,-1)/\sqrt2,\ \lambda_{\max}=4$"。
-
-    **(d)** 同 [2026 HW2 Q2(c)](#HW26-2-Q2c)：先在全空间用已有聚类方法（如 DBSCAN）找出 n 个簇，再对每个簇**分别**做 KL 变换。
-
-    **考场标准答法（English）**
-
     *(a) Mean vector = (7, 7). Differences: (−1,−1), (1,1), (−2,2), (2,−2). Σ = (1/4)YYᵀ = [[5/2, −3/2], [−3/2, 5/2]]. λ = 4 or 1. λ = 4: unit eigenvector (√2/2, −√2/2). λ = 1: unit eigenvector (√2/2, √2/2). Φ = [[√2/2, √2/2], [−√2/2, √2/2]]. Y = ΦᵀX: (6,6) → (0, 8.49), (8,8) → (0, 11.31), (5,9) → (−2.83, 9.90), (9,5) → (2.83, 9.90). Keeping the value of the smallest eigenvalue: (6,6) is reduced to (8.49), (8,8) to (11.31), (5,9) to (9.90), (9,5) to (9.90).*
+
+    *(a) 作图*（官方）：原坐标系 0–10。(6, 6)、(8, 8) 在过原点的 45° 实线上，标 "$v_{\min}=(1,1)/\sqrt2,\ \lambda_{\min}=1$"。(5, 9)、(9, 5) 用垂直于它的虚线连接，交于约 (7, 7)。另一条过原点的 −45° 实线标 "$v_{\max}=(1,-1)/\sqrt2,\ \lambda_{\max}=4$"。
 
     *(b)(i) α = 2, β = −7.*
 
-    *(b)(ii) Yes. Since $x_q=2x_p-7$ and $y_q=2y_p-7$, substituting them into the derivation of Part (a) gives the same matrix Φ (the translation is removed by subtracting the mean, and the scaling only multiplies Σ by 4, which does not change the unit eigenvectors). Then Y = ΦᵀX: (5,5) → (0, 7.07), (9,9) → (0, 12.73), (3,11) → (−5.66, 9.90), (11,3) → (5.66, 9.90). So (5,5) is reduced to (7.07), (9,9) to (12.73), (3,11) to (9.90) and (11,3) to (9.90).*
+    *(b)(ii) Yes. Since $x_q=2x_p-7$ and $y_q=2y_p-7$, substituting them into the derivation of Part (a) gives the same matrix Φ. Then Y = ΦᵀX: (5,5) → (0, 7.07), (9,9) → (0, 12.73), (3,11) → (−5.66, 9.90), (11,3) → (5.66, 9.90). So (5,5) is reduced to (7.07), (9,9) to (12.73), (3,11) to (9.90) and (11,3) to (9.90).*
 
     *(c) Yes. With the 8 points we obtain the same mean and the same covariance matrix Σ as in Part (a), so the remaining steps are the same: (6,6) (two occurrences) is reduced to (8.49), (8,8) (two occurrences) to (11.31), (5,9) (two occurrences) to (9.90), (9,5) (two occurrences) to (9.90).*
 
-!!! warning "易错点"
-    (b)(ii) 中 $\Phi$ 不变，但**最终数值会变**（7.07 而不是 8.49），因为 Step 5 用的是 Q 的原始坐标。
+    *(d)* 答案同 [2026 HW2 Q2(c)](#HW26-2-Q2c)。
 
 ## 为什么保留最小特征值：降维 vs 子空间聚类 { #sec-2-why-smallest-eigenvalue }
 
@@ -933,18 +842,11 @@
 
 ![L06 Slide 95](../assets/slides/L06/s095.jpg){ .slide loading=lazy }
 
-!!! tip "考点：两个“为什么”"
-    - *Why the KL-transform? A cluster may exist in a subspace not parallel to the original axes, which the dense unit-based and entropy-based methods cannot find. The KL-transform rotates the axes to the eigenvectors of the covariance matrix.*
-    - *Why the smallest eigenvalues? The eigenvalue equals the variance along its eigenvector, so after projecting onto the eigenvectors with the smallest eigenvalues the points are very close (information loss maximized) and form a cluster.*
-
-!!! warning "易错点"
-    课件 "large/small eigenvector" 是笔误，应写 "the eigenvector with the smallest eigenvalue"。
-
 ---
 
 ### ✍️ 练习 · 2026 HW2 Q2(c) · 把 KL 变换推广到多个簇（伪代码） { #HW26-2-Q2c }
 
-<span class="src src-hw26">2026 HW2 Q2(c)</span> <span class="ans ans-official">有官方解答</span> 知识点：[KL 变换：把数据变换到新的维度](#s54)、[KL 变换的 6 个步骤](#s57)、[Step 6：只保留最小特征值对应的分量](#s82)、[投影到 e2 之后：总信息损失最大，但点挤成一团](#s94)、[子空间聚类（KL 变换）的目标](#s95)、[L04 DBSCAN](L04-other-clustering.md#sec-1-dbscan)
+<span class="src src-hw26">2026 HW2 Q2(c)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     [Figure 1: original axes with the origin at the lower left. About 13 blue (filled) points lie in a narrow band running from near the origin up and to the right at about 45°. A red arrow e₁ starts at the origin and runs along this band; a red arrow e₂ starts at the origin, perpendicular to e₁, and points down-right. Two short green arrows show the points being projected onto the e₂ axis, where they all land close together.]
@@ -969,20 +871,7 @@
     Return O.
     ```
 
-    **考场标准答法（English）**
-
-    *The original KL-transform uses one covariance matrix for all points, so it finds only one set of transformed axes. We first use an existing clustering algorithm such as DBSCAN in the full space to find the n clusters. Then we perform the KL-transform on each cluster separately, so each cluster gets its own eigenvectors (e.g., e₂ for the blue cluster and e₃ for the white cluster), and keep the values of the smallest eigenvalues.*
-
 ## 本章知识点速查 { #summary }
-
-### 一张表看全章 { #summary-overview }
-
-| | 方法一：稠密单元 (Dense Unit-based) | 方法二：熵 (Entropy-based) | 方法三：KL 变换 (Transformation-based) |
-|---|---|---|---|
-| 子空间由什么构成 | 原始维度的子集 | 原始维度的子集 | **新**维度（原维度的线性组合） |
-| "好"的标准 | 单元密度 $\ge T$ | 子空间的熵 $\le\omega$ | 保留**最小**特征值的方向 |
-| 关键性质 | $k$ 维稠密 ⇒ 每个 $(k-1)$ 维投影也稠密 | $k$ 维 good ⇒ 每个 $(k-1)$ 维投影也 good | 特征值 = 沿该方向的方差 |
-| 怎么得到簇 | Step 2：连通相邻稠密单元 | 在选出的子空间里跑 k-means 等 | 变换后的点在保留维度上靠得近，形成簇 |
 
 ### 公式表 { #summary-formulas }
 
@@ -991,25 +880,9 @@
 | 子空间（网格）熵 | $H(X_1,\dots,X_k)=-\sum_{x\in A}d(x)\log_2 d(x)$，$d(x)$ = 格子 $x$ 中点的比例 |
 | 条件熵 | $H(Y\mid X)=\sum_{x}p(x)\,H(Y\mid X=x)=-\sum_{x}\sum_{y}p(x,y)\log_2 p(y\mid x)$ |
 | 链式法则 | $H(X_1,\dots,X_k)=H(X_1,\dots,X_{k-1})+H(X_k\mid X_1,\dots,X_{k-1})$ |
-| KL 变换 | $Y=\Phi^{T}X$，$\Phi$ 的列为按特征值降序排列的单位特征向量 |
 
 ### 算法步骤清单 { #summary-algorithms }
 
 - **稠密单元**：各维数点得 $L_1$ → join（不同维度）+ prune → counting（density $\ge T$）→ $L_k$。再把**相邻**稠密单元连成簇，写成区间条件。
 - **熵**：$H\le\omega$ 的一维子空间为 $L_1$ → join + prune → counting（数每个格子、算联合熵）→ $L_k$。输出 $L_1\cup L_2\cup\cdots$，再用 k-means 等找簇。
 - **KL**：减均值 → $\Sigma=\frac1N YY^T$ → 单位特征向量 → 按特征值**降序**排成 $\Phi$ 的列 → $Y=\Phi^{T}X$（原始 $X$）→ 保留**最小** $K$ 个特征值的分量。
-
-### 课件例子的关键数字 { #summary-numbers }
-
-| 例子 | 结果 |
-|---|---|
-| 稠密单元（$T=20\%$，10 点） | $L_1=\{A3,A4,I1,I2,I3\}$，簇：(A3 or A4) and I3、A4 and I1 |
-| KL 算例 | $\Sigma=\begin{bmatrix}5/2&3/2\\3/2&5/2\end{bmatrix}$，$\lambda=4,1$，Step 6 → (0)、(−1.41)、(0)、(1.41) |
-
-### 关键英文定义（考场直接写） { #summary-definitions }
-
-- **Entropy** measures the amount of information. The smaller the entropy, the more informative the data are.
-
-### 常见陷阱 { #summary-traps }
-
-Apriori 的"项"：稠密单元法是区间（同维不能连接），熵方法是整个维度。

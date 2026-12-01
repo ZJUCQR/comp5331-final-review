@@ -9,8 +9,6 @@
 
 ![L16 Slide 3](../assets/slides/L16/s003.jpg){ .slide loading=lazy }
 
-本章 $\sigma$ 取 **sigmoid**，对向量**逐分量**计算。
-
 ### 复习 ReLU (Rectified Linear Unit) { #s5 }
 
 ![L16 Slide 5](../assets/slides/L16/s005.jpg){ .slide loading=lazy }
@@ -39,16 +37,9 @@
 
 ![L16 Slide 11](../assets/slides/L16/s011.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    *Describe three kinds of tasks that a GNN can perform and give an example of each.*
-
-    *Node-level: whether a user in a social network is a fraudster. Edge-level: whether two users will become close friends. Graph-level: whether a molecule is a particular kind of protein.*
-
 ### 回顾：普通神经网络 { #s12 }
 
 ![L16 Slide 12](../assets/slides/L16/s012.jpg){ .slide loading=lazy }
-
-计算题直接给 learnable parameter（$W^{(l)}$、$u^{(l)}$）的数值，只做前向计算。
 
 ### 回顾：循环神经网络 RNN（带环的神经网络） { #s13 }
 <span id="s14"></span>
@@ -117,8 +108,6 @@
 
 ![L16 Slide 27](../assets/slides/L16/s027.jpg){ .slide loading=lazy }
 
-同层所有节点都用**上一层** $x^{(l-1)}$ 计算。
-
 ---
 
 ## 模型一：消息传递神经网络 MPNN { #sec-1-mpnn }
@@ -126,12 +115,6 @@
 ### MPNN：对 “邻居 ‖ 自己” 的拼接求和 { #s30 }
 
 ![L16 Slide 30](../assets/slides/L16/s030.jpg){ .slide loading=lazy }
-
-$U^{(l)}$ 课件未给形式，通常只算到 $\text{agg}$。
-
-!!! warning "易错点"
-    - ‖ 是拼接（2 维 ‖ 2 维 = 4 维），邻居在前、自己在后。
-    - $x_a^{(l-1)}$ 经每条消息进入，共 $\lvert N(a)\rvert$ 次。
 
 ---
 
@@ -141,12 +124,8 @@ $U^{(l)}$ 课件未给形式，通常只算到 $\text{agg}$。
 
 ![L16 Slide 32](../assets/slides/L16/s032.jpg){ .slide loading=lazy }
 
-!!! tip "考点：2022 Final Q7(e) 原型"
-    有向图上给 $W^{(l)}$、上一层嵌入和 sigmoid，求 a、e 过一层 GCN 后的嵌入及欧氏距离。官方写法：先写 $\text{agg}_a^{(l)}$ 与 $x_a^{(l)}$ 的公式，再逐节点代入。
-
 !!! warning "易错点"
-    - **有向图**：$N(v)$ 取**入邻居**，$\lvert N(j)\rvert$ 同理（2022 官方解答）。
-    - 不加自环，求和不含 a，两个度都要用且开根号。
+    有向图：$N(v)$ 取**入邻居**（2022 官方解答）。
 
 ---
 
@@ -160,11 +139,6 @@ $U^{(l)}$ 课件未给形式，通常只算到 $\text{agg}$。
 
 ![L16 Slide 35](../assets/slides/L16/s035.jpg){ .slide loading=lazy }
 
-!!! tip "考点（高频简答）"
-    *State two major differences between GCN and GAN.*
-
-    *(1) In GCN, a node has a fixed attention/weight to each neighbor, derived from the degrees (1/√(|N(j)|×|N(a)|)). In GAN, the attention weight is learnable from the data. (2) In GCN, a node has no attention/weight to itself. In GAN, it has one (the summation is over N(a) ∪ {a}).*
-
 ### 在 GCN 公式上标出两点差别 { #s37 }
 
 ![L16 Slide 37](../assets/slides/L16/s037.jpg){ .slide loading=lazy }
@@ -172,8 +146,6 @@ $U^{(l)}$ 课件未给形式，通常只算到 $\text{agg}$。
 ### GAN 模型：用 softmax(LeakyReLU(…)) 算注意力系数 { #s39 }
 
 ![L16 Slide 39](../assets/slides/L16/s039.jpg){ .slide loading=lazy }
-
-步骤：算 $Wx_v$ → 对每个 $j\in N(a)\cup\{a\}$ 拼接 $[Wx_a\Vert Wx_j]$ 与 $u$ 点积 → LeakyReLU → 对这 $\lvert N(a)\rvert+1$ 个分数 softmax → 加权求和 $Wx_j$ → $\sigma$。
 
 ---
 
@@ -183,14 +155,9 @@ $U^{(l)}$ 课件未给形式，通常只算到 $\text{agg}$。
 
 ![L16 Slide 41](../assets/slides/L16/s041.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    *Why is GraphSAGE scalable? Because of its sampling technique: for each node, only a user-specified number of neighbors is sampled for aggregation, so it performs smoothly in graphs with many nodes/edges (e.g., more than a billion).*
-
 ### GraphSAGE：在“采样邻居 ∪ 自己”上取平均 { #s42 }
 
 ![L16 Slide 42](../assets/slides/L16/s042.jpg){ .slide loading=lazy }
-
-采样参数 ≥ $\lvert N(a)\rvert$ 时 $S(a)=N(a)$。
 
 ---
 
@@ -203,11 +170,6 @@ $U^{(l)}$ 课件未给形式，通常只算到 $\text{agg}$。
 ### RecGNN 与 GCN 的差别二：收集邻居信息时是否归一化 { #s45 }
 
 ![L16 Slide 45](../assets/slides/L16/s045.jpg){ .slide loading=lazy }
-
-!!! tip "考点（高频简答）"
-    *State two differences between RecGNN and GCN.*
-
-    *(1) In GCN, the modules used in different layers are different (A^(l), U^(l) for layer l). In RecGNN, they are the same. (2) In GCN, the degrees of related nodes are used for normalization when collecting information from the neighborhood. In RecGNN, there is no normalization.*
 
 ### GCN：每层用不同的 A(l)、U(l)，并做度归一化 { #s47 }
 
@@ -244,5 +206,3 @@ $U^{(l)}$ 课件未给形式，通常只算到 $\text{agg}$。
 | GAN | $\sigma\big(\sum_{j\in N(a)\cup\{a\}}\alpha_{ja}W^{(l)}x_j\big)$，$\alpha_{ja}=\operatorname{softmax}(\operatorname{LeakyReLU}(u^{T}[Wx_a\Vert Wx_j]))$ |
 | GraphSAGE | $\sigma\big(W\cdot\frac{1}{\lvert S(a)\rvert+1}\sum_{j\in S(a)\cup\{a\}}x_j\big)$ |
 | GGNN | $\operatorname{GRU}\big(x_a,\ \sum_{j\in N(a)}Wx_j\big)$，各层共用 |
-
-手算一层：写 $N(a)$（有向图取入邻居）与度 → 定范围（GAN、GraphSAGE 含自己）→ 算 $Wx_j$ → 系数 → 求和 → 更新（$\sigma$ 逐分量）→ 按题求欧氏距离或 readout。

@@ -23,8 +23,6 @@
 
 ![L01 Slide 9](../assets/slides/L01/s009.jpg){ .slide loading=lazy }
 
-large 与 frequent 同义，含等号。百分比阈值先换算成交易数（$60\%\times 5=3$）。
-
 ### 规则 \{B, C\} → E 的支持度与置信度 { #s10 }
 <span id="s11"></span>
 
@@ -41,11 +39,9 @@ large 与 frequent 同义，含等号。百分比阈值先换算成交易数（$
 ??? abstract "查看第 12 页原图（逐步展示）"
     ![L01 Slide 12](../assets/slides/L01/s012.jpg){ .slide loading=lazy }
 
-支持度对称，置信度不对称：$\text{conf}(\{C\}\Rightarrow\{B\})=100\%$，$\text{conf}(\{B\}\Rightarrow\{C\})=75\%$。
-
 ### ✍️ 练习 · 2026 课堂练习（11 Sept）· supp(\{B,C\}) ≥ 3 能推出 supp(\{B\}) ≥ 3 吗？ { #EX26-11Sept-1 }
 
-<span class="src src-ex26">2026 课堂练习（11 Sept）</span> <span class="ans ans-official">有官方解答</span> 知识点：[规则 \{B, C\} → E 的支持度与置信度](#s10)、[规则 B → C 的支持度与置信度](#s12)、[性质 1：大项集的（真）子集一定是大项集](#s23)
+<span class="src src-ex26">2026 课堂练习（11 Sept）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     $$
@@ -81,7 +77,7 @@ large 与 frequent 同义，含等号。百分比阈值先换算成交易数（$
 
 ### ✍️ 练习 · 2026 课堂练习（11 Sept）· 证明两步法正确：S2 = S0 { #EX26-11Sept-2 }
 
-<span class="src src-ex26">2026 课堂练习（11 Sept）</span> <span class="ans ans-official">有官方解答</span> 知识点：[规则 \{B, C\} → E 的支持度与置信度](#s10)、[规则 B → C 的支持度与置信度](#s12)、[问题定义：找出所有"有趣"的关联规则（两步法）](#s14)、[性质 1：大项集的（真）子集一定是大项集](#s23)
+<span class="src src-ex26">2026 课堂练习（11 Sept）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目"
     Example database（one row per transaction）:
@@ -138,8 +134,6 @@ large 与 frequent 同义，含等号。百分比阈值先换算成交易数（$
 
 ![L01 Slide 19](../assets/slides/L01/s019.jpg){ .slide loading=lazy }
 
-$V_1$、$V_2$ 指二分图的两边，不是 QUESTION 中要找的两个 K 元子集。
-
 ### 结论：Finding Large K-itemsets 是 NP-hard { #s20 }
 
 ![L01 Slide 20](../assets/slides/L01/s020.jpg){ .slide loading=lazy }
@@ -161,11 +155,6 @@ $V_1$、$V_2$ 指二分图的两边，不是 QUESTION 中要找的两个 K 元�
 ### 两条性质汇总 { #s25 }
 
 ![L01 Slide 25](../assets/slides/L01/s025.jpg){ .slide loading=lazy }
-
-Property 1 保证 Join 不漏、Step 2 不扫库。Property 2 用于 Prune。
-
-!!! warning "易错点"
-    两条性质都不能反用：子集全 large 的候选剪枝后仍要计数。
 
 ## Apriori 算法 { #sec-1-apriori-algorithm }
 
@@ -193,14 +182,8 @@ Property 1 保证 Join 不漏、Step 2 不扫库。Property 2 用于 Prune。
 
 ![L01 Slide 33](../assets/slides/L01/s033.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    - 只拼前缀相同的对：BC 与 CE **不拼**。
-    - Join 后的 $C_k$ 与 Prune 后的分开写。
-
 !!! quote "2026 课上老师补充（12 Sept）：前缀 (prefix)"
-    **(k−1)-项集的前缀 = 前 k−2 个项**（{A, B, C} 的 prefix 是 {A, B}）：
-
-    > (My) Approach: if these two itemsets have the same prefix, we will generate the candidate.
+    **(k−1)-项集的前缀 = 前 k−2 个项**（{A, B, C} 的 prefix 是 {A, B}）。
 
 ### 剪枝步的直观想法 { #s34 }
 
@@ -212,7 +195,7 @@ Property 1 保证 Join 不漏、Step 2 不扫库。Property 2 用于 Prune。
 
 ### ✍️ 练习 · 2026 课堂练习（12 Sept）· 连接步：按前缀连接 vs 按公共项连接 { #EX26-12Sept-2 }
 
-<span class="src src-ex26">2026 课堂练习（12 Sept）</span> <span class="ans ans-official">有官方解答</span> 知识点：[连接步的直观想法](#s32)、[连接步的直观想法](#s32)、[连接步的形式化（SQL 写法）](#s33)、[剪枝步的直观想法](#s34)、[剪枝步的伪代码](#s35)
+<span class="src src-ex26">2026 课堂练习（12 Sept）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目"
     - **My Approach**: if these two itemsets have the same prefix, we will generate the candidate.
@@ -241,12 +224,9 @@ Property 1 保证 Join 不漏、Step 2 不扫库。Property 2 用于 Prune。
 
 ![L01 Slide 37](../assets/slides/L01/s037.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    手算格式：每层写 **Join 结果 → Prune 删了谁（哪个子集不在 $L_{k-1}$）→ 各候选计数 → $L_k$**，直到候选为空。
-
 ### ✍️ 练习 · 2026 课堂练习（12 Sept）· In-class Exercise 1 Q1：Apriori 求 L1, C2, L2, C3, L3, C4 { #EX26-12Sept-1 }
 
-<span class="src src-ex26">2026 课堂练习（12 Sept）</span> <span class="ans ans-official">有官方解答</span> 知识点：[第一层：统计单个项，得到 L1](#s27)、[Apriori 的整体流程：候选生成 → 计数 → 下一层](#s29)、[连接步的形式化（SQL 写法）](#s33)、[剪枝步的伪代码](#s35)、[计数步 (Counting Step)](#s37)、[性质 1：大项集的（真）子集一定是大项集](#s23)、[性质 2：非大项集的（真）超集一定不是大项集](#s24)
+<span class="src src-ex26">2026 课堂练习（12 Sept）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 Apriori Algorithm**
@@ -280,11 +260,9 @@ Property 1 保证 Join 不漏、Step 2 不扫库。Property 2 用于 Prune。
     \end{aligned}
     $$
 
-    共 11 个大项集。
-
 ### ✍️ 练习 · 2026 HW1 Q1 · 改造 Apriori 挖掘序列模式 (k-sequences) 与 important ratio { #HW26-1-Q1 }
 
-<span class="src src-hw26">2026 HW1 Q1</span> <span class="ans ans-official">有官方解答</span> 知识点：[性质 1：大项集的（真）子集一定是大项集](#s23)、[性质 2：非大项集的（真）超集一定不是大项集](#s24)、[两条性质汇总](#s25)、[Apriori 的整体流程：候选生成 → 计数 → 下一层](#s29)、[连接步的形式化（SQL 写法）](#s33)、[剪枝步的伪代码](#s35)、[计数步 (Counting Step)](#s37)
+<span class="src src-hw26">2026 HW1 Q1</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 [20 Marks]**
@@ -375,8 +353,6 @@ Property 1 保证 Join 不漏、Step 2 不扫库。Property 2 用于 Prune。
 
     **官方最后一句**：In our running example, all sequences with support at least 2 are {⟨{A}, {D,E}⟩}.
 
-    算法第 9 行返回每一层，答题时 $L_2$、$L_3$ 都写出。
-
     ---
 
     **(b) 官方答案：No.** This is because if a k-sequence has its important ratio at least 2, it is not necessarily true that all its sub-sequences have their important ratios at least 2.
@@ -421,7 +397,7 @@ Property 1 保证 Join 不漏、Step 2 不扫库。Property 2 用于 Prune。
 
 ### ✍️ 练习 · 历年作业 HW1 Q2 (A02) · 项集利润 (profit) 与 Apriori 能否改造 { #PHW1-Q2 }
 
-<span class="src src-hwpast">历年作业 HW1 Q2 (A02)</span> <span class="ans ans-official">有官方解答</span> 知识点：[性质 1：大项集的（真）子集一定是大项集](#s23)、[性质 2：非大项集的（真）超集一定不是大项集](#s24)、[两条性质汇总](#s25)、[第一层：统计单个项，得到 L1](#s27)、[Apriori 的整体流程：候选生成 → 计数 → 下一层](#s29)、[连接步的形式化（SQL 写法）](#s33)、[剪枝步的伪代码](#s35)、[计数步 (Counting Step)](#s37)
+<span class="src src-hwpast">历年作业 HW1 Q2 (A02)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     We are given four items, namely A, B, C and D. Their corresponding unit profits are $p_A$, $p_B$, $p_C$ and $p_D$.
@@ -453,10 +429,6 @@ Property 1 保证 Join 不漏、Step 2 不扫库。Property 2 用于 Prune。
     (c) Assume that we adopt function f such that $f(s)=\sum_{i\in s}p_i$. Suppose that we know that $p_A=5$, $p_B=10$, $p_C=6$ and $p_D=4$. We want to find all itemsets with profit at least 50. Can the Apriori Algorithm be adapted to find these itemsets? If yes, please write down the pseudo-code and illustrate it with the above example. If no, please explain why the Apriori Algorithm cannot be adapted. In this case, please also design an algorithm, write down the pseudo-code and illustrate it with the above example.
 
 ??? success "分步解析与答案"
-    frequency：A 10、B 4、C 7、D 10、AB 3、AC 1、AD 1、CD 6、ACD 1，其余 0。
-
-    ---
-
     **(a) 官方答案：Yes. The Apriori Algorithm can be adapted.**
 
     官方原文：The idea is similar to the original Apriori Algorithm learnt in class. However, we use the profit of an itemset in the adapted algorithm instead of the total number of rows containing the itemset in the dataset. The reason why we can follow the framework of the Apriori Algorithm is that we have the following property.
@@ -473,8 +445,6 @@ Property 1 保证 Join 不漏、Step 2 不扫库。Property 2 用于 Prune。
          • Perform a counting step on Ck and obtain Lk
     4. Output ∪_i Li
     ```
-
-    （第 3 步应为由 $L_{k-1}$ 生成候选，每轮后 k ← k + 1。）
 
     官方演示：
 
@@ -536,10 +506,7 @@ Property 1 保证 Join 不漏、Step 2 不扫库。Property 2 用于 Prune。
 
     替代算法与 (b) 相同。
 
-    **演示**：A 10 × 5 = 50 ✓，B 4 × 10 = 40，C 7 × 6 = 42，D 10 × 4 = 40，AB 3 × 15 = 45，AC 1 × 11 = 11，AD 1 × 9 = 9，CD 6 × 10 = 60 ✓，ACD 1 × 15 = 15 → 输出 O = {A, CD}（A 恰好 50，含等号）。
-
-!!! warning "易错点"
-    frequency 反单调 ≠ profit 反单调：(a) f 为常数，(b) 平均单价可升，(c) 单价和必升。
+    **演示**：A 10 × 5 = 50 ✓，B 4 × 10 = 40，C 7 × 6 = 42，D 10 × 4 = 40，AB 3 × 15 = 45，AC 1 × 11 = 11，AD 1 × 9 = 9，CD 6 × 10 = 60 ✓，ACD 1 × 15 = 15 → 输出 O = {A, CD}。
 
 ## 本章知识点速查 { #summary }
 

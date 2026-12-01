@@ -13,15 +13,9 @@
 
 ![L14 Slide 6](../assets/slides/L14/s006.jpg){ .slide loading=lazy }
 
-自环（Netscape）同时算出边和入边。
-
 ### Hub 与 authority 互相定义 { #s7 }
 
 ![L14 Slide 7](../assets/slides/L14/s007.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    - *A good authority is a page that is pointed to by many good hubs: $a(v)=\sum_{u\to v}h(u)$.*
-    - *A good hub is a page that points to many good authorities: $h(v)=\sum_{v\to u}a(u)$.*
 
 ---
 
@@ -34,13 +28,6 @@
 ### 采样：root set → link pages → base set { #s9 }
 
 ![L14 Slide 9](../assets/slides/L14/s009.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    *Root set: all pages containing the query terms. Link pages: pages that have a hyperlink to some page in the root set, or pages that some page in the root set links to. Base set = root set ∪ link pages.*
-
-!!! warning "易错点"
-    - 只扩展**一跳**，两个方向都算。
-    - root set 只需含**任一**查询词。
 
 ---
 
@@ -70,12 +57,6 @@
 
 ![L14 Slide 16](../assets/slides/L14/s016.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    *The hub vector is obtained by repeatedly computing $h=MM^Th$ and normalizing so that the sum of all elements equals the number of pages, until convergence.*
-
-!!! warning "易错点"
-    归一化是“**和 = 网页个数**”，不是和 = 1 或长度 = 1。
-
 ### Authority 的迭代表 { #s17 }
 
 ![L14 Slide 17](../assets/slides/L14/s017.jpg){ .slide loading=lazy }
@@ -84,7 +65,7 @@
 
 ### ✍️ 练习 · 2026 课堂练习 (18 Nov) Ex.11 Q1 · 3 个网站上的 HITS 算法 { #EX26-18Nov-1 }
 
-<span class="src src-ex26">2026 课堂练习 (18 Nov)</span> <span class="ans ans-official">有官方解答</span> 知识点：[Hub 与 authority 互相定义](#s7)、[邻接矩阵 M 与 h = Ma](#s12)、[a = M^T h](#s13)、[消元：h = MM^T h，a = M^T M a](#s14)、[计算 M^T、MM^T、M^T M](#s15)、[Hub 的迭代表](#s16)、[Authority 的迭代表](#s17)
+<span class="src src-ex26">2026 课堂练习 (18 Nov)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 HITS Algorithm**
@@ -151,14 +132,11 @@
 
 ![L14 Slide 18](../assets/slides/L14/s018.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    按 hub + authority 排名（2026 HW3 Q4(b)）：用**收敛后的归一化**值相加，并列按题目规则。
-
 ---
 
 ### ✍️ 练习 · 2026 HW3 Q4 · 4 个网站的 HITS 权重（6 位小数）与按 hub + authority 排名 { #HW26-3-Q4 }
 
-<span class="src src-hw26">2026 HW3 Q4</span> <span class="ans ans-official">有官方解答</span> 知识点：[Hub 与 authority 互相定义](#s7)、[邻接矩阵 M 与 h = Ma](#s12)、[a = M^T h](#s13)、[消元：h = MM^T h，a = M^T M a](#s14)、[计算 M^T、MM^T、M^T M](#s15)、[Hub 的迭代表](#s16)、[Authority 的迭代表](#s17)、[How to Rank](#s18)
+<span class="src src-hw26">2026 HW3 Q4</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q4 [20 Marks]**
@@ -173,7 +151,7 @@
     (b) Suppose that each site is given a score which is defined to be the sum of its authority weight and its hub weight. Please rank the sites in descending order of the scores of the sites. (If there are any ties, please rank the sites according to the alphabetical order.)
 
 ??? success "分步解析与答案"
-    **(a)** 邻接矩阵（行 = from，列 = to）：
+    **(a)**
 
     $$
     M=\begin{array}{c|cccc}
@@ -199,17 +177,11 @@
 
     > (b) The scores of A, B, C, D are 2.472136, 1.527864, 2.472136 and 1.527864. Breaking ties alphabetically, the ranking is A, C, B, D.
 
-!!! warning "易错点"
-    要迭代到收敛：D 的 authority、C 的 hub 最终为 0，写满 6 位小数（0.000000）。
-
 ## PageRank 算法 { #sec-1-pagerank-algorithm }
 
 ### HITS 的缺点与 PageRank 的优点 { #s20 }
 
 ![L14 Slide 20](../assets/slides/L14/s020.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    “What is the disadvantage of HITS compared with PageRank?”：*HITS has two concepts (hubs and authorities), so we do not know which one is more important for ranking, while PageRank involves only one concept.*
 
 ### PageRank 用随机方法 (Stochastic approach) { #s21 }
 
@@ -219,28 +191,15 @@
 
 ![L14 Slide 22](../assets/slides/L14/s022.jpg){ .slide loading=lazy }
 
-PageRank 例子的图**没有 N → MS**（与 HITS 不同）。
-
-!!! warning "易错点：两个 “M” 不是同一种矩阵"
-    HITS adjacency matrix：0/1，**行** = from。PageRank stochastic matrix：$1/\text{out-degree}$，**列** = from，列和 = 1。2020 Final Q9(a)(b) 同时问两者。
-
 ### r = Mr 的迭代 { #s23 }
 
 ![L14 Slide 23](../assets/slides/L14/s023.jpg){ .slide loading=lazy }
-
-列和为 1，故总和恒为 3，**不需要**每轮归一化。
-
-!!! warning "课件勘误"
-    课件标为 Iteration 5 的列 (1.156, 0.531, 1.313) 其实是**第 6 次**，真正的第 5 列是 **(1.25, 0.6875, 1.0625)**。
-
-!!! warning "易错点"
-    只解 $r=Mr$ 有无穷多解，必须加“总和 = 网页数”。
 
 ---
 
 ### ✍️ 练习 · 2026 课堂练习 (18 Nov) Ex.11 Q2 · 同一个 3 网站图上的 PageRank { #EX26-18Nov-2 }
 
-<span class="src src-ex26">2026 课堂练习 (18 Nov)</span> <span class="ans ans-official">有官方解答</span> 知识点：[PageRank 用随机方法 (Stochastic approach)](#s21)、[随机矩阵 (Stochastic matrix)](#s22)、[r = Mr 的迭代](#s23)
+<span class="src src-ex26">2026 课堂练习 (18 Nov)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q2 PageRank Algorithm**
@@ -264,7 +223,7 @@ PageRank 例子的图**没有 N → MS**（与 HITS 不同）。
     \end{array}
     $$
 
-    **(b)** $x'=y+0.5z$，$y'=0.5x+0.5z$，$z'=0.5x$。官方解答的表：
+    **(b)** 官方解答的表：
 
     | | 1 | 2 | 3 | 4 | 5 | … | final |
     |---|---|---|---|---|---|---|---|
@@ -272,12 +231,9 @@ PageRank 例子的图**没有 N → MS**（与 HITS 不同）。
     | y | 1 | 1 | 1 | 1 | 1 | … | **1** |
     | z | 1 | 0.5 | 0.75 | 0.625 | 0.688 | … | **0.666** |
 
-!!! warning "易错点"
-    本题是不带阻尼的 $\mathbf{r}=M\mathbf{r}$，不要自己加 $0.8M\mathbf{r}+\mathbf{c}$。
-
 ### ✍️ 练习 · 2026 课堂练习 (11 Nov) · 证明 PageRank 迭代保持向量各分量之和不变 { #EX26-11Nov-2 }
 
-<span class="src src-ex26">2026 课堂练习 (11 Nov)</span> <span class="ans ans-official">有官方解答</span> 知识点：[随机矩阵 (Stochastic matrix)](#s22)、[r = Mr 的迭代](#s23)，也解释了 [迭代结果：Microsoft 吸走全部重要性](#s26)、[新公式的迭代结果](#s29) 各列之和恒为 3
+<span class="src src-ex26">2026 课堂练习 (11 Nov)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     $\mathbf{r}_n = M\,\mathbf{r}_0$
@@ -313,9 +269,6 @@ PageRank 例子的图**没有 N → MS**（与 HITS 不同）。
     \end{aligned}
     $$
 
-!!! warning "易错点"
-    用**列和 = 1**（不是行和），写出 *Since M is a stochastic matrix, the sum of each column of M is equal to 1.*
-
 ## Spider Trap（蜘蛛陷阱） { #sec-1-spider-trap }
 
 ### Microsoft 改成只链接自己 { #s24 }
@@ -335,9 +288,6 @@ PageRank 例子的图**没有 N → MS**（与 HITS 不同）。
 
 ![L14 Slide 27](../assets/slides/L14/s027.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    “Site x would like to become a spider trap. List the operations x has to do.”（2020 Final Q9(c)）：x **删除所有指向其他网页的链接**，加上指向自己的链接（自环）。
-
 ---
 
 ## 解决 Spider Trap：r = 0.8Mr + c { #sec-1-pagerank-taxation }
@@ -346,22 +296,15 @@ PageRank 例子的图**没有 N → MS**（与 HITS 不同）。
 
 ![L14 Slide 28](../assets/slides/L14/s028.jpg){ .slide loading=lazy }
 
-**总和仍为 3**（2020 Final Q9(d)）：$\sum_i r_{n,i}=0.8\sum_j\big(\sum_i m_{ij}\big)r_{0,j}+3\times0.2=0.8\times3+0.6=3$。
-
-!!! warning "易错点"
-    0.8 只乘 $Mr$，不是 $0.8(Mr+c)$。
-
 ### 新公式的迭代结果 { #s29 }
 
 ![L14 Slide 29](../assets/slides/L14/s029.jpg){ .slide loading=lazy }
-
-与 $r=Mr$ 不同，**有唯一解**，无需总和约束。
 
 ---
 
 ### ✍️ 练习 · 历年作业 HW3 Q8 · PageRank 与 spider trap，HITS 的 root set 与 base set { #PHW3-Q8 }
 
-<span class="src src-hwpast">历年作业 HW3 Q8</span> <span class="ans ans-official">有官方解答</span> 知识点：[采样：root set → link pages → base set](#s9)、[随机矩阵 (Stochastic matrix)](#s22)、[r = Mr 的迭代](#s23)、[迭代结果：Microsoft 吸走全部重要性](#s26)、[Spider trap 的定义](#s27)、[带“税”的 PageRank 公式](#s28)、[新公式的迭代结果](#s29)
+<span class="src src-hwpast">历年作业 HW3 Q8</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     (a) Assume that there are four web sites P, Q, R and S. Suppose that R points to S. Besides, Q and S point to each other, and P and R point to each other.
@@ -410,7 +353,7 @@ PageRank 例子的图**没有 N → MS**（与 HITS 不同）。
     \end{array}
     $$
 
-    **(a)(ii)** Yes. The spider trap corresponds to the set {Q, S}, since Q and S only point to each other and there is no link out of this group.
+    **(a)(ii)** Yes. The spider trap corresponds to the set {Q, S}.
 
     **(a)(iii)**
 
@@ -418,7 +361,7 @@ PageRank 例子的图**没有 N → MS**（与 HITS 不同）。
     \begin{bmatrix}P\\Q\\R\\S\end{bmatrix} = 0.8\begin{bmatrix}0&0&0.5&0\\0&0&0&1\\1&0&0&0\\0&1&0.5&0\end{bmatrix}\begin{bmatrix}P\\Q\\R\\S\end{bmatrix} + \begin{bmatrix}0.2\\0.2\\0.2\\0.2\end{bmatrix}
     $$
 
-    **(a)(iv)** $P'=0.4R+0.2$，$Q'=0.8S+0.2$，$R'=0.8P+0.2$，$S'=0.8(Q+0.5R)+0.2$。从 $(1,1,1,1)$ 开始，官方解答的表：
+    **(a)(iv)** 官方解答的表：
 
     | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | … | 13 |
     |---|---|---|---|---|---|---|---|---|---|
@@ -427,26 +370,19 @@ PageRank 例子的图**没有 N → MS**（与 HITS 不同）。
     | R | 1 | 1.0 | 0.68 | 0.68 | 0.58 | 0.58 | 0.54 | … | 0.53 |
     | S | 1 | 1.4 | 1.4 | 1.53 | 1.53 | 1.57 | 1.57 | … | 1.59 |
 
-    Ranking：**S, Q, R, P**。
+    So the ranking is **S, Q, R, P**.
 
     **(b)(i)** The root set is {w3, w6, w7, w8, w12}.
 
     **(b)(ii)** The link pages are w2, w9 and w10, so the base set is {w2, w3, w6, w7, w8, w9, w10, w12}.
 
-!!! warning "易错点"
-    没有链接的 w12 仍在 base set 中，因为它在 root set 里。
-
 ## 本章知识点速查 { #summary }
 
 | 内容 | 公式 / 规则 |
 |---|---|
-| HITS | $a(v)=\sum_{u\to v}h(u)$，$h(v)=\sum_{v\to u}a(u)$ |
-| 邻接矩阵 | $M_{ij}=1$ iff $i\to j$（行 = from），$h=MM^Th$，$a=M^TMa$，每轮归一化到和 = 网页数 |
+| HITS Step 1 | root set（含查询词的网页）∪ link pages（指向 root set 或被 root set 指向的网页）= base set |
+| HITS Step 2 | $a(v)=\sum_{u\to v}h(u)$，$h(v)=\sum_{v\to u}a(u)$，即 $h=MM^Th$，$a=M^TMa$，每轮归一化到和 = 网页数 |
+| 排序 | 按 hub、authority 或 hub + authority |
+| 邻接矩阵 | $M_{ij}=1$ iff $i\to j$（行 = from） |
 | 随机矩阵 | $M_{ij}=1/\text{out-degree}(j)$ 当 $j\to i$（列 = from），列和为 1 |
-| PageRank | $r=Mr$（加 $\sum r=n$），spider trap 时 $r=0.8Mr+c$，$c=(0.2,\dots,0.2)^T$ |
-
-```text
-HITS  Step 1 Sampling: root set (pages containing a query term) ∪ link pages (one hop, both directions) = base set
-      Step 2 Iteration on base set: h <- MM^T h, a <- M^T M a, scale to sum n, rank by hub / authority / hub + authority
-PageRank: stochastic M, from r = (1,...,1) repeat r <- Mr (or 0.8Mr + c) until convergence, rank by r
-```
+| PageRank | 从 $r=(1,\dots,1)$ 迭代 $r=Mr$ 至收敛，有 spider trap 时用 $r=0.8Mr+c$，$c=(0.2,\dots,0.2)^T$ |

@@ -94,13 +94,13 @@ hide:
 | LSTM | $g_t=\sigma(W_g\cdot[x_t,y_{t-1}]+b_g)$（$g=f,i,o$），$a_t=\tanh(W_a\cdot[x_t,y_{t-1}]+b_a)$，$s_t=f_t\cdot s_{t-1}+i_t\cdot a_t$，$y_t=o_t\cdot\tanh(s_t)$ |
 | GRU | $g_t=\sigma(W_g\cdot[x_t,y_{t-1}]+b_g)$（$g=r,u$），$a_t=\tanh(W_a\cdot[x_t,r_t\cdot y_{t-1}]+b_a)$，$y_t=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t$ |
 
-**决策树**：终止（纯、无属性、无记录、题给阈值）→ 多数类叶子，否则按 Gain 最大属性分裂递归，分母用**当前节点**记录数
+**决策树**：终止（纯、无属性、无记录、题给阈值）→ 多数类叶子，否则按 Gain 最大属性分裂递归
 
 **BBN**：给定父节点与**非后代**条件独立。推断：贝叶斯 → 条件独立化简 → 分母全概率 → 比较
 
-**k-NN**：写出邻居编号，两类问题 k 取奇数
+**k-NN**：算距离 → 取最近 k 个 → 多数投票
 
-**SVM QP**：Yes → 1，No → −1，minimize $w_1^2+w_2^2$ subject to 每条记录一个约束（−1 类写 $-x_1w_1-x_2w_2-b\ge 1$），$w_1,w_2,b$ are real numbers。变量数 = 属性数 + 1。解：最近异类点对约束取等号，代回检查全部约束。非线性 SVM：映射到高维
+**SVM QP**：Yes → 1，No → −1，minimize $w_1^2+w_2^2$ subject to 全部约束（−1 类写 $-x_1w_1-x_2w_2-b\ge 1$），$w_1,w_2,b$ are real numbers。变量数 = 属性数 + 1。解：最近异类点对约束取等号，代回检查全部约束。非线性 SVM：映射到高维
 
 **单个神经元**：只能解线性可分（XOR 不行），1 epoch = 每点一次。sigmoid / 阈值 Yes→1, No→0，tanh Yes→1, No→−1。每实例 Step 1 (Input Forward Propagation) 用当前 $w,b$ 算 net、$y$ → Step 2 (Error Backward Propagation) 更新。MLP 前向 隐藏 → 输出，反向 输出 → 隐藏
 
@@ -118,7 +118,7 @@ hide:
 | Gain 分解 | $\text{Gain}(S_2,S_0)=\text{Gain}(S_2,S_1)+\text{Gain}(S_1,S_0)\quad(S_0\subseteq S_1\subseteq S_2)$ |
 | AVG 上卷 | $\text{AVG}(p)=\frac{\sum_{c}S_{p,c}}{\sum_{c}C_{p,c}}=\frac{\sum_{c}A_{p,c}\cdot C_{p,c}}{\sum_{c}C_{p,c}}$ |
 
-**Greedy**：S ← {top view} → 重复 k 次：选 B(v,S) 最大的 v（平局注明），其后代当前代价 = min(原, $\lvert v\rvert$) → 总 Gain = benefit 之和 ≥ 0.63（≈ 1 − 1/e）× 最优
+**Greedy**：S ← {top view} → 重复 k 次：选 B(v,S) 最大的 v，其后代当前代价 = min(原, $\lvert v\rvert$) → 总 Gain = benefit 之和 ≥ 0.63（≈ 1 − 1/e）× 最优
 
 **XC → SMD 归约**：root 200，每个三元组 $N_a$ 100（连 root 与其 3 个元素节点），每个元素 $N_x$ 50（连 bottom），bottom 1，$k=q$，$J=400q$（每个 $N_a$ 最多贡献 $100+3\times100$）
 

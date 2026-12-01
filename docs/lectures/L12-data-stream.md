@@ -47,7 +47,7 @@
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.9 Q1 · 找出假阳性与假阴性 { #EX26-4Nov-2 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.9 Q1（4 Nov）</span> <span class="ans ans-official">有官方解答</span> 知识点：[误报 (False Positive)](#s13)、[漏报 (False Negative)](#s14)
+<span class="src src-ex26">2026 课堂练习 Ex.9 Q1（4 Nov）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 False Positives/False Negatives**
@@ -64,7 +64,7 @@
     For each of the above algorithms (except Ideal Algorithm), please list all false positives and all false negatives.
 
 ??? success "分步解析与答案"
-    **最终答案（老师 2026 年 4 Nov 课上的答案，“/” 表示没有）**
+    **官方答案（4 Nov 课上，“/” 表示没有）**
 
     | | false +ve | false −ve |
     |---|---|---|
@@ -89,14 +89,9 @@
 
 ![L12 Slide 18](../assets/slides/L12/s018.jpg){ .slide loading=lazy }
 
-灰色地带 $[(s-\varepsilon)N,\ sN)$ 的误报**允许**（条件 3 是**严格小于**）。
-
-!!! tip "考点"
-    判定题：先算 $\varepsilon N$ 与 $(s-\varepsilon)N$，逐条检查，不满足时指出**违反哪一条、哪个项**。
-
 ### ✍️ 练习 · 2026 课堂练习 Ex.9 Q2 · 判断是否为 ε-deficient synopsis { #EX26-4Nov-3 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.9 Q2（4 Nov）</span> <span class="ans ans-official">有官方解答</span> 知识点：[估计频率与误差上界 εN](#s17)、[ε-deficient synopsis（ε-亏损摘要）的三个条件](#s18)
+<span class="src src-ex26">2026 课堂练习 Ex.9 Q2（4 Nov）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q2 ε–deficient synopsis**
@@ -124,7 +119,7 @@
     Which algorithm(s) (except Ideal Algorithm) does/do not have an ε-deficient synopsis? Why?
 
 ??? success "分步解析与答案"
-    **最终答案（老师 2026 年课上的答案）**
+    **官方答案（2026 课上）**
 
     $\varepsilon N=2$，$(s-\varepsilon)N=2$。
 
@@ -135,12 +130,9 @@
         - （Cond. 3）all items whose true frequencies are less than $(s-\varepsilon)N$ (i.e., $I_4$) are classified as infrequent items in the algorithm output.
     - **Alg. 3** does NOT have an ε-deficient synopsis.（红字：Cond. 3 is violated）The item whose true frequency is less than $(s-\varepsilon)N$ (i.e., $I_4$) is NOT classified as an infrequent item in the algorithm output.
 
-!!! warning "易错点"
-    "does NOT have" 指出**一个**被违反的条件即可，"has" 要逐一写出三个条件。
-
 ### ✍️ 练习 · 历年作业 HW3 Q1(a) · 另一组数据的 ε-deficient synopsis 判断 { #PHW3-Q1 }
 
-<span class="src src-hwpast">历年作业 HW3 Q1</span> <span class="ans ans-official">有官方解答</span> 知识点：[误报 (False Positive)](#s13)、[漏报 (False Negative)](#s14)、[ε-deficient synopsis（ε-亏损摘要）的三个条件](#s18)
+<span class="src src-hwpast">历年作业 HW3 Q1</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文，(a) 部分）"
     (a) Consider N = 10.
@@ -169,7 +161,7 @@
     *(b)–(d)：见 [2026 HW3 Q2](#HW26-3-Q2)。*
 
 ??? success "分步解析与答案"
-    **最终答案（官方解答）**
+    **官方解答**
 
     Since ε = 0.2, s = 0.4 and N = 10, we get εN = 2 and (s − ε)N = 2.
 
@@ -182,9 +174,6 @@
         - It also introduces no false negative.
         - The difference between the estimated frequency and the true frequency of each item ≤ εN (i.e., the differences for $I_1, I_2, I_3$ and $I_4$ are 1, 1, 1, 0).
         - All items whose true frequencies are less than (s − ε)N (i.e., $I_4$) are classified as infrequent items in the algorithm output.
-
-!!! warning "易错点"
-    定义**只看输出和误差**，不管输出是否按 "$f+\varepsilon N\ge sN$" 规则得到。
 
 ## Sticky Sampling 算法 { #sec-1-sticky-sampling }
 
@@ -204,19 +193,13 @@
 
 ![L12 Slide 23](../assets/slides/L12/s023.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    采样率在读完 $x=2t$ 个数据后 $1\to2$，读完 $y=4t$ 个后 $2\to4$。**先算完再上取整**，用 $\ln$，不是 $\log_{10}$。
-
 ### Sticky Sampling 算法步骤 { #s24 }
 
 ![L12 Slide 24](../assets/slides/L12/s024.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    抛硬币更新：$P(\text{head})=1/r$ 用改变后的新 $r$，条目按题目顺序处理，硬币结果**连续取用**，$f$ 减到 0 立即删除，下一个结果给下一个条目。
-
 ### ✍️ 练习 · 2026 课堂练习 Ex.9 Q3 · Sticky Sampling 手算全过程 { #EX26-4Nov-4 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.9 Q3（4 Nov）</span> <span class="ans ans-official">有官方解答</span> 知识点：[采样率 r 的翻倍规律与参数 t](#s21)、[例子：s = 0.5，ε = 0.35，δ = 0.5，得 t = 4](#s23)、[Sticky Sampling 算法步骤](#s24)
+<span class="src src-ex26">2026 课堂练习 Ex.9 Q3（4 Nov）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q3 Sticky Sampling Algorithm**
@@ -291,15 +274,9 @@
 
     官方答案：**output = {I1, I2}**。
 
-!!! warning "易错点"
-    - 刚被删除的 I4 再来时是"新 item"，要重新做插入尝试。
-    - 输出用的 N 是当前已读长度（16），不是题目列出的 14。
-
 ### 分析：正确性与内存 { #s25 }
 
 ![L12 Slide 25](../assets/slides/L12/s025.jpg){ .slide loading=lazy }
-
-内存按公式直接上取整（如 1243，不是 $2t=1244$）。
 
 ## Lossy Counting 算法 { #sec-1-lossy-counting }
 
@@ -315,13 +292,9 @@
 
 ![L12 Slide 29](../assets/slides/L12/s029.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    1. 新条目 $\Delta=b_{\text{current}}-1$，$b_{\text{current}}$ 按**包含新数据**的 $N$ 计算（$w=4$ 时第 5 个数据 $\Delta=1$）。被删过的项再出现按**新项**处理。
-    2. 删除只在**桶边界**、边界数据计入之后做，条件 "$\le$"，等号也删。
-
 ### ✍️ 练习 · 2026 课堂练习 Ex.10 Q1 · Lossy Counting 手算全过程 { #EX26-6Nov-1 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.10 Q1（6 Nov）</span> <span class="ans ans-official">有官方解答</span> 知识点：[把数据流切成桶 (Bucket)](#s28)、[Lossy Counting 算法步骤](#s29)
+<span class="src src-ex26">2026 课堂练习 Ex.10 Q1（6 Nov）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 Lossy Counting Algorithm**
@@ -378,17 +351,13 @@
 
     Consider (I1, 3, 1)：since $f+\varepsilon N\ge sN$（即 3 + 3 ≥ 6），**$I_1$ is the output of the algorithm**。
 
-!!! warning "易错点"
-    - I1 在第 3 个桶继续累加时 Δ 保持插入时的 1。
-    - 输出用 **f + εN ≥ sN**（I1 正好 6 ≥ 6），不是 f + Δ。N 用已读的 12，不是 14。
-
 ### 分析：正确性与内存 { #s30 }
 
 ![L12 Slide 30](../assets/slides/L12/s030.jpg){ .slide loading=lazy }
 
 ### ✍️ 练习 · 历年作业 HW3 Q2 · Lossy Counting 手算与“事务流”的内存界 { #PHW3-Q2 }
 
-<span class="src src-hwpast">历年作业 HW3 Q2</span> <span class="ans ans-official">有官方解答</span> 知识点：[把数据流切成桶 (Bucket)](#s28)、[Lossy Counting 算法步骤](#s29)、[分析：正确性与内存](#s30)
+<span class="src src-hwpast">历年作业 HW3 Q2</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Consider the Lossy Counting Algorithm.
@@ -465,7 +434,7 @@
 
     **(b)**
 
-    官方给了两种理解，都接受：
+    官方两种解法都接受：
 
     *Optional solution 1（挖频繁 **itemset**）*
 
@@ -489,9 +458,6 @@
 
     (ii) It is nicely bounded.
 
-!!! warning "易错点"
-    (v) 中的 N 是 **15**（读完 3 个完整桶），不是 16。
-
 ## Sticky Sampling 与 Lossy Counting 的比较 { #sec-1-sticky-vs-lossy }
 
 ### 内存比较：N = 10³、10⁶、10⁹ { #s31 }
@@ -503,12 +469,6 @@
     ![L12 Slide 31](../assets/slides/L12/s031.jpg){ .slide loading=lazy }
     ![L12 Slide 32](../assets/slides/L12/s032.jpg){ .slide loading=lazy }
     ![L12 Slide 33](../assets/slides/L12/s033.jpg){ .slide loading=lazy }
-
-$\log$ 为**自然对数**（$N=10^3$ 时误用 $\log_{10}$ 得 100）。
-
-!!! tip "考点"
-    "What are the differences between Sticky Sampling and Lossy Counting?"（历年作业 HW3 Q1(c)）：*Sticky Sampling is probabilistic and its memory is independent of N. Lossy Counting is deterministic and its memory grows with N.*
-    （历年官方答案写 Sticky 的存储 "independent of ε"，按公式应为 **independent of N**，答题写后者。）
 
 ## Space-Saving 算法 { #sec-1-space-saving }
 
@@ -524,15 +484,9 @@ $\log$ 为**自然对数**（$N=10^3$ 时误用 $\log_{10}$ 得 100）。
 
 ![L12 Slide 39](../assets/slides/L12/s039.jpg){ .slide loading=lazy }
 
-$p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the greatest possible frequency error"。
-
-!!! warning "易错点"
-    1. **一次删除所有** $f+\Delta\le p_e$ 的条目。删完 D 不满，之后新项直接加入，不重新算 $p_e$。
-    2. 输出规则 $f+\Delta\ge sN$，与前两个算法的 $f+\varepsilon N\ge sN$ **不同**。
-
 ### ✍️ 练习 · 2026 课堂练习 Ex.10 Q2 · Space-Saving 手算全过程 { #EX26-6Nov-2 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.10 Q2（6 Nov）</span> <span class="ans ans-official">有官方解答</span> 知识点：[M 的含义](#s38)、[Space-Saving 算法步骤](#s39)
+<span class="src src-ex26">2026 课堂练习 Ex.10 Q2（6 Nov）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q2 Space-Saving Algorithm**
@@ -560,7 +514,7 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
 
     **(c)** $p_e\leftarrow\min\{3,4,2,2\}=2$，删除 (I5, 1, 1) **和** (I2, 2, 0)，加入 (I7, 1, 2)。
 
-    官方答案（$p_e=2$）：**(I4, 3, 0), (I1, 4, 0), (I7, 1, 2)**（只剩 3 个条目）。
+    官方答案（$p_e=2$）：**(I4, 3, 0), (I1, 4, 0), (I7, 1, 2)**。
 
     **(d) 输出**（N = 12）
 
@@ -574,19 +528,15 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
     | I1 | 4 | No |
     | I7 | 3 | No |
 
-    官方答案：**output = { }（空集，没有频繁项）**。
+    官方答案：**output = { }**。
 
 ### 最大误差 E ≤ 1/M { #s40 }
 
 ![L12 Slide 40](../assets/slides/L12/s040.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    - 内存给字节时：$M$ = 可用字节 ÷ 每条目字节数，再求 $1/M$（Final 2019 Q10）。
-    - $1/M$ 是对**任何**数据流成立的通用上界，具体数据流误差可能更小（HW3 Q4）。
-
 ### ✍️ 练习 · 历年作业 HW3 Q4 · Space-Saving 误差的最大值与最小值 { #PHW3-Q4 }
 
-<span class="src src-hwpast">历年作业 HW3 Q4（20 Marks）</span> <span class="ans ans-official">有官方解答</span> 知识点：[M 的含义](#s38)、[Space-Saving 算法步骤](#s39)、[最大误差 E ≤ 1/M](#s40)
+<span class="src src-hwpast">历年作业 HW3 Q4（20 Marks）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q4 (20 Marks)**
@@ -607,7 +557,7 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
     - (ii) Write down the smallest possible error of the whole algorithm on a single instance of the data stream.
 
 ??? success "分步解析与答案"
-    **官方答案（官方只给了答案，没有过程）**
+    **官方答案**
 
     | 小题 | 答案 |
     |---|---|
@@ -617,30 +567,13 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
     | (c)(i) | 99/100,000 |
     | (c)(ii) | 9/100,000（or 10/100,000） |
 
-    **(a)** n ≤ 1000 时 D 永不满，$p_e=0$，误差为 0。n = 1001 时 D 必然已满，$p_e\ge1$。
-
-    **(b)(i)** D 满时 $\sum_D(f+\Delta)$ = 已读数据个数，第 100,000 个数据触发更新时 $p_e\le\lfloor 99{,}999/1000\rfloor=99$。取到：999 个 item 各出现 100 次、1 个出现 99 次，第 100,000 个是第 1001 个不同 item。
-
-    **(b)(ii)** 至少一次更新且 $f\ge1$，故 $p_e\ge1$。某 item 只出现 1 次时取到。
-
-    **(c)(i)** (b)(i) 的上界与 n 无关，同样可构造 Δ = 99。
-
-    **(c)(ii)** 每次更新 $p_e$ 至少加 1，最多放进 1000 个新 item。剩下 9000 个至少 9 次更新，Δ ≥ 9。每 1000 个不同 item 各出现 1 次为一轮可取到。
-
-!!! warning "易错点"
-    - 区分 "on **any** instances"（(a)）和 "on a **single** instance"（(b)(c)）。
-    - 误差 = Δ/N，分母是 N = 100,000，不是 M。
-
 ### 三个算法总比较 { #s41 }
 
 ![L12 Slide 41](../assets/slides/L12/s041.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    "What are the differences between Lossy Counting and Space-Saving?"（历年作业 HW3 Q1(d)）：*Lossy Counting requires ε and deduces the memory. Space-Saving requires M and deduces the error ($E\le 1/M$). Given the same memory, Space-Saving has a smaller error.*
-
 ### ✍️ 练习 · 2026 HW3 Q2 · Sticky Sampling 的 ε-deficient 证明与三算法比较 { #HW26-3-Q2 }
 
-<span class="src src-hw26">2026 HW3 Q2（20 Marks）</span> <span class="ans ans-official">有官方解答（历年同题）</span> 知识点：[ε-deficient synopsis（ε-亏损摘要）的三个条件](#s18)、[采样率 r 的翻倍规律与参数 t](#s21)、[Sticky Sampling 算法步骤](#s24)、[分析：正确性与内存](#s25)、[Lossy Counting 算法步骤](#s29)、[分析：正确性与内存](#s30)、[内存比较：N = 10³、10⁶、10⁹](#s31)、[Space-Saving 算法步骤](#s39)、[最大误差 E ≤ 1/M](#s40)、[三个算法总比较](#s41)
+<span class="src src-hw26">2026 HW3 Q2（20 Marks）</span> <span class="ans ans-official">有官方解答（历年同题）</span>
 
 !!! question "题目（原文）"
     Q2 [20 Marks]
@@ -656,8 +589,6 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
 ??? success "分步解析与答案"
     **(a) 证明（官方解答）**
 
-    **符号**：$f_0$ 真实频率，$\tilde f$ 存储的频率，r 当前采样率，$t=\lceil\frac1\varepsilon\ln(s^{-1}\delta^{-1})\rceil$。
-
     **准备 1：$\frac1r\ge\frac tN$**
 
     官方：The first 2t elements find their way into S. When the sampling rate is r ≥ 2, we have N = rt + Δ, where Δ ∈ [1, rt).
@@ -666,18 +597,13 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
     N=rt+\Delta\quad\Rightarrow\quad\frac1r=\frac{t+\frac{\Delta}{r}}{N}\quad\Rightarrow\quad\frac1r\ge\frac tN
     $$
 
-    **准备 2：$\tilde f\le f_0$，误差从哪里来**
+    **准备 2：$\tilde f\le f_0$**
 
     官方：Consider an element e in S. The stored frequency $\tilde f$ of e is at most the true frequency $f_0$ of e. Why is the value of $\tilde f$ different from $f_0$? This is because the stored frequency $\tilde f$ is deducted by tossing a coin repeatedly. If the outcome is "tail", the stored frequency will be decremented. The reason why e still remains in S is that the outcome of the last toss is "head". Note that
 
     $$
     P(\text{Head})=\frac1r\qquad\text{and}\qquad P(\text{Tail})=1-\frac1r
     $$
-
-    **证明结构（官方）**
-
-    - **Part A**：先证明 with confidence at least 1 − δ，$f_0-\tilde f\le\varepsilon N$。
-    - **Part B**：再用 Part A 的结果证明算法输出满足 ε-deficient synopsis 的三个条件。
 
     **Part A**
 
@@ -688,7 +614,7 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
     - Let x be the total number of the changes of sampling rate. Let $r_i$ be the sampling rate at the i-th time of changing sampling rate.
     - **第一种情形**：每个边界之后，该 item 的条目都还在内存中。在第 i 次改变采样率时，e 的存储频率被减了 $n_i$ 次（抛出了 $n_i$ 个 tail），每个 tail 的概率 $P(\text{tail})=1-\frac1{r_i}\le1-\frac1{r_x}$。
     - **第二种情形**：在第 i 个边界之后，该 item 的条目不在内存中。在两个相邻边界之间 e 到达但插入失败（unsuccessful insertion），概率 $1-\frac1{r_i}\le1-\frac1{r_x}$。
-    - Just after the x-th time of changing sampling rate, $f_0-\tilde f$ is equal to C，也就是一共发生了 C 次 frequency loss。每次 loss 要么是边界处抛到 tail，要么是两个边界之间的插入失败，概率都 ≤ $1-\frac1{r_x}$。
+    - Just after the x-th time of changing sampling rate, $f_0-\tilde f$ is equal to C，即 C 次 frequency loss，每次概率 ≤ $1-\frac1{r_x}$。
     - e 仍在内存中，说明最后一次抛硬币是 head，概率 $\frac1{r_x}$。因此
 
     $$
@@ -728,10 +654,10 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
 
     官方证明：The probability that each frequent element has $f_0-\tilde f\le\varepsilon N$ = 1 − (probability that at least one of the frequent elements has $f_0-\tilde f\ge\varepsilon N$) ≥ 1 − δ.（the boundary case, i.e., when $f_0-\tilde f=\varepsilon N$, is not handled here for the sake of simplicity）In other words, $\text{Prob}(f_0-\tilde f\le\varepsilon N)\ge1-\delta$. Lemma 4 is the result for Part A.
 
-    **Part B：检查 ε-deficient synopsis 的三个条件**
+    **Part B**
 
-    - **Condition 2**（估计频率与真实频率之差 ≤ εN）：就是 (1)，以至少 1 − δ 的置信度成立。
-    - **Condition 1**（无 false negative）：Consider an item with true frequency $f_0\ge sN$. From (1),
+    - **Condition 2**：就是 (1)，以至少 1 − δ 的置信度成立。
+    - **Condition 1**：Consider an item with true frequency $f_0\ge sN$. From (1),
 
     $$
     \tilde f+\varepsilon N\ge f_0\ \Rightarrow\ \tilde f+\varepsilon N\ge sN
@@ -739,15 +665,13 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
 
     That is, an item with true frequency $f_0\ge sN$ has $\tilde f+\varepsilon N\ge sN$ during the execution of the algorithm, so this item is in the algorithm output. Thus, the first condition is satisfied.
 
-    - **Condition 3**（真实频率小于 $(s-\varepsilon)N$ 的 item 报成 infrequent）：Consider an item with true frequency $f_0\le(s-\varepsilon)N$. Thus,
+    - **Condition 3**：Consider an item with true frequency $f_0\le(s-\varepsilon)N$. Thus,
 
     $$
     f_0\le sN-\varepsilon N\ \Rightarrow\ f_0+\varepsilon N\le sN\ \Rightarrow\ \tilde f+\varepsilon N\le sN\quad(\text{since }\tilde f\le f_0)
     $$
 
     We conclude that this item is NOT in the algorithm output (i.e., it is classified as an infrequent item). Thus, the third condition is satisfied.
-
-    **结论**：三个条件同时以至少 1 − δ 的概率成立。∎
 
     ---
 
@@ -765,9 +689,6 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
     1. Lossy Counting Algorithm requires an error parameter ε which we can deduce the memory storage. Space-Saving Algorithm requires the memory parameter M which we can deduce the error.
     2. Given the same memory (i.e., the max. memory that we can use), Space-Saving Algorithm has smaller error than Lossy Counting Algorithm.
 
-!!! warning "易错点"
-    - union bound 只对**频繁元素**（至多 1/s 个）用，不是对所有元素。
-
 ## 滑动窗口上的数据流挖掘 { #sec-1-sliding-window }
 
 ### 滑动窗口中的频繁项集挖掘 { #s44 }
@@ -783,22 +704,9 @@ $p_e$：不在 D 中的项真实频率的上界，Final 2019 Q10 称之为 "the 
     ![L12 Slide 45](../assets/slides/L12/s045.jpg){ .slide loading=lazy }
     ![L12 Slide 46](../assets/slides/L12/s046.jpg){ .slide loading=lazy }
 
-用 Space-Saving 做每批摘要（Final 2019 Q10、HW3 Q3）：$h(e,X_i)$ 有条目则取 $f+\Delta$，否则取 $X_i.p$（该摘要的 $p_e$）。
-
-$$
-g(e)=\sum_{i=1}^{4}h(e,X_i),\qquad \text{output } e \text{ if } g(e)\ge sN,\ N=4B
-$$
-
-!!! warning "易错点"
-    1. **先扣除 $p$ 占的空间**再除以条目字节数（Final 2019 Q10）。
-    2. 当前批没读完时需另外的内存暂存原始数据（Final 2019 Q10 的 $M_1$）。查询时刻不在批边界上（HW3 Q3(b)）会额外引入误差。
-
-!!! tip "考点"
-    *Divide the stream into batches of size B and keep a separate Space-Saving summary for each of the last 4 batches. Output an item if the sum of its estimated frequencies in the 4 summaries ≥ sN where N = 4B. The greatest error (in fraction) is still 1/M.*
-
 ### ✍️ 练习 · 2026 HW3 Q3 · 用 Space-Saving 做批量滑动窗口频繁项 { #HW26-3-Q3 }
 
-<span class="src src-hw26">2026 HW3 Q3（20 Marks）</span> <span class="ans ans-official">有官方解答（历年同题）</span> 知识点：[Space-Saving 算法步骤](#s39)、[最大误差 E ≤ 1/M](#s40)、[按批 (batch) 维护滑动窗口](#s45)、[按批 (batch) 维护滑动窗口](#s46)
+<span class="src src-hw26">2026 HW3 Q3（20 Marks）</span> <span class="ans ans-official">有官方解答（历年同题）</span>
 
 !!! question "题目（原文）"
     Q3 [20 Marks]

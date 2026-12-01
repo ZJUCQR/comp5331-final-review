@@ -2,7 +2,7 @@
 
 <span class="src src-final">历年 Final 2020</span> <span class="ans ans-site">无官方答案</span>
 
-2020-12-17 线上开卷 · 2 小时 · 10 题 × 20 分（Q2、Q3、Q7 有 A/B 两版）· 无官方答案。
+2020-12-17 线上开卷 · 2 小时 · 10 题 × 20 分（Q2、Q3、Q7 有 A/B 两版）。
 
 ## 本卷概览 { #overview }
 
@@ -21,8 +21,6 @@
 ## Q1 · FP-growth：条件 FP-tree 递归与反推原始 FP-tree (20 分) { #q1 }
 
 <span class="src src-final">历年 Final 2020 Q1</span> <span class="ans ans-site">无官方答案</span>
-
-类似题：[Final 2019 Q2](final-2019.md#q2)、[Final 2022 Q2](final-2022.md#q2)（本题反向：从条件树递归、反推原始树）。
 
 **知识点**：[L02 FP-树](../lectures/L02-fp-tree.md)
 
@@ -57,8 +55,6 @@
     (a) Please use the FP-growth method to continue generate all possible conditional FP-trees starting from the above conditional FP-tree (i.e., all conditional FP-trees with the conditional itemset involving {b}). You just need to write down each conditional FP-tree together with its conditional itemset and the support of this conditional itemset. You don't need to show the steps.
 
 ??? success "分步解析与答案"
-    **Step 0 · 拆路径**：在此结束的条数 = 结点计数 − 孩子计数之和。
-
     | {b} 树中的路径 | 在此结束的条数 | 对应的含 b 事务（只看频繁项） |
     |---|---|---|
     | g | 9 − 4 − 3 = 2 | {g, b} × 2 |
@@ -69,20 +65,17 @@
     | f → a → d | 3 | {f, a, d, b} × 3 |
     | 合计 | 13 | = sup({b}) ✓ |
 
-    **考场标准答法（English）**
+    头表自下而上 d → a → f → g：
 
-    > Process the header table of the conditional FP-tree on {b} from the bottom (d, a, f, g). In each conditional pattern base, items are re-ordered by their frequencies (ties broken alphabetically).
-    >
-    > 1. Conditional itemset {d, b}, support = 6: root → a:3 → f:3 and root → g:3.
-    >     - {g, d, b}, support = 3: empty tree.
-    >     - {f, d, b}, support = 3: root → a:3 (single path, gives {a, f, d, b}, support = 3).
-    >     - {a, d, b}, support = 3: empty tree.
-    > 2. Conditional itemset {a, b}, support = 6: root → f:6 → g:3 (single path, gives {f, a, b}:6, {g, a, b}:3, {f, g, a, b}:3).
-    > 3. Conditional itemset {f, b}, support = 8: root → g:4 (single path, gives {g, f, b}:4).
-    > 4. Conditional itemset {g, b}, support = 9: empty tree.
-
-!!! warning "易错点"
-    - 条件树按条件频率重排：{a, b} 的树是 f:6 → g:3。{f, b} = 4 + 4 = 8。
+    | 条件项集:支持度 | 条件 FP-tree | 单路径输出 |
+    |---|---|---|
+    | {d, b}:6 | root → a:3 → f:3，root → g:3 | |
+    | {g, d, b}:3 | 空 | |
+    | {f, d, b}:3 | root → a:3 | {a, f, d, b}:3 |
+    | {a, d, b}:3 | 空 | |
+    | {a, b}:6 | root → f:6 → g:3 | {f, a, b}:6，{g, a, b}:3，{f, g, a, b}:3 |
+    | {f, b}:8 | root → g:4 | {g, f, b}:4 |
+    | {g, b}:9 | 空 | |
 
 ### (b) 能否反推出原始 FP-tree？ { #q1b }
 
@@ -108,7 +101,11 @@
     Is it possible that we could construct the original FP-tree (i.e., the first FP-tree generated from the set S)? If yes, please draw this original FP-tree. If not, please give the reasons why we could not construct the original FP-tree, and state all possible information sources needed in order to construct this FP-tree.
 
 ??? success "分步解析与答案"
-    **最终答案：原始 FP-tree**
+    Yes。c (2)、e (1) 不频繁，顺序 f 28、g 19、d 14、a 13、b 13。含 b 的事务中 f 8、g 9、d 6、a 6、{f, g} 4、{a, d} 3。不含 b 的事务：
+
+    | 事务 | {f, g} | {f} | {g} | {a, d} | {a} | {d} |
+    |---|---|---|---|---|---|---|
+    | 个数 | 9 − 4 = 5 | 28 − 8 − 5 = 15 | 19 − 9 − 5 = 5 | 7 − 3 = 4 | 13 − 6 − 4 = 3 | 14 − 6 − 4 = 4 |
 
     ```text
     Item  Head of node-link          root
@@ -130,15 +127,9 @@
                                      └── a:3
     ```
 
-    **考场标准答法（English）**
-
-    > Yes. Items c (2) and e (1) are infrequent (threshold 3), so they do not appear in the FP-tree. The order of frequent items is f (28), g (19), d (14), a (13), b (13), where a is placed before b by alphabetical order. Since b is the last item, the conditional pattern base of b contains all other frequent items of every transaction containing b, so the conditional FP-tree on {b} gives exactly the transactions containing b: {g,b}×2, {f,g,b}×1, {f,g,a,b}×3, {g,d,b}×3, {f,b}×1, {f,d,a,b}×3. Among them f occurs 8 times, g 9, d 6, a 6, {f,g} 4 and {a,d} 3. Hence, among transactions without b: {f,g} = 9 − 4 = 5, {f} = 28 − 8 − 5 = 15, {g} = 19 − 9 − 5 = 5, {a,d} = 7 − 3 = 4, {a} = 13 − 6 − 4 = 3, {d} = 14 − 6 − 4 = 4. Inserting all these transactions gives the original FP-tree shown above.
-
 ## Q2 · CART 决策树 + 关联规则 (20 分) { #q2 }
 
 <span class="src src-final">历年 Final 2020 Q2</span> <span class="ans ans-site">无官方答案</span>
-
-类似题：[2026 HW2 Q3](../lectures/L07-classification.md#HW26-2-Q3)（Income 列与标签列相同，树形与 Gain 值一致）、[Final 2019 Q9](final-2019.md#q9)、[Final 2019 Q1](final-2019.md#q1)、[Final 2022 Q1](final-2022.md#q1)。
 
 **知识点**：[L07 分类](../lectures/L07-classification.md)、[L01 关联规则挖掘](../lectures/L01-association-rules.md)
 
@@ -167,21 +158,15 @@
     (ii) Consider a new young customer whose income is medium and he has iPhone. Please predict whether this new customer will buy AirPods Max or not.
 
 ??? success "分步解析与答案"
-    **考场标准答法（English）**
+    Info(T) = 1 − 0.5² − 0.5² = 0.5
 
-    > Root: Info(T) = 1 − 0.5² − 0.5² = 0.5.
-    >
-    > Have_iPhone: Info = 2/8 × 0 + 6/8 × 0.4444 = 0.3333, Gain = 0.1667.
-    >
-    > Income: Info = 3/8 × 0 + 5/8 × 0.32 = 0.2, Gain = 0.3.
-    >
-    > Age: Info = 4/8 × 0.5 + 4/8 × 0.5 = 0.5, Gain = 0.
-    >
-    > Choose Income. The node Income = high has 3 records (≤ 3), all "yes", so it is a leaf (yes). The node Income = medium has 5 records: Info = 0.32. Have_iPhone gives Gain 0 (only one value), and Age gives Info = 3/5 × 0.4444 + 2/5 × 0 = 0.2667, Gain = 0.0533. Choose Age. Age = young {3, 5, 6} (1 yes, 2 no) and Age = old {7, 8} (0 yes, 2 no) contain at most 3 records, so we stop. Leaves: young → no (majority), old → no.
-    >
-    > (ii) Income = medium and Age = young, so the prediction is **No** (he will not buy AirPods Max).
+    | 属性 | Info(A, T) | Gain |
+    |---|---|---|
+    | Have_iPhone | 2/8 × 0 + 6/8 × 0.4444 = 0.3333 | 0.1667 |
+    | Income | 3/8 × 0 + 5/8 × 0.32 = 0.2 | **0.3** |
+    | Age | 4/8 × 0.5 + 4/8 × 0.5 = 0.5 | 0 |
 
-    **最终决策树：**
+    Income = high {1, 2, 4}：3 条 → 叶 yes。Income = medium {3, 5, 6, 7, 8}：Info = 0.32，Gain(Have_iPhone) = 0，Gain(Age) = 0.32 − 3/5 × 0.4444 = 0.0533 → 按 Age 分，子节点 ≤ 3 条 → 叶。
 
     ```text
                          root  {1,...,8}   4 yes / 4 no
@@ -194,6 +179,8 @@
                                        33.3% yes, 66.7% no    0% yes, 100% no
                                        => no                  => no
     ```
+
+    (ii) Income = medium，Age = young ⇒ **No**
 
 ### Version B (c) · CART 决策树：会不会买 AirPods Pro { #q2-vb }
 
@@ -220,13 +207,7 @@
     (iv) Consider a new young female customer with iPad. Please predict whether this new customer will buy AirPods Pro or not.
 
 ??? success "分步解析与答案"
-    与 [Version A](#q2-va) 数字、树形完全相同（Income 换成 Gender：high ↔ male，medium ↔ female）。
-
-    **考场标准答法（English）**
-
-    > Root: Info(T) = 0.5. Gain(Have_iPad) = 0.5 − 0.3333 = 0.1667, Gain(Gender) = 0.5 − 0.2 = 0.3, Gain(Age) = 0.5 − 0.5 = 0. Split on Gender. Gender = male {1, 2, 4}: 3 records, all yes → leaf yes. Gender = female {3, 5, 6, 7, 8}: Info = 0.32, Gain(Have_iPad) = 0, Gain(Age) = 0.32 − 0.2667 = 0.0533 → split on Age. Age = young {3, 5, 6} → no (1 yes, 2 no), Age = old {7, 8} → no.
-    >
-    > (iv) Gender = female, Age = young → **No**.
+    答案同 [Version A](#q2-va)（Income 换成 Gender：high ↔ male，medium ↔ female）。(iv) **No**
 
 ### (b) / (d) · 支持度、置信度与频繁项集（两版相同） { #q2b }
 
@@ -255,13 +236,7 @@
     - **C3**：{P, R, S} 2，{Q, R, S} 2
     - **C4**：前 2 项不同，无候选
 
-    **考场标准答法（English）**
-
-    > (i) The support of {R, S} → P is the number of transactions containing {P, R, S}, which is 2 (i.e., 2/5 = 40%).
-    >
-    > (ii) Confidence = sup({P, R, S}) / sup({R, S}) = 2/3 = 66.7%.
-    >
-    > (iii) Frequent itemsets: {P}, {Q}, {R}, {S}, {P, R}, {P, S}, {Q, R}, {Q, S}, {R, S}, {P, R, S}, {Q, R, S}.
+    (i) 2 (ii) 2/3 = 66.7% (iii) {P}, {Q}, {R}, {S}, {P, R}, {P, S}, {Q, R}, {Q, S}, {R, S}, {P, R, S}, {Q, R, S}
 
 ## Q3 · 凝聚式层次聚类：median linkage (20 分) { #q3 }
 
@@ -334,7 +309,9 @@
     | $C_4$ (−2, 1.25) | **9.8615** (97.25) | |
     | $C_5$ (14, 14) | 10.7848 (116.3125) | 20.4588 (418.5625) |
 
-    → $C_6=C_2\cup C_4$
+    → $C_6=C_2\cup C_4$，中心 (2.25, 3.75)
+
+    **Step 7**：$d(C_5,C_6)=$ **15.5925** (243.125) → 合并为一簇
 
     树状图（"┤" 旁的 k 表示第 k 次合并）：
 
@@ -358,27 +335,6 @@
          15                  10                   5                   0
     ```
 
-    **考场标准答法（English）**
-
-    > We use the Euclidean distance. In median linkage, the distance between two clusters is the distance between their centres. After two clusters are merged, the mid-point of the two original cluster centres is used as the centre of the new cluster.
-    >
-    > Step 1: the smallest distance is d(x2, x8) = 1. Merge {x2, x8}, centre (7, 5.5).
-    >
-    > Step 2: d(x1, {x2, x8}) = √3.25 = 1.8028 is the smallest. Merge {x1, x2, x8}, centre (6.5, 6.25).
-    >
-    > Step 3: d(x3, x7) = √5 = 2.2361. Merge {x3, x7}, centre (−4, −0.5).
-    >
-    > Step 4: d(x4, {x3, x7}) = √28.25 = 5.3151. Merge {x3, x4, x7}, centre (−2, 1.25).
-    >
-    > Step 5: d(x5, x6) = √40 = 6.3246. Merge {x5, x6}, centre (14, 14).
-    >
-    > Step 6: d({x1, x2, x8}, {x3, x4, x7}) = √97.25 = 9.8615 (vs 10.7848 and 20.4588). Merge them, centre (2.25, 3.75).
-    >
-    > Step 7: d({x5, x6}, {x1, x2, x3, x4, x7, x8}) = √243.125 = 15.5925.
-
-!!! warning "易错点"
-    - 中点 ≠ 质心：$\{x_1,x_2,x_8\}$ 的中心是 (6.5, 6.25)，不是三点平均 $(\frac{20}{3},6)$。
-
 ### Version B { #q3-vb }
 
 !!! question "题目（原文）· Version B"
@@ -393,23 +349,9 @@
 ??? success "分步解析与答案"
     Version B = Version A 各点 − (2, 2)：合并顺序、距离、树状图与 [Version A](#q3-va) 相同，中心坐标减 (2, 2)。
 
-    **考场标准答法（English）**
-
-    > Using the Euclidean distance and median linkage (the centre of a merged cluster is the mid-point of the two original centres):
-    >
-    > 1. merge {x2, x8} at 1.0000, centre (5, 3.5)
-    > 2. merge {x1, x2, x8} at 1.8028, centre (4.5, 4.25)
-    > 3. merge {x3, x7} at 2.2361, centre (−6, −2.5)
-    > 4. merge {x3, x4, x7} at 5.3151, centre (−4, −0.75)
-    > 5. merge {x5, x6} at 6.3246, centre (12, 12)
-    > 6. merge {x1, x2, x8} and {x3, x4, x7} at 9.8615, centre (0.25, 1.75)
-    > 7. merge all points at 15.5925
-
 ## Q4 · 数据仓库：贪心算法选 4 个物化视图 (20 分) { #q4 }
 
 <span class="src src-final">历年 Final 2020 Q4</span> <span class="ans ans-site">无官方答案</span>
-
-类似题：[Final 2022 Q6](final-2022.md#q6)（Gain 函数的性质）、[Final 2019 Q8](final-2019.md#q8)（由物化视图回答查询）。
 
 **知识点**：[L11 数据仓库](../lectures/L11-data-warehouse.md)
 
@@ -447,7 +389,7 @@
     Assume that we do not consider "none 1". Suppose 4 views are to be materialized (other than the top view). Apply the greedy algorithm and find the resulting views. Please show all steps (e.g., a table showing the benefit of each view for each possible view selection).
 
 ??? success "分步解析与答案"
-    **Step 0 · 每个视图能回答的视图**（不含 none）：
+    每个视图能回答的视图（不含 none）：
 
     | v | v 能回答的视图 | 个数 |
     |---|---|---|
@@ -478,19 +420,11 @@
     | l | 180 × 1 = 180 | 80 × 1 = 80 | 80 × 1 = 80 | 35 × 1 = 35 |
     | m | 195 × 1 = 195 | 195 × 1 = 195 | 115 × 1 = 115 | 115 × 1 = 115 |
 
-    **考场标准答法（English）**
-
-    > Initially S = {a}, and every query costs 200. The benefit of v is B(v, S) = Σ max(0, current cost of w − cost of v) over all views w that can be answered by v (v and all its descendants, excluding "none").
-    >
-    > 1st choice: b (700). 2nd choice: d and i tie at 320. Select d (selecting i first leads to the same final result). 3rd choice: g (180). 4th choice: i (160).
-    >
-    > The resulting views are **b, d, g and i** (together with the top view a). The total benefit is 700 + 320 + 180 + 160 = 1360.
+    结果 **b、d、g、i**，总 benefit = 700 + 320 + 180 + 160 = 1360
 
 ## Q5 · 树状图切分、DBSCAN、BIRCH 直径 (20 分) { #q5 }
 
 <span class="src src-final">历年 Final 2020 Q5</span> <span class="ans ans-site">无官方答案</span>
-
-同题 / 类似题：(a) 类似 [Final 2019 Q4](final-2019.md#q4)，(b) 同 [2026 课堂练习（25 Sept）DBSCAN](../lectures/L04-other-clustering.md#EX26-25Sept-1)，(c) 同 [2026 课堂练习（25 Sept）BIRCH](../lectures/L04-other-clustering.md#EX26-25Sept-2)。
 
 **知识点**：[L03 聚类](../lectures/L03-clustering.md)、[L04 其他聚类方法](../lectures/L04-other-clustering.md)
 
@@ -523,9 +457,7 @@
 
     ![L03 Slide 21](../assets/slides/L03/s021.jpg){ .slide loading=lazy }
 
-    **考场标准答法（English）**
-
-    > To obtain two clusters, we cut the dendrogram between distance 4.0 and the last merge (about 5.0), i.e., we undo the last merge. The two clusters are {c, d, e} and {a, b}.
+    撤销最后一次合并：**{c, d, e}**，**{a, b}**
 
 ### (b) DBSCAN：MinPts = 4 时有几个簇 { #q5b }
 
@@ -545,13 +477,9 @@
 
     ![L04 Slide 10](../assets/slides/L04/s010.jpg){ .slide loading=lazy }
 
-    **考场标准答法（English）**
+    N(a) = {a}，N(b) = {b, c, e}，N(c) = {b, c, d, e}，N(d) = {c, d, e}，N(e) = {b, c, d, e} ⇒ 核心点 c、e，边界点 b、d，噪声 a
 
-    > N(a) = {a}, N(b) = {b, c, e}, N(c) = {b, c, d, e}, N(d) = {c, d, e}, N(e) = {b, c, d, e} (each ε-neighborhood includes the point itself). With MinPts = 4, c and e are core points, b and d are border points (not core, but their neighborhoods contain core points c and e), and a is a noise point.
-    >
-    > Since c and e are core points with e ∈ N(c), they are in the same cluster, and the border points b and d join this cluster.
-    >
-    > (i) There is 1 cluster. (ii) The cluster is {b, c, d, e}. a does not belong to any cluster (noise).
+    (i) 1 个 (ii) {b, c, d, e}
 
 ### (c) BIRCH：用 n、LS、SS 表示直径 D { #q5c }
 
@@ -573,19 +501,13 @@
     What are the contents of P, Q, R and S?
 
 ??? success "分步解析与答案"
-    **考场标准答法（English）**
+    $\sum_i\sum_j(x_i-x_j)^2=\sum_i\sum_j(x_i^2-2x_ix_j+x_j^2)=2n\cdot SS-2\cdot LS^2$ ⇒ $D^2=\frac{2}{n-1}SS-\frac{2}{n(n-1)}LS^2$
 
-    > $\sum_i\sum_j(x_i-x_j)^2=\sum_i\sum_j(x_i^2-2x_ix_j+x_j^2)=n\cdot SS-2\cdot LS^2+n\cdot SS=2n\cdot SS-2\cdot LS^2$.
-    >
-    > Hence $D^2=\frac{2n\cdot SS-2LS^2}{n(n-1)}=\frac{2}{n-1}SS-\frac{2}{n(n-1)}LS^2$.
-    >
-    > Therefore $P=\frac{2}{n-1}$, $Q=0$, $R=0$, $S=-\frac{2}{n(n-1)}$.
+    $P=\frac{2}{n-1}$，$Q=0$，$R=0$，$S=-\frac{2}{n(n-1)}$
 
 ## Q6 · 标签变换、SVM 二次规划、tanh 单神经元训练、NN vs RNN (20 分) { #q6 }
 
 <span class="src src-final">历年 Final 2020 Q6</span> <span class="ans ans-site">无官方答案</span>
-
-同题 / 类似题：(d) 同 [Final 2022 Q3(a)](final-2022.md#q3a)，(a)(b) 类似 Final 2022 Q3(b)（点各减 (3, 3)）、[2026 HW2 Q5(b)](../lectures/L08-svm.md#HW26-2-Q5b)，(c) 类似 [Final 2019 Q3](final-2019.md#q3) (a)（sigmoid）。
 
 **知识点**：[L08 支持向量机](../lectures/L08-svm.md)、[L09 神经网络](../lectures/L09-neural-network.md)、[L10 循环神经网络](../lectures/L10-rnn.md)
 
@@ -611,8 +533,6 @@
     (a) Consider a classification task by a neural network model or SVM. In order to perform the classification task by a neural network model or SVM, we need to transform the above table T to another table T' such that the target attribute y in the transformed table contains numeric values (i.e., 1 for "Yes" and -1 for "No") instead of categorical values. What is this transformed table T'?
 
 ??? success "分步解析与答案"
-    **最终答案：表 T'**
-
     | ID | $x_1$ | $x_2$ | y |
     |---|---|---|---|
     | a | 13 | 13 | 1 |
@@ -624,16 +544,12 @@
     | g | 9 | 9 | −1 |
     | h | 7 | 5 | −1 |
 
-    **考场标准答法（English）**：*"Yes is mapped to 1 and No is mapped to −1."*
-
 ### (b) 把 SVM 写成二次规划 { #q6b }
 
 !!! question "题目（原文）· (b)"
     (b) Consider a classification task by SVM. Formulate this SVM problem by a quadratic programming. Please list the objective function and all constraints in this quadratic programming.
 
 ??? success "分步解析与答案"
-    **最终答案**
-
     $$
     \text{minimize}\quad w_1^2+w_2^2
     $$
@@ -680,7 +596,7 @@
     What are the values of $w_1$, $w_2$ and b after **each** of these six instances is processed? Please show each answer up to 4 decimal places.
 
 ??? success "分步解析与答案"
-    d = 1, 1, 1, 1, −1, −1（来自表 T'），中间量保留 6 位。
+    d = 1, 1, 1, 1, −1, −1，中间量保留 6 位。
 
     1. $net=2.7$，$y=0.991007$，$\alpha(d-y)=0.004496$
     2. $net=4.541140$，$y=0.999773$，$\alpha(d-y)=0.000114$
@@ -689,33 +605,25 @@
     5. $net=2.670611$，$y=0.990466$，$\alpha(d-y)=-0.995233$
     6. $net\approx-96.4992$，$y=-1.000000$，$d-y=0$ ⇒ 不变
 
-    **最终答案**
-
-    | 处理完第几个实例 | $(x_1,x_2)$ | d | y | $w_1$ | $w_2$ | b |
-    |---|---|---|---|---|---|---|
-    | 1 | (13, 13) | 1 | 0.9910 | 0.1585 | 0.1585 | 0.1045 |
-    | 2 | (19, 9) | 1 | 0.9998 | 0.1606 | 0.1595 | 0.1046 |
-    | 3 | (21, 15) | 1 | 1.0000 | 0.1608 | 0.1596 | 0.1046 |
-    | 4 | (15, 19) | 1 | 1.0000 | 0.1610 | 0.1599 | 0.1046 |
-    | 5 | (7, 9) | −1 | 0.9905 | −6.8056 | −8.7972 | −0.8906 |
-    | 6 | (5, 7) | −1 | −1.0000 | −6.8056 | −8.7972 | −0.8906 |
-
-!!! warning "易错点"
-    - 若按 [Final 2019 Q3](final-2019.md#q3) 官方做法每步舍入到 4 位，实例 2 得 $w_1=0.1604$，$w_2=0.1594$，实例 5 得 $w_1\approx-6.8057$，$w_2\approx-8.7970$。
+    | 实例 | $w_1$ | $w_2$ | b |
+    |---|---|---|---|
+    | 1 | 0.1585 | 0.1585 | 0.1045 |
+    | 2 | 0.1606 | 0.1595 | 0.1046 |
+    | 3 | 0.1608 | 0.1596 | 0.1046 |
+    | 4 | 0.1610 | 0.1599 | 0.1046 |
+    | 5 | −6.8056 | −8.7972 | −0.8906 |
+    | 6 | −6.8056 | −8.7972 | −0.8906 |
 
 ### (d) 传统神经网络相对 RNN 的主要缺点 { #q6d }
 
 !!! question "题目（原文）· (d)"
     (d) What is the major disadvantage of the traditional neural network model compared with the recurrent neural network model?
 
-!!! tip "同题"
-    本题与 [Final 2022 Q3(a)](final-2022.md#q3a) 相同，完整分步解析见该处。
+答案同 [2022 Q3(a)](final-2022.md#q3a)。
 
 ## Q7 · 贝叶斯信念网络：反推缺失的条件概率 (20 分) { #q7 }
 
 <span class="src src-final">历年 Final 2020 Q7</span> <span class="ans ans-site">无官方答案</span>
-
-同题 / 类似题：(b) 同 [2026 HW2 Q4(b)](../lectures/L07-classification.md#HW26-2-Q4)，(a) 与 2026 HW2 Q4 同网络（那题正向求后验，本题由后验反推 x、y）。
 
 **知识点**：[L07 分类](../lectures/L07-classification.md)
 
@@ -773,17 +681,9 @@
     (a) Is it possible to know the values of variable x and variable y? If yes, please write down the values of x and y, and give the derivations/explanations. Otherwise, please describe why it is not possible and give the minimal information so that we could derive the values of x and y.
 
 ??? success "分步解析与答案"
-    **考场标准答法（English）**
+    Yes。P(LC=Y | FH=Y, S=Y, PR=N) = P(PR=N | LC=Y)·P(LC=Y | FH=Y, S=Y) / [P(PR=N | LC=Y)·P(LC=Y | FH=Y, S=Y) + P(PR=N | LC=N)·P(LC=N | FH=Y, S=Y)]
 
-    > Yes. Since PR is conditionally independent of FH and S given LC,
-    >
-    > P(LC=Y | FH=Y, S=Y, PR=N) = P(PR=N | LC=Y)·P(LC=Y | FH=Y, S=Y) / [P(PR=N | LC=Y)·P(LC=Y | FH=Y, S=Y) + P(PR=N | LC=N)·P(LC=N | FH=Y, S=Y)]
-    >
-    > = 0.7(1 − x) / [0.7(1 − x) + 0.3(1 − y)] = 0.765625.
-    >
-    > Substituting y = 2.5x: 0.7(1 − x) / [0.7(1 − x) + 0.3(1 − 2.5x)] = 0.765625 ⇒ 10.5 − 10.5x = 14.7 − 36.75x ⇒ x = 0.16 and y = 0.4.
-    >
-    > Check: 0.588 / (0.588 + 0.18) = 0.765625.
+    0.7(1 − x) / [0.7(1 − x) + 0.3(1 − 2.5x)] = 0.765625 ⇒ 10.5 − 10.5x = 14.7 − 36.75x ⇒ **x = 0.16，y = 0.4**（验算 0.588 / (0.588 + 0.18) = 0.765625）
 
 ### Version B (a) · 由后验 0.875 反推 x、y { #q7-vb }
 
@@ -809,23 +709,18 @@
     (a) Is it possible to know the values of variable x and variable y? If yes, please write down the values of x and y, and give the derivations/explanations. Otherwise, please describe why it is not possible and give the minimal information so that we could derive the values of x and y.
 
 ??? success "分步解析与答案"
-    **考场标准答法（English）**
-
-    > Yes. P(LC=Y | FH=Y, S=Y, PR=N) = 0.7(1 − x) / [0.7(1 − x) + 0.3(1 − y)] = 0.875 (PR depends only on its parent LC). With y = 2x: 0.7(1 − x) = 7 × 0.3(1 − 2x) ⇒ 0.7 − 0.7x = 2.1 − 4.2x ⇒ x = 0.4, y = 0.8. Check: 0.42 / (0.42 + 0.06) = 0.875.
+    Yes。0.7(1 − x) / [0.7(1 − x) + 0.3(1 − 2x)] = 0.875 ⇒ 0.7(1 − x) = 7 × 0.3(1 − 2x) ⇒ **x = 0.4，y = 0.8**（验算 0.42 / (0.42 + 0.06) = 0.875）
 
 ### (b) BBN 分类器的缺点（两版相同） { #q7b }
 
 !!! question "题目（原文）· (b)"
     (b) Although Bayesian Belief Network classifier does not have an independent assumption among all attributes (compared with the naïve Bayesian classifier), what are the disadvantages of this classifier?
 
-!!! tip "同题"
-    本题与 [2026 HW2 Q4(b)](../lectures/L07-classification.md#HW26-2-Q4) 相同，完整分步解析见该处。
+答案同 [2026 HW2 Q4(b)](../lectures/L07-classification.md#HW26-2-Q4)。
 
 ## Q8 · 子空间聚类：稠密单元、熵方法、链式法则证明 (20 分) { #q8 }
 
 <span class="src src-final">历年 Final 2020 Q8</span> <span class="ans ans-site">无官方答案</span>
-
-同题：(a) [Final 2022 Q5](final-2022.md#q5)，(b) 2026 课堂练习 [证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)。同一组 10 个点：[Ex.4 Q1](../lectures/L06-subspace-clustering.md#EX26-30Sept-1)（40%）、[Ex.4 Q5](../lectures/L06-subspace-clustering.md#EX26-7Oct-1)（ω = 2.0，H(X, Y) = 1.52、H(X, Z) = 2.72）、[Final 2019 Q9](final-2019.md#q9) (b)。
 
 **知识点**：[L06 子空间聚类](../lectures/L06-subspace-clustering.md)
 
@@ -849,8 +744,7 @@
 
     (2) Does the subspace {X, Z} contain dense units? Why?
 
-!!! tip "同题"
-    本题与 [Final 2022 Q5](final-2022.md#q5) 的 (a)(i) 相同，完整分步解析见该处。
+答案同 [2022 Q5](final-2022.md#q5) (a)(i)。
 
 ### (a)(ii) 基于熵的方法 { #q8aii }
 
@@ -861,8 +755,7 @@
 
     (2) Does the subspace {X, Z} contain good clusters? Why?
 
-!!! tip "同题"
-    本题与 [Final 2022 Q5](final-2022.md#q5) 的 (a)(ii) 相同，完整分步解析见该处。
+答案同 [2022 Q5](final-2022.md#q5) (a)(ii)。
 
 ### (b) 证明 H(X, Y) = H(X) + H(Y | X) { #q8b }
 
@@ -871,14 +764,11 @@
 
     Prove that H(X, Y) = H(X) + H(Y | X).
 
-!!! tip "同题"
-    本题与 [2026 课堂练习（2 Oct）· 证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5) 相同，完整分步解析见该处。
+答案同 [2026 课堂练习 · 证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)。
 
 ## Q9 · PageRank：邻接矩阵、随机矩阵、spider trap、总和守恒 (20 分) { #q9 }
 
 <span class="src src-final">历年 Final 2020 Q9</span> <span class="ans ans-site">无官方答案</span>
-
-类似题：[2026 课堂练习（11 Nov）](../lectures/L14-web-databases.md#EX26-11Nov-2)（证明 $r\leftarrow Mr$ 保持总和，(d) 是它加 0.8 和 c 的版本）、[Final 2022 Q7](final-2022.md#q7)。
 
 **知识点**：[L14 Web 数据库](../lectures/L14-web-databases.md)
 
@@ -905,8 +795,6 @@
     A=\begin{bmatrix}0&1&1\\1&1&0\\1&1&0\end{bmatrix}\qquad(\text{rows/columns: }x,y,z)
     $$
 
-    **考场标准答法（English）**：*"Entry (i, j) = 1 if site i links to site j."*
-
 ### (b) 随机矩阵 { #q9b }
 
 !!! question "题目（原文）· (b)"
@@ -917,17 +805,13 @@
     M=\begin{bmatrix}0&0.5&0.5\\0.5&0.5&0.5\\0.5&0&0\end{bmatrix}\qquad(\text{rows/columns: }x,y,z)
     $$
 
-    **考场标准答法（English）**：*"Column j distributes the importance of site j equally among the sites it links to, so each column sums to 1."*
-
 ### (c) 让 x 变成 spider trap { #q9c }
 
 !!! question "题目（原文）· (c)"
     (c) Suppose that site x would like to become a "spider trap". Please list out all possible operations that site x has to do.
 
 ??? success "分步解析与答案"
-    **考场标准答法（English）**
-
-    > Site x should (1) remove its link to y, (2) remove its link to z, and (3) add a link to itself (a self-loop), i.e., x links only to itself. Then there is no link out of {x}, so x becomes a spider trap and eventually accumulates all the importance (the links y → x and z → x are kept).
+    删 x → y、x → z，加自环 x → x
 
 ### (d) 证明 0.8·M·r + c 保持总和为 3 { #q9d }
 
@@ -941,8 +825,6 @@
     $$
 
 ??? success "分步解析与答案"
-    **考场标准答法（English）**
+    M 每列和为 1：$m_{1j}+m_{2j}+m_{3j}=1$。$r_{n,i}=0.8(m_{i1}r_{0,1}+m_{i2}r_{0,2}+m_{i3}r_{0,3})+0.2$，对 i 求和：
 
-    > Since M is a stochastic matrix, each column sums to 1, i.e., $m_{1j}+m_{2j}+m_{3j}=1$ for j = 1, 2, 3. For i = 1, 2, 3, $r_{n,i}=0.8(m_{i1}r_{0,1}+m_{i2}r_{0,2}+m_{i3}r_{0,3})+0.2$. Summing over i,
-    >
-    > $\sum_i r_{n,i}=0.8[(m_{11}+m_{21}+m_{31})r_{0,1}+(m_{12}+m_{22}+m_{32})r_{0,2}+(m_{13}+m_{23}+m_{33})r_{0,3}]+0.6=0.8(r_{0,1}+r_{0,2}+r_{0,3})+0.6=0.8\times3+0.6=3$.
+    $\sum_i r_{n,i}=0.8[(m_{11}+m_{21}+m_{31})r_{0,1}+(m_{12}+m_{22}+m_{32})r_{0,2}+(m_{13}+m_{23}+m_{33})r_{0,3}]+0.6=0.8(r_{0,1}+r_{0,2}+r_{0,3})+0.6=0.8\times3+0.6=3$

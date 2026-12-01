@@ -21,9 +21,6 @@
 
 ![L10 Slide 8](../assets/slides/L10/s008.jpg){ .slide loading=lazy }
 
-!!! tip "考点（2022 Final Q3(a)、2020 Final Q6(d)、历年 HW2 Q9(d)）"
-    *The neural network assumes that records are "independent", so it could not capture records that are dependent on previous records well. The RNN can capture this dependency.*
-
 ### 记录之间有依赖：引出 RNN { #s9 }
 
 ![L10 Slide 9](../assets/slides/L10/s009.jpg){ .slide loading=lazy }
@@ -56,8 +53,6 @@
 
 ![L10 Slide 15](../assets/slides/L10/s015.jpg){ .slide loading=lazy }
 
-所有方框是**同一个 RNN**，$W$、$b$ 各时刻共享。
-
 ### 内部状态变量 (Internal state variable) { #s16 }
 
 ![L10 Slide 16](../assets/slides/L10/s016.jpg){ .slide loading=lazy }
@@ -65,9 +60,6 @@
 ### RNN 的局限 (Limitation) { #s18 }
 
 ![L10 Slide 18](../assets/slides/L10/s018.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    **NN 相比 RNN 的缺点**（假设记录独立）≠ **RNN 自身的局限**（本页），2020 Final Q6(d) 问前者。
 
 ## 基本 RNN (Basic RNN) { #sec-1-basic-rnn }
 
@@ -94,8 +86,6 @@
 
 ![L10 Slide 26](../assets/slides/L10/s026.jpg){ .slide loading=lazy }
 
-**只考 Step 1 (Input Forward Propagation)。**
-
 ## 基本 RNN 算例 { #sec-1-basic-rnn-example }
 
 ### 算例数据：两个时间戳 { #s27 }
@@ -106,14 +96,9 @@
 
 ![L10 Slide 28](../assets/slides/L10/s028.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    题目从中间时刻开始（2019、2022 Final 问 $t=3$）时用题目给的 $y_2$、$s_2$，不能用 0。
-
 ### t = 1：计算 s1、y1 与误差 { #s29 }
 
 ![L10 Slide 29](../assets/slides/L10/s029.jpg){ .slide loading=lazy }
-
-保留 4 位小数，后续用舍入值继续算（官方答案如此），末位 ±0.0001 差异来自舍入。
 
 ### t = 2：把 s1 传下去，计算 s2、y2 与误差 { #s30 }
 <span id="s31"></span>
@@ -162,9 +147,6 @@
 
 ![L10 Slide 41](../assets/slides/L10/s041.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    LSTM 所有门（$f,i,a,o$）的输入都是 $[x_t,y_{t-1}]$，第 3 分量乘 $y_{t-1}$，不是 $s_{t-1}$。
-
 ### 输入门 (Input gate) { #s42 }
 
 ![L10 Slide 42](../assets/slides/L10/s042.jpg){ .slide loading=lazy }
@@ -186,8 +168,6 @@
 ??? abstract "查看第 45–46 页原图"
     ![L10 Slide 45](../assets/slides/L10/s045.jpg){ .slide loading=lazy }
     ![L10 Slide 46](../assets/slides/L10/s046.jpg){ .slide loading=lazy }
-
-$s_t$ 不一定在 $(-1,1)$ 内（EX07 官方答案 $s_3=1.1139$）。
 
 ### 输出门 (Output gate) { #s47 }
 
@@ -277,12 +257,9 @@ $s_t$ 不一定在 $(-1,1)$ 内（EX07 官方答案 $s_3=1.1139$）。
 
 ![L10 Slide 67](../assets/slides/L10/s067.jpg){ .slide loading=lazy }
 
-!!! tip "考点：LSTM 前向传播计算题"
-    每个时刻先写 *"At t = 1, the input vector is $[x_1,y_0]=(0.1,0.4,0)$."*，再逐门写（公式 → 净输入 → 4 位小数），最后写 *"$y_1$ and $s_1$ are passed to timestamp 2."*
-
 ### ✍️ 练习 · 2026 课堂练习 Ex.7 Q1(a) · 传统 LSTM 前向传播（t = 3, 4） { #EX26-30Oct-1 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.7 Q1(a)（30 Oct）</span> <span class="ans ans-official">有官方解答</span> 知识点：[遗忘门 (Forget gate)](#s41)、[输入门 (Input gate)](#s42)、[输入激活门 (Input activation gate)](#s43)、[内部状态门 (Internal state gate)](#s45)、[输出门 (Output gate)](#s47)、[最终输出门与完整的 LSTM 结构](#s48)、[LSTM 例子 t=2：误差（LSTM 例子完结）](#s67)
+<span class="src src-ex26">2026 课堂练习 Ex.7 Q1(a)（30 Oct）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 Recurrent Neural Network**
@@ -388,15 +365,9 @@ $s_t$ 不一定在 $(-1,1)$ 内（EX07 官方答案 $s_3=1.1139$）。
 
 ![L10 Slide 76](../assets/slides/L10/s076.jpg){ .slide loading=lazy }
 
-!!! tip "考点：LSTM vs GRU 的取舍（常考简答）"
-    *LSTM has a greater power of capturing the properties in the data, so its result is usually more accurate, and it can memorize longer sequences. GRU is simpler, so its training time is shorter and it requires fewer data points to capture the properties of the data.*
-
 ### GRU 没有内部状态变量 { #s77 }
 
 ![L10 Slide 77](../assets/slides/L10/s077.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    "GRU 没有 internal state variable" 是判断题高频点，计算题只有 $y_0$，**没有 $s_0$**。
 
 ### GRU 的 Reset Feature 和 Input Feature { #s78 }
 
@@ -429,9 +400,6 @@ $s_t$ 不一定在 $(-1,1)$ 内（EX07 官方答案 $s_3=1.1139$）。
 
 ![L10 Slide 86](../assets/slides/L10/s086.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    $a_t$ 的第三个分量是 **$r_t\cdot y_{t-1}$**，$r_t$、$u_t$ 用原始 $y_{t-1}$。
-
 ### GRU 第 3 个门：更新门 u_t { #s87 }
 
 ![L10 Slide 87](../assets/slides/L10/s087.jpg){ .slide loading=lazy }
@@ -444,9 +412,6 @@ $s_t$ 不一定在 $(-1,1)$ 内（EX07 官方答案 $s_3=1.1139$）。
 ??? abstract "查看第 88–89 页原图（逐步展示）"
     ![L10 Slide 88](../assets/slides/L10/s088.jpg){ .slide loading=lazy }
     ![L10 Slide 89](../assets/slides/L10/s089.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    $(1-u_t)$ 乘 **$y_{t-1}$**，$u_t$ 乘 **$a_t$**，GRU 的 $y_t$ **没有** tanh。
 
 ## GRU 前向传播例子 { #sec-2-gru-example }
 
@@ -509,7 +474,7 @@ $s_t$ 不一定在 $(-1,1)$ 内（EX07 官方答案 $s_3=1.1139$）。
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.7 Q1(b) · GRU 前向传播（t = 3, 4） { #EX26-30Oct-2 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.7 Q1(b)（30 Oct）</span> <span class="ans ans-official">有官方解答</span> 知识点：[GRU 第 1 个门：重置门 r_t](#s85)、[GRU 第 2 个门：输入激活门 a_t](#s86)、[GRU 第 3 个门：更新门 u_t](#s87)、[GRU 第 4 个门：最终输出门 y_t（完整结构）](#s88)、[GRU 例子 t=2：误差（GRU 例子完结）](#s103)
+<span class="src src-ex26">2026 课堂练习 Ex.7 Q1(b)（30 Oct）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     （数据同 Q1(a)：t = 1: (x1, x2) = (0.3, 0.6), y = 0.2；t = 2: (0.1, 1.0), y = 0.5；t = 3: (0.5, 0.7), y = 0.7；t = 4: (0.3, 0.2), y = 0.8。）
@@ -566,7 +531,7 @@ $s_t$ 不一定在 $(-1,1)$ 内（EX07 官方答案 $s_3=1.1139$）。
 
 ### ✍️ 练习 · 历年作业 HW2 Q9 · LSTM 与 GRU 前向传播（t = 1, 2）及模型比较 { #PHW2-Q9 }
 
-<span class="src src-hwpast">历年作业 HW2 Q9</span> <span class="ans ans-official">有官方解答</span> 知识点：[NN 的隐含假设：记录相互独立](#s8)、[记录之间有依赖：引出 RNN](#s9)、[最终输出门与完整的 LSTM 结构](#s48)、[传统 LSTM 的性质](#s75)、[GRU 的优点](#s76)、[GRU 第 4 个门：最终输出门 y_t（完整结构）](#s88)
+<span class="src src-hwpast">历年作业 HW2 Q9</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     We are given two data points with 2 different timestamps.
@@ -708,46 +673,15 @@ $s_t$ 不一定在 $(-1,1)$ 内（EX07 官方答案 $s_3=1.1139$）。
 
 ## 本章知识点速查 { #summary }
 
-### 1. 本章主线
-
-NN 假设记录独立，记录 dependent 时用 RNN（带环，$W,b$ 各时刻共享）。
-
-### 2. 激活函数
-
-$\sigma\in(0,1)$ 用于门 $f,i,o,r,u$，$\tanh\in(-1,1)$ 用于 basic RNN 的 $s_t$、$a_t$、LSTM 的 $\tanh(s_t)$。
-
-### 3. 三个模型的公式
+### 三个模型的公式
 
 - **Basic RNN**：$s_t=\tanh(W\cdot[x_t,s_{t-1}]+b)$，$y_t=s_t$。
 - **LSTM**：$f_t,i_t,o_t=\sigma(W_{f/i/o}\cdot[x_t,y_{t-1}]+b_{f/i/o})$，$a_t=\tanh(W_a\cdot[x_t,y_{t-1}]+b_a)$，$s_t=f_t\cdot s_{t-1}+i_t\cdot a_t$，$y_t=o_t\cdot\tanh(s_t)$。
 - **GRU**：$r_t,u_t=\sigma(W_{r/u}\cdot[x_t,y_{t-1}]+b_{r/u})$，$a_t=\tanh(W_a\cdot[x_t,r_t\cdot y_{t-1}]+b_a)$，$y_t=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t$。
 
-### 4. 三个模型对比
+### 三个模型对比
 
 | | Basic RNN | 传统 LSTM | GRU |
 |---|---|---|---|
 | 组件/门 | 1 个激活函数 | 6 个：forget, input, input activation, internal state, output, final output | 4 个：reset, input activation, update, final output |
 | 传给下一时刻 | $s_t$（$y_t=s_t$） | $s_t$ 和 $y_t$ | $y_t$ |
-| 门的输入向量 | $[x_t,s_{t-1}]$ | $[x_t,y_{t-1}]$ | $[x_t,y_{t-1}]$（$a_t$ 用 $[x_t,r_t\cdot y_{t-1}]$） |
-| 本例参数个数 | 4 | 16 | 12 |
-
-### 5. 前向传播（Step 1）手算清单
-
-1. 顺序：LSTM $f\to i\to a\to s\to o\to y$，GRU $r\to(r\cdot y_{t-1})\to a\to u\to y$，每步写净输入，保留 4 位小数。
-2. 误差 $=y_t-y$，传递量带到下一时刻，初值没给通常为 0。
-
-### 6. 三个例子的标准答案（同一份数据：t=1 为 (0.1, 0.4)，y=0.3，t=2 为 (0.7, 0.9)，y=0.5）
-
-| 模型 | 参数 | t=1 | t=2 |
-|---|---|---|---|
-| Basic RNN | $W=(0.7,0.3,0.4)$，$b=0.4$ | $s_1=\tanh(0.59)=0.5299$，Error 0.2299 | $s_2=\tanh(1.3720)=0.8791$，Error 0.3791 |
-| LSTM | $W_f=(0.7,0.3,0.4),b_f=0.4$，$W_i=(0.2,0.3,0.4),b_i=0.2$，$W_a=(0.4,0.2,0.1),b_a=0.5$，$W_o=(0.8,0.9,0.2),b_o=0.3$ | $f_1=0.6434,i_1=0.5842,a_1=0.5511,s_1=0.3220,o_1=0.6770,y_1=0.2107$，Error −0.0893 | $f_2=0.7763,i_2=0.6669,a_2=0.7535,s_2=0.7525,o_2=0.8471,y_2=0.5393$，Error 0.0393 |
-| GRU | $W_r=(0.7,0.3,0.4),b_r=0.4$，$W_a=(0.2,0.3,0.4),b_a=0.3$，$W_u=(0.4,0.2,0.1),b_u=0.5$ | $r_1=0.6434,a_1=0.4136,u_1=0.6502,y_1=0.2690$，Error −0.0310 | $r_2=0.7803,a_2=0.6606,u_2=0.7285,y_2=0.5543$，Error 0.0543 |
-
-### 7. 关键英文表述（简答题直接用）
-
-- **Limitation of RNN**: *It may memorize a lot of past events/values, and due to its complex structure, training is more time-consuming.*
-
-### 8. 常见陷阱
-
-- 课件 "Input state gate" 即 internal state gate，"Output state gate"、"Final Output state gate" 即 output gate、final output gate。

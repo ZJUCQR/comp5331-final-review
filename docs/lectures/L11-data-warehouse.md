@@ -44,18 +44,11 @@
 
 ![L11 Slide 8](../assets/slides/L11/s008.jpg){ .slide loading=lazy }
 
-**View size** = 结果行数。
-
-!!! tip "考点：哪些聚合能从更细的视图上卷（2019 Final Q8(a)、往年 HW3 Q7、2026 HW3 Q1）"
-    SUM、COUNT、MAX、MIN 可上卷。AVG 不可，需 AVG + COUNT 或 SUM + COUNT 加权，代价为两者大小之和。被聚合掉的维度只能回原表。
-
 ---
 
 ### 视图格 (Lattice) 与各视图大小 { #s9 }
 
 ![L11 Slide 9](../assets/slides/L11/s009.jpg){ .slide loading=lazy }
-
-$u\preceq v$（$u$ 能由 $v$ 算出）⇔ attrs($u$) $\subseteq$ attrs($v$)。查询读代价最小的**已物化祖先**。
 
 ---
 
@@ -65,13 +58,11 @@ $u\preceq v$（$u$ 能由 $v$ 算出）⇔ attrs($u$) $\subseteq$ attrs($v$)。�
 
 ![L11 Slide 10](../assets/slides/L11/s010.jpg){ .slide loading=lazy }
 
-**Linear cost model**：查询代价 = 所读物化视图的大小。
-
 ---
 
 ### ✍️ 练习 · 历年作业 HW3 Q5 · 物化视图的优点与缺点 { #PHW3-Q5 }
 
-<span class="src src-hwpast">历年作业 HW3 Q5</span> <span class="ans ans-official">有官方解答</span> 知识点：[为什么需要数据仓库：预计算结果](#s3)、[优点：查询响应快](#s4)、[情形一：物化全部视图](#s10)
+<span class="src src-hwpast">历年作业 HW3 Q5</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     (a) Data warehouse requires materializations of some views. What are the advantages and disadvantages of materializations?
@@ -85,9 +76,6 @@ $u\preceq v$（$u$ 能由 $v$ 算出）⇔ attrs($u$) $\subseteq$ attrs($v$)。�
 
 ![L11 Slide 11](../assets/slides/L11/s011.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    top view 必须物化（不能由其他视图算出），不占 $k$ 的名额。
-
 ---
 
 ### 情形三：物化顶层视图 + ps { #s12 }
@@ -98,7 +86,7 @@ $u\preceq v$（$u$ 能由 $v$ 算出）⇔ attrs($u$) $\subseteq$ attrs($v$)。�
 
 ### ✍️ 练习 · 2026 HW3 Q1 · 由物化视图回答 COUNT / AVG 查询及最小访问代价 { #HW26-3-Q1 }
 
-<span class="src src-hw26">2026 HW3 Q1</span> <span class="ans ans-official">有官方解答</span> 知识点：[例子：表 T（零件–供应商–客户–售价）](#s6)、[GROUP BY 聚合查询与视图大小](#s8)、[视图格 (Lattice) 与各视图大小](#s9)、[情形一：物化全部视图](#s10)、[情形二：只物化顶层视图](#s11)、[情形三：物化顶层视图 + ps](#s12)
+<span class="src src-hw26">2026 HW3 Q1</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q1 [20 Marks]**
@@ -159,21 +147,15 @@ $u\preceq v$（$u$ 能由 $v$ 算出）⇔ attrs($u$) $\subseteq$ attrs($v$)。�
 
     伪代码末行 “answer of Q6” 应为 **Q7**。
 
-!!! warning "易错点"
-    (a) 是把 Q3 的**计数值相加**，不是数 Q3 的行数。
-
 ### Gain 的定义与选择性物化问题 { #s13 }
 
 ![L11 Slide 13](../assets/slides/L11/s013.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    *Gain(S', S) is the total reduction of the query (access) cost over all views when we materialize the views in S' instead of S.* 不计 none（2020 Final Q4），未说明时注明 *(we do not consider the view “none”)*。
 
 ---
 
 ### ✍️ 练习 · 2026 课堂练习 (30 Oct) Ex.8 Q1 · 数据立方体：物化 sc（及 ps）的 Gain { #EX26-30Oct-3 }
 
-<span class="src src-ex26">2026 课堂练习 (30 Oct)</span> <span class="ans ans-official">有官方解答</span> 知识点：[视图格 (Lattice) 与各视图大小](#s9)、[情形二：只物化顶层视图](#s11)、[情形三：物化顶层视图 + ps](#s12)、[Gain 的定义与选择性物化问题](#s13)
+<span class="src src-ex26">2026 课堂练习 (30 Oct)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     COMP5331 Knowledge Discovery in Databases (Fall Semester 2026) — Exercise 8 — Data Warehouse
@@ -194,17 +176,9 @@ $u\preceq v$（$u$ 能由 $v$ 算出）⇔ attrs($u$) $\subseteq$ attrs($v$)。�
     (b) What is the value of Gain({view for "sc", view for "ps", top view}, {top view})?
 
 ??? success "分步解析与答案"
-    | Cost_after | pc | ps | sc | p | s | c |
-    |---|---|---|---|---|---|---|
-    | (a) {sc, top} | 6M | 6M | 2M | 6M | 2M | 2M |
-    | (b) {sc, ps, top} | 6M | 0.8M | 2M | 0.8M | 0.8M | 2M |
-
     > (a) Every view costs 6M before. sc, s and c are answered from sc at cost 2M, each gaining 4M. Gain({sc, top view}, {top view}) = 4M × 3 = 12M.
     >
     > (b) ps, p and s are answered from ps (0.8M), each gaining 5.2M. sc and c are answered from sc (2M), each gaining 4M. Gain = 5.2M × 3 + 4M × 2 = 23.6M. (We do not consider the view "none".)
-
-!!! warning "易错点"
-    s 有两个已物化祖先（ps 0.8M、sc 2M），取 0.8M，故 (b) ≠ (a) + 15.6M。
 
 ## NP-hardness { #sec-1-np-hardness }
 
@@ -218,9 +192,6 @@ $u\preceq v$（$u$ 能由 $v$ 算出）⇔ attrs($u$) $\subseteq$ attrs($v$)。�
 
 ![L11 Slide 16](../assets/slides/L11/s016.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    *The optimization problem is at least as hard as its decision version: if we could find the maximum gain in polynomial time, we could answer SMD by comparing the maximum gain with J. Since SMD is NP-hard, the Selective Materialization Problem is NP-hard.*
-
 ---
 
 ### 已知的 NP-complete 问题：Exact Cover by 3-Sets (XC) { #s17 }
@@ -233,11 +204,6 @@ $u\preceq v$（$u$ 能由 $v$ 算出）⇔ attrs($u$) $\subseteq$ attrs($v$)。�
 
 ![L11 Slide 18](../assets/slides/L11/s018.jpg){ .slide loading=lazy }
 
-$N_x$ 至多贡献 150，故 Gain $=400q$ ⇔ 选出的 $q$ 个 $N_a$ 构成精确覆盖。
-
-!!! tip "考点"
-    能解释 400 从哪来：*each selected Na saves 100 for itself and 100 for each of its 3 element nodes.*
-
 ---
 
 ### 归约的例子 { #s19 }
@@ -249,9 +215,6 @@ $N_x$ 至多贡献 150，故 Gain $=400q$ ⇔ 选出的 $q$ 个 $N_a$ 构成精�
 ### 结论：SMD 是 NP-hard { #s20 }
 
 ![L11 Slide 20](../assets/slides/L11/s020.jpg){ .slide loading=lazy }
-
-!!! tip "考点"
-    “Why greedy?” *Because the selective materialization problem is NP-hard, we use a greedy heuristic, whose gain is guaranteed to be at least 63% of the optimal gain.*
 
 ---
 
@@ -275,10 +238,6 @@ $N_x$ 至多贡献 150，故 Gain $=400q$ ⇔ 选出的 $q$ 个 $N_a$ 构成精�
 ### 贪心算法：benefit 的定义 { #s24 }
 
 ![L11 Slide 24](../assets/slides/L11/s024.jpg){ .slide loading=lazy }
-
-!!! tip "考点：2022 Final Q6（Gain 的性质）"
-    (a) $\text{Gain}(V\cup\{\text{top}\},\{\text{top}\})\ge\text{Gain}(V\cup\{\text{top},A\},\{\text{top},A\})$：**Yes**。(b) 父视图的 Gain 一定 $\ge$ 子视图？**No**（pc 6M 的 benefit 为 0，p 为 5.8M）。(c) $S\subseteq T$ 时 $x$ 对 $S$ 的边际收益 $\ge$ 对 $T$ 的：**Yes**（submodularity）。
-    *Gain(S ∪ {x}, S) ≥ Gain(T ∪ {x}, T) for S ⊆ T, because the views in T \ S may already reduce the cost of some descendants of x.*
 
 ---
 
@@ -314,14 +273,11 @@ $N_x$ 至多贡献 150，故 Gain $=400q$ ⇔ 选出的 $q$ 个 $N_a$ 构成精�
     ![L11 Slide 35](../assets/slides/L11/s035.jpg){ .slide loading=lazy }
     ![L11 Slide 36](../assets/slides/L11/s036.jpg){ .slide loading=lazy }
 
-!!! tip "考点：答题格式（2020 Final Q4、EX08 Q2）"
-    表的行 = 候选视图，列 = 1st/2nd/… choice，每格写 “(当前代价 − 大小) × 个数 = 值” 或分段和（“60 + 10”），圈出每列最大值，结尾 *The views selected by the greedy algorithm are …*。
-
 ---
 
 ### ✍️ 练习 · 2026 课堂练习 (4 Nov) Ex.8 Q2 · 贪心算法选 3 个视图物化 { #EX26-4Nov-1 }
 
-<span class="src src-ex26">2026 课堂练习 (4 Nov)</span> <span class="ans ans-official">有官方解答</span> 知识点：[贪心算法：benefit 的定义](#s24)、[贪心算法伪代码](#s25)、[手算第 1 轮：只物化 psc 时各视图的 benefit](#s26)
+<span class="src src-ex26">2026 课堂练习 (4 Nov)</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     **Q2 Greedy Algorithm**
@@ -355,19 +311,11 @@ $N_x$ 至多贡献 150，故 Gain $=400q$ ⇔ 选出的 $q$ 个 $N_a$ 构成精�
     | g | 99 | 49 | 49 |
     | h | 90 | 40 | 30 |
 
-    > Initially S = {a}. In each iteration we select the view v not in S with the greatest benefit B(v, S) = Gain(S ∪ {v}, S).
-    > 1st choice: B(b) = 50×5 = 250, B(c) = 25×5 = 125, B(d) = 80×2 = 160, B(e) = 70×3 = 210, B(f) = 60×2 = 120, B(g) = 99, B(h) = 90. Select b.
-    > 2nd choice: B(c) = 25×2 = 50, B(d) = 30×2 = 60, B(e) = 20×3 = 60, B(f) = 60 + 10 = 70, B(g) = 49, B(h) = 40. Select f.
-    > 3rd choice: B(c) = 25, B(d) = 30×2 = 60, B(e) = 20 + 20 + 10 = 50, B(g) = 49, B(h) = 30. Select d.
     > The resulting views are b, f and d.
-
-!!! warning "易错点"
-    - 第 2 轮 f 是 $60+10=70$，不是 $60\times2$：h 已可从 b（50）读，改从 f（40）只省 10。
-    - 第 3 轮 e 只有 50：h 当前代价已是 40（来自 f）。
 
 ### ✍️ 练习 · 历年作业 HW3 Q6 · 存储预算 X 与查询概率 p(v) 下的视图选择 { #PHW3-Q6 }
 
-<span class="src src-hwpast">历年作业 HW3 Q6</span> <span class="ans ans-official">有官方解答</span> 知识点：[Gain 的定义与选择性物化问题](#s13)、[选择性物化问题是 NP-hard 的](#s15)、[贪心算法：benefit 的定义](#s24)、[贪心算法伪代码](#s25)、[手算第 1 轮：只物化 psc 时各视图的 benefit](#s26)
+<span class="src src-hwpast">历年作业 HW3 Q6</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     In the view materialization method discussed in class, there are two implicit assumptions.
@@ -418,9 +366,6 @@ $N_x$ 至多贡献 150，故 Gain $=400q$ ⇔ 选出的 $q$ 个 $N_a$ 构成精�
 ??? abstract "查看第 43 页原图（逐步展示）"
     ![L11 Slide 43](../assets/slides/L11/s043.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    第 2 轮 b 只有 **21** 个受益（b 与 $p_i$），$q_i$ 已由 c（99）服务。
-
 ---
 
 ### 最优解：b 与 d，Gain = 8200 { #s45 }
@@ -433,27 +378,16 @@ $N_x$ 至多贡献 150，故 Gain $=400q$ ⇔ 选出的 $q$ 个 $N_a$ 构成精�
 
 ![L11 Slide 46](../assets/slides/L11/s046.jpg){ .slide loading=lazy }
 
-!!! tip "考点"
-    *The greedy algorithm is not always optimal (greedy 6241 vs. optimal 8200, ratio 0.7611), but its gain is always at least 0.63 (≈ 1 − 1/e) of the optimal gain.*
-
 ---
 
 ## 本章知识点速查 { #summary }
 
-$$
-\begin{aligned}
-\operatorname{cost}(u,S)&=\min\{\lvert w\rvert : w\in S,\ u\preceq w\}\\
-\text{Gain}(S',S)&=\sum_{u\neq\text{none}}\big(\operatorname{cost}(u,S)-\operatorname{cost}(u,S')\big)\\
-B(v,S)&=\text{Gain}(S\cup\{v\},S)=\sum_{u\preceq v,\ u\neq\text{none}}\max\big(0,\ \operatorname{cost}(u,S)-\lvert v\rvert\big)\\
-\text{AVG}(p)&=\frac{\sum_{c}A_{p,c}\cdot C_{p,c}}{\sum_{c}C_{p,c}}
-\end{aligned}
-$$
-
-```text
-1. S ← {top view}，各视图当前代价 = top view 大小
-2. 重复 k 次：对每个 v ∉ S 算 B(v,S)，选最大者（平局注明），S ← S ∪ {v}，v 的后代当前代价 = min(原代价, |v|)
-3. 输出 S，总 Gain = 各轮 benefit 之和
-```
-
-- **NP-hard**：XC → SMD，root 200、$N_a$ 100、$N_x$ 50、bottom 1，$k=q$，$J=400q$。
-- SUM/COUNT/MAX/MIN 可上卷，被聚合掉的维度只能回原表。
+| 内容 | 公式 / 规则 |
+|---|---|
+| 访问代价 | 查询某视图的代价 = 能算出它的已物化视图中最小者的大小 |
+| Gain | $\text{Gain}(S',S)$ = 物化 $S'$ 而非 $S$ 时各视图（不计 none）访问代价减少量之和 |
+| 选择性物化 | 选 $k$ 个视图 $V$ 使 $\text{Gain}(V\cup\{\text{top view}\},\{\text{top view}\})$ 最大，NP-hard |
+| NP-hard 归约 | XC → SMD：root 200、$N_a$ 100、$N_x$ 50、bottom 1，$k=q$，$J=400q$ |
+| Benefit | $B(v,S)=\text{Gain}(S\cup\{v\},S)$ |
+| 贪心 | $S\leftarrow\{\text{top view}\}$，做 $k$ 次：选 $v\notin S$ 使 $B(v,S)$ 最大，$S\leftarrow S\cup\{v\}$ |
+| AVG | $\text{AVG}(p)=\sum_c A_{p,c}C_{p,c}\,/\sum_c C_{p,c}$（由 AVG 与 COUNT 两个物化视图） |

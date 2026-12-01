@@ -23,8 +23,6 @@
 
 <span class="src src-final">历年 Final 2022 Q1</span> <span class="ans ans-official">有官方解答</span>
 
-类似题：[Final 2020 Q2](final-2020.md#q2)（(b) 小题）
-
 **知识点**：[L01 关联规则挖掘](../lectures/L01-association-rules.md)
 
 !!! question "题目（根据参考解答还原）"
@@ -56,8 +54,6 @@
 ## Q2 · FP-growth：FP-tree、条件 FP-tree 与频繁项集 (25 分) { #q2 }
 
 <span class="src src-final">历年 Final 2022 Q2</span> <span class="ans ans-official">有官方解答</span>
-
-类似题：[Final 2019 Q2](final-2019.md#q2)。
 
 **知识点**：[L02 FP-树](../lectures/L02-fp-tree.md)
 
@@ -213,8 +209,6 @@
 
 <span class="src src-final">历年 Final 2022 Q3(a)</span> <span class="ans ans-official">有官方解答</span>
 
-历年同题：[Final 2020 Q6](final-2020.md#q6d) 的 (d) 小题（2020 无官方答案，本题答案通用）。
-
 **知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)、[L09 神经网络](../lectures/L09-neural-network.md)
 
 !!! question "题目（根据参考解答还原）"
@@ -232,8 +226,6 @@
 ### (b) 线性 SVM：标签、二次规划与最优解 { #q3b }
 
 <span class="src src-final">历年 Final 2022 Q3(b)</span> <span class="ans ans-official">有官方解答</span>
-
-类似题：[Final 2020 Q6](final-2020.md#q6) 的 (a)(b) 小题（坐标各大 3）、[Final 2019 Q8(b)](final-2019.md#q8b)、[2026 HW2 Q5(b)](../lectures/L08-svm.md#HW26-2-Q5b)。
 
 **知识点**：[L08 支持向量机](../lectures/L08-svm.md)
 
@@ -296,31 +288,19 @@
 
     ---
 
-    **(iii) 推导（官方答案只给结果）**
-
-    **Step 1**：正类 $x_1+x_2$ 为 20、22、30、28，负类为 10、6、12、6，线性可分。
-
-    **Step 2**：最近异类点对 a $(10,10)$ – g $(6,6)$，$\sqrt{32}\approx5.657$（a–e $\sqrt{52}$，b–g 10）。
-
-    **Step 3**：a、g 约束相加 ⇒ $4w_1+4w_2\ge2$，$w_1+w_2\ge0.5$ ⇒ $w_1^2+w_2^2\ge\frac{(w_1+w_2)^2}{2}\ge0.125$，等号当且仅当 $w_1=w_2=0.25$。
-
-    **Step 4**：代回 a 得 $b\ge-4$，代回 g 得 $b\le-4$ ⇒ $b=-4$。
-
-    **Step 5：8 个约束全部代回**
+    **(iii) 推导**：最近异类点对 a $(10,10)$、g $(6,6)$，两约束相加 ⇒ $w_1+w_2\ge0.5$ ⇒ $w_1^2+w_2^2\ge0.125$，取 $w_1=w_2=0.25$，代回 a、g 得 $b=-4$。
 
     | 点 | a | b | c | d | e | f | g | h |
     |---|---|---|---|---|---|---|---|---|
     | $y(0.25x_1+0.25x_2-4)$ | 1 | 1.5 | 3.5 | 3 | 1.5 | 2.5 | 1 | 2.5 |
 
-    全部 $\ge1$ ✓，目标值达到下界 $0.125$ ⇒ 最优，分隔线 $x_1+x_2=16$。
+    全部 $\ge1$。
 
 ---
 
 ## Q4 · GRU 前向传播 (t = 3) 与误差 (25 分) { #q4 }
 
 <span class="src src-final">历年 Final 2022 Q4</span> <span class="ans ans-official">有官方解答</span>
-
-历年同题：[Final 2019 Q5](final-2019.md#q5)（逐字相同）。类似题：[2026 课堂练习 Ex.7 Q1(b)](../lectures/L10-rnn.md#EX26-30Oct-2)（另一组参数）。
 
 **知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)、[L09 神经网络](../lectures/L09-neural-network.md)
 
@@ -362,34 +342,13 @@
 
     (b) What are the errors of the final output variables when t = 3? Please show each answer up to 4 decimal places. Here, the error is defined to the estimated value minus the exact value.
 
-??? success "分步解析与答案"
-    **官方答案**：$r_3=0.6548$，$a_3=0.3905$，$u_3=0.7110$，$y_3=0.5089$，error $=y_3-y=0.5089-0.5=0.0089$。
-
-    $[x_3,y_2]=(0.4,0.6,0.8)$
-
-    $$
-    \begin{aligned}
-    r_3&=\sigma(0.1\times0.4+0.3\times0.6+0.4\times0.8+0.1)=\sigma(0.64)=0.654753\approx0.6548\\
-    a_3&=\tanh(0.2\times0.4+0.3\times0.6+0.1\times0.5238+0.1)=\tanh(0.4124)=0.390492\approx0.3905\\
-    u_3&=\sigma(0.5\times0.4+0.4\times0.6+0.2\times0.8+0.3)=\sigma(0.9)=0.71095\approx0.7110\\
-    y_3&=(1-u_3)\cdot y_2+u_3\cdot a_3=0.231240+0.277620=0.508860\approx0.5089
-    \end{aligned}
-    $$
-
-    $y_3$ 用**未舍入**的 $u_3=0.710950$、$a_3=0.390492$（用 4 位小数得 0.5088）。
-
-!!! warning "易错点"
-    - 只有 $a_t$ 用 $r_t\cdot y_{t-1}$。t = 1、2 的数据是干扰项。
+答案同 [2019 Q5](final-2019.md#q5)。
 
 ---
 
 ## Q5 · 子空间聚类：稠密单元法、熵方法与链式法则 (25 分) { #q5 }
 
 <span class="src src-final">历年 Final 2022 Q5</span> <span class="ans ans-official">有官方解答</span>
-
-历年同题：[Final 2020 Q8](final-2020.md#q8)。(b) 同 2026 课堂练习 [证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)，本题只解 (a)。
-
-类似题：[Final 2019 Q9(b)](final-2019.md#q9b)、2026 课堂练习 [Ex.4 Q1](../lectures/L06-subspace-clustering.md#EX26-30Sept-1)、[Ex.4 Q5](../lectures/L06-subspace-clustering.md#EX26-7Oct-1)（同一组点）。
 
 **知识点**：[L06 子空间聚类](../lectures/L06-subspace-clustering.md)
 
@@ -433,47 +392,15 @@
 
     **(a)(ii) 熵方法**
 
-    **官方答案**：
+    **官方答案**：(1) Yes，$H(XY)=1.52<2.0$。(2) No，$H(XZ)=2.72>2$。分布表与计算同 [2019 Q9(b)](final-2019.md#q9b)。
 
-    **(1)** Yes.
-
-    | XY | Y1 | Y2 | Y3 | Y4 |
-    |---|---|---|---|---|
-    | X1 | | | | |
-    | X2 | | 0.4 | | |
-    | X3 | | | | 0.4 |
-    | X4 | 0.2 | | | |
-
-    $$
-    H(XY)=-0.4\log0.4-0.4\log0.4-0.2\log0.2=1.52<2.0
-    $$
-
-    **(2)** No.
-
-    | XZ | Z1 | Z2 | Z3 | Z4 |
-    |---|---|---|---|---|
-    | X1 | | | | |
-    | X2 | 0.1 | | 0.2 | 0.1 |
-    | X3 | 0.1 | | 0.2 | 0.1 |
-    | X4 | 0.2 | | | |
-
-    $$
-    H(XZ)=-0.1\log0.1\times4-0.2\log0.2\times3=2.72>2
-    $$
-
-!!! tip "同题"
-    (b) 见 [2026 课堂练习（2 Oct）· 证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)。
-
-!!! warning "易错点"
-    - 熵用 $\log_2$：误用 ln 得 $H(X,Z)=1.8867<2.0$，结论反过来。
+(b) 答案同 [2026 课堂练习 · 证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)。
 
 ---
 
 ## Q6 · 数据仓库视图选择：Gain 函数的三个性质 (25 分) { #q6 }
 
 <span class="src src-final">历年 Final 2022 Q6</span> <span class="ans ans-official">有官方解答</span>
-
-相关练习：[2026 课堂练习 Ex.8 Q1](../lectures/L11-data-warehouse.md#EX26-30Oct-3)（计算 Gain）、[2026 课堂练习 Ex.8 Q2](../lectures/L11-data-warehouse.md#EX26-4Nov-1)（贪心选视图）。
 
 **知识点**：[L11 数据仓库](../lectures/L11-data-warehouse.md)
 
@@ -518,7 +445,7 @@
     >
     > Thus, Gain({view P} ∪ {top view}, {top view}) < Gain({view C} ∪ {top view}, {top view})
 
-    官方答案画的格（视图名后面是大小）：
+    官方答案的格（数字 = 视图大小）：
 
     ```text
               a 100          ← top view
@@ -529,10 +456,6 @@
              \     /
               f 1
     ```
-
-    边：a–b、a–d、b–c、d–e、c–f、e–f。
-
-    注：按定义应为 $(100-2)\times2=196$，官方写 92，都 > 0，结论不变。
 
     ---
 
@@ -581,8 +504,6 @@
 <span id="q7b"></span><span id="q7c"></span><span id="q7d"></span>
 
 <span class="src src-final">历年 Final 2022 Q7(a)–(d)</span> <span class="ans ans-official">有官方解答</span>
-
-类似题：[Final 2020 Q9](final-2020.md#q9)（(b) 小题：PageRank 的随机矩阵）。
 
 **知识点**：[L14 Web 数据库](../lectures/L14-web-databases.md)、[L15 图：高级专题](../lectures/L15-graph-advanced.md)
 
@@ -682,7 +603,7 @@
 
     ---
 
-    $N(\cdot)$ = 入邻居。$W^{(l)}x_f=(0.44,0.4)$，$W^{(l)}x_c=(0.34,0.17)$，$W^{(l)}x_d=(0.31,0.39)$，$\text{agg}_e^{(l)}=\frac{1}{\sqrt2}(0.65,0.56)$。
+    $W^{(l)}x_f=(0.44,0.4)$，$W^{(l)}x_c=(0.34,0.17)$，$W^{(l)}x_d=(0.31,0.39)$，$\text{agg}_e^{(l)}=\frac{1}{\sqrt2}(0.65,0.56)$。
 
 ---
 
@@ -691,8 +612,6 @@
 ### (b) Hoeffding 树：ε、分裂条件与信息增益 { #q8b }
 
 <span class="src src-final">历年 Final 2022 Q8(b)</span> <span class="ans ans-official">有官方解答</span>
-
-历年同题：[Final 2019 Q7(b)](final-2019.md#q7b)（完全相同）。相关练习：[2026 课堂练习（11 Nov）· 用计数器表示 Info(T_black)](../lectures/L13-other-data-stream.md#EX26-11Nov-1)。
 
 **知识点**：[L07 分类](../lectures/L07-classification.md)、[L13 其他数据流模型](../lectures/L13-other-data-stream.md)
 
@@ -734,28 +653,4 @@
 
     (iv) You are given that the information gain of attribute "Income" and the information gain of attribute "Child" computed based on the updated variables are 0.1775 and 0.1272, respectively. Please state whether we need to perform this splitting operation and explain it.
 
-??? success "分步解析与答案"
-    **官方答案**
-
-    **(i)** $\epsilon=\sqrt{\dfrac{\ln(1/\delta)}{2N}}=\sqrt{\dfrac{\ln(1/0.1)}{2\cdot120}}=0.097950$
-
-    **(ii)** Let A be the attribute where the information gain of this attribute calculated based on the updated variables, says Gain(A), is the greatest. Let B be the attribute where the information gain of this attribute calculated based on the updated variables, says Gain(B), is the second greatest. The condition is "Gain(A) − Gain(B) > ε".
-
-    **(iii)**
-
-    $$
-    \begin{aligned}
-    \text{Info}(T)&=-(55/120)\log(55/120)-(65/120)\log(65/120)=0.994985\\
-    \text{Info}(T_{black})&=-(15/70)\log(15/70)-(55/70)\log(55/70)=0.749595\\
-    \text{Info}(T_{white})&=-(40/50)\log(40/50)-(10/50)\log(10/50)=0.721928\\
-    \text{Info}(\text{Race},T)&=(70/120)\,\text{Info}(T_{black})+(50/120)\,\text{Info}(T_{white})=0.738067\\
-    \text{Gain}(\text{Race},T)&=0.994985-0.738067=0.256918
-    \end{aligned}
-    $$
-
-    **(iv)** Attribute Race has the greatest Gain (0.256918). We call this attribute as A. Attribute Income has the second greatest Gain (0.177507). We call this attribute as B.
-    Gain(A) − Gain(B) = 0.256918 − 0.177507 = 0.079411 < 0.097950 = ε. Thus, we do not perform any node splitting operation.
-
-    ---
-
-    更新后：black-yes 15，high-yes 50，child-yes 30，$N=120$，yes 55 / no 65，black 70 / white 50。两类时 $R=\log_2 2=1$。
+答案同 [2019 Q7(b)](final-2019.md#q7b)。

@@ -39,8 +39,6 @@
 
 ![L17 Slide 8](../assets/slides/L17/s008.jpg){ .slide loading=lazy }
 
-compression ratio = original size / quantized size（单位一致）。
-
 ---
 
 ### 码本 (Codebook) 与空间–精度权衡 (Space–Accuracy Trade-off) { #s9 }
@@ -61,16 +59,11 @@ compression ratio = original size / quantized size（单位一致）。
 
 ![L17 Slide 12](../assets/slides/L17/s012.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    压缩率是 **32 / 每维 bit 数**，不是格点个数（$8\times8$ 网格 → $32/3\approx10.7$）。
-
 ---
 
 ### SQ 下的距离计算：用整数近似 { #s13 }
 
 ![L17 Slide 13](../assets/slides/L17/s013.jpg){ .slide loading=lazy }
-
-两边都量化，即 [Idea 2](#s27) 的 **Option 1**。
 
 ---
 
@@ -86,18 +79,11 @@ compression ratio = original size / quantized size（单位一致）。
 
 ![L17 Slide 16](../assets/slides/L17/s016.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    **PQ code** = 质心 ID 序列，**quantized vector** = 各段质心拼成的向量。
-
 ---
 
 ### PQ 的码本与量化：k-means、log k、32 倍压缩 { #s17 }
 
 ![L17 Slide 17](../assets/slides/L17/s017.jpg){ .slide loading=lazy }
-
-!!! warning "易错点"
-    - **bytes 先换成 bits**：16 B = 128 bits，$k=2$ 时每段 1 bit。
-    - 先声明簇编号约定：课件从 0 开始，HW3 规定"第一个坐标较小的质心为第一个簇"。
 
 ---
 
@@ -105,15 +91,11 @@ compression ratio = original size / quantized size（单位一致）。
 
 ![L17 Slide 18](../assets/slides/L17/s018.jpg){ .slide loading=lazy }
 
-!!! warning "易错点"
-    - 各段平方距离先相加再开一次根号，相对误差分母是**真实距离**。
-    - **查询用原始值**，只把数据向量换成质心（[Idea 2](#s27) 的 **Option 2**，Ex.13 的做法）。
-
 ---
 
 ### ✍️ 练习 · 2026 课堂练习 Ex.13 Q1 · Product Quantization 全流程 { #EX26-25Nov-1 }
 
-<span class="src src-ex26">2026 课堂练习 Ex.13 Q1（25 Nov）</span> <span class="ans ans-official">有官方解答</span> 知识点：[向量量化的定义 (Vector Quantization)](#s8)、[码本 (Codebook) 与空间–精度权衡 (Space–Accuracy Trade-off)](#s9)、[PQ 流程图：从原始向量到 PQ Code](#s16)、[PQ 的码本与量化：k-means、log k、32 倍压缩](#s17)、[PQ 的距离估计与权衡 (Distance Estimation & Trade-off)](#s18)、[Idea 2：直接用原始查询向量计算距离](#s27)，k-means 见 [L03 · K-means 算法流程 (Procedure for finding k-means)](L03-clustering.md#s7)
+<span class="src src-ex26">2026 课堂练习 Ex.13 Q1（25 Nov）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目"
     Consider the following eight 4-dimensional points.
@@ -170,7 +152,7 @@ compression ratio = original size / quantized size（单位一致）。
 
     **(e)(i)** original distance $=\sqrt{(5-3)^2+(2-3)^2+(7-3)^2+(3-8)^2}=\sqrt{46}=6.78233$
 
-    **(e)(ii)** a 的 code (0, 0) → 质心 (2.25, 2)、(2.75, 8)，q 不量化。
+    **(e)(ii)**
 
     - Segment 1：$(5-2.25)^2+(2-2)^2=7.5625$
     - Segment 2：$(7-2.75)^2+(3-8)^2=18.0625+25=43.0625$
@@ -180,7 +162,7 @@ compression ratio = original size / quantized size（单位一致）。
 
 ### ✍️ 练习 · 2026 HW3 Q5 · Product Quantization：codebook、PQ code、压缩比与距离估计 { #HW26-3-Q5 }
 
-<span class="src src-hw26">2026 HW3 Q5（20 Marks）</span> <span class="ans ans-site">无官方答案</span> 知识点：[向量量化的定义 (Vector Quantization)](#s8)、[码本 (Codebook) 与空间–精度权衡 (Space–Accuracy Trade-off)](#s9)、[PQ 的码本与量化：k-means、log k、32 倍压缩](#s17)、[PQ 的距离估计与权衡 (Distance Estimation & Trade-off)](#s18)、[Idea 2：直接用原始查询向量计算距离](#s27)，k-means 见 [L03 · K-means 算法流程 (Procedure for finding k-means)](L03-clustering.md#s7)–[K-means 的初始化 (Initialization of k-means)](L03-clustering.md#s9)
+<span class="src src-hw26">2026 HW3 Q5（20 Marks）</span> <span class="ans ans-site">无官方答案</span>
 
 !!! question "题目（原文）"
     Q5 [20 Marks]
@@ -215,9 +197,7 @@ compression ratio = original size / quantized size（单位一致）。
     - (iii) What is the relative error of the estimated distance between q and e? Please show your steps.
 
 ??? success "分步解析与答案"
-    初始质心取两个数据点，表中为距离的平方。
-
-    **(a)** 初始质心 $(8,16)$、$(18,8)$：
+    **(a)** 初始质心 $(8,16)$、$(18,8)$，表中为距离平方：
 
     | 点 | 到 (8,16) | 到 (18,8) | 分给 |
     |---|---|---|---|
@@ -237,7 +217,7 @@ compression ratio = original size / quantized size（单位一致）。
 
     第 2 轮分配不变，收敛。
 
-    **(b)** 初始质心 $(6,6)$、$(16,16)$：
+    **(b)** 初始质心 $(6,6)$、$(16,16)$，表中为距离平方：
 
     | 点 | 到 (6,6) | 到 (16,16) | 分给 |
     |---|---|---|---|
@@ -257,6 +237,10 @@ compression ratio = original size / quantized size（单位一致）。
 
     第 2 轮分配不变，收敛。
 
+    **(c)** a, b = (0, 1)，c, d = (1, 1)，e, h = (0, 0)，f, g = (1, 0)（ID 0 = 第一个簇）
+
+    **(d)** 4 × 4 bytes = 128 bits，PQ code = 2 × log₂2 = 2 bits，压缩率 = 128 / 2 = **64**
+
     **(e)**
 
     $$
@@ -270,21 +254,6 @@ compression ratio = original size / quantized size（单位一致）。
     $$
     \text{relative error}=\frac{\lvert 14.230249-13.564660\rvert}{13.564660}=0.049068\approx\mathbf{4.91\%}
     $$
-
-    > (a) Cluster 1 = {a, b, e, h} with centroid (5.50, 16.00), cluster 2 = {c, d, f, g} with centroid (18.00, 5.50). Reassignment does not change the clusters, so k-means converges.
-    >
-    > (b) Cluster 1 = {e, f, g, h} with centroid (4.50, 4.00), cluster 2 = {a, b, c, d} with centroid (16.00, 16.00).
-    >
-    > (c) a, b: (0, 1). c, d: (1, 1). e, h: (0, 0). f, g: (1, 0). ID 0 is the first cluster and ID 1 the second.
-    >
-    > (d) Each vector takes 4 × 4 bytes = 128 bits and each PQ code takes 2 × log₂2 = 2 bits, so the compression ratio is 64.
-    >
-    > (e) (i) 13.56, (ii) 14.23, (iii) 4.91%.
-
-!!! warning "易错点"
-    - 段 2 中 {e, f, g, h} 的质心 (4.50, 4.00) 第一个坐标更小，是第一个簇。
-    - 若把 q 也量化（Option 1）会得 $\sqrt{266.5}\approx16.32$，与老师做法不一致。
-    - 用未四舍五入的距离得 4.91%，用 14.23、13.56 直接算约 4.94%。
 
 ## SQ 与 PQ 的比较 { #sec-1-sq-vs-pq }
 
@@ -343,8 +312,6 @@ compression ratio = original size / quantized size（单位一致）。
 | RaBitQ | 顶点 $(\pm\frac{1}{\sqrt D},\dots)$，取符号，1 bit/维 → 32x，误差 $O(1/\sqrt{D})$ |
 
 ```text
-PQ 计算题：(a)(b) 每段 k-means：初始质心 → 平方距离 → 分配 → 更新，直到分组不变，按约定编号
-           (c) code = (段1 簇号, 段2 簇号, ...)
-           (d) 维数 × 4 bytes × 8 bits ÷ (段数 × log2 k bits)
-           (e) 原始距离，估计距离（q 原始、o 换质心，各段平方和后开根），相对误差
+PQ 计算题：每段 k-means（初始质心 → 平方距离 → 分配 → 更新，直到分组不变）
+           code = (段1 簇号, 段2 簇号, ...)
 ```

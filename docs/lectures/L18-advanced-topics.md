@@ -21,8 +21,6 @@
 
 集成：训练多个分类器，**多数投票 (majority voting)**。
 
-**多数投票反推**（2019 Final Q3(b)）：income = low 时 Classifier 3 投 Yes，ensemble 预测 No ⇒ Classifier 1、2 **都投 No** ⇒ **child = no**（C1），**gender = female, race = white**（C2）。married 只在 Classifier 3 的 income = high 分支，**无法确定**。
-
 ### 数据流与 Web 数据库的进阶问题 { #s4 }
 
 ![L18 Slide 4](../assets/slides/L18/s004.jpg){ .slide loading=lazy }
