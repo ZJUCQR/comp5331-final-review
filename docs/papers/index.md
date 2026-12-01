@@ -23,6 +23,6 @@
 | 数据流（Space-Saving、滑动窗口） | Q10 | — | — |
 | PageRank / 随机游走 / hitting time | — | Q9 | Q7(a–d) |
 | GNN（GCN 一层计算） | — | — | Q7(e) |
-| Skyline（2026 课件只在 L18 提到，优先级低） | Q6、Q7(a) | Q10 | Q8(a) |
+| Skyline | Q6、Q7(a) | Q10 | Q8(a) |
 
-L16 GNN、L17 乘积量化 PQ 是新内容，历年卷没有，但 2026 HW3 Q5 和 25 Nov 课堂练习都考了 PQ。
+L17 乘积量化 PQ 历年卷没有，但 2026 HW3 Q5 和 25 Nov 课堂练习都考了。

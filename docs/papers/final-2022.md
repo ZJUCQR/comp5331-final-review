@@ -54,15 +54,7 @@
 
     (There is an exactly one solution.)
 
-    **(a)** 置信度 100% ⇔ $\text{sup}(X\cup Y)=\text{sup}(X)$，即每笔含 $X$ 的交易都含 $Y$。判断是否关联规则要**同时**检查 $\text{sup}(X\cup Y)\ge$ 支持度阈值、$\text{conf}\ge$ 置信度阈值（[L01 · 问题定义：找出所有"有趣"的关联规则（两步法）](../lectures/L01-association-rules.md#s14)），并写出数字。
-
-    **(b)** 只有一笔交易同时含所问项集的全部项（支持度用计数）。
-
-    **(c) 反推交易表的思路**
-
-    1. 把条件翻译成列：$\text{sup}(\{A\})$ = A 列列和；$\text{sup}(\{A,B\})$ = A、B 同行都为 1 的行数；置信度 100% 的 $X\Rightarrow Y$：$X$ 各列全为 1 的行，$Y$ 各列也为 1。
-    2. 先用最“紧”的条件（支持度 0 或 1、置信度 100%、列和 0 或 5）锁定行，再逐行填，有两种填法时用后面的条件排除。
-    3. 把答案代回所有条件逐条核对。
+    (a) 要**同时**检查 support 与 confidence 两个阈值并写出数字（[L01 · 问题定义：找出所有"有趣"的关联规则（两步法）](../lectures/L01-association-rules.md#s14)）。
 
     **考场标准答法（English）**
 
@@ -73,9 +65,7 @@
     > (c) (Give the 5 × 5 binary table.) We can verify that it satisfies all given conditions, and there is exactly one solution.
 
 !!! warning "易错点"
-    - 规则 $X\Rightarrow Y$ 的支持度是 $\text{sup}(X\cup Y)$，**不是** $\text{sup}(X)$。
-    - 置信度的分母是**前件** $X$ 的支持度，不是 $Y$ 的，也不是交易总数 5。
-    - 课件的支持度是计数。题目若给百分比阈值（如 40%），先换算成 $40\%\times5=2$ 笔交易。
+    - 课件的支持度是计数；百分比阈值先换算（40% × 5 = 2 笔）。
 
 ---
 
@@ -118,13 +108,7 @@
     |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
     | Freq | 3 | 1 | 1 | 1 | 1 | 1 | 1 | 6 | 1 | 1 | 3 | 1 | 1 | 1 | 1 | 5 | 5 |
 
-    **频繁项**（Freq ≥ 2）按频率降序（Sorted Freq items）：
-
-    | Item | h | p | q | a | k |
-    |---|---|---|---|---|---|
-    | Freq | 6 | 5 | 5 | 3 | 3 |
-
-    并列（p、q 都是 5；a、k 都是 3）按字母序，顺序是 **h, p, q, a, k**。
+    频繁项按频率降序、并列按字母序：**h 6, p 5, q 5, a 3, k 3**。
 
     **Step 2：每笔交易的有序频繁项**
 
@@ -145,7 +129,7 @@
     | 13 | a, h, q | h, q, a |
     | 14 | e, h | h |
 
-    **Step 3：建 FP-tree**（逐笔插入；头表 h, p, q, a, k）
+    **Step 3：FP-tree**
 
     ```text
     root
@@ -170,11 +154,7 @@
     - a → a:1（h–q 下）→ a:1（根–q 下）→ a:1（根下）
     - k → k:1（p–q 下）→ k:1（h–q 下）→ k:1（根–q 下）
 
-    检查：同一项各结点计数之和 = 频率（q：1 + 2 + 2 = 5 ✓）。
-
-    **Step 4：条件 FP-tree（自下而上：k → a → q → p → h）**
-
-    记法同 [L02 · 条件 FP-tree on “g”](../lectures/L02-fp-tree.md#s23)：前缀路径计数改成该结点的计数 → 求 Item / Freq 表 → 删频率 < 2 的项并按表中频率重排（“⇒” 右边）→ 去掉该项本身建树。
+    **Step 4：条件 FP-tree（自下而上：k → a → q → p → h）**，记法同 [L02 · 条件 FP-tree on “g”](../lectures/L02-fp-tree.md#s23)
 
     **(i) Conditional FP-tree on “k”**，count(k) = 3
 
@@ -187,8 +167,6 @@
     | Item | h | p | q | a | k |
     |---|---|---|---|---|---|
     | Freq | 1 | 1 | 3 | 0 | 3 |
-
-    ↓ 删去 h、p、a，剩 k 3、q 3（并列按字母序 k 在前）。去掉 k 后合成 q:3：
 
     ```text
     root
@@ -209,8 +187,6 @@
     |---|---|---|---|---|---|
     | Freq | 1 | 0 | 2 | 3 | 0 |
 
-    ↓ 只剩 a 3、q 2（a 频率更高，排在前面）。
-
     ```text
     root
     └── q:2        头表：q → q:2
@@ -230,8 +206,6 @@
     |---|---|---|---|---|---|
     | Freq | 2 | 1 | 5 | 0 | 0 |
 
-    ↓ 只剩 q 5、h 2。
-
     ```text
     root
     └── h:2        头表：h → h:2
@@ -239,13 +213,7 @@
 
     输出：**{q}:5**，**{h, q}:2**。
 
-    **(iv) Conditional FP-tree on “p”**，count(p) = 5
-
-    (p:5) ⇒ (p:5)，条件 FP-tree **为空**（只有 root）。输出：**{p}:5**。
-
-    **(v) Conditional FP-tree on “h”**，count(h) = 6
-
-    (h:6) ⇒ (h:6)，条件 FP-tree 为空（只有 root）。输出：**{h}:6**。
+    **(iv) on “p”**，count(p) = 5：条件树为空（只有 root），输出 **{p}:5**。**(v) on “h”**，count(h) = 6：同样为空，输出 **{h}:6**。
 
     **Step 5：最终答案**
 
@@ -266,10 +234,8 @@
     > Step 4: Frequent itemsets = {k}, {k, q}, {a}, {a, q}, {q}, {h, q}, {p}, {h}.
 
 !!! warning "易错点"
-    - **并列排序**：必须按字母序排成 h, p, q, a, k。
-    - **前缀路径的计数**要改成当前结点的计数，例如 a 的第一条路径是 (h:1, q:1, a:1)，不是 (h:6, q:2, a:1)。
-    - **条件树不含该项本身**：k 的条件树是 root → q:3，不是 root → q:3 → k:3。
-    - **空的条件树也要画**（只画 root），{p}、{h} 照样输出。
+    - 前缀路径计数改成当前结点的计数：a 的第一条是 (h:1, q:1, a:1)，不是 (h:6, q:2, a:1)。
+    - 条件树不含该项本身（k 的是 root → q:3）；空条件树也要画。
 
 ---
 
@@ -295,16 +261,15 @@
     >
     > In some cases, records in the training set are related/correlated to (or dependent on) other records in the training set. Thus, the neural network could not capture this "dependent" scenario well if the training set has dependent records.
 
-    **要点**：NN 每次更新只看当前一条记录（[L10 · NN 的隐含假设：记录相互独立](../lectures/L10-rnn.md#s8)）；但股价、气温、句子等数据里当前记录依赖之前的记录（[L10 · 记录之间有依赖：引出 RNN](../lectures/L10-rnn.md#s9)）；RNN 用“环”把上一时刻的输出 / 状态传给当前时刻（[L10 · RNN = 带环的神经网络 (Neural Network with a Loop)](../lectures/L10-rnn.md#s13)）。
+    出处：[L10 · NN 的隐含假设：记录相互独立](../lectures/L10-rnn.md#s8)、[L10 · 记录之间有依赖：引出 RNN](../lectures/L10-rnn.md#s9)。
 
     **考场标准答法（English）**
 
     > The traditional neural network assumes that the records in the training set are "independent": training the model with one record is independent of training it with another record. However, in some cases (e.g., time-series or sequential data), a record is related to (dependent on) the previous records in the training set. The traditional neural network cannot capture this "dependent" scenario well, while the recurrent neural network can capture the dependency by feeding the information of the previous records (the previous output / internal state) into the current step.
 
 !!! warning "易错点"
-    - “依赖”是**不同记录（行）之间**的依赖，不是属性之间的相关性。
-    - 得分关键词：**"independent" assumption**、**"dependent" records**。
-    - 别答反：[L10 · RNN 的局限 (Limitation)](../lectures/L10-rnn.md#s18) 是 RNN 自己的缺点，不是本题答案。
+    - 依赖是**记录（行）之间**的，不是属性之间；关键词 **"independent" assumption**、**"dependent" records**。
+    - [L10 · RNN 的局限 (Limitation)](../lectures/L10-rnn.md#s18) 是 RNN 自己的缺点，不是本题答案。
 
 ### (b) 线性 SVM：标签、二次规划与最优解 { #q3b }
 
@@ -373,13 +338,11 @@
 
     ---
 
-    **(ii)** 每个点一个约束 $y(w_1x_1+w_2x_2+b)\ge1$（[L08 · 把两个不等式合并成一个约束](../lectures/L08-svm.md#s13)）。负类点 e $(4,6)$：$-1\cdot(4w_1+6w_2+b)\ge1$，即 $-4w_1-6w_2-b\ge1$（$b$ 也变号）。minimize $w_1^2+w_2^2$ ⇔ 最大化间隔 $\frac{2}{\sqrt{w_1^2+w_2^2}}$；目标二次、约束线性，即二次规划。
-
     **(iii) 推导（官方答案只给结果）**
 
-    **Step 1：线性可分 → Yes。** 直线 $x_1+x_2=16$：正类点的 $x_1+x_2$ 为 20、22、30、28，负类点为 10、6、12、6。
+    **Step 1：线性可分**：正类 $x_1+x_2$ 为 20、22、30、28，负类为 10、6、12、6。
 
-    **Step 2：找最近的一对异类点**（候选支持向量）：
+    **Step 2：最近的异类点对**（候选支持向量）：
 
     | 点对 | 距离 |
     |---|---|
@@ -387,30 +350,11 @@
     | a – e $(4,6)$ | $\sqrt{6^2+4^2}=\sqrt{52}\approx7.211$ |
     | b $(16,6)$ – g | $\sqrt{10^2+0^2}=10$ |
 
-    最近的是 **a 与 g**。
+    **Step 3**：a、g 约束相加 ⇒ $4w_1+4w_2\ge2$，$w_1+w_2\ge0.5$ ⇒ $w_1^2+w_2^2\ge\frac{(w_1+w_2)^2}{2}\ge0.125$，等号当且仅当 $w_1=w_2=0.25$。
 
-    **Step 3：a、g 两个约束相加得下界。**
+    **Step 4**：代回 a 得 $b\ge-4$，代回 g 得 $b\le-4$ ⇒ $b=-4$。
 
-    $$
-    (10w_1+10w_2+b)+(-6w_1-6w_2-b)\ge1+1\ \Rightarrow\ 4w_1+4w_2\ge2\ \Rightarrow\ w_1+w_2\ge0.5
-    $$
-
-    又因为 $(w_1-w_2)^2\ge0$，展开得 $2(w_1^2+w_2^2)\ge(w_1+w_2)^2$，所以
-
-    $$
-    w_1^2+w_2^2\ge\frac{(w_1+w_2)^2}{2}\ge\frac{0.5^2}{2}=0.125
-    $$
-
-    等号成立当且仅当 $w_1=w_2=0.25$。
-
-    **Step 4：求 $b$。** 代入 $w_1=w_2=0.25$：
-
-    - a：$10(0.25)+10(0.25)+b\ge1$，即 $5+b\ge1$，$b\ge-4$；
-    - g：$-6(0.25)-6(0.25)-b\ge1$，即 $-3-b\ge1$，$b\le-4$。
-
-    所以 $b=-4$。
-
-    **Step 5：把 8 个约束全部代回检查**（计算 $y(0.25x_1+0.25x_2-4)$）：
+    **Step 5：8 个约束全部代回**（$y(0.25x_1+0.25x_2-4)$）：
 
     | 点 | a | b | c | d | e | f | g | h |
     |---|---|---|---|---|---|---|---|---|
@@ -427,9 +371,8 @@
     > (iii) Yes. The two classes are linearly separable. The closest pair of points from different classes is a (10, 10) and g (6, 6), which are the support vectors. Adding their two constraints gives $w_1+w_2\ge0.5$, so $w_1^2+w_2^2\ge0.125$, with equality when $w_1=w_2=0.25$. Then $b=-4$, and all 8 constraints are satisfied. Hence $w_1=0.25$, $w_2=0.25$, $b=-4$ (the hyperplane is $x_1+x_2=16$).
 
 !!! warning "易错点"
-    - 负类点的约束要**整体**乘 −1：$-4w_1-6w_2-b\ge1$，$b$ 前面也是负号。
-    - 约束个数 = 记录个数（8 个），最后写上 “$w_1$, $w_2$ and $b$ are real numbers”。
-    - “最近异类点对”只是猜测，求出后**必须把所有约束代回检查**。
+    - 负类约束整体乘 −1：$-4w_1-6w_2-b\ge1$（b 也变号）；最后写 “$w_1$, $w_2$ and $b$ are real numbers”。
+    - 最近异类点对只是猜测，求出后必须把所有约束代回检查。
 
 ---
 
@@ -482,60 +425,18 @@
 ??? success "分步解析与答案"
     **官方答案**：$r_3=0.6548$，$a_3=0.3905$，$u_3=0.7110$，$y_3=0.5089$；error $=y_3-y=0.5089-0.5=0.0089$。
 
-    题目已给 $y_2=0.8$，t = 3 只需 $x_3$ 和 $y_2$（GRU 无内部状态，[L10 · GRU 没有内部状态变量](../lectures/L10-rnn.md#s77)）。$[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
-
-    **Step 1：重置门 $r_3$**（[L10 · GRU 第 1 个门：重置门 r_t](../lectures/L10-rnn.md#s85)）
+    t = 3 只需 $x_3$ 和题目给的 $y_2$（[L10 · GRU 没有内部状态变量](../lectures/L10-rnn.md#s77)），$[x_3,y_2]=(0.4,0.6,0.8)$。
 
     $$
     \begin{aligned}
-    r_3&=\sigma(W_r\cdot[x_3,y_2]+b_r)\\
-    &=\sigma(0.1\times0.4+0.3\times0.6+0.4\times0.8+0.1)\\
-    &=\sigma(0.04+0.18+0.32+0.1)=\sigma(0.64)\\
-    &=\frac{1}{1+e^{-0.64}}=\frac{1}{1+0.527292}=0.654753\approx0.6548
+    r_3&=\sigma(0.1\times0.4+0.3\times0.6+0.4\times0.8+0.1)=\sigma(0.64)=0.654753\approx0.6548\\
+    a_3&=\tanh(0.2\times0.4+0.3\times0.6+0.1\times0.5238+0.1)=\tanh(0.4124)=0.390492\approx0.3905\\
+    u_3&=\sigma(0.5\times0.4+0.4\times0.6+0.2\times0.8+0.3)=\sigma(0.9)=0.71095\approx0.7110\\
+    y_3&=(1-u_3)\cdot y_2+u_3\cdot a_3=0.231240+0.277620=0.508860\approx0.5089
     \end{aligned}
     $$
 
-    **Step 2：输入激活门 $a_3$**（[L10 · GRU 第 2 个门：输入激活门 a_t](../lectures/L10-rnn.md#s86)）
-
-    第三个分量是 $r_3\cdot y_2=0.654753\times0.8=0.523803\approx0.5238$，**不是** $y_2$。
-
-    $$
-    \begin{aligned}
-    a_3&=\tanh(W_a\cdot[x_3,\ r_3\cdot y_2]+b_a)\\
-    &=\tanh(0.2\times0.4+0.3\times0.6+0.1\times0.5238+0.1)\\
-    &=\tanh(0.08+0.18+0.05238+0.1)=\tanh(0.4124)\\
-    &=0.390492\approx0.3905
-    \end{aligned}
-    $$
-
-    **Step 3：更新门 $u_3$**（[L10 · GRU 第 3 个门：更新门 u_t](../lectures/L10-rnn.md#s87)，用的是**原始的** $y_2$）
-
-    $$
-    \begin{aligned}
-    u_3&=\sigma(W_u\cdot[x_3,y_2]+b_u)\\
-    &=\sigma(0.5\times0.4+0.4\times0.6+0.2\times0.8+0.3)\\
-    &=\sigma(0.2+0.24+0.16+0.3)=\sigma(0.9)\\
-    &=\frac{1}{1+e^{-0.9}}=\frac{1}{1+0.406570}\approx0.71095\approx0.7110
-    \end{aligned}
-    $$
-
-    **Step 4：最终输出 $y_3$**（[L10 · GRU 第 4 个门：最终输出门 y_t（完整结构）](../lectures/L10-rnn.md#s88)）
-
-    $$
-    \begin{aligned}
-    y_3&=(1-u_3)\cdot y_2+u_3\cdot a_3\\
-    &=(1-0.7110)\times0.8+0.7110\times0.3905\\
-    &=0.231240+0.277620=0.508860\approx0.5089
-    \end{aligned}
-    $$
-
-    第三行用的是**未四舍五入**的 $u_3=0.710950$、$a_3=0.390492$；直接用 4 位小数会得 0.5088。中间步骤至少保留 6 位。
-
-    **Step 5：(b) 误差**（estimated − exact，$y=0.5$）
-
-    $$
-    \text{error}=y_3-y=0.5089-0.5=0.0089
-    $$
+    $a_3$ 的第三个分量是 $r_3\cdot y_2=0.5238$，**不是** $y_2$；$y_3$ 用**未四舍五入**的 $u_3=0.710950$、$a_3=0.390492$（直接用 4 位小数得 0.5088）。(b) error $=0.5089-0.5=0.0089$。
 
     **考场标准答法（English）**
 
@@ -552,11 +453,8 @@
     > (b) error = $y_3-y$ = 0.5089 − 0.5 = 0.0089.
 
 !!! warning "易错点"
-    - 只有 $a_t$ 里用 $r_t\cdot y_{t-1}$；$r_t$ 和 $u_t$ 用原始的 $y_{t-1}$。$x_t$ 的两个分量都不乘 $r_t$。
-    - 输出公式是 $y_t=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t$，别把 $u_t$ 和 $1-u_t$ 的位置写反。
-    - 误差 = 估计值 − 真实值。
-    - $r_3$、$u_3$ 用 σ（$e^{-z}$ 带负号），$a_3$ 用 tanh。
-    - t = 1、2 的数据是干扰项，不要从 t = 1 重算。
+    - 只有 $a_t$ 用 $r_t\cdot y_{t-1}$，$r_t$、$u_t$ 用原始 $y_{t-1}$；$x_t$ 不乘 $r_t$。
+    - $y_t=(1-u_t)\cdot y_{t-1}+u_t\cdot a_t$，别把 $u_t$、$1-u_t$ 写反；t = 1、2 的数据是干扰项。
 
 ---
 
@@ -615,8 +513,6 @@
     - **子空间 {X, Y}**：(X2, Y2) = 4，(X3, Y4) = 4，(X4, Y1) = 2，其余为 0。
     - **子空间 {X, Z}**：(X2, Z1) = 1，(X2, Z3) = 2，(X2, Z4) = 1，(X3, Z1) = 1，(X3, Z3) = 2，(X3, Z4) = 1，(X4, Z1) = 2，其余为 0。
 
-    除以 10 即占比 (density)。
-
     ---
 
     **(a)(i) 稠密单元法**
@@ -626,8 +522,6 @@
     > (1) Threshold = 10 × 40% = 4. Yes. It contains two dense units, (X2, Y2) and (X3, Y4). Both have frequency = 4.
     >
     > (2) No. It does not contain any dense units. This is because the frequency of each unit wrt XZ is less than 4.
-
-    **解释**：稠密 ⇔ 点数 $\ge10\times40\%=4$（[L06 · 稠密单元 (Dense Unit) 的定义](../lectures/L06-subspace-clustering.md#s11)）。{X, Y} 两个单元恰好 $4\ge4$ → Yes；{X, Z} 最多 2 个点 → No。
 
     **(a)(ii) 熵方法**
 
@@ -659,29 +553,7 @@
     H(XZ)=-0.1\log0.1\times4-0.2\log0.2\times3=2.72>2
     $$
 
-    **解释**：$H=-\sum_{x\in A}d(x)\log d(x)$（[L06 · 用单元格密度定义子空间的熵](../lectures/L06-subspace-clustering.md#s37)），空单元格 $0\log0=0$，log 以 2 为底。三个常用的项：
-
-    $$
-    -0.4\log_2 0.4=0.4\times1.321928=0.528771,\quad
-    -0.2\log_2 0.2=0.2\times2.321928=0.464386,\quad
-    -0.1\log_2 0.1=0.1\times3.321928=0.332193
-    $$
-
-    - {X, Y}：两个 0.4、一个 0.2：
-
-    $$
-    H(X,Y)=2\times0.528771+0.464386=1.521928\approx1.52<2.0
-    $$
-
-    熵 $\le\omega=2.0$ 即 good clustering（[L06 · Good clustering 的定义：H ≤ ω](../lectures/L06-subspace-clustering.md#s38)），**Yes**。
-
-    - {X, Z}：四个 0.1（(X2, Z1)、(X2, Z4)、(X3, Z1)、(X3, Z4)）、三个 0.2（(X2, Z3)、(X3, Z3)、(X4, Z1)）：
-
-    $$
-    H(X,Z)=4\times0.332193+3\times0.464386=1.328771+1.393157=2.721928\approx2.72>2.0
-    $$
-
-    所以 **No**。
+    （[L06 · 用单元格密度定义子空间的熵](../lectures/L06-subspace-clustering.md#s37)、[L06 · Good clustering 的定义：H ≤ ω](../lectures/L06-subspace-clustering.md#s38)）精确值 $H(X,Y)=1.521928$，$H(X,Z)=2.721928$。
 
     **考场标准答法（English）**
 
@@ -699,10 +571,8 @@
     (b) 见 [2026 课堂练习（2 Oct）· 证明链式法则](../lectures/L06-subspace-clustering.md#EX26-2Oct-5)。
 
 !!! warning "易错点"
-    - 40% × 10 = 4 个点，“at least” 含等号。
-    - 熵用 **log 以 2 为底**。误用自然对数得 $H(X,Z)=1.8867<2.0$，结论反过来。
-    - {X, Z} 用的是第 1 和第 3 个坐标。
-    - good clustering 是**熵 ≤ 阈值**，熵越小越好。
+    - 40% × 10 = 4 个点，含等号。
+    - 熵用 $\log_2$：误用 ln 得 $H(X,Z)=1.8867<2.0$，结论反过来。
 
 ---
 
@@ -745,7 +615,7 @@
     >
     > Since materializing view A reduces the cost of accessing views which could be affected by the views in V, we know that Gain(V ∪ {top view}, {top view}) ≥ Gain(V ∪ {top view, view A}, {top view, view A}).
 
-    **解释**：两边都是“再物化 V 能省多少”，右边起点已有 A，部分视图已变便宜。**起点越好，再改进的空间越小**（[L11 · 反例：第 2 轮，贪心得到 b 与 c，Gain = 6241](../lectures/L11-data-warehouse.md#s43)：选了 c 后 b 的 benefit 从 4100 降到 2100）。
+    例：[L11 · 反例：第 2 轮，贪心得到 b 与 c，Gain = 6241](../lectures/L11-data-warehouse.md#s43) 中选了 c 后 b 的 benefit 从 4100 降到 2100。
 
     ---
 
@@ -773,11 +643,9 @@
               f 1
     ```
 
-    边：a–b、a–d、b–c、d–e、c–f、e–f。P = b 是 C = c 的父视图。
+    边：a–b、a–d、b–c、d–e、c–f、e–f。
 
-    **解释**：物化 P = b：b 与 top view a 一样大（100），没有视图变便宜，Gain = 0。物化 C = c：c 和后代 f 的代价从 100 降到 2，Gain > 0。答 “No” 必须给反例和两个 Gain 的值。
-
-    注：按定义逐视图相加应为 $(100-2)\times2=196$（不计最底层为 98），官方写 92；都 > 0，结论不变。自己构造反例时按定义相加。
+    注：按定义逐视图相加应为 $(100-2)\times2=196$（不计最底层为 98），官方写 92；都 > 0，结论不变。
 
     ---
 
@@ -793,20 +661,7 @@
     >
     > Since S ⊆ T, materializing views in S reduces the cost of accessing views which could be affected by the views in T, we know that Gain({x} ∪ S ∪ {top view}, {top view}) − Gain(S ∪ {top view}, {top view}) ≥ Gain({x} ∪ T ∪ {top view}, {top view}) − Gain(T ∪ {top view}, {top view})
 
-    **解释**：
-
-    **① 左边的差就是 benefit**（$\text{cost}(u,\{\text{top}\})$ 项消掉）：
-
-    $$
-    \text{Gain}(\{x\}\cup S\cup\{\text{top}\},\{\text{top}\})-\text{Gain}(S\cup\{\text{top}\},\{\text{top}\})
-    =\text{Gain}(\{x\}\cup S\cup\{\text{top}\},\ S\cup\{\text{top}\})
-    $$
-
-    即 $B(x,S\cup\{\text{top}\})$（[L11 · 贪心算法：benefit 的定义](../lectures/L11-data-warehouse.md#s24)），右边是 $B(x,T\cup\{\text{top}\})$。
-
-    **② 左边 ≥ 右边**：$S\subseteq T$，每个视图在 T 下的代价不高于在 S 下，x 能再省的更少（同 (a)）。
-
-    **③** 这就是 **次模性 (submodularity)**（边际收益递减），贪心 ≥ 0.63 最优的保证依赖它（[L11 · 贪心 / 最优 = 0.7611；下界 0.63](../lectures/L11-data-warehouse.md#s46)）。
+    左边 $=\text{Gain}(\{x\}\cup S\cup\{\text{top}\},\ S\cup\{\text{top}\})=B(x,S\cup\{\text{top}\})$（[L11 · 贪心算法：benefit 的定义](../lectures/L11-data-warehouse.md#s24)），右边是 $B(x,T\cup\{\text{top}\})$；即次模性，贪心 ≥ 0.63 最优的保证依赖它（[L11 · 贪心 / 最优 = 0.7611；下界 0.63](../lectures/L11-data-warehouse.md#s46)）。
 
     **考场标准答法（English）**
 
@@ -817,9 +672,7 @@
     > (c) Yes. The left side is the benefit of materializing x given S ∪ {top}, and the right side is the benefit of x given T ∪ {top}. Since S ⊆ T, every view has a cost under T ∪ {top} no larger than under S ∪ {top}, so x can reduce less (or equal) cost given T. This is the submodularity (diminishing marginal benefit) of the Gain function.
 
 !!! warning "易错点"
-    - 答 “No” 必须**举反例并给出数值**。
-    - Gain 是**所有受影响视图**的代价下降之和。
-    - (a)、(c) 方向别记反：已物化的越多，再加一个视图的收益**越小**。
+    - 答 No 必须举反例并给出数值；已物化的越多，再加一个视图的收益**越小**。
 
 ---
 
@@ -896,46 +749,7 @@
 
     ---
 
-    **(a)** 若 $j$ 指向 $i$，$M_{ij}=\dfrac{1}{\text{out-degree}(j)}$，否则为 0（[L14 · 随机矩阵 (Stochastic matrix)](../lectures/L14-web-databases.md#s22)）。
-
-    | 出发结点 $j$ | 出边 | 出度 | 第 $j$ 列的非零元素 |
-    |---|---|---|---|
-    | a | a → b，a → d | 2 | b 行 0.5，d 行 0.5 |
-    | b | b → c | 1 | c 行 1 |
-    | c | c → e | 1 | e 行 1 |
-    | d | d → e | 1 | e 行 1 |
-    | e | e → g | 1 | g 行 1 |
-    | f | f → a | 1 | a 行 1 |
-    | g | g → f | 1 | f 行 1 |
-
-    检查：每一**列**之和都是 1（行和无要求）。
-
-    **(b) Hitting time from a to e**（随机路径的期望长度，每条出边概率 $1/\text{out-degree}$）
-
-    | 随机路径 | 概率 | 长度 |
-    |---|---|---|
-    | a → b → c → e | $\frac12\times1\times1=\frac12$ | 3 |
-    | a → d → e | $\frac12\times1=\frac12$ | 2 |
-
-    $$
-    H(a,e)=\frac12\times3+\frac12\times2=\frac{3+2}{2}=2.5
-    $$
-
-    **(c) Commute time**
-
-    e → a 只有一条路径 e → g → f → a，长度 3：$H(e,a)=3$。
-
-    $$
-    \text{CT}(a,e)=H(a,e)+H(e,a)=2.5+3=5.5
-    $$
-
-    有向图两个方向的 hitting time 一般不等，不能直接乘 2。
-
-    **(d) 节点嵌入距离**（欧氏距离）
-
-    $$
-    \text{dist}(a,e)=\sqrt{(0.3-0.9)^2+(0.5-0.1)^2}=\sqrt{0.36+0.16}=\sqrt{0.52}=0.721110
-    $$
+    (a) 若 $j$ 指向 $i$，$M_{ij}=1/\text{out-degree}(j)$（[L14 · 随机矩阵 (Stochastic matrix)](../lectures/L14-web-databases.md#s22)）。(b) 路径 a → b → c → e（概率 1/2，长 3）、a → d → e（1/2，长 2）。(c) e → a 只有 e → g → f → a；有向图两个方向的 hitting time 一般不等，不能直接乘 2。
 
     **考场标准答法（English）**
 
@@ -949,9 +763,6 @@
 
 !!! warning "易错点"
     - 随机矩阵**按列**填（列 = 出发），与 HITS 邻接矩阵（行 = 出发）别混。
-    - 有向图只能沿箭头走：e 回 a 只能 e → g → f → a。
-    - hitting time 是按路径概率**加权**的平均。
-    - 嵌入距离要**开根号**。
 
 ### (e) 一层 GCN 后的新嵌入与距离 { #q7e }
 
@@ -1006,65 +817,7 @@
 
     ---
 
-    **Step 1：** $N(\cdot)$ = 指向该结点的结点（入邻居），如 c → e、d → e 得 $N(e)=\{c,d\}$。
-
-    **Step 2：节点 a**
-
-    $N(a)=\{f\}$，系数 $\dfrac{1}{\sqrt{\lvert N(f)\rvert\times\lvert N(a)\rvert}}=\dfrac{1}{\sqrt{1\times1}}=1$。
-
-    $$
-    W^{(l)}x_f=\begin{bmatrix}0.1&0.5\\0.4&0.3\end{bmatrix}\begin{bmatrix}0.4\\0.8\end{bmatrix}
-    =\begin{bmatrix}0.1\times0.4+0.5\times0.8\\0.4\times0.4+0.3\times0.8\end{bmatrix}
-    =\begin{bmatrix}0.04+0.4\\0.16+0.24\end{bmatrix}=\begin{bmatrix}0.44\\0.4\end{bmatrix}
-    $$
-
-    sigmoid 逐分量计算：
-
-    $$
-    \sigma(0.44)=\frac{1}{1+e^{-0.44}}=\frac{1}{1+0.644036}=0.608259,\qquad
-    \sigma(0.4)=\frac{1}{1+e^{-0.4}}=\frac{1}{1+0.670320}=0.598688
-    $$
-
-    $$
-    x_a^{(l)}=\begin{bmatrix}0.608259\\0.598688\end{bmatrix}
-    $$
-
-    a 自己的旧嵌入 $(0.3,0.5)$ 不参与（[L16 · 在 GCN 公式上标出两点差别](../lectures/L16-gnn.md#s37)）。
-
-    **Step 3：节点 e**
-
-    $N(e)=\{c,d\}$，两个系数都是 $\dfrac{1}{\sqrt{1\times2}}=\dfrac{1}{\sqrt2}=0.707107$。
-
-    $$
-    W^{(l)}x_c=\begin{bmatrix}0.1\times(-0.1)+0.5\times0.7\\0.4\times(-0.1)+0.3\times0.7\end{bmatrix}=\begin{bmatrix}-0.01+0.35\\-0.04+0.21\end{bmatrix}=\begin{bmatrix}0.34\\0.17\end{bmatrix}
-    $$
-
-    $$
-    W^{(l)}x_d=\begin{bmatrix}0.1\times0.6+0.5\times0.5\\0.4\times0.6+0.3\times0.5\end{bmatrix}=\begin{bmatrix}0.06+0.25\\0.24+0.15\end{bmatrix}=\begin{bmatrix}0.31\\0.39\end{bmatrix}
-    $$
-
-    $$
-    \text{agg}_e^{(l)}=\frac{1}{\sqrt2}\begin{bmatrix}0.34\\0.17\end{bmatrix}+\frac{1}{\sqrt2}\begin{bmatrix}0.31\\0.39\end{bmatrix}=\frac{1}{\sqrt2}\begin{bmatrix}0.65\\0.56\end{bmatrix}=\begin{bmatrix}0.459619\\0.395980\end{bmatrix}
-    $$
-
-    $$
-    \sigma(0.459619)=\frac{1}{1+0.631524}=0.612924,\qquad
-    \sigma(0.395980)=\frac{1}{1+0.673020}=0.597721
-    $$
-
-    $$
-    x_e^{(l)}=\begin{bmatrix}0.612924\\0.597721\end{bmatrix}
-    $$
-
-    **Step 4：(ii) 新的距离**
-
-    $$
-    \begin{aligned}
-    \text{dist}(a,e)&=\sqrt{(0.608259-0.612924)^2+(0.598688-0.597721)^2}\\
-    &=\sqrt{(-0.004665)^2+(0.000967)^2}=\sqrt{0.00002176+0.00000094}\\
-    &=\sqrt{0.00002270}\approx0.004764
-    \end{aligned}
-    $$
+    $N(\cdot)$ = 入邻居。节点 a：系数 $1/\sqrt{1\times1}=1$，$W^{(l)}x_f=(0.44,0.4)$；a 自己的旧嵌入不参与（[L16 · 在 GCN 公式上标出两点差别](../lectures/L16-gnn.md#s37)）。节点 e：系数都是 $1/\sqrt{1\times2}$，$W^{(l)}x_c=(0.34,0.17)$，$W^{(l)}x_d=(0.31,0.39)$，$\text{agg}_e^{(l)}=\frac{1}{\sqrt2}(0.65,0.56)$。
 
     **考场标准答法（English）**
 
@@ -1079,10 +832,7 @@
     > $$\sqrt{(0.608259-0.612924)^2+(0.598688-0.597721)^2} = 0.004764.$$
 
 !!! warning "易错点"
-    - 有向图上 $N(v)$ 取**指向 v 的结点**：$N(a)=\{f\}$，不是 $\{b,d\}$。
-    - 归一化系数：$\sqrt{\lvert N(j)\rvert\times\lvert N(a)\rvert}$。
-    - GCN **不包括结点自己**，更新时不用 $x_a^{(l-1)}$。
-    - $x_c$ 的第一个分量是 **−0.1**。
+    - 有向图上 $N(v)$ 取**指向 v 的结点**：$N(a)=\{f\}$，不是 $\{b,d\}$；GCN 不含结点自己。
 
 ---
 
@@ -1102,18 +852,12 @@
 ??? success "分步解析与答案"
     **官方答案**：Skyline = {b, d, k, q}
 
-    **定义**：$p$ **支配** $q$ ⇔ $p$ 每一维都不比 $q$ 差，且至少一维严格更好。**Skyline** = 不被任何点支配的点。
-
-    **手算（二维）**：按 x 从好到差排序（x 相同按 y），依次扫描，y **严格好于**目前最好值的点进入 skyline；否则被前面的点支配。越大越好时 skyline 是右上方的阶梯边界。
-
     **考场标准答法（English）**
 
     > A point p dominates a point q if p is no worse than q in every dimension and strictly better than q in at least one dimension. The skyline consists of all points that are not dominated by any other point. (For each non-skyline point, name a point that dominates it.) Skyline = {b, d, k, q}.
 
 !!! warning "易错点"
-    - 先确认偏好方向（larger / smaller is better）。
-    - 两个完全相同的点互不支配。
-    - 简要说明被排除的点被谁支配。
+    - 先确认偏好方向；相同的点互不支配。
 
 ### (b) Hoeffding 树：ε、分裂条件与信息增益 { #q8b }
 
@@ -1185,48 +929,7 @@
 
     ---
 
-    **Step 0：先更新计数器**（r = (black, high, yes, yes)，三个计数器各加 1）
-
-    | 计数器 | 更新前 | 更新后 |
-    |---|---|---|
-    | n(Race, black, yes) | 14 | **15** |
-    | n(Income, high, yes) | 49 | **50** |
-    | n(child, yes, yes) | 29 | **30** |
-
-    - 总记录数 $N=14+55+40+10+1=120$（更新前是 119）；
-    - yes 类共 $15+40=55$ 条，no 类共 $55+10=65$ 条；
-    - Race = black 共 $15+55=70$ 条，Race = white 共 $40+10=50$ 条。
-
-    **(i) 计算 ε**
-
-    $$
-    \epsilon=\sqrt{\frac{\ln(1/0.1)}{2\times120}}=\sqrt{\frac{\ln10}{240}}=\sqrt{\frac{2.302585}{240}}=\sqrt{0.0095941}=0.097950
-    $$
-
-    两类时 $R=\log_2 2=1$，即 [L13 · ε 的公式与 R = log c](../lectures/L13-other-data-stream.md#s15) 公式省略 $R^2$。
-
-    **(ii)** 若 $\text{Gain}(A,T)-\text{Gain}(B,T)>\epsilon$，则以至少 $1-\delta$ 的概率 A 真的是最好属性，按 A 分裂（[L13 · Hoeffding Tree Algorithm：分裂条件](../lectures/L13-other-data-stream.md#s14)）。
-
-    **(iii) 计算 Gain(Race)**（log 以 2 为底）
-
-    | 比例 $p$ | $\log_2 p$ | $-p\log_2 p$ |
-    |---|---|---|
-    | $55/120=0.458333$ | $-1.125531$ | 0.515868 |
-    | $65/120=0.541667$ | $-0.884523$ | 0.479117 |
-    | $15/70=0.214286$ | $-2.222392$ | 0.476227 |
-    | $55/70=0.785714$ | $-0.347923$ | 0.273368 |
-    | $40/50=0.8$ | $-0.321928$ | 0.257542 |
-    | $10/50=0.2$ | $-2.321928$ | 0.464386 |
-
-    $$
-    \begin{aligned}
-    \text{Info}(T)&=0.515868+0.479117=0.994985\\
-    \text{Info}(T_{black})&=0.476227+0.273368=0.749595\\
-    \text{Info}(T_{white})&=0.257542+0.464386=0.721928\\
-    \text{Info}(\text{Race},T)&=\tfrac{70}{120}\times0.749595+\tfrac{50}{120}\times0.721928=0.437264+0.300803=0.738067\\
-    \text{Gain}(\text{Race},T)&=0.994985-0.738067=0.256918
-    \end{aligned}
-    $$
+    先更新计数器：black-yes 15，high-yes 50，child-yes 30，$N=120$；yes 55 / no 65，black 70 / white 50。两类时 $R=\log_2 2=1$，即 [L13 · ε 的公式与 R = log c](../lectures/L13-other-data-stream.md#s15) 省略 $R^2$；分裂条件见 [L13 · Hoeffding Tree Algorithm：分裂条件](../lectures/L13-other-data-stream.md#s14)。
 
     **考场标准答法（English）**
 
@@ -1241,8 +944,6 @@
     > (iv) Race has the greatest gain (A) and Income has the second greatest gain (B). Gain(A) − Gain(B) = 0.256918 − 0.177507 = 0.079411 < ε = 0.097950. Thus, we do not perform the splitting operation.
 
 !!! warning "易错点"
-    - **先更新计数器**：N 是 120，不是 119；black-yes 是 15，不是 14。
-    - ε 用**自然对数** ln，信息增益用 **log 以 2 为底**，两者不要混。
-    - 比较的是**最大与第二大增益之差**与 ε，严格 “>”。
-    - $c>2$ 类时必须用 $R=\log_2 c$ 代入 [L13 · ε 的公式与 R = log c](../lectures/L13-other-data-stream.md#s15) 的完整公式。
+    - 先更新计数器（N = 120，不是 119）；ε 用 ln，信息增益用 $\log_2$。
+    - 最大与第二大增益之差与 ε 比较，严格 “>”；$c>2$ 类时 $R=\log_2 c\neq1$。
 
