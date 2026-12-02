@@ -9,11 +9,17 @@
 
 ![L11 Slide 2](../assets/slides/L11/s002.jpg){ .slide loading=lazy }
 
+- **Data warehouse** 也叫 **Online Analytical Processing (OLAP)**，许多公司用它做数据分析。
+- **视图 (view)**：一个查询的结果表。**物化视图 (materialized view)**：把查询结果预先算好存到磁盘上，以后直接读取。
+
 ---
 
 ### 为什么需要数据仓库：预计算结果 { #s3 }
 
 ![L11 Slide 3](../assets/slides/L11/s003.jpg){ .slide loading=lazy }
+
+- 上图（没有数据仓库）：**Users** 把 **Query** 直接发给原始的 **Databases**，系统现场扫描并汇总，**need to wait for a long time (e.g., 1 day to 1 week)**。
+- 下图（有数据仓库）：Databases 的数据先导入 **Data Warehouse**，仓库里存的是 **pre-computed results**。用户的查询直接读取预先算好的结果，很快得到答案。
 
 ---
 
@@ -24,6 +30,8 @@
 
 ![L11 Slide 4](../assets/slides/L11/s004.jpg){ .slide loading=lazy }
 
+数据仓库的优点是 **Fast Query Response**：答案在用户提问前已经算好并存储，查询时直接读取，不必在原始数据库上重新计算。
+
 ---
 
 ## 数据立方体与视图格 { #sec-1-cube-lattice }
@@ -32,11 +40,26 @@
 
 ![L11 Slide 6](../assets/slides/L11/s006.jpg){ .slide loading=lazy }
 
+业务背景：**Parts are bought from suppliers and then sold to customers at a sale price SP**。**Table T** 的每一行记录一笔交易：
+
+| part | supplier | customer | SP |
+|---|---|---|---|
+| p1 | s1 | c1 | 4 |
+| p3 | s1 | c2 | 3 |
+| p2 | s3 | c1 | 7 |
+| … | … | … | … |
+
+part、supplier、customer 是三个**维度 (dimension)**，SP（售价，题目中也写作 price）是被汇总的**度量 (measure)**。整张表约 6M 行，在后面的视图格中它就是 top view psc。
+
 ---
 
 ### 数据立方体 (Data Cube) { #s7 }
 
 ![L11 Slide 7](../assets/slides/L11/s007.jpg){ .slide loading=lazy }
+
+表 T 可以画成三维的 **data cube**：三条轴分别是 part（p1…p5）、customer（c1…c4）、supplier（s1…s4）。表中每一行对应立方体中的一个格子，格子里的值是 SP。红箭头指的前两行 (p1, s1, c1, 4) 和 (p3, s1, c2, 3) 就是图中写着 4 和 3 的两个格子。没有交易的组合是空格子。
+
+对某些维度做 group by，等于保留这些轴、把其余轴方向上的值加起来压扁。例如沿 supplier 方向压扁，就得到按 (part, customer) 汇总的视图 pc。
 
 ---
 
@@ -44,11 +67,47 @@
 
 ![L11 Slide 8](../assets/slides/L11/s008.jpg){ .slide loading=lazy }
 
+- 左：`select part, customer, SUM(SP) from table T group by part, customer`，结果有 3 行 (p1, c1, 4)、(p3, c2, 3)、(p2, c1, 7)，所以视图 **pc** 的大小记为 **3**。
+- 右：`select customer, SUM(SP) from table T group by customer`，c1 = 4 + 7 = 11，c2 = 3，共 2 行，所以视图 **c** 的大小为 **2**。
+- 气泡：SUM(SP) 也可以换成 **AVG(SP)、MAX(SP)、MIN(SP)** 等聚合函数。
+
+**视图大小 (view size)** = 结果的行数，不是聚合值的大小。不分组时结果只有 1 行，即视图格底部的 none。
+
+c 也可以直接由 pc 算出：把 pc 中同一 customer 的 SUM 相加即可，不必回原表。一般地，分组属性少的视图可以由分组属性多的视图算出，这就是视图格中的边。
+
 ---
 
 ### 视图格 (Lattice) 与各视图大小 { #s9 }
 
 ![L11 Slide 9](../assets/slides/L11/s009.jpg){ .slide loading=lazy }
+
+p、s、c 三个维度的所有 group by 组合共 $2^3=8$ 个视图，排成一个**格 (lattice)**：
+
+| 层 | 视图 | 含义（group by …） | 大小 |
+|---|---|---|---|
+| 第 1 层 | **psc** | part, supplier, customer | 6M |
+| 第 2 层 | **pc** | part, customer | 4M |
+| 第 2 层 | **ps** | part, supplier | 0.8M |
+| 第 2 层 | **sc** | supplier, customer | 2M |
+| 第 3 层 | **p** | part | 0.2M |
+| 第 3 层 | **s** | supplier | 0.01M |
+| 第 3 层 | **c** | customer | 0.1M |
+| 第 4 层 | **none** | 不分组（全表一个总和） | 1 |
+
+**边**连接只差一个属性的两个视图，上层视图可以算出下层视图：
+
+| 视图 | 直接父节点（可直接由它们算出） | 全部祖先（都能算出它） |
+|---|---|---|
+| pc, ps, sc | psc | psc |
+| p | pc, ps | pc, ps, psc |
+| s | ps, sc | ps, sc, psc |
+| c | pc, sc | pc, sc, psc |
+| none | p, s, c | 其余全部 7 个 |
+
+- **psc 是 top view**：它能算出所有视图，自身不能由别的视图算出。沿边往下，视图大小只减不增。
+- 记 $u\preceq v$ 表示 $u$ 能由 $v$ 算出，等价于 $u$ 的分组属性 $\subseteq$ $v$ 的分组属性。
+- **祖先 (ancestor)**：能算出我的视图（含自身）。**后代 (descendant)**：我能算出的视图（含自身），例如 ps 的后代是 ps、p、s、none。
+- 某视图上的查询只能从它的某个**已物化的祖先**读取。
 
 ---
 
@@ -57,6 +116,18 @@
 ### 情形一：物化全部视图 { #s10 }
 
 ![L11 Slide 10](../assets/slides/L11/s010.jpg){ .slide loading=lazy }
+
+**Suppose we materialize all views. This wastes a lot of space.** 物化全部视图时，每个视图上的查询直接读它自己，气泡给出各视图的访问代价 (cost for accessing)：pc 4M、ps 0.8M、sc 2M、p 0.2M、s 0.01M、c 0.1M。
+
+本章的代价模型：回答某视图上的查询，代价 = **所读物化视图的大小（行数）**。
+
+浪费空间：总存储量为
+
+$$
+6+4+0.8+2+0.2+0.01+0.1=13.11\text{M}
+$$
+
+（再加 none 的 1 行），是原表 6M 的两倍多。$d$ 个维度就有 $2^d$ 个视图，全部物化不现实。
 
 ---
 
@@ -76,11 +147,28 @@
 
 ![L11 Slide 11](../assets/slides/L11/s011.jpg){ .slide loading=lazy }
 
+**Suppose we materialize the top view only.** 只存 psc 时，任何视图都只能从 psc 读取，所以气泡中每个视图的访问代价都是 6M，例如 pc 是 6M（not 4M），s 是 6M（not 0.01M）。
+
+这是后面计算 Gain 的**基准**：六个视图（不计 none）的代价合计 $6\times6=36\text{M}$。
+
 ---
 
 ### 情形三：物化顶层视图 + ps { #s12 }
 
 ![L11 Slide 12](../assets/slides/L11/s012.jpg){ .slide loading=lazy }
+
+**Suppose we materialize the top view and the view for “ps” only.** 每个视图从**能算出它的已物化视图中最小的那个**读取：
+
+- ps、p、s 改从 ps 读取，代价 0.8M（not 6M previously）。
+- pc、sc、c 仍然只能读 psc，代价 6M（still 6M），因为 ps 中没有 customer 属性。p 虽然也能由 pc 算出，但 pc 没有物化，不能用。
+
+写成公式（$S$ 为已物化视图的集合，$\lvert w\rvert$ 为视图 $w$ 的大小）：
+
+$$
+\operatorname{cost}(u,S)=\min\lbrace \lvert w\rvert : w\in S,\ u\preceq w\rbrace
+$$
+
+此时六个视图的代价合计 $6+0.8+6+0.8+0.8+6=20.4\text{M}$。
 
 ---
 
@@ -151,6 +239,24 @@
 
 ![L11 Slide 13](../assets/slides/L11/s013.jpg){ .slide loading=lazy }
 
+图中每个视图旁标出它的 Gain，即访问代价相对“只物化 top view”的下降量：ps、p、s 各从 6M 降到 0.8M，各得 Gain = 5.2M。pc、sc、c 仍是 6M，Gain = 0。none 被打红叉，不计入。合计
+
+$$
+\text{Gain}(\lbrace\text{view for ps},\ \text{top view}\rbrace,\lbrace\text{top view}\rbrace)=5.2\times3=15.6
+$$
+
+（单位 M，也等于 $36-20.4$。）
+
+**Gain 的一般定义**：$S\subseteq S'$ 为两个物化视图集合，
+
+$$
+\text{Gain}(S',S)=\sum_{u}\big(\operatorname{cost}(u,S)-\operatorname{cost}(u,S')\big)
+$$
+
+对格中所有视图 $u$ 求和，不计 none。物化一个视图不仅让它自己变快，也让它的后代变快。
+
+**Selective Materialization Problem**（粉色框）：选一个含 $k$ 个视图的集合 $V$，使 $\text{Gain}(V\cup\lbrace\text{top view}\rbrace,\lbrace\text{top view}\rbrace)$ 最大。top view 总是物化，不占 $k$ 个名额。
+
 ---
 
 ### ✍️ 练习 · 2026 课堂练习 (30 Oct) Ex.8 Q1 · 数据立方体：物化 sc（及 ps）的 Gain { #EX26-30Oct-3 }
@@ -186,11 +292,17 @@
 
 ![L11 Slide 15](../assets/slides/L11/s015.jpg){ .slide loading=lazy }
 
+**Selective Materialization Problem is NP-hard.** 接下来几页给出证明：先定义它的决策版本 SMD，再把一个已知 NP-complete 的问题 XC 在多项式时间内归约 (reduce) 到 SMD，使 XC 的答案为 yes 当且仅当构造出的 SMD 实例答案为 yes。
+
 ---
 
 ### 决策版本：SMD { #s16 }
 
 ![L11 Slide 16](../assets/slides/L11/s016.jpg){ .slide loading=lazy }
+
+**SMD (Selective Materialization Decision Problem)**：给定整数 $k$ 和实数 $J$，是否存在 $k$ 个视图的集合 $V$，使 $\text{Gain}(V\cup\lbrace\text{top view}\rbrace,\lbrace\text{top view}\rbrace)$ **is at least J**？
+
+结论 **SMD is NP-hard**。优化问题不比它的决策版本容易：若能在多项式时间内求出最大 Gain，把它和 $J$ 比较就能回答 SMD。所以由 SMD 是 NP-hard 可推出 Selective Materialization Problem 也是 NP-hard。
 
 ---
 
@@ -198,11 +310,33 @@
 
 ![L11 Slide 17](../assets/slides/L11/s017.jpg){ .slide loading=lazy }
 
+已知的 NP-complete 问题 **Exact Cover by 3-Sets (XC)**：
+
+- **Instance**：集合 $X$ 有 $3q$ 个元素，$C$ 是由 $X$ 的若干个 **3 元素子集**组成的集合族。
+- **Question**：$C$ 是否包含 $X$ 的一个 **exact cover**，即子集族 $C'\subseteq C$，使 $X$ 的每个元素**恰好出现在 $C'$ 的一个集合里**？
+
+每个集合有 3 个元素且互不重叠，所以精确覆盖 $C'$ 恰好含 $q$ 个三元组，归约中因此取 $k=q$。
+
 ---
 
 ### 归约：把 XC 转换成 SMD { #s18 }
 
 ![L11 Slide 18](../assets/slides/L11/s018.jpg){ .slide loading=lazy }
+
+**Problem XC can be transformed to Problem SMD**。给定 XC 实例 $(X,C)$，构造一个四层的视图格：
+
+1. **root node**：size **200**，第 1 层（相当于 top view）。
+2. **bottom node**：size **1**，第 4 层（相当于 none）。
+3. 每个元素 $x\in X$：建节点 $N_x$，size **50**，第 3 层，与 bottom 相连。
+4. 每个三元组 $a=(x,y,z)\in C$：建节点 $N_a$，size **100**，第 2 层，与 root 以及 $N_x$、$N_y$、$N_z$ 相连。
+5. 令 $k=q$，$J=400q$。
+
+于是 $N_x$ 可以由 root 或**包含 $x$ 的 $N_a$** 算出。构造出的节点数为 $2+3q+\lvert C\rvert$，边数为 $3q+4\lvert C\rvert$，可在多项式时间内完成。
+
+**为什么 $J=400q$**（只物化 root 时每个节点代价 200，bottom 不计入 Gain）：
+
+- 物化一个 $N_a$：自身省 $200-100=100$，它的 3 个元素节点若还没被别的已选节点覆盖，各从 200 降到 100。所以一个 $N_a$ 最多贡献 $100+3\times100=400$。
+- 物化一个 $N_x$：只有它自己受益，至多省 $200-50=150$。
 
 ---
 
@@ -210,11 +344,28 @@
 
 ![L11 Slide 19](../assets/slides/L11/s019.jpg){ .slide loading=lazy }
 
+实例：$X=\lbrace A,B,C,D,E,F\rbrace$，**q = 2**，$C=\lbrace(A,B,C),(B,C,D),(D,E,F)\rbrace$。图中 root（200）连三个三元组节点 $N_{ABC}$、$N_{BCD}$、$N_{DEF}$（各 100），它们分别连到 A、B、C，B、C、D，D、E、F 的元素节点（各 50，B、C、D 各有两个父节点），元素节点都连 bottom（1）。**k = 2**，**J = 400 × 2 = 800**。
+
+选两个三元组节点时的 Gain：
+
+| 选择 $V$ | 三元组节点自身 | 被覆盖的元素 | 元素节点 Gain | 总 Gain | $\ge800$？ |
+|---|---|---|---|---|---|
+| $\lbrace N_{ABC},N_{DEF}\rbrace$ | $2\times100=200$ | A,B,C,D,E,F（6 个） | $6\times100=600$ | **800** | 是 |
+| $\lbrace N_{ABC},N_{BCD}\rbrace$ | 200 | A,B,C,D（4 个） | 400 | 600 | 否 |
+| $\lbrace N_{BCD},N_{DEF}\rbrace$ | 200 | B,C,D,E,F（5 个） | 500 | 700 | 否 |
+
+选元素节点的组合更差，例如 $\lbrace N_{ABC},N_E\rbrace$：$100+300+150=550$。只有精确覆盖 $\lbrace(A,B,C),(D,E,F)\rbrace$ 能达到 $J=800$。
+
 ---
 
 ### 结论：SMD 是 NP-hard { #s20 }
 
 ![L11 Slide 20](../assets/slides/L11/s020.jpg){ .slide loading=lazy }
+
+- **It is easy to verify that solving the problem SMD is equal to solving problem XC**：
+    - XC 有精确覆盖 $C'$ 时，取 $V=\lbrace N_a: a\in C'\rbrace$ 共 $q$ 个视图。三元组节点自身省 $100q$，$3q$ 个元素节点各从 200 降到 100 共省 $300q$，合计 $400q=J$。
+    - 反过来，若 $q$ 个视图中有 $m$ 个三元组节点、$q-m$ 个元素节点，则 $\text{Gain}\le100m+300m+150(q-m)=150q+250m\le400q$。要达到 $400q$ 必须 $m=q$，且这 $q$ 个三元组覆盖 $3q$ 个不同的元素，也就是精确覆盖。
+- **Problem SMD is NP-hard**：XC 是 NP-complete，又能在多项式时间内归约到 SMD，所以 SMD 是 NP-hard，Selective Materialization Problem 也是 NP-hard。
 
 ---
 
@@ -228,7 +379,7 @@
 ??? abstract "查看第 21 页原图（与第 9 页相同的格）"
     ![L11 Slide 21](../assets/slides/L11/s021.jpg){ .slide loading=lazy }
 
-贪心手算例子中 **pc = sc = 6M**。
+第 21 页重画了第 9 页的视图格。第 22 页把 **pc 的大小从 4M 改成 6M**（红圈）。第 26 页起的贪心手算图中 sc 也画成 6M，所以贪心手算例子中 **pc = sc = 6M**，其余大小不变。
 
 ---
 
@@ -239,11 +390,46 @@
 
 ![L11 Slide 24](../assets/slides/L11/s024.jpg){ .slide loading=lazy }
 
+- **k = number of views to be materialized**（top view 之外）。
+- 给定视图 $v$ 和已选定要物化的视图集合 $S$，定义选 $v$ 的**收益 (benefit)**：
+
+$$
+B(v,S)=\text{Gain}(S\cup\lbrace v\rbrace,S)
+$$
+
+即在已物化 $S$ 的基础上再物化 $v$，各视图访问代价的总下降量。
+
+计算时只需看 **$v$ 的后代**（含 $v$ 自身，不含 none）：后代 $u$ 改从 $v$ 读取，只有当 $\lvert v\rvert$ 小于 $u$ 的**当前代价**时才有收益：
+
+$$
+B(v,S)=\sum_{u\preceq v,\ u\neq\text{none}}\max\big(0,\ \operatorname{cost}(u,S)-\lvert v\rvert\big)
+$$
+
+受益后代的当前代价都相同（记为 $c_0$）时，$B(v,S)=(c_0-\lvert v\rvert)\times$ 受益视图个数，例如 “5.2 × 3”。当前代价不同时分组相加，例如 “21 × 101 + 20 × 1”。
+
+对 $S_0\subseteq S_1\subseteq S_2$ 有
+
+$$
+\text{Gain}(S_2,S_0)=\text{Gain}(S_2,S_1)+\text{Gain}(S_1,S_0)
+$$
+
+所以贪心选出的集合的总 Gain = 各轮所选视图的 benefit 之和，例如 “15.6 + 5.9 = 21.5”。
+
 ---
 
 ### 贪心算法伪代码 { #s25 }
 
 ![L11 Slide 25](../assets/slides/L11/s025.jpg){ .slide loading=lazy }
+
+```text
+S ← {top view}
+For i = 1 to k do
+    Select that view v not in S such that B(v, S) is maximized
+    S ← S ∪ {v}
+Resulting S is the greedy selection
+```
+
+先把 top view 放入 $S$。之后做 $k$ 轮：每轮对每个还没选的视图 $v$，按**当前的** $S$ 计算 $B(v,S)$，选 benefit 最大的加入 $S$，再更新各视图的当前代价。每轮只看眼前收益最大的视图，所以贪心不保证得到全局最优解。
 
 ---
 
@@ -259,6 +445,21 @@
     ![L11 Slide 29](../assets/slides/L11/s029.jpg){ .slide loading=lazy }
     ![L11 Slide 30](../assets/slides/L11/s030.jpg){ .slide loading=lazy }
 
+第 26–31 页逐行填写 benefit 表的 1st Choice 列，每页算一个候选视图。图中黄圈是已物化的视图（此时只有 psc），蓝虚线框是气泡里相减的两个大小，红虚线圈是候选 $v$ 及受它影响的后代。
+
+设定：修改后的大小 psc 6M、pc 6M、ps 0.8M、sc 6M、p 0.2M、s 0.01M、c 0.1M、none 1，**k = 2**，不计 none。第 1 轮 $S=\lbrace psc\rbrace$，所有视图的当前代价都是 6M。
+
+| 候选 $v$ | 页 | 受影响的视图（不含 none） | 每个省 | $B(v,\lbrace psc\rbrace)$ |
+|---|---|---|---|---|
+| pc | 26 | pc, p, c | $6-6=0$ | $0\times3=0$ |
+| ps | 27 | ps, p, s | $6-0.8=5.2$ | $5.2\times3=$ **15.6** |
+| sc | 28 | sc, s, c | $6-6=0$ | $0\times3=0$ |
+| p | 29 | p | $6-0.2=5.8$ | $5.8\times1=5.8$ |
+| s | 30 | s | $6-0.01=5.99$ | $5.99\times1=5.99$ |
+| c | 31 | c | $6-0.1=5.9$ | $5.9\times1=5.9$ |
+
+乘的个数 = $v$ 自身加后代的个数（不含 none）。1st Choice 列最大的是 **ps 的 15.6**，第 1 轮选 **ps**，$S=\lbrace psc,ps\rbrace$。
+
 ---
 
 ### 手算第 2 轮：已物化 psc 与 ps，最终选出 ps 与 c { #s32 }
@@ -272,6 +473,25 @@
     ![L11 Slide 34](../assets/slides/L11/s034.jpg){ .slide loading=lazy }
     ![L11 Slide 35](../assets/slides/L11/s035.jpg){ .slide loading=lazy }
     ![L11 Slide 36](../assets/slides/L11/s036.jpg){ .slide loading=lazy }
+
+第 32–37 页填写 2nd Choice 列，黄圈变成 psc 和 ps 两个已物化视图。**先更新当前代价**：ps、p、s 现在从 ps 读取，为 0.8M。pc、sc、c 仍是 6M（c 不能由 ps 算出）。
+
+| 候选 $v$ | 页 | 受益视图 | 计算 | $B(v,\lbrace psc,ps\rbrace)$ |
+|---|---|---|---|---|
+| pc | 32 | pc、c（p 打红叉） | $(6-6)\times2$ | 0 |
+| ps | — | 已选 | — | — |
+| sc | 33 | sc、c（s 打红叉） | $(6-6)\times2$ | 0 |
+| p | 34 | p | $0.8-0.2$ | 0.6 |
+| s | 35 | s | $0.8-0.01$ | 0.79 |
+| c | 36 | c | $6-0.1$ | **5.9** |
+
+pc 的后代 p 被打红叉：p 已经能从 ps 以 0.8M 读取，改读 pc（6M）不会更便宜，所以 pc 只乘 2 而不是 3。sc 的后代 s 同理。p、s 的收益要用新的当前代价 0.8M 去减，c 仍从 6M 减。
+
+第 37 页：2nd Choice 列最大的是 **c 的 5.9**，第 2 轮选 **c**。**Two views to be materialized are 1. ps 2. c**：
+
+$$
+V=\lbrace ps,c\rbrace,\quad\text{Gain}(V\cup\lbrace\text{top view}\rbrace,\lbrace\text{top view}\rbrace)=15.6+5.9=21.5
+$$
 
 ---
 
@@ -356,6 +576,24 @@
     ![L11 Slide 40](../assets/slides/L11/s040.jpg){ .slide loading=lazy }
     ![L11 Slide 41](../assets/slides/L11/s041.jpg){ .slide loading=lazy }
 
+这个例子说明贪心不一定最优。**格的结构**（**k = 2**，不计 none）：
+
+- top view a，大小 200。
+- 第 2 层：b 100、c 99、d 100。
+- 第 3 层四组，每组 **20 个**节点，每个大小 **97**：$p_i$ 只连 b，$q_i$ 同时连 b 和 c，$r_i$ 同时连 c 和 d，$s_i$ 只连 d。全部连到 none。
+- 所以 b、c、d 各有 41 个后代（含自身，不含 none），例如 b 的是 b 加 20 个 p 加 20 个 q。
+
+**第 1 轮**（$S=\lbrace a\rbrace$，所有视图当前代价 200），第 40–42 页依次算 b、c、d：
+
+| 候选 | 页 | 计算 | benefit |
+|---|---|---|---|
+| b | 40 | $41\times(200-100)$ | 4100 |
+| c | 41 | $41\times(200-99)$ | **4141** |
+| d | 42 | $41\times(200-100)$ | 4100 |
+| 任一 $p_i,q_i,r_i,s_i$ | — | $1\times(200-97)$ | 103 |
+
+贪心选 **c**（4141，只比 b、d 多 41）。问题在于 c 的后代 q 组、r 组同时也是 b、d 的后代，选了 c 之后 b、d 能帮上的视图只剩一半。
+
 ---
 
 ### 反例：第 2 轮，贪心得到 b 与 c，Gain = 6241 { #s43 }
@@ -366,17 +604,57 @@
 ??? abstract "查看第 43 页原图（逐步展示）"
     ![L11 Slide 43](../assets/slides/L11/s043.jpg){ .slide loading=lazy }
 
+**第 2 轮**（$S=\lbrace a,c\rbrace$）：c、q 组、r 组的当前代价变为 **99**，b、d、p 组、s 组仍是 **200**。
+
+| 候选 | 受益视图 | 计算 | benefit |
+|---|---|---|---|
+| b | b 和 20 个 p（q 已是 99 < 100，不受益） | $21\times(200-100)$ | **2100** |
+| d | d 和 20 个 s（r 已是 99，不受益） | $21\times(200-100)$ | **2100** |
+| $p_i$ 或 $s_i$ | 自己 | $200-97$ | 103 |
+| $q_i$ 或 $r_i$ | 自己 | $99-97$ | 2 |
+
+第 43 页算 b，第 44 页算 d。b、d **平局**（2100），课件取 b（取 d 结果对称，同为 6241）。贪心结果：
+
+$$
+\text{Greedy: }V=\lbrace b,c\rbrace,\quad\text{Gain}(V\cup\lbrace\text{top view}\rbrace,\lbrace\text{top view}\rbrace)=4141+2100=6241
+$$
+
 ---
 
 ### 最优解：b 与 d，Gain = 8200 { #s45 }
 
 ![L11 Slide 45](../assets/slides/L11/s045.jpg){ .slide loading=lazy }
 
+**最优解**：表中 2nd Choice 列换成“第 1 轮先选 b”的情形，$S=\lbrace a,b\rbrace$：
+
+- **c**：c 和 r 组从 200 降到 99，各省 101。q 组已经由 b 以 100 服务，降到 99 各只省 **1**：
+
+    $$
+    B(c,\lbrace a,b\rbrace)=21\times101+20\times1=2121+20=2141
+    $$
+
+- **d**：d、r 组、s 组都从 200 降到 100，$41\times100=$ **4100**。
+
+先 b 后 d：
+
+$$
+\text{Optimal: }V=\lbrace b,d\rbrace,\quad\text{Gain}=4100+4100=8200
+$$
+
+b 和 d 的后代（除 none）互不重叠，各拿满 $41\times100$，所以 8200 是最优。
+
 ---
 
 ### 贪心 / 最优 = 0.7611，下界 0.63 { #s46 }
 
 ![L11 Slide 46](../assets/slides/L11/s046.jpg){ .slide loading=lazy }
+
+$$
+\frac{\text{Greedy}}{\text{Optimal}}=\frac{6241}{8200}=0.7611
+$$
+
+- **If this ratio = 1, Greedy can give an optimal solution. If this ratio ≈ 0, Greedy may give a “bad” solution.**
+- **Does this ratio has a “lower” bound? It is proved that this ratio is at least 0.63.** 这个下界对任何格、任何 $k$ 都成立，0.7611 只是本例的比值。
 
 ---
 

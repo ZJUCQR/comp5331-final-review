@@ -9,19 +9,52 @@
 
 ![L02 Slide 2](../assets/slides/L02/s002.jpg){ .slide loading=lazy }
 
+本章的问题与上一章相同：找出所有 support ≥ 阈值（本章取 3）的 **large (frequent) itemsets**。贯穿本章的数据库有 5 笔交易：
+
+| TID | Items Bought |
+|---|---|
+| 100 | a, b, c, d, e, f, g, h |
+| 200 | a, f, g |
+| 300 | b, d, e, f, j |
+| 400 | a, b, d, i, k |
+| 500 | a, b, e, g |
+
+共 11 种项 a–k，项的总出现次数为 8 + 3 + 5 + 5 + 4 = 25。
+
 ### Apriori 的两个缺点 { #s3 }
 
 ![L02 Slide 3](../assets/slides/L02/s003.jpg){ .slide loading=lazy }
 
+右侧是 Apriori 的流程（$L_1$ → Candidate Generation → $C_2$ → "Large" Itemset Generation → $L_2$ → …），课件在两个环节标出缺点：
+
+- **Disadvantage 1**（Candidate Generation，即 Join Step + Prune Step）：*It is costly to handle a large number of candidate sets.* 候选集可能非常大，生成、存储、计数都很花时间。
+- **Disadvantage 2**（"Large" Itemset Generation，即 Counting Step）：*It is tedious to repeatedly scan the database and check the candidate patterns.* 每一层都要扫一遍数据库，最长的大项集含 k 个项时要扫描 k 到 k+1 次。
+
 ### FP-tree 的核心思想 { #s4 }
 
 ![L02 Slide 4](../assets/slides/L02/s004.jpg){ .slide loading=lazy }
+
+FP-tree 针对上面两个缺点：
+
+- *Scan the database once to store all essential information in a data structure called FP-tree (Frequent Pattern Tree).* 把挖掘所需的信息存进一棵树，相同前缀的交易共用一条路径。建好树后不再扫数据库，解决缺点 2。
+- *The FP-tree is concise and is used in directly generating large itemsets.* 直接从树上生成大项集，不产生候选集，解决缺点 1。
+
+本页的 "scan once" 指插入建树的那一遍，在此之前 Step 1 还要先扫一遍数据库数频率。
 
 ## FP-tree 方法四步总览 { #sec-1-four-steps }
 
 ### FP-tree 方法的四个步骤 { #s5 }
 
 ![L02 Slide 5](../assets/slides/L02/s005.jpg){ .slide loading=lazy }
+
+FP-tree 方法分四步：
+
+- **Step 1**：求每笔交易的 **ordered frequent items（有序频繁项）**。频率相同的项按字母序排。
+- **Step 2**：用 Step 1 的结果构建 FP-tree。
+- **Step 3**：从 FP-tree 出发，为每个项（或项集）构造 **FP-conditional tree（条件 FP-tree）**。
+- **Step 4**：确定所有频繁模式 (frequent patterns)。
+
+Step 1–2 是建树，Step 3–4 是挖掘（即 FP-growth），挖掘时只用树，不再访问数据库。
 
 ## Step 1：求有序频繁项 { #sec-1-step1-ordered-items }
 
@@ -35,6 +68,32 @@
     ![L02 Slide 10](../assets/slides/L02/s010.jpg){ .slide loading=lazy }
     ![L02 Slide 11](../assets/slides/L02/s011.jpg){ .slide loading=lazy }
     ![L02 Slide 12](../assets/slides/L02/s012.jpg){ .slide loading=lazy }
+
+第 1 次扫描数据库（阈值 = 3）：
+
+- **第 9 页**：逐笔交易数项 a。a 出现在 TID 100、200、400、500，频率 4。
+- **第 10 页**：同样数出全部 11 个项：a 4、b 4、c 1、d 3、e 3、f 3、g 3、h 1、i 1、j 1、k 1。
+- **第 11 页**：圈出频率 ≥ 3 的项，删掉不频繁的 c、h、i、j、k。右侧小表按**频率降序、频率相同按字母序**列出频繁项：
+
+$$
+a\succ b\succ d\succ e\succ f\succ g
+$$
+
+- **第 12 页**：把每笔交易中的频繁项按这个顺序排好，填入 **(Ordered) Frequent Items** 列：
+
+| TID | Items Bought | (Ordered) Frequent Items |
+|---|---|---|
+| 100 | a, b, c, d, e, f, g, h | a, b, d, e, f, g |
+| 200 | a, f, g | a, f, g |
+| 300 | b, d, e, f, j | b, d, e, f |
+| 400 | a, b, d, i, k | a, b, d |
+| 500 | a, b, e, g | a, b, e, g |
+
+有序频繁项共 6 + 3 + 4 + 3 + 4 = 20 个（原来 25 个）。三个处理的作用：
+
+- 删不频繁项：不频繁项的任何超集都不频繁，它们不可能出现在频繁项集里，删掉后树更小。
+- 按频率降序：高频项靠近根，更多交易能共享前缀。
+- 频率相同按字母序：使排序唯一，树的形状因此确定。本例的降序恰好也是字母序。
 
 ## Step 2：构建 FP-tree { #sec-1-step2-build-tree }
 
@@ -51,6 +110,54 @@
     ![L02 Slide 18](../assets/slides/L02/s018.jpg){ .slide loading=lazy }
     ![L02 Slide 19](../assets/slides/L02/s019.jpg){ .slide loading=lazy }
 
+第 2 次扫描数据库，把每笔交易的有序频繁项逐条插入树中。
+
+- **FP-tree**：root 不存项。每个结点写成"项:计数"，如 a:4 表示有 4 笔交易经过这个结点。
+- **Header table（头表）**：两列 Item / Head of node-link，按全局顺序列出频繁项，指针指向该项在树中的第一个结点。同名结点用 **node-link** 串成链表。
+
+插入一笔交易：从 root 出发，按顺序处理它的每个有序频繁项。当前结点已有该项的子结点，就把这个子结点的计数加 1（共享前缀），否则新建子结点"项:1"并把它接到该项的 node-link 链上，然后下移到这个结点。
+
+- **第 14 页 · TID 100 (a, b, d, e, f, g)**：树为空，新建整条路径 a:1 → b:1 → d:1 → e:1 → f:1 → g:1，头表各项指向这些结点。
+- **第 15 页 · TID 200 (a, f, g)**：root 下已有 a，变为 **a:2**。a 下没有 f，新建 f:1 → g:1，新的 f、g 结点接到各自的 node-link 链上。
+- **第 16 页 · TID 300 (b, d, e, f)**：root 下没有 b（已有的 b 在 a 下面），在 root 下新开分支 b:1 → d:1 → e:1 → f:1。只有从根开始相同的前缀才能共享。
+- **第 17 页 · TID 400 (a, b, d)**：整条路径已存在，沿途每个结点加 1，得 **a:3、b:2、d:2**。
+- **第 18–19 页 · TID 500 (a, b, e, g)**：**a:4**、**b:3**。b 下没有 e，新建 e:1 → g:1 并接入 e、g 的 node-link 链。第 19 页是插完全部交易后的 FP-tree。
+
+```text
+root
+├── a:4
+│   ├── b:3
+│   │   ├── d:2
+│   │   │   └── e:1
+│   │   │       └── f:1
+│   │   │           └── g:1
+│   │   └── e:1
+│   │       └── g:1
+│   └── f:1
+│       └── g:1
+└── b:1
+    └── d:1
+        └── e:1
+            └── f:1
+```
+
+沿 node-link 链读出每个项的结点与支持度：
+
+| Item | node-link 链（括号内为路径） | 支持度 |
+|---|---|---|
+| a | a:4 (a) | 4 |
+| b | b:3 (a-b) → b:1 (b) | 3 + 1 = 4 |
+| d | d:2 (a-b-d) → d:1 (b-d) | 2 + 1 = 3 |
+| e | e:1 (a-b-d-e) → e:1 (a-b-e) → e:1 (b-d-e) | 3 |
+| f | f:1 (a-b-d-e-f) → f:1 (a-f) → f:1 (b-d-e-f) | 3 |
+| g | g:1 (a-b-d-e-f-g) → g:1 (a-b-e-g) → g:1 (a-f-g) | 3 |
+
+项的支持度是它 node-link 链上所有结点计数之和（b 是 3 + 1，不是第一个结点的计数）：
+
+$$
+\text{sup}(x)=\sum_{v\in\text{node-link}(x)}\text{count}(v)
+$$
+
 ## Step 3：为每个项构造条件 FP-tree { #sec-1-step3-conditional-trees }
 
 ### 最终的 FP-tree 与头表 { #s21 }
@@ -61,6 +168,10 @@
 ??? abstract "查看第 21–22 页原图（逐步展示）"
     ![L02 Slide 21](../assets/slides/L02/s021.jpg){ .slide loading=lazy }
     ![L02 Slide 22](../assets/slides/L02/s022.jpg){ .slide loading=lazy }
+
+这是 Step 2 建好的 FP-tree 与头表（第 22 页去掉了交易表）。此后只用头表和树，不再需要原数据库。
+
+Step 3 从头表**最下面**的项开始往上，依次为 g → f → e → d → b → a 构造条件 FP-tree。
 
 ### 条件 FP-tree on “g” { #s23 }
 <span id="s24"></span><span id="s25"></span><span id="s26"></span>
@@ -73,6 +184,23 @@
     ![L02 Slide 25](../assets/slides/L02/s025.jpg){ .slide loading=lazy }
     ![L02 Slide 26](../assets/slides/L02/s026.jpg){ .slide loading=lazy }
 
+对项 x 构造 **conditional FP-tree（条件 FP-tree）** 的通用步骤：
+
+1. 沿头表中 x 的 node-link 找到所有 x 结点。
+2. 对每个 x 结点取它向上到 root 的**前缀路径 (prefix path)**，路径上每个结点的计数都改成**这个 x 结点的计数**。课件把 x 本身也写进元组，如 (a:1, b:1, …, x:1)。前缀路径只向上取，不含 x 下面的结点。
+3. **数频率**：在这些路径里统计每个项的频率。x 的频率就是 sup({x})，其他项 y 的频率是 sup({x, y})。
+4. **筛选并重排**：保留频率 ≥ 阈值的项，按这张表的频率降序（相同按字母序）重排，得到 x 的 **conditional pattern base（条件模式基）**。
+5. **建条件 FP-tree**：把元组中的 x 去掉，像 Step 2 一样插入一棵新树（带头表），并标注 sup({x})。
+
+以 g 为例逐页演示：
+
+- **第 23 页**：第一个 g 结点在路径 a-b-d-e-f-g 上，计数 1，前缀路径记为 (a:1, b:1, d:1, e:1, f:1, g:1)。路径上的 a:4、b:3、d:2 一律改成 1，不能照抄。
+- **第 24 页**：第二个 g 结点在 a-b-e-g 上，得 (a:1, b:1, e:1, g:1)。
+- **第 25 页**：第三个 g 结点在 a-f-g 上，得 (a:1, f:1, g:1)，然后统计频率：a 3、b 2、d 1、e 2、f 2、g 3。
+- **第 26 页**：只有 a、g 达到 3，保留后得条件模式基 { (a:1, g:1), (a:1, g:1), (a:1, g:1) }。去掉 g 插入新树得 **root → a:3**，头表只有 a。标题旁的 3 是 sup({g})。
+
+条件树不含 x 本身。由 g 的条件树得到 {g}:3 和 {a, g}:3。
+
 ### 条件 FP-tree on “f” { #s27 }
 <span id="s28"></span><span id="s29"></span><span id="s30"></span>
 
@@ -84,6 +212,13 @@
     ![L02 Slide 29](../assets/slides/L02/s029.jpg){ .slide loading=lazy }
     ![L02 Slide 30](../assets/slides/L02/s030.jpg){ .slide loading=lazy }
 
+同样的步骤做 f：
+
+- **第 27–29 页**：沿 node-link 依次取出三个 f 结点的前缀路径 (a:1, b:1, d:1, e:1, f:1)、(a:1, f:1)、(b:1, d:1, e:1, f:1)，统计频率 a 2、b 2、d 2、e 2、f 3、g 0。g 在 f 的下方，不在任何前缀路径上，所以是 0。
+- **第 30 页**：只有 f 达到 3，条件模式基为 { (f:1), (f:1), (f:1) }，去掉 f 后条件树**只有 root**，sup({f}) = 3。
+
+所以只得到 {f}:3，没有含 f 的 2-项集。
+
 ### 条件 FP-tree on “e” { #s31 }
 <span id="s32"></span>
 
@@ -92,6 +227,11 @@
 ??? abstract "查看第 31–32 页原图（逐步展示）"
     ![L02 Slide 31](../assets/slides/L02/s031.jpg){ .slide loading=lazy }
     ![L02 Slide 32](../assets/slides/L02/s032.jpg){ .slide loading=lazy }
+
+- **第 31 页**：e 的三个结点给出前缀路径 (a:1, b:1, d:1, e:1)、(a:1, b:1, e:1)、(b:1, d:1, e:1)，频率 a 2、b 3、d 2、e 3、f 0、g 0。
+- **第 32 页**：保留 b、e，条件模式基为 { (b:1, e:1), (b:1, e:1), (b:1, e:1) }，去掉 e 后得 **root → b:3**，sup({e}) = 3。
+
+由此得到 {e}:3 和 {b, e}:3。
 
 ### 条件 FP-tree on “d” { #s33 }
 <span id="s34"></span>
@@ -102,6 +242,11 @@
     ![L02 Slide 33](../assets/slides/L02/s033.jpg){ .slide loading=lazy }
     ![L02 Slide 34](../assets/slides/L02/s034.jpg){ .slide loading=lazy }
 
+- **第 33 页**：d 有两个结点。d:2 在路径 a-b-d 上，前缀路径计数改成 2，得 **(a:2, b:2, d:2)**，不是 (a:4, b:3, d:2)。d:1 在右侧分支 b-d 上，得 (b:1, d:1)。频率 a 2、b 3、d 3。
+- **第 34 页**：删掉 a，条件模式基为 { (b:2, d:2), (b:1, d:1) }。去掉 d 后两条都从 b 开始，合并为 **root → b:3**，sup({d}) = 3。
+
+由此得到 {d}:3 和 {b, d}:3。
+
 ### 条件 FP-tree on “b” { #s35 }
 <span id="s36"></span>
 
@@ -110,6 +255,11 @@
 ??? abstract "查看第 35–36 页原图（逐步展示）"
     ![L02 Slide 35](../assets/slides/L02/s035.jpg){ .slide loading=lazy }
     ![L02 Slide 36](../assets/slides/L02/s036.jpg){ .slide loading=lazy }
+
+- **第 35 页**：b 有两个结点。b:3 的前缀路径是 (a:3, b:3)，b:1 直接挂在 root 下，前缀路径只有 (b:1)。频率 a 3、b 4。
+- **第 36 页**：按**条件频率**重新降序，b 4 在前、a 3 在后，所以 (a:3, b:3) 重排成 (b:3, a:3)，条件模式基为 { (b:3, a:3), (b:1) }。条件树内部按这张表的频率排序，不沿用全局顺序。去掉 b 后得 **root → a:3**，sup({b}) = 4。
+
+由此得到 {b}:4 和 {a, b}:3。
 
 ### 条件 FP-tree on “a” { #s37 }
 <span id="s38"></span>
@@ -120,11 +270,29 @@
     ![L02 Slide 37](../assets/slides/L02/s037.jpg){ .slide loading=lazy }
     ![L02 Slide 38](../assets/slides/L02/s038.jpg){ .slide loading=lazy }
 
+a 只有一个结点 a:4，直接挂在 root 下，元组只有 (a:4)，频率表只有 a 4。去掉 a 后条件树**只有 root**（空树），sup({a}) = 4，只得到 {a}:4。头表第一个项的前缀路径总是空的，它的条件树一定是空树。
+
 ## Step 4：读出频繁模式 { #sec-1-step4-frequent-patterns }
 
 ### 由条件 FP-tree 生成频繁项集 { #s45 }
 
 ![L02 Slide 45](../assets/slides/L02/s045.jpg){ .slide loading=lazy }
+
+Step 4 汇总六棵条件 FP-tree 的结果。标题旁的数字是条件项的支持度，每个框分两步输出：
+
+| 条件 FP-tree | 1. Before generating this cond. tree, we generate | 2. After generating this cond. tree, we generate |
+|---|---|---|
+| on "g"（3） | {g} (support = 3) | {a, g} (support = 3) |
+| on "f"（3） | {f} (support = 3) | we do not generate any itemset |
+| on "e"（3） | {e} (support = 3) | {b, e} (support = 3) |
+| on "d"（3） | {d} (support = 3) | {b, d} (support = 3) |
+| on "b"（4） | {b} (support = 4) | {a, b} (support = 3) |
+| on "a"（4） | {a} (support = 4) | we do not generate any itemset |
+
+- **Before**：处理 x 时先输出 {x}，支持度是 sup({x})。条件树为空时 {x} 也照样输出。
+- **After**：条件树中的结点 y:c 给出 {y, x}，支持度取 y 结点的计数 c（如 {a, b} 取 a:3），不是 sup({x})。条件树为空时不再输出。本例每棵条件树最多只有一个结点。
+
+**最终答案（10 个频繁项集）**：{a}:4，{b}:4，{d}:3，{e}:3，{f}:3，{g}:3，{a, b}:3，{a, g}:3，{b, d}:3，{b, e}:3。没有频繁 3-项集。
 
 ## FP-tree 的复杂度与性质 { #sec-1-complexity }
 
@@ -132,13 +300,34 @@
 
 ![L02 Slide 46](../assets/slides/L02/s046.jpg){ .slide loading=lazy }
 
+- **Complexity in building FP-tree**：只需 **two scans of the transactions DB**：
+    1. *Collect frequent items*：第 1 次扫描数频率（Step 1）。
+    2. *Construct the FP-tree*：第 2 次扫描逐条插入（Step 2）。
+- **Cost to insert one transaction**：等于这笔交易中频繁项的个数 $\lvert t'\rvert$，每个项沿树向下走一层。本例五笔交易的插入代价依次是 6、3、4、3、4。
+
 ### FP-tree 的大小 (Size of the FP-tree) { #s47 }
 
 ![L02 Slide 47](../assets/slides/L02/s047.jpg){ .slide loading=lazy }
 
+*The size of the FP-tree is bounded by the overall occurrences of the frequent items in the database.*
+
+$$
+\#\text{nodes}(\text{FP-tree})\le\sum_{t\in D}\lvert t'\rvert
+$$
+
+$t'$ 是交易 t 中的频繁项。每笔交易最多新建 $\lvert t'\rvert$ 个结点，共享前缀时新建得更少。本例树有 14 个结点，频繁项出现总次数为 20，14 ≤ 20。交易之间没有公共前缀时取等号。
+
 ### 树的高度 (Height of the Tree) { #s48 }
 
 ![L02 Slide 48](../assets/slides/L02/s048.jpg){ .slide loading=lazy }
+
+*The height of the tree is bounded by the maximum number of frequent items in any transaction in the database.*
+
+$$
+\text{height}(\text{FP-tree})\le\max_{t\in D}\lvert t'\rvert
+$$
+
+每条从根出发的路径都是某笔交易的有序频繁项（或其前缀），所以路径长度不超过最长的 $\lvert t'\rvert$。本例 $\max\lbrace 6,3,4,3,4\rbrace=6$（TID 100），实际树高正好是 6。
 
 !!! quote "2026 课上老师补充（12 Sept）：FP-tree 的术语与树高"
     **horizontal link** = node-link。
@@ -147,11 +336,50 @@
 
 ![L02 Slide 49](../assets/slides/L02/s049.jpg){ .slide loading=lazy }
 
+*With respect to the total number of items stored, is FP-tree more compressed compared with the original databases?*
+
+- **按存储的项数：是。** 先删不频繁项（本例 25 → 20），再共享前缀（20 → 14）。树的结点数 ≤ 频繁项出现总次数 ≤ 原数据库的项总数。
+- 最坏情况（所有项都频繁、交易之间没有公共前缀）没有压缩。
+- 按字节未必更省：每个结点还要存计数和多个指针（父、子、node-link）。
+
 ## FP-growth 算法细节 { #sec-1-fp-growth-algorithm }
 
 ### FP-growth(Tree, α) 伪代码 { #s50 }
 
 ![L02 Slide 50](../assets/slides/L02/s050.jpg){ .slide loading=lazy }
+
+Tree 是当前（条件）FP-tree，α 是当前的条件项集（后缀）。最初调用 FP-growth(FP-tree, null)。
+
+- **if Tree contains a single path P**：直接枚举 P 上结点的每个非空组合 β，输出 β ∪ α，**支持度 = β 中结点计数的最小值**。k 个结点共 $2^k-1$ 个组合。
+- **else**：对头表中的每个 $a_i$（从下往上）：
+    1. 输出 $\beta=a_i\cup\alpha$，支持度 = $a_i$ 在当前树中所有结点计数之和（即 $a_i$.support）。
+    2. 构造 β 的条件模式基和条件 FP-tree $\text{Tree}_\beta$。
+    3. 若 $\text{Tree}_\beta$ 非空，递归调用 FP-growth($\text{Tree}_\beta$, β)。每深入一层，条件项集多一个项。
+
+用伪代码重走本章例子：原树 root 下有 a:4、b:1 两个孩子，不是单路径，走 else 分支，头表从下往上：
+
+```text
+a_i = g : 输出 {g}:3,  Tree_{g} = root─a:3（单路径）→ 输出 {a,g}:3
+a_i = f : 输出 {f}:3,  Tree_{f} 为空，不递归
+a_i = e : 输出 {e}:3,  Tree_{e} = root─b:3（单路径）→ 输出 {b,e}:3
+a_i = d : 输出 {d}:3,  Tree_{d} = root─b:3（单路径）→ 输出 {b,d}:3
+a_i = b : 输出 {b}:4,  Tree_{b} = root─a:3（单路径）→ 输出 {a,b}:3
+a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
+```
+
+课上老师的单路径例子：假想 Cond. FP-tree on "g"，sup({g}) = 14，树为 root — a:7 — b:5 — c:4。先输出 {g}:14，再枚举 {a, b, c} 的全部非空组合并加上 g：
+
+| size | itemset | supp |
+|---|---|---|
+| 1 | {a, g} | 7 |
+| | {b, g} | 5 |
+| | {c, g} | 4 |
+| 2 | {a, b, g} | 5 |
+| | {a, c, g} | 4 |
+| | {b, c, g} | 4 |
+| 3 | {a, b, c, g} | 4 |
+
+支持度取所选结点计数的最小值（{a, c, g} 取 min(7, 4) = 4），3 个结点共 $2^3-1=7$ 个组合。
 
 ### ✍️ 练习 · 2026 课堂练习（16 Sept）· In-class Exercise 2 Q1：在给定 FP-tree 上执行 FP-growth(T, NULL) { #EX26-16Sept-1 }
 

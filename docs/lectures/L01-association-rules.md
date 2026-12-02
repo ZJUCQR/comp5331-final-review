@@ -9,9 +9,25 @@
 
 ![L01 Slide 2](../assets/slides/L01/s002.jpg){ .slide loading=lazy }
 
+- 课件用超市数据引入问题：每位顾客（Raymond、David、Emily、Derek）的一次购物记录是一条 **history / transaction（交易）**，记录中的每件商品（apple、coke、coffee、diaper 等）是一个 **item（项）**。
+- 交易只记录买了哪些项，不记数量，所以后面的数据库都写成 0/1 表。
+- 目标是找出项之间的 **associations（关联）**，即哪些项经常出现在同一笔交易里。
+- 课件举的有趣关联是 **Diaper and Beer are usually bought together**（Derek 的记录里同时有 diaper 和 beer）。关联规则只描述共现，不说明因果。
+
 ### 关联规则挖掘的应用领域 { #s6 }
 
 ![L01 Slide 6](../assets/slides/L01/s006.jpg){ .slide loading=lazy }
+
+课件列出关联规则挖掘的六类应用。用到某个应用时，先说清什么是 transaction、什么是 item：
+
+| 应用 | transaction | item |
+|---|---|---|
+| Supermarket | 一张购物小票 | 商品 |
+| Web Mining | 一次浏览会话 | 访问的网页 |
+| Medical analysis | 一位病人的病历 | 症状、诊断、用药 |
+| Bioinformatics | 一个样本 / 实验条件 | 基因、蛋白质特征 |
+| Network analysis（如 Denial-of-service (DoS) 攻击检测） | 一个时间窗口内的一条连接 | 源 IP、端口、协议标志等 |
+| Programming Pattern Finding | 一个函数 / 文件 | 调用的 API |
 
 ## 问题定义：项集、支持度、置信度 { #sec-1-problem-definition }
 
@@ -19,9 +35,34 @@
 
 ![L01 Slide 8](../assets/slides/L01/s008.jpg){ .slide loading=lazy }
 
+- 表格是本讲贯穿使用的交易数据库：5 笔交易 t1–t5，5 个项 A–E，1 表示该交易买了这个项。右侧把每行写成项的集合，如 t1 = {A, D}，t4 = {A, B, C, D, E}。
+- **Single items（项）**：A、B、C、D、E。
+- **Itemset（项集）**：若干项组成的集合。含 k 个项的项集叫 **k-itemset**：{B, C} 是 2-itemset，{A, B, C} 和 {B, C, D} 是 3-itemset，{A} 是 1-itemset。k 指项数，不是交易数。
+- 交易 $t$ **包含 (contains)** 项集 $X$ 指 $X\subseteq t$。例：t4 包含 {A, B, C}，t2 = {A, B, D, E} 不包含 {B, C}。
+- 项集内的项按字母序书写（写 {B, C} 而不写 {C, B}），后面 Apriori 的 Join Step 依赖这个顺序。
+- $m$ 个项共有 $2^m-1$ 个非空项集（$m=5$ 时 31 个，$m=100$ 时约 $1.27\times 10^{30}$ 个），项一多就无法逐一统计。
+
 ### 支持度与大项集 / 频繁项集 (Support, Large / Frequent Itemsets) { #s9 }
 
 ![L01 Slide 9](../assets/slides/L01/s009.jpg){ .slide loading=lazy }
+
+**Support（支持度）**：数据库中包含项集 $X$ 的交易个数。
+
+$$
+\text{sup}(X)=\left\lvert\lbrace\,t\in D\mid X\subseteq t\,\rbrace\right\rvert
+$$
+
+**Large itemset（大项集）**：support ≥ 给定阈值（课件取 3）的项集，也叫 **frequent itemset（频繁项集）**，两个词同义。课件标出 {A}、{B}、{B, C} 是 large，{A, B, C} 不是：
+
+| 项集 | 包含它的交易 | 支持度 | 阈值 3 下 large？ |
+|---|---|---|---|
+| {A} | t1, t2, t4 | 3 | ✓ |
+| {B} | t2, t3, t4, t5 | 4 | ✓ |
+| {B, C} | t3, t4, t5 | 3 | ✓（等于阈值也算） |
+| {A, B, C} | t4 | 1 | ✗ |
+| {B, C, D} | t4 | 1 | ✗ |
+
+**f-frequent itemset of size J**：含 J 个项、支持度至少为 f 的项集。课件标注 {B, C} 是 3-frequent itemset of size 2，{A, B, C} 是 1-frequent itemset of size 3。
 
 ### 规则 \{B, C\} → E 的支持度与置信度 { #s10 }
 <span id="s11"></span>
@@ -31,6 +72,23 @@
 ??? abstract "查看第 10 页原图（逐步展示）"
     ![L01 Slide 10](../assets/slides/L01/s010.jpg){ .slide loading=lazy }
 
+**Association rule（关联规则）** $X\to Y$：$X$、$Y$ 都是非空项集且 $X\cap Y=\emptyset$。$X$ 叫前件 (antecedent)，$Y$ 叫后件 (consequent)。
+
+$$
+\text{sup}(X\to Y)=\text{sup}(X\cup Y),\qquad \text{conf}(X\to Y)=\frac{\text{sup}(X\cup Y)}{\text{sup}(X)}
+$$
+
+课件以规则 {B, C} → E 为例：
+
+- **第 10 页（support）**：圈出同时含 B、C、E 的交易 t4、t5，所以 $\text{sup}(\lbrace B,C\rbrace\to E)=\text{sup}(\lbrace B,C,E\rbrace)=2$。交易必须同时含前件和后件的全部项，不是只含其中之一。
+- **第 11 页（confidence）**：分母圈出含前件 {B, C} 的交易 t3、t4、t5，共 3 笔。
+
+$$
+\text{conf}(\lbrace B,C\rbrace\to E)=\frac{\text{sup}(\lbrace B,C,E\rbrace)}{\text{sup}(\lbrace B,C\rbrace)}=\frac{2}{3}\approx 66.7\%
+$$
+
+即含 {B, C} 的交易中有 66.7% 也含 E。置信度的分母是前件的支持度，不是后件的支持度，也不是交易总数。
+
 ### 规则 B → C 的支持度与置信度 { #s12 }
 <span id="s13"></span>
 
@@ -38,6 +96,13 @@
 
 ??? abstract "查看第 12 页原图（逐步展示）"
     ![L01 Slide 12](../assets/slides/L01/s012.jpg){ .slide loading=lazy }
+
+同一数据库上的第二条规则 B → C：
+
+- **第 12 页（support）**：B、C 同时出现在 t3、t4、t5，$\text{sup}(B\to C)=\text{sup}(\lbrace B,C\rbrace)=3$。
+- **第 13 页（confidence）**：圈出含前件 B 的交易 t2、t3、t4、t5，$\text{sup}(\lbrace B\rbrace)=4$，所以 $\text{conf}(B\to C)=3/4=75\%$。
+
+反过来 $\text{conf}(C\to B)=\text{sup}(\lbrace B,C\rbrace)/\text{sup}(\lbrace C\rbrace)=3/3=100\%$。支持度对前后件对称，置信度不对称，因为分母是各自的前件。
 
 ### ✍️ 练习 · 2026 课堂练习（11 Sept）· supp(\{B,C\}) ≥ 3 能推出 supp(\{B\}) ≥ 3 吗？ { #EX26-11Sept-1 }
 
@@ -71,6 +136,28 @@
 ### 问题定义：找出所有"有趣"的关联规则（两步法） { #s14 }
 
 ![L01 Slide 14](../assets/slides/L01/s014.jpg){ .slide loading=lazy }
+
+**Problem**：找出所有 **"interesting" association rules**，即同时满足以下两个条件的规则：
+
+1. **Support ≥ 一个阈值**（如 3）
+2. **Confidence ≥ 另一个阈值**（如 50%）
+
+课件右侧两例：{B, C} → E 置信度 66.7% 但支持度只有 2，不 interesting。B → C 支持度 3、置信度 75%，是 interesting rule。
+
+**两步法**：
+
+- **Step 1**：找出所有 large itemsets（support ≥ 3，例如 {B, C} 的 support 为 3）。
+- **Step 2**：从这些大项集出发，找出 confidence ≥ 50% 的规则。
+
+两步法不会漏：规则 $X\to Y$ 的支持度就是 $\text{sup}(X\cup Y)$，所以每条 interesting rule 的 $X\cup Y$ 都是大项集，Step 1 一定能找到。前件 $X\subset X\cup Y$，含 $X\cup Y$ 的交易都含 $X$，所以 $X$ 也是大项集，它的支持度在 Step 1 已经算好。Step 2 只需查表做除法，不扫数据库，昂贵的是 Step 1。
+
+**Step 2 的具体做法**：对每个大项集 $I$（$\lvert I\rvert\ge 2$）的每个非空真子集 $X$，若
+
+$$
+\frac{\text{sup}(I)}{\text{sup}(X)}\ge\text{minconf}
+$$
+
+则输出规则 $X\to I\setminus X$。一个 k-项集最多产生 $2^k-2$ 条规则。
 
 !!! quote "2026 课上老师补充（11 Sept）：朴素方法 (Naive / Straightforward Approach)"
     枚举所有规则再逐条算 supp、conf：规则数约 $3^m$（每个项在左、右或不出现），所以用两步法。
@@ -122,25 +209,90 @@
 
 ![L01 Slide 16](../assets/slides/L01/s016.jpg){ .slide loading=lazy }
 
+本页把 Step 1 改写成等价的形式：
+
+- 原问题：找出所有 large itemsets（support ≥ 3）。
+- 改写后：**对每个正整数 J，找出所有 large J-itemsets**（含 J 个项且 support ≥ 3 的项集）。
+
+把所有 J 的结果合起来就是原问题的答案。接下来只看某一个固定的 J，证明这已经是 NP-hard，所以 Step 1 只会更难。
+
 ### 判定问题：Finding Large J-itemsets { #s17 }
 
 ![L01 Slide 17](../assets/slides/L01/s017.jpg){ .slide loading=lazy }
+
+把"找大 J-项集"写成判定问题 **Finding Large J-itemsets**：
+
+- **INSTANCE**：一个交易数据库（外加整数 f 和 J）。
+- **QUESTION**：Is there an **f-frequent itemset of size J**?（是否存在含 J 个项、支持度至少为 f 的项集？）
+
+f 是支持度门槛，J 是项数。课件的小表有 4 笔交易、4 个项（Egg、Rice、Oil、Juice）。Rice 和 Oil 在 4 笔交易里都出现，{Rice, Oil} 是一个 4-frequent itemset of size 2。
+
+该问题属于 NP：给定一个 J-项集，扫一遍数据库就能在多项式时间内验证其支持度是否 ≥ f。难在从 $\binom{m}{J}$ 个候选中把它找出来。
 
 ### 已知的 NP 完全问题：平衡完全二分子图 (Balanced Complete Bipartite Subgraph) { #s18 }
 
 ![L01 Slide 18](../assets/slides/L01/s018.jpg){ .slide loading=lazy }
 
+**Balanced Complete Bipartite Subgraph** 是已知的 **NP-complete** 问题，作为归约的起点：
+
+- **INSTANCE**：二分图 $G=(V,E)$，正整数 $K\le\lvert V\rvert$。
+- **QUESTION**：是否存在两个不相交的子集 $V_1,V_2\subseteq V$，$\lvert V_1\rvert=\lvert V_2\rvert=K$，且对每个 $u\in V_1$ 和每个 $v\in V_2$ 都有边 $\lbrace u,v\rbrace\in E$？
+
+即图中是否有两边各 K 个点、两两相连的完全二分子图 $K_{K,K}$。课件的两张图左侧是 A–D，右侧是 E–H，取 K = 3：
+
+- 左图中 A、B、C 都和 E、F、G 相连，{A, B, C} 与 {E, F, G} 构成 $K_{3,3}$，答案 Yes。
+- 右图比左图少了边 A–E。A 只连 F、G，D 只连一个点，只有 B、C 两个点连到 3 个以上的点，凑不出 $K_{3,3}$，答案 No。
+
 ### 归约：把图问题变成项集问题 { #s19 }
 
 ![L01 Slide 19](../assets/slides/L01/s019.jpg){ .slide loading=lazy }
+
+把图问题在多项式时间内转换成项集问题：
+
+- $V_1$ 中每个顶点 → 一笔 **transaction**。
+- $V_2$ 中每个顶点 → 一个 **item**。
+- 每条边 (u, v) → 交易 u 买了项 v。
+- $f\leftarrow K$，$J\leftarrow K$。
+- 问题变成：**Is there a K-frequent itemset of size K?**
+
+这里 $V_1$、$V_2$ 指二分图的两侧，不是 QUESTION 中要找的两个 K 元子集。课件例子用右侧 E、F、G、H 当交易，左侧 A、B、C、D 当项，得到右边的 0/1 表：
+
+| 交易 | A | B | C | D |
+|---|---|---|---|---|
+| E | 1 | 1 | 1 | 0 |
+| F | 1 | 1 | 1 | 1 |
+| G | 1 | 1 | 1 | 0 |
+| H | 0 | 0 | 1 | 0 |
+
+取 K = 3：3-项集中只有 {A, B, C} 的支持度为 3（E、F、G），{A, B, D}、{A, C, D}、{B, C, D} 都只出现在 F 中。答案 Yes，对应完全二分子图 {E, F, G} × {A, B, C}。建表最多 $O(\lvert V\rvert^2)$ 步，是多项式时间。
 
 ### 结论：Finding Large K-itemsets 是 NP-hard { #s20 }
 
 ![L01 Slide 20](../assets/slides/L01/s020.jpg){ .slide loading=lazy }
 
+- 课件结论：解 **Finding Large K-itemsets**（J = K 的情形）等价于解 **Balanced Complete Bipartite Subgraph**，所以 **Finding Large K-itemsets is NP-hard**。
+- 等价性（存在 $K_{K,K}$ ⇔ 存在支持度 ≥ K 的 K-项集）的证明：
+    - (⇒) 设交易侧 K 个点 $T$ 与项侧 K 个点 $I$ 两两有边，则 $T$ 中每笔交易都买了 $I$ 的全部项，$\text{sup}(I)\ge K$。
+    - (⇐) 设 $\lvert I\rvert=K$ 且 $\text{sup}(I)\ge K$，任取 K 笔含 $I$ 的交易组成 $T$。对任意 $u\in T$、$v\in I$，u 买了 v，即有边 $\lbrace u,v\rbrace$，所以 $T$ 与 $I$ 构成 $K_{K,K}$。
+- 转换是多项式时间且答案相同。若 Finding Large K-itemsets 有多项式算法，已知的 NP-complete 问题也就有多项式算法，所以它是 NP-hard。它又属于 NP，因此是 NP-complete。
+
 ### 证明一个问题 P 是 NP-hard 的通用三步法 { #s21 }
 
 ![L01 Slide 21](../assets/slides/L01/s021.jpg){ .slide loading=lazy }
+
+证明问题 P 是 NP-hard 的通用三步：
+
+- **Step 1**：找一个已知的 NP-complete 问题（如 complete bipartite graph）。
+- **Step 2**：把这个 NP-complete 问题在多项式时间内**转换成 P**。方向是"已知难题 → P"，反过来只能说明 P 不比它难。
+- **Step 3**：证明解转换后的问题等价于解原 NP-complete 问题，即两边答案同为 Yes 或同为 No。
+
+本讲的对应关系：
+
+| 步骤 | 本讲 |
+|---|---|
+| Step 1 | Balanced Complete Bipartite Subgraph |
+| Step 2 | 一侧顶点 → 交易，另一侧 → 项，边 → 购买，$f\leftarrow K$，$J\leftarrow K$ |
+| Step 3 | 存在 $K_{K,K}$ ⇔ 存在 K-frequent itemset of size K |
 
 ## Apriori 的两条性质 { #sec-1-apriori-properties }
 
@@ -148,13 +300,36 @@
 
 ![L01 Slide 23](../assets/slides/L01/s023.jpg){ .slide loading=lazy }
 
+阈值取 3。{B, C} 的支持度为 3，是 large。课件接着问 {B} 和 {C} 是否 large：{B} 支持度 4，{C} 支持度 3，都是 large。
+
+**Property 1：If an itemset S is large, then any proper subset of S must be large.**
+
+证明：设 $T\subset S$，含 $S$ 的交易一定含 $T$，所以
+
+$$
+\lbrace t\mid S\subseteq t\rbrace\subseteq\lbrace t\mid T\subseteq t\rbrace\quad\Rightarrow\quad\text{sup}(T)\ge\text{sup}(S)\ge\text{minsup}
+$$
+
 ### 性质 2：非大项集的（真）超集一定不是大项集 { #s24 }
 
 ![L01 Slide 24](../assets/slides/L01/s024.jpg){ .slide loading=lazy }
 
+{B, C, E} 的支持度为 2，不是 large。课件问 {A, B, C, E}、{B, C, D, E} 是否 large：它们都是 {B, C, E} 的真超集，支持度不会超过 2，都不是 large，不用去数。
+
+**Property 2：If an itemset S is NOT large, then any proper superset of S must NOT be large.**
+
+Property 2 是 Property 1 的逆否命题。也可直接看：$S\subset U\Rightarrow\text{sup}(U)\le\text{sup}(S)\lt\text{minsup}$。
+
 ### 两条性质汇总 { #s25 }
 
 ![L01 Slide 25](../assets/slides/L01/s025.jpg){ .slide loading=lazy }
+
+两条性质并列，Apriori 的各个步骤都靠它们：
+
+| 性质 | 用在哪 | 作用 |
+|---|---|---|
+| Property 1 | Join Step 的正确性，规则生成 | 只用 $L_{k-1}$ 拼候选也不会漏掉大 k-项集 |
+| Property 2 | Prune Step | 候选有一个 (k−1)-子集不在 $L_{k-1}$ 中就直接删，不用数 |
 
 ## Apriori 算法 { #sec-1-apriori-algorithm }
 
@@ -166,6 +341,14 @@
 ??? abstract "查看第 27 页原图（逐步展示）"
     ![L01 Slide 27](../assets/slides/L01/s027.jpg){ .slide loading=lazy }
 
+Apriori 从单个项开始，扫描一遍数据库统计每个项的出现次数。第 27 页先数 A（t1、t2、t4，计数 3），第 28 页填完整张表：A 3、B 4、C 3、D 3、E 3，全部 ≥ 3。所以 {A}、{B}、{C}、{D}、{E} 都是 large 1-itemsets：
+
+$$
+L_1=\lbrace\lbrace A\rbrace,\lbrace B\rbrace,\lbrace C\rbrace,\lbrace D\rbrace,\lbrace E\rbrace\rbrace
+$$
+
+**记号**：$L_k$ = 所有大 k-项集组成的集合（元素本身是项集，所以有两层大括号）。$C_k$ = 候选 k-项集 (candidate k-itemsets) 的集合。
+
 ### Apriori 的整体流程：候选生成 → 计数 → 下一层 { #s29 }
 <span id="s30"></span>
 
@@ -174,13 +357,56 @@
 ??? abstract "查看第 29 页原图（逐步展示）"
     ![L01 Slide 29](../assets/slides/L01/s029.jpg){ .slide loading=lazy }
 
+右侧流程图是 Apriori 的**逐层 (level-wise)** 结构：
+
+- **Large 2-itemset Generation**：$L_1$ →（**Candidate Generation**）→ $C_2$ →（**"Large" Itemset Generation**）→ $L_2$。
+- **Large 3-itemset Generation**：$L_2$ → $C_3$ → $L_3$，依此类推。
+- 第 30 页补充：Candidate Generation 由 **Join Step** 和 **Prune Step** 组成，"Large" Itemset Generation 就是 **Counting Step**。
+
+```text
+L1 = { 所有支持度 >= minsup 的 1-项集 }          // 第 1 次扫描数据库
+k = 2
+while L(k-1) 非空:
+    Ck = Join(L(k-1))                            // Join Step：拼出候选
+    Ck = Prune(Ck, L(k-1))                       // Prune Step：删掉不可能 large 的候选（不扫库）
+    扫描数据库，统计 Ck 中每个候选的支持度          // Counting Step
+    Lk = { c in Ck : count(c) >= minsup }
+    k = k + 1
+输出 L1 ∪ L2 ∪ ...（所有大项集）
+```
+
+$L_k\subseteq C_k$：$C_k$ 是尚未计数的候选，$L_k$ 是计数后确认的大项集。每一层扫描一次数据库。
+
 ### 连接步的直观想法 { #s32 }
 
 ![L01 Slide 32](../assets/slides/L01/s032.jpg){ .slide loading=lazy }
 
+Join Step 的出发点：已知 {B, C} 和 {B, E} 都是 large（属于 $L_2$），那么合起来的 {B, C, E} **可能**也是 large，于是把它放进 $C_3$。
+
+这只是必要条件。由 Property 1，大 3-项集的 2-子集都在 $L_2$ 中，所以只用 $L_2$ 拼候选不会漏。但拼出来的候选未必真的 large（这里 $\text{sup}(\lbrace B,C,E\rbrace)=2\lt 3$），还要经过剪枝和计数。
+
 ### 连接步的形式化（SQL 写法） { #s33 }
 
 ![L01 Slide 33](../assets/slides/L01/s033.jpg){ .slide loading=lazy }
+
+- **Input**：$L_{k-1}$，所有大 (k−1)-项集。
+- **Output**：$C_k$，候选 k-项集。
+- **Algorithm**：把 $L_{k-1}$ 和自己连接 (self-join)。取 $p,q\in L_{k-1}$（项集内已按字母序排好），若**前 k−2 个项相同**且 **$p.\text{item}_{k-1}\lt q.\text{item}_{k-1}$**，就输出 p 的全部 k−1 个项再加上 q 的最后一项。
+
+两个条件的作用：
+
+- 前 k−2 项相同：保证 $p\cup q$ 恰好有 k 个项。
+- 最后一项严格小于：同一对只拼一次，也不会和自己拼。
+
+k = 2 时前缀为空，任意两个项都拼。本数据 $L_1$ 有 5 个项，得 $\binom{5}{2}=10$ 个候选：$C_2$ = {AB, AC, AD, AE, BC, BD, BE, CD, CE, DE}。
+
+**Join 不漏**：设 $c=\lbrace i_1\lt i_2\lt\cdots\lt i_k\rbrace$ 是大 k-项集。由 Property 1，它的两个 (k−1)-子集
+
+$$
+p=\lbrace i_1,\ldots,i_{k-2},i_{k-1}\rbrace,\qquad q=\lbrace i_1,\ldots,i_{k-2},i_k\rbrace
+$$
+
+都在 $L_{k-1}$ 中，前 k−2 项相同且 $i_{k-1}\lt i_k$，Join 一定会输出 c。
 
 !!! quote "2026 课上老师补充（12 Sept）：前缀 (prefix)"
     **(k−1)-项集的前缀 = 前 k−2 个项**（{A, B, C} 的 prefix 是 {A, B}）。
@@ -189,9 +415,18 @@
 
 ![L01 Slide 34](../assets/slides/L01/s034.jpg){ .slide loading=lazy }
 
+沿用 Join Step 的例子：若已知 {C, E} 不是 large（支持度 2 < 3），由 Property 2，它的真超集 {B, C, E} 也不可能 large，不用计数就能把它从 $C_3$ 中删掉 (prune)。剪枝只查 $L_{k-1}$，不扫数据库。某一层的候选若被剪光，这一层的扫库也省掉了。
+
 ### 剪枝步的伪代码 { #s35 }
 
 ![L01 Slide 35](../assets/slides/L01/s035.jpg){ .slide loading=lazy }
+
+对 Join Step 得到的每个候选 c，逐个检查它的 (k−1)-子集 s，只要有一个 s 不在 $L_{k-1}$ 中，就把 c 从 $C_k$ 删除。
+
+- 一个 k-项集有 k 个 (k−1)-子集。拼出它的 p、q 已在 $L_{k-1}$ 中，实际只需查其余 k−2 个。
+- k = 2 时所有子集都是 $L_1$ 中的单项，Prune 不删任何候选。
+
+课上老师的例子：假想 $L_3=\lbrace\lbrace A,B,C\rbrace,\lbrace A,B,E\rbrace\rbrace$，两者前缀都是 A, B，Join 得 $C_4=\lbrace\lbrace A,B,C,E\rbrace\rbrace$。Prune 检查四个 3-子集：{A, B, C} ✓、{A, B, E} ✓、{A, C, E} ✗、{B, C, E} ✗，所以删除，$C_4=\lbrace\ \rbrace$。Join 只保证拿来连接的两个子集是大的，其余子集要靠 Prune 检查。
 
 ### ✍️ 练习 · 2026 课堂练习（12 Sept）· 连接步：按前缀连接 vs 按公共项连接 { #EX26-12Sept-2 }
 
@@ -223,6 +458,30 @@
 ### 计数步 (Counting Step) { #s37 }
 
 ![L01 Slide 37](../assets/slides/L01/s037.jpg){ .slide loading=lazy }
+
+Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 它们是否真的 large，为此扫描数据库得到每个候选的计数：
+
+- 对 $C_k$ 中每个项集 c，从数据库得到它的计数。计数小于阈值就把 c 从 $C_k$ 删除。
+- $C_k$ 中剩下的项集就是 $L_k$。
+
+实现上整层只扫一遍数据库：每读一笔交易 t，就把 $C_k$ 中被 t 包含的候选各加 1。
+
+本数据上对 $C_2$ 计数（阈值 3）：
+
+| 候选 | 包含它的交易 | 计数 | 保留？ |
+|---|---|---|---|
+| AB | t2, t4 | 2 | ✗ |
+| AC | t4 | 1 | ✗ |
+| AD | t1, t2, t4 | 3 | ✓ |
+| AE | t2, t4 | 2 | ✗ |
+| BC | t3, t4, t5 | 3 | ✓ |
+| BD | t2, t4 | 2 | ✗ |
+| BE | t2, t4, t5 | 3 | ✓ |
+| CD | t4 | 1 | ✗ |
+| CE | t4, t5 | 2 | ✗ |
+| DE | t2, t4 | 2 | ✗ |
+
+所以 $L_2=\lbrace\lbrace A,D\rbrace,\lbrace B,C\rbrace,\lbrace B,E\rbrace\rbrace$。下一层 Join 只能由 BC 和 BE 拼出 {B, C, E}（前缀 A 只有 AD，无法配对），它的子集 {C, E} 不在 $L_2$ 中，被 Prune 删掉，$C_3=\emptyset$，算法停止，不需要第 3 次扫描。全部大项集是 $L_1$ 的 5 个加 $L_2$ 的 3 个，共 8 个。
 
 ### ✍️ 练习 · 2026 课堂练习（12 Sept）· In-class Exercise 1 Q1：Apriori 求 L1, C2, L2, C3, L3, C4 { #EX26-12Sept-1 }
 
