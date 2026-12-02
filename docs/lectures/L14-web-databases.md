@@ -240,7 +240,11 @@ $$
     &nbsp;&nbsp;ii. What are the values of hubs of these three sites?
 
 ??? success "分步解析与答案"
+    **思路**：邻接矩阵 $M$ 行 = 出发页、列 = 目标页。由 $\mathbf{h}=M\mathbf{a}$、$\mathbf{a}=M^T\mathbf{h}$ 消元，authority 用 $\mathbf{a}\leftarrow M^TM\mathbf{a}$，hub 用 $\mathbf{h}\leftarrow MM^T\mathbf{h}$。从 $(1,1,1)$ 开始，每轮缩放到**各分量之和 = 3（网页数）**，直到稳定。
+
     **(a)**
+
+    出链：x → {y, z}，y → {x}，z → {x, y}。顺序 x, y, z，$M_{ij}=1$ 当且仅当 $i\to j$：
 
     $$
     M=\begin{array}{c|ccc}
@@ -253,12 +257,20 @@ $$
 
     **(b)**
 
+    先算两个乘积：
+
     $$
-    MM^T=\begin{bmatrix}2&0&1\\0&1&1\\1&1&2\end{bmatrix},\qquad
-    M^TM=\begin{bmatrix}2&1&0\\1&2&1\\0&1&1\end{bmatrix}
+    MM^T=\begin{bmatrix}0&1&1\\1&0&0\\1&1&0\end{bmatrix}\begin{bmatrix}0&1&1\\1&0&1\\1&0&0\end{bmatrix}=\begin{bmatrix}2&0&1\\0&1&1\\1&1&2\end{bmatrix},\qquad
+    M^TM=\begin{bmatrix}0&1&1\\1&0&1\\1&0&0\end{bmatrix}\begin{bmatrix}0&1&1\\1&0&0\\1&1&0\end{bmatrix}=\begin{bmatrix}2&1&0\\1&2&1\\0&1&1\end{bmatrix}
     $$
 
-    官方解答，(i) Authorities，$\mathbf{a}\leftarrow M^TM\mathbf{a}$：
+    **(i) Authorities**，$\mathbf{a}\leftarrow M^TM\mathbf{a}$：
+
+    第 2 列：$M^TM(1,1,1)^T=(2+1+0,\ 1+2+1,\ 0+1+1)=(3,4,2)$，和为 9，乘 $3/9$ 得 $(1,\ 1.333,\ 0.667)$。
+
+    第 3 列：$M^TM(1,1.333,0.667)^T=(2+1.333,\ 1+2.667+0.667,\ 1.333+0.667)=(3.333,\ 4.333,\ 2)$，和为 9.667，乘 $3/9.667$ 得 $(1.034,\ 1.345,\ 0.621)$。
+
+    如此反复，官方解答的表：
 
     | 未归一化 | 1 | 2 | 3 | 4 | 5 | … | 8 |
     |---|---|---|---|---|---|---|---|
@@ -272,7 +284,9 @@ $$
     | y | 1 | 1.333 | 1.345 | 1.340 | 1.338 | … | **1.335** |
     | z | 1 | 0.667 | 0.621 | 0.606 | 0.6 | … | **0.594** |
 
-    (ii) Hubs，$\mathbf{h}\leftarrow MM^T\mathbf{h}$：
+    **(ii) Hubs**，$\mathbf{h}\leftarrow MM^T\mathbf{h}$：
+
+    第 2 列：$MM^T(1,1,1)^T=(2+0+1,\ 0+1+1,\ 1+1+2)=(3,2,4)$，和为 9，乘 $3/9$ 得 $(1,\ 0.667,\ 1.333)$。之后同样迭代，官方解答的表：
 
     | 未归一化 | 1 | 2 | 3 | 4 | 5 | … | last |
     |---|---|---|---|---|---|---|---|
@@ -285,6 +299,10 @@ $$
     | x | 1 | 1 | 1.034 | 1.053 | 1.062 | … | **1.070** |
     | y | 1 | 0.667 | 0.621 | 0.606 | 0.6 | … | **0.594** |
     | z | 1 | 1.333 | 1.345 | 1.340 | 1.338 | … | **1.335** |
+
+    自查：$MM^T$ 就是把 $M^TM$ 的 y、z 对调（行列同时对调），所以 hub 向量正好是 authority 向量的 y、z 对调，每列之和都约为 3。
+
+    解读：y 被 x 和 z 指向，是最好的 authority。z 指向 x 和 y 两个好 authority，是最好的 hub。完全收敛时 x 的第三位小数为 1.071，官方表格为 1.070。
 
 ## HITS 的排序方式 { #sec-1-hits-ranking }
 
@@ -331,7 +349,18 @@ $$
     (b) Suppose that each site is given a score which is defined to be the sum of its authority weight and its hub weight. Please rank the sites in descending order of the scores of the sites. (If there are any ties, please rank the sites according to the alphabetical order.)
 
 ??? success "分步解析与答案"
+    **思路**：写邻接矩阵 $M$ → 算 $M^TM$、$MM^T$ → 从全 1 向量迭代，每轮归一化到**各分量之和 = 4（网站数）** → 收敛值即 normalized weight。(b) 按 hub + authority 之和排序。
+
+    ```text
+    A ───→ B
+    │
+    ↓
+    C ⇄ D
+    ```
+
     **(a)**
+
+    **Step 1：邻接矩阵**（行 = from，列 = to）
 
     $$
     M=\begin{array}{c|cccc}
@@ -343,17 +372,66 @@ $$
     \end{array}
     $$
 
+    **Step 2：$M^TM$（authority 用）和 $MM^T$（hub 用）**
+
+    $(M^TM)_{ij}$ = 同时指向 $i$ 和 $j$ 的网站数，例如 C 被 A、D 指向，$(M^TM)_{CC}=2$，A 同时指向 B、C，$(M^TM)_{BC}=1$。$(MM^T)_{ij}$ = $i$ 和 $j$ 共同指向的网站数，例如 A 指向 2 个网站，$(MM^T)_{AA}=2$，A、D 都指向 C，$(MM^T)_{AD}=1$。
+
     $$
     M^TM=\begin{bmatrix}0&0&0&0\\0&1&1&0\\0&1&2&0\\0&0&0&1\end{bmatrix},\qquad
     MM^T=\begin{bmatrix}2&0&0&1\\0&0&0&0\\0&0&1&0\\1&0&0&1\end{bmatrix}
     $$
 
-    官方解答：Since $\mathbf{h}=M\mathbf{a}$，$\mathbf{h}=MM^T\mathbf{h}$，$\mathbf{a}=M^T\mathbf{h}$，$\mathbf{a}=M^TM\mathbf{a}$。收敛结果：
+    官方解答：Since $\mathbf{h}=M\mathbf{a}$，$\mathbf{h}=MM^T\mathbf{h}$，$\mathbf{a}=M^T\mathbf{h}$，$\mathbf{a}=M^TM\mathbf{a}$。
+
+    **Step 3：迭代 authority**
+
+    第 2 轮：$M^TM(1,1,1,1)^T=(0,\ 1+1,\ 1+2,\ 1)=(0,2,3,1)$，和为 6，乘 $4/6$ 得 $(0,\ 1.333333,\ 2,\ 0.666667)$。
+
+    第 3 轮：$M^TM(0,1.333333,2,0.666667)^T=(0,\ 3.333333,\ 5.333333,\ 0.666667)$，和为 9.333333，乘 $4/9.333333$ 得 $(0,\ 1.428571,\ 2.285714,\ 0.285714)$。
+
+    | 归一化 authority（和 = 4） | A | B | C | D |
+    |---|---|---|---|---|
+    | 第 1 轮 | 1 | 1 | 1 | 1 |
+    | 第 2 轮 | 0 | 1.333333 | 2 | 0.666667 |
+    | 第 3 轮 | 0 | 1.428571 | 2.285714 | 0.285714 |
+    | 第 4 轮 | 0 | 1.485714 | 2.4 | 0.114286 |
+    | 第 5 轮 | 0 | 1.511111 | 2.444444 | 0.044444 |
+    | 第 6 轮 | 0 | 1.521368 | 2.461538 | 0.017094 |
+    | 第 8 轮 | 0 | 1.526909 | 2.470588 | 0.002503 |
+    | 第 12 轮 | 0 | 1.527844 | 2.472103 | 0.000053 |
+
+    **Step 4：迭代 hub**
+
+    第 2 轮：$MM^T(1,1,1,1)^T=(2+1,\ 0,\ 1,\ 1+1)=(3,0,1,2)$，和为 6，乘 $4/6$ 得 $(2,\ 0,\ 0.666667,\ 1.333333)$。
+
+    | 归一化 hub（和 = 4） | A | B | C | D |
+    |---|---|---|---|---|
+    | 第 1 轮 | 1 | 1 | 1 | 1 |
+    | 第 2 轮 | 2 | 0 | 0.666667 | 1.333333 |
+    | 第 3 轮 | 2.285714 | 0 | 0.285714 | 1.428571 |
+    | 第 4 轮 | 2.4 | 0 | 0.114286 | 1.485714 |
+    | 第 5 轮 | 2.444444 | 0 | 0.044444 | 1.511111 |
+    | 第 8 轮 | 2.470588 | 0 | 0.002503 | 1.526909 |
+
+    **为什么收敛到这几个数**：authority 中 B、C 只受 $M^TM$ 的块 $\begin{bmatrix}1&1\\1&2\end{bmatrix}$ 影响，D 每轮只乘 1。该块最大特征值 $\frac{3+\sqrt5}{2}\approx2.618>1$，所以归一化后 D → 0，(B, C) 趋于特征向量 $(1,\ \frac{1+\sqrt5}{2})$，缩放到和 = 4 得 $(1.527864,\ 2.472136)$。hub 同理，(A, D) 的块是 $\begin{bmatrix}2&1\\1&1\end{bmatrix}$，C → 0。
+
+    官方解答给出的收敛结果：
 
     $$
     \mathbf{h}=\begin{bmatrix}2.472136\\0\\0\\1.527864\end{bmatrix},\qquad
     \mathbf{a}=\begin{bmatrix}0\\1.527864\\2.472136\\0\end{bmatrix}
     $$
+
+    **(b)** score = authority + hub：
+
+    | 网站 | authority weight + hub weight |
+    |---|---|
+    | A | 0 + 2.472136 = 2.472136 |
+    | B | 1.527864 + 0 = 1.527864 |
+    | C | 2.472136 + 0 = 2.472136 |
+    | D | 0 + 1.527864 = 1.527864 |
+
+    A 与 C 并列最高，B 与 D 并列。
 
     > (b) The scores of A, B, C, D are 2.472136, 1.527864, 2.472136 and 1.527864. Breaking ties alphabetically, the ranking is A, C, B, D.
 
@@ -448,7 +526,15 @@ $$
     (b) Consider PageRank Algorithm. What are the values of page ranks of these three sites?
 
 ??? success "分步解析与答案"
+    **思路**：随机矩阵 **列 = 出发页，行 = 目标页**，$j$ 有 $d$ 条出链就在它指向的每个网页那一行填 $1/d$，**每列之和 = 1**。从 $\mathbf{r}=(1,1,1)$ 反复 $\mathbf{r}\leftarrow M\mathbf{r}$ 直到稳定。
+
     **(a)**
+
+    | 出发页 | 出链 | 该列的值 |
+    |---|---|---|
+    | x | y, z | y、z 行各填 0.5 |
+    | y | x | x 行填 1 |
+    | z | x, y | x、y 行各填 0.5 |
 
     $$
     M=\begin{array}{c|ccc}
@@ -459,13 +545,24 @@ $$
     \end{array}
     $$
 
-    **(b)** 官方解答的表：
+    **(b)** 迭代 $\mathbf{r}\leftarrow M\mathbf{r}$，按行展开：$x'=y+0.5z$，$y'=0.5x+0.5z$，$z'=0.5x$。
+
+    - 第 2 列：$x=1+0.5=1.5$，$y=0.5+0.5=1$，$z=0.5$
+    - 第 3 列：$x=1+0.25=1.25$，$y=0.75+0.25=1$，$z=0.75$
+    - 第 4 列：$x=1+0.375=1.375$，$y=0.625+0.375=1$，$z=0.625$
+    - 第 5 列：$x=1+0.3125=1.3125$，$y=0.6875+0.3125=1$，$z=0.6875$
+
+    官方解答的表：
 
     | | 1 | 2 | 3 | 4 | 5 | … | final |
     |---|---|---|---|---|---|---|---|
     | x | 1 | 1.5 | 1.25 | 1.375 | 1.313 | … | **1.334** |
     | y | 1 | 1 | 1 | 1 | 1 | … | **1** |
     | z | 1 | 0.5 | 0.75 | 0.625 | 0.688 | … | **0.666** |
+
+    x、z 在稳定值附近来回摆动、越摆越小，每列之和始终是 3。
+
+    **解方程验算**：稳定时 $\mathbf{r}=M\mathbf{r}$，且 $x+y+z=3$。由 $z=0.5x$、$y=0.5x+0.5z=0.75x$，得 $x+0.75x+0.5x=2.25x=3$，所以 $x=4/3\approx1.333$，$y=1$，$z=2/3\approx0.667$。官方表格的 1.334 / 0.666 是第 10 轮的值。
 
 ### ✍️ 练习 · 2026 课堂练习 (11 Nov) · 证明 PageRank 迭代保持向量各分量之和不变 { #EX26-11Nov-2 }
 
@@ -479,6 +576,10 @@ $$
     （$M$ 是 PageRank 的随机矩阵，[随机矩阵 (Stochastic matrix)](#s22)。）
 
 ??? success "分步解析与答案"
+    **思路**：唯一要用的性质是**随机矩阵的每一列之和都等于 1**（第 $j$ 列是从网页 $j$ 出发的概率分布）。把 $\mathbf{r}_n$ 的三个分量相加后按 $r_{0,1}$、$r_{0,2}$、$r_{0,3}$ **分组**，每组系数恰好是一列之和。
+
+    **Step 1：把矩阵乘法写开**
+
     $$
     \begin{bmatrix} r_{n,1}\\ r_{n,2}\\ r_{n,3}\end{bmatrix}
     =
@@ -492,6 +593,8 @@ $$
     \end{bmatrix}
     $$
 
+    **Step 2：求和，并按 $r_{0,j}$ 重新分组**
+
     $$
     \begin{aligned}
     \text{Sum of the values in } \mathbf{r}_n
@@ -504,6 +607,8 @@ $$
     &= \text{sum of the values in } \mathbf{r}_0
     \end{aligned}
     $$
+
+    第 3 个等号用到了“每列之和 = 1”：$m_{11}+m_{21}+m_{31}$ 是第 1 列之和，其余同理。这要求每个网页至少有一条出链，否则该列全 0，总和会减少。
 
 ## Spider Trap（蜘蛛陷阱） { #sec-1-spider-trap }
 
@@ -649,7 +754,23 @@ $$
     (ii) What is the base set in this query? Please list the webpage in this set.
 
 ??? success "分步解析与答案"
-    **(a)(i)**
+    **Part (a)**：构造随机矩阵（列 = 出发页），找 spider trap，再用 $\mathbf{r}=0.8M\mathbf{r}+\mathbf{c}$ 迭代求排名。
+
+    ```text
+    P ⇄ R
+        │
+        ↓
+    Q ⇄ S
+    ```
+
+    **(a)(i)** $j$ 有 $d$ 条出链，就在第 $j$ 列它指向的每一行填 $1/d$：
+
+    | 出发页 | 出链 | 该列 |
+    |---|---|---|
+    | P | R | R 行填 1 |
+    | Q | S | S 行填 1 |
+    | R | P, S | P、S 行各填 0.5 |
+    | S | Q | Q 行填 1 |
 
     $$
     M=\begin{array}{c|cccc}
@@ -663,13 +784,32 @@ $$
 
     **(a)(ii)** Yes. The spider trap corresponds to the set {Q, S}.
 
-    **(a)(iii)**
+    Spider trap = 一组没有链接指向组外的网页。Q 只指向 S，S 只指向 Q，没有链接离开 {Q, S}，而 R → S 还会不断把重要度送进来。{P, R} 不是，因为 R 有一条链接指向组外的 S。
+
+    **(a)(iii)** 为了避免 spider trap 吸走全部重要度，课件用 $\mathbf{r}=0.8M\mathbf{r}+\mathbf{c}$，$\mathbf{c}$ 的每个分量是 0.2：
 
     $$
     \begin{bmatrix}P\\Q\\R\\S\end{bmatrix} = 0.8\begin{bmatrix}0&0&0.5&0\\0&0&0&1\\1&0&0&0\\0&1&0.5&0\end{bmatrix}\begin{bmatrix}P\\Q\\R\\S\end{bmatrix} + \begin{bmatrix}0.2\\0.2\\0.2\\0.2\end{bmatrix}
     $$
 
-    **(a)(iv)** 官方解答的表：
+    **(a)(iv)** 按行展开：
+
+    $$
+    \begin{aligned}
+    P' &= 0.8\times0.5R+0.2=0.4R+0.2\\
+    Q' &= 0.8S+0.2\\
+    R' &= 0.8P+0.2\\
+    S' &= 0.8(Q+0.5R)+0.2
+    \end{aligned}
+    $$
+
+    从 $(1,1,1,1)$ 开始：
+
+    - 第 2 列：$P=0.4+0.2=0.6$，$Q=0.8+0.2=1.0$，$R=0.8+0.2=1.0$，$S=0.8\times1.5+0.2=1.4$
+    - 第 3 列：$P=0.4\times1+0.2=0.6$，$Q=0.8\times1.4+0.2=1.32$，$R=0.8\times0.6+0.2=0.68$，$S=0.8\times(1+0.5)+0.2=1.4$
+    - 第 4 列：$P=0.4\times0.68+0.2=0.472$，$Q=0.8\times1.4+0.2=1.32$，$R=0.8\times0.6+0.2=0.68$，$S=0.8\times(1.32+0.34)+0.2=1.528$
+
+    官方解答的表：
 
     | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | … | 13 |
     |---|---|---|---|---|---|---|---|---|---|
@@ -678,11 +818,29 @@ $$
     | R | 1 | 1.0 | 0.68 | 0.68 | 0.58 | 0.58 | 0.54 | … | 0.53 |
     | S | 1 | 1.4 | 1.4 | 1.53 | 1.53 | 1.57 | 1.57 | … | 1.59 |
 
+    图里都是 2-环（P⇄R、Q⇄S），所以每个值每隔一轮才变一次。最后 S > Q > R > P。
+
     So the ranking is **S, Q, R, P**.
 
-    **(b)(i)** The root set is {w3, w6, w7, w8, w12}.
+    也可直接解方程组：由 $P=0.4R+0.2$ 与 $R=0.8P+0.2$ 得 $P=7/17\approx0.41$，$R=9/17\approx0.53$。再由 $Q=0.8S+0.2$ 与 $S=0.8Q+0.4R+0.2$ 得 $S=27/17\approx1.59$，$Q=25/17\approx1.47$。四者之和 $=68/17=4$，与迭代结果一致。
 
-    **(b)(ii)** The link pages are w2, w9 and w10, so the base set is {w2, w3, w6, w7, w8, w9, w10, w12}.
+    **Part (b)**：HITS 的 Sampling Step，root set = 含查询词的网页，base set = root set ∪ link pages（被 root set 指向或指向 root set 的网页）。
+
+    **(b)(i)** 含 “Raymond” 或 “Wong”（含其一即可）的网页：
+
+    - 含 “Raymond”：w3 (Raymond Lee)、w7 (Raymond Wong)
+    - 含 “Wong”：w6 (Jason Wong)、w7 (Raymond Wong)、w8 (Libin Wong)、w12 (Tianwen Wong)
+
+    The root set is {w3, w6, w7, w8, w12}.
+
+    **(b)(ii)** 找 link pages（只扩展一步，两个方向都算）：
+
+    - 根集指向的：w3 → w2，w6 → w9，w8 → w9，w7 → w10
+    - 指向根集的：w10 → w7
+
+    w4、w5（Lady Gaga → Chi Wing）和根集没有任何链接，w1、w11 没有链接。w12 虽然没有链接，但它本身在根集里。
+
+    The link pages are w2, w9 and w10, so the base set is {w2, w3, w6, w7, w8, w9, w10, w12}.
 
 ## 本章知识点速查 { #summary }
 

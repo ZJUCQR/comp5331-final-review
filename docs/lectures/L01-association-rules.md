@@ -131,7 +131,13 @@ $$
     | 1 | 1 |
     | … | |
 
+    **Step 1**：supp({B, C}) ≥ 3 说明至少有 3 行 B、C 同为 1（表中前三行），这些行里 B 都是 1。
+
+    **Step 2**：其余行（表中 …）还可能只含 B 不含 C，只会让 supp({B}) 更大，不会更小。所以
+
     *Every transaction that contains {B, C} also contains {B}, so supp({B}) ≥ supp({B, C}) ≥ 3.*
+
+    **Step 3：推广。** 若 $X\subseteq Y$，每笔含 $Y$ 的交易都含 $X$，所以 $\text{supp}(X)\ge\text{supp}(Y)$。这就是支持度的反单调性 (anti-monotonicity)。
 
 ### 问题定义：找出所有"有趣"的关联规则（两步法） { #s14 }
 
@@ -185,6 +191,14 @@ $$
     **Show that S2 = S0.**
 
 ??? success "分步解析与答案"
+    **思路**：集合相等要双向证明。Claim 1 证 $S_2\subseteq S_0$（S2 没有多出规则），Claim 2 证 $S_0\subseteq S_2$（S2 没有漏掉规则）。以规则 B → C 作代表，对任何规则论证完全一样。
+
+    **本例验证**：
+
+    - Step 1：各项集支持度为 A 2、B 4、C 3、{A,B} 2、{A,C} 1、{B,C} 3、{A,B,C} 1，留下 ≥ 3 的。
+    - Step 2：S1 中满足 X ⊂ Y 的只有两对，({B}, {B,C}) 得 3/4 = 75%，({C}, {B,C}) 得 3/3 = 100%，都 ≥ 50%。
+    - 直接按定义求 S0：含 A 的规则支持度都 ≤ 2，不含 A 的只有 B→C（支持度 3，置信度 75%）和 C→B（支持度 3，置信度 100%）。
+
     S1 = {{B}:4, {C}:3, {B,C}:3}，S2 = {B→C (75%), C→B (100%)} = S0。
 
     **Claim 1：For each rule (e.g. B→C) in S2, it is in S0.**
@@ -194,14 +208,20 @@ $$
     - "Since B → C is in S2, we know that we have to calculate $\frac{\text{supp}(\{B,C\})}{\text{supp}(\{B\})}$ in Step (\*)"
     - "In other words, {B, C} and {B} are in S1, which means that supp({B, C}) ≥ 3 and supp({B}) ≥ 3"
     - "Since supp(B → C) = supp({B, C}), supp(B → C) ≥ 3"
+    - 置信度和支持度两个条件都满足，所以 B → C ∈ S0。
 
     **Claim 2：For each rule (e.g. B→C) in S0, it is in S2.**
 
     - "Since B → C is in S0, conf(B → C) ≥ 50% ⇒ $\frac{\text{supp}(\{B,C\})}{\text{supp}(\{B\})}\ge 50\%$; supp(B → C) ≥ 3."
     - "Since supp({B, C}) = supp(B → C), supp({B, C}) ≥ 3. Thus, {B, C} is in S1"
     - "Since supp({B, C}) ≥ 3, supp({B}) ≥ 3. Thus, {B} is in S1"
+        - 理由：含 {B, C} 的交易都含 B，所以 supp({B}) ≥ supp({B, C})。没有这一步，Step 2 就可能在 S1 里找不到分母 supp({B})。
     - "Since {B} is in S1, and {B, C} is in S1, Step 2 must consider {B} and {B, C} together, and must generate B → C (since $\frac{\text{supp}(\{B,C\})}{\text{supp}(\{B\})}\ge 50\%$)"
     - "B → C is in S2"
+
+    **结论**：由 Claim 1 和 Claim 2，$S_2\subseteq S_0$ 且 $S_0\subseteq S_2$，所以 $S_2=S_0$。
+
+    **推广到任意规则**：把 {B} 换成 X，{B, C} 换成 $Y=X\cup Z$，规则 $X\to Z$ 中 $Z=Y-X$，证明逐字不变。
 
 ## NP-hardness：为什么"找大项集"本质上很难 { #sec-1-np-hardness }
 
@@ -446,6 +466,10 @@ $$
 
     $L_2=\{\{A,E\},\{C,E\}\}$（前缀分别是 A 和 C）
 
+    **Join Step**：2-项集的前缀就是排序后的第一个项。My Approach 要求前缀相同，A ≠ C，不连接，没有候选。Your Approach 只要求有公共项，{A, E} 与 {C, E} 共有 E，连接得 {A, C, E}。
+
+    **Prune Step**：候选的任一 2-子集不在 $L_2$ 中就删除。My Approach 没有候选，剪枝后仍为空。
+
     | | Join Step 后 | Prune Step 后 |
     |---|---|---|
     | My Approach（同前缀才连） | $C_3^{(my)}=\{\ \}$ | $C_3'^{(my)}=\{\ \}$ |
@@ -453,7 +477,14 @@ $$
 
     Your Approach 的剪枝检查：{A, C, E} → ① {A, C} ✗　② {A, E} ✓　③ {C, E} ✓，有一个子集不在 $L_2$ 中，删除。
 
+    **证明两个 Claim（一般情形）**：下面这句英文证明了 Claim 1 和 Claim 2 的 ⊇ 方向。
+
     *Two itemsets with the same prefix always share an item, so $C_3^{(my)}\subseteq C_3^{(your)}$. A candidate {c1, c2, c3} that survives pruning has {c1, c2} and {c1, c3} in $L_2$, which share the prefix c1 and are joined by my approach, so $C_3'^{(my)}=C_3'^{(your)}$.*
+
+    - ⊇ 方向的细节：$c_1\lt c_2\lt c_3$ 按字母序排好，{c1, c2} 与 {c1, c3} 前缀相同且 $c_2\lt c_3$，满足连接条件，生成的候选就是 c。c 的 2-子集全在 $L_2$ 中，在 My Approach 下也能通过剪枝。
+    - ⊆ 方向：由 Claim 1，My 的候选都是 Your 的候选，两种方法的剪枝标准相同，所以 My 剪枝后留下的候选在 Your 中也会留下。
+
+    **结论**：按前缀连接产生的候选更少（本例 Your 多出的 {A, C, E} 注定被剪），剪枝之后一个都不少。
 
 ### 计数步 (Counting Step) { #s37 }
 
@@ -503,12 +534,79 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     Follow the steps of the Apriori Algorithm and deduce L<sub>1</sub>, C<sub>2</sub>, L<sub>2</sub>, C<sub>3</sub>, L<sub>3</sub>, C<sub>4</sub>, … until all the large itemsets are discovered.
 
 ??? success "分步解析与答案"
+    **Step 0：把 0/1 表翻译成交易**（按行编号，support ≥ 2 即为 large）：
+
     t1 = {A, D}，t2 = {A, D, E}，t3 = {C}，t4 = {A, C, D, E}，t5 = {A, C, E}。
 
-    - **$L_1$**：A 4、B 0、C 3、D 3、E 3 → $L_1=\{\{A\},\{C\},\{D\},\{E\}\}$。
-    - **$C_2$** = {AC, AD, AE, CD, CE, DE}，计数 2、3、3、1、2、2 → $L_2=\{\{A,C\},\{A,D\},\{A,E\},\{C,E\},\{D,E\}\}$。
-    - **$C_3$**：Join 得 {ACD, ACE, ADE}，Prune 删 ACD（{C, D} ∉ $L_2$）→ $C_3=\{\{A,C,E\},\{A,D,E\}\}$，计数均为 2 → $L_3=C_3$。
-    - **$C_4$**：ACE 与 ADE 前缀不同 → $C_4=\{\ \}$。
+    **Step 1：数单个项，得到 $L_1$**
+
+    | item | 出现在 | count | large? |
+    |---|---|---|---|
+    | A | t1, t2, t4, t5 | 4 | ✓ |
+    | B | 无 | 0 | ✗ |
+    | C | t3, t4, t5 | 3 | ✓ |
+    | D | t1, t2, t4 | 3 | ✓ |
+    | E | t2, t4, t5 | 3 | ✓ |
+
+    $$
+    L_1=\{\{A\},\{C\},\{D\},\{E\}\}
+    $$
+
+    **Step 2：Large 2-itemset Generation**
+
+    - *Join/Prune Step*：k = 2 时前缀为空，$L_1$ 中任意两项都连接，得到 $\binom{4}{2}=6$ 个候选。它们的 1-子集都在 $L_1$ 中，剪枝不删任何候选。
+
+    $$
+    C_2=\{\{A,C\},\{A,D\},\{A,E\},\{C,D\},\{C,E\},\{D,E\}\}
+    $$
+
+    - *Counting Step*（扫描数据库）：
+
+    | 候选 | 出现在 | count | large? |
+    |---|---|---|---|
+    | {A, C} | t4, t5 | 2 | ✓ |
+    | {A, D} | t1, t2, t4 | 3 | ✓ |
+    | {A, E} | t2, t4, t5 | 3 | ✓ |
+    | {C, D} | t4 | 1 | ✗ |
+    | {C, E} | t4, t5 | 2 | ✓ |
+    | {D, E} | t2, t4 | 2 | ✓ |
+
+    $$
+    L_2=\{\{A,C\},\{A,D\},\{A,E\},\{C,E\},\{D,E\}\}
+    $$
+
+    **Step 3：Large 3-itemset Generation**
+
+    - *Join Step*（前缀 = 前 1 个项，同前缀的两两连接）：
+        - 前缀 A：{A,C}、{A,D}、{A,E} 两两连接，得 {A,C,D}、{A,C,E}、{A,D,E}
+        - 前缀 C：只有 {C,E}，没有配对
+        - 前缀 D：只有 {D,E}，没有配对
+
+    $$
+    C_3=\{\{A,C,D\},\{A,C,E\},\{A,D,E\}\}
+    $$
+
+    - *Prune Step*：逐个检查候选的 2-子集是否都在 $L_2$ 中。
+
+    | 候选 | ① | ② | ③ | 结果 |
+    |---|---|---|---|---|
+    | {A, C, D} | {A, C} ✓ | {A, D} ✓ | {C, D} ✗ | **删除** |
+    | {A, C, E} | {A, C} ✓ | {A, E} ✓ | {C, E} ✓ | 保留 |
+    | {A, D, E} | {A, D} ✓ | {A, E} ✓ | {D, E} ✓ | 保留 |
+
+    $$
+    C_3=\{\{A,C,E\},\{A,D,E\}\}
+    $$
+
+    - *Counting Step*：{A, C, E} 出现在 t4、t5，count = 2 ✓。{A, D, E} 出现在 t2、t4，count = 2 ✓。
+
+    $$
+    L_3=\{\{A,C,E\},\{A,D,E\}\}
+    $$
+
+    **Step 4：Large 4-itemset Generation**
+
+    - *Join Step*：{A, C, E} 的前缀是 "A, C"，{A, D, E} 的前缀是 "A, D"，前缀不同，不连接，$C_4=\{\ \}$。候选为空，算法结束。
 
     **最终答案（官方）**：
 
@@ -518,6 +616,8 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     &=\{\{A\},\{C\},\{D\},\{E\},\{A,C\},\{A,D\},\{A,E\},\{C,E\},\{D,E\},\{A,C,E\},\{A,D,E\}\}
     \end{aligned}
     $$
+
+    共 4 + 5 + 2 = 11 个大项集。
 
 ### ✍️ 练习 · 2026 HW1 Q1 · 改造 Apriori 挖掘序列模式 (k-sequences) 与 important ratio { #HW26-1-Q1 }
 
@@ -563,7 +663,18 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     Note that when we compute the important ratio, if we encounter a division of a non-zero number by zero, we could regard it as a positive infinity value.
 
 ??? success "分步解析与答案"
+    **题意**
+
+    - 序列：同一顾客的所有交易按时间排好，每笔交易是一个元素（一个项集）。X 的序列 ⟨{A,B,C}, {D,E}, {G}⟩ 表示先买 A、B、C，后来买 D、E，再后来买 G。
+    - 子序列：S 的每个元素依次包含于 S' 的某个元素，且位置严格递增。例如 ⟨{A}, {D}⟩ 是 X 的子序列，{A} ⊆ 第 1 个元素，{D} ⊆ 第 2 个元素，1 < 2。
+    - k-序列：所有元素里项的总数为 k。⟨{D, E}⟩ 和 ⟨{D}, {E}⟩ 都是 2-序列，但两者不同。前者要求 D、E 在同一次购物中买，后者要求先买 D、之后另一次再买 E。
+    - 支持度：有多少个顾客的序列包含它，每个顾客最多算 1 次。
+
+    ---
+
     **(a) 官方答案：Yes. It can be adapted.**
+
+    **为什么能改造**：Apriori 的前提是反单调性。若 S 是 S' 的子序列，凡是包含 S' 的顾客也包含 S，所以 support(S) ≥ support(S')。频繁序列的子序列一定频繁，可以照搬 Apriori 的 Join、Prune、Count 框架，只是把"子集"换成"子序列"。
 
     官方原文：First of all, we obtain the 2-sequence by scanning the database. (NOTE: The 2-sequence contains two kinds of sequences – (1) the sequence contains only one timestamp entry (e.g. ⟨{D, E}⟩) and (2) the sequence contains two or more timestamp entries (e.g. ⟨{D}, {E}⟩).)
 
@@ -583,7 +694,18 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
 
     **Step 1：得到 $L_2$**
 
-    单项 support：A、D、E、G 为 2，其余 1。⟨{D}, {G}⟩、⟨{E}, {G}⟩、⟨{D, G}⟩、⟨{E, G}⟩ 均为 1。
+    单个项的支持度：A（X、Y 都有）2，B 1，C 1，D 2，E 2，F 1，G 2。由反单调性，含 B、C、F 的序列支持度都 ≤ 1，只需在 A、D、E、G 上检查两种形状的 2-序列：
+
+    | 2-序列 | X = ⟨{A,B,C}, {D,E}, {G}⟩ | Y = ⟨{A,F}, {D,E,G}⟩ | support |
+    |---|---|---|---|
+    | ⟨{A}, {D}⟩ | ✓（位置 1, 2） | ✓（位置 1, 2） | **2** |
+    | ⟨{A}, {E}⟩ | ✓ | ✓ | **2** |
+    | ⟨{A}, {G}⟩ | ✓（位置 1, 3） | ✓（位置 1, 2） | **2** |
+    | ⟨{D, E}⟩ | ✓（第 2 个元素） | ✓（第 2 个元素） | **2** |
+    | ⟨{D}, {G}⟩ | ✓（位置 2, 3） | ✗（D、G 在同一个元素里） | 1 |
+    | ⟨{E}, {G}⟩ | ✓ | ✗ | 1 |
+    | ⟨{D, G}⟩、⟨{E, G}⟩ | ✗ | ✓ | 1 |
+    | ⟨{D}, {E}⟩ 等其他 | ✗ | ✗ | 0 |
 
     官方结果：
 
@@ -598,19 +720,35 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     1. If the last two items in $s^{(2)}$ belong the same timestamp element, then the last item in $s^{(2)}$ is part of the last timestamp element in $s^{(1)}$ in the joined sequence. (e.g. Suppose we have frequent sequences ⟨{A},{B},{C}⟩ and ⟨{B},{C, D}⟩ in $L_{k-1}$. Candidate ⟨{A},{B},{C, D}⟩ is obtained by joining ⟨{A},{B},{C}⟩ and ⟨{B},{C, D}⟩.)
     2. If the last two items in $s^{(2)}$ belong to different timestamp elements, then the last item in $s^{(2)}$ becomes a separate timestamp element appended to the end of $s^{(1)}$ in the joined sequence. (e.g. Suppose we have frequent sequences ⟨{A},{B},{C}⟩ and ⟨{B},{C},{D}⟩ in $L_{k-1}$. Candidate ⟨{A},{B},{C},{D}⟩ is obtained by joining ⟨{A},{B},{C}⟩ and ⟨{B},{C},{D}⟩.)
 
+    在本例中逐对检查：
+
+    | $s^{(1)}$ | 去掉第一个项 | $s^{(2)}$ | 去掉最后一个项 | 相同？ | 结果 |
+    |---|---|---|---|---|---|
+    | ⟨{A}, {D}⟩ | ⟨{D}⟩ | ⟨{D, E}⟩ | ⟨{D}⟩ | ✓ | D、E 在 $s^{(2)}$ 中同一元素，按条件 1 → **⟨{A}, {D, E}⟩** |
+    | ⟨{A}, {E}⟩ | ⟨{E}⟩ | 以 E 开头的序列 | — | 无 | — |
+    | ⟨{A}, {G}⟩ | ⟨{G}⟩ | 以 G 开头的序列 | — | 无 | — |
+    | ⟨{D, E}⟩ | ⟨{E}⟩ | 以 E 开头的序列 | — | 无 | — |
+    | ⟨{A}, {x}⟩ | ⟨{x}⟩ | ⟨{A}, {y}⟩ | ⟨{A}⟩ | 仅当 x = A，不存在 | — |
+
     官方：we obtain one candidate 3-sequence ⟨{A}, {D,E}⟩ (by joining ⟨{A}, {D}⟩ and ⟨{D, E}⟩) after the join step.
 
     **Step 3：Prune**
+
+    ⟨{A}, {D,E}⟩ 去掉任一个项得到它的三个 2-子序列：去掉 A 得 ⟨{D, E}⟩，去掉 D 得 ⟨{A}, {E}⟩，去掉 E 得 ⟨{A}, {D}⟩。
 
     官方原文：A candidate k-sequence is pruned if at least one of its (k-1)-sequence is infrequent. For example, ⟨{A}, {D,E}⟩ is a candidate 3-sequence. We need to check whether ⟨{A}, {E}⟩ is a frequent 2-sequence (NOTE: We do not need to check whether ⟨{A}, {D}⟩ and ⟨{D, E}⟩ are frequent 2-sequence because ⟨{A}, {D,E}⟩ was generated from these two frequent sequences). Since ⟨{A}, {E}⟩ is frequent, ⟨{A}, {D,E}⟩ is also considered as a candidate 3-sequence after the prune step.
 
     **Step 4：Counting**
 
+    扫描两个顾客：X 中 {A} ⊆ 第 1 个元素，{D, E} ⊆ 第 2 个元素 ✓。Y 中 {A} ⊆ {A, F}，{D, E} ⊆ {D, E, G} ✓。support = 2，所以 $L_3=\{\langle\{A\},\{D,E\}\rangle\}$。
+
     官方：As the support of ⟨{A}, {D,E}⟩ is 2, then it is one of the final results.
 
-    **Step 5**：$C_4=\varnothing$（官方：We repeat the process until $L_k$ is an empty set）。
+    **Step 5**：$L_3$ 只有一个序列，它去掉第一个项是 ⟨{D, E}⟩，去掉最后一个项是 ⟨{A}, {D}⟩，两者不同，无法连接，所以 $C_4=\varnothing$，循环结束（官方：We repeat the process until $L_k$ is an empty set）。
 
     **官方最后一句**：In our running example, all sequences with support at least 2 are {⟨{A}, {D,E}⟩}.
+
+    按官方算法第 9 行，返回的是各层结果 $L_2\cup L_3$ = {⟨{A},{D}⟩, ⟨{A},{E}⟩, ⟨{A},{G}⟩, ⟨{D,E}⟩, ⟨{A},{D,E}⟩}。
 
     ---
 
@@ -625,9 +763,16 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     Customer Z, Rich = No,  time 4, items A, B
     ```
 
+    对应序列：W (Yes) ⟨{A, B, C}⟩，X (Yes) ⟨{A, B, C}⟩，Y (No) ⟨{A, B, C}⟩，Z (No) ⟨{A, B}⟩。
+
+    | 序列 | 包含它的 Yes 顾客 | 包含它的 No 顾客 | important ratio |
+    |---|---|---|---|
+    | ⟨{A, B, C}⟩（3-序列） | W, X → 2 | Y → 1 | 2/1 = **2** ≥ 2 ✓ |
+    | ⟨{A, B}⟩（它的子序列） | W, X → 2 | Y, Z → 2 | 2/2 = **1** < 2 ✗ |
+
     官方原文：Note that ⟨{A, B}⟩ is a subsequence of ⟨{A, B, C}⟩ but the important ratio of ⟨{A, B}⟩ is smaller than the important ratio of ⟨{A, B, C}⟩. Thus, the apriori property is not satisfied. Thus, we cannot adapt the Apriori algorithm.
 
-    ⟨{A,B,C}⟩：2/1 = 2，⟨{A,B}⟩：2/2 = 1。
+    **为什么**：important ratio 是两个支持度的比值，不反单调。加入 C 后 No 组的 Z 不再包含它，分母从 2 降到 1，比值从 1 升到 2。若因 ⟨{A, B}⟩ 不满足就剪掉它的超序列，会漏掉 ⟨{A, B, C}⟩。
 
     ---
 
@@ -647,12 +792,14 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
 
     官方反例：⟨{A}, {B}, {B}, {C}⟩、⟨{A}, {B}⟩、⟨{A}, {B}⟩。
 
-    | 序列 | 总出现次数 | 包含它的顾客数 | 新 support |
-    |---|---|---|---|
-    | ⟨{A}, {B}⟩ | 2 + 1 + 1 = 4 | 3 | 4/3 ≈ 1.33 |
-    | ⟨{A}, {B}, {C}⟩ | 2（(1,2,4)、(1,3,4)） | 1 | 2/1 = 2 |
+    | 序列 | 每个顾客中的出现次数 | 总出现次数 | 包含它的顾客数 | 新 support |
+    |---|---|---|---|---|
+    | ⟨{A}, {B}⟩ | 第 1 位 A 配第 2 或第 3 个元素的 B，得 2，第 2、3 位各 1 | 2 + 1 + 1 = 4 | 3 | 4/3 ≈ 1.33 |
+    | ⟨{A}, {B}, {C}⟩ | 第 1 位 (1,2,4)、(1,3,4)，得 2，另外两位 0 | 2 | 1 | 2/1 = 2 |
 
     官方原文：Since the 3-sequence ⟨{A}, {B}, {C}⟩ can be derived from 2-sequence ⟨{A}, {B}⟩ by appending one element at the end (with a new timestamp), and the support of this 3-sequence is larger than the support of this 2-sequence, the Apriori property cannot be satisfied.
+
+    **为什么**：新定义是一个平均数（出现次数 ÷ 顾客数）。序列变长时分子、分母都可能变小，平均数可能变大（1.33 → 2）。超序列满足 support ≥ 2，子序列却不满足，反单调性被打破。
 
 ### ✍️ 练习 · 历年作业 HW1 Q2 (A02) · 项集利润 (profit) 与 Apriori 能否改造 { #PHW1-Q2 }
 
@@ -688,11 +835,19 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     (c) Assume that we adopt function f such that $f(s)=\sum_{i\in s}p_i$. Suppose that we know that $p_A=5$, $p_B=10$, $p_C=6$ and $p_D=4$. We want to find all itemsets with profit at least 50. Can the Apriori Algorithm be adapted to find these itemsets? If yes, please write down the pseudo-code and illustrate it with the above example. If no, please explain why the Apriori Algorithm cannot be adapted. In this case, please also design an algorithm, write down the pseudo-code and illustrate it with the above example.
 
 ??? success "分步解析与答案"
+    **判断思路（三问通用）**：Apriori 能用，当且仅当"profit ≥ 50"是反单调的，即项集 S 满足时 S 的任何真子集也满足（等价地，S 不满足时它的任何真超集也不满足）。每一问先看 profit = frequency × f(s) 是否反单调，是则写 Apriori 并演示，否则给出反例，再设计别的算法。
+
+    **frequency 本身是反单调的**：往项集里加一个项，每一行的最小值只会变小或不变，相加后也只会变小或不变。所以关键看 f(s) 随项集变大怎么变。
+
+    ---
+
     **(a) 官方答案：Yes. The Apriori Algorithm can be adapted.**
 
     官方原文：The idea is similar to the original Apriori Algorithm learnt in class. However, we use the profit of an itemset in the adapted algorithm instead of the total number of rows containing the itemset in the dataset. The reason why we can follow the framework of the Apriori Algorithm is that we have the following property.
 
     - if an itemset S has profit >= 50, then any proper subset of S has profit >=50. (Or if an itemset S does not have profit >= 50, then any proper superset of S must not have profit >=50.)
+
+    **为什么这个性质成立**：四个单价都是 10，平均单价 f(s) = 10 对任何项集都一样，于是 profit = 10 × frequency。"profit ≥ 50" 等价于 "frequency ≥ 5"，而 frequency 是反单调的。
 
     官方算法：
 
@@ -705,6 +860,8 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     4. Output ∪_i Li
     ```
 
+    第 3 步应理解为由 $L_{k-1}$ 生成候选，每轮结束后 k ← k + 1。
+
     官方演示：
 
     | | frequency | profit |
@@ -716,6 +873,8 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
 
     So, $L_1$ = {A, C, D}，$C_2$ = {AC, AD, CD}
 
+    B 的 profit 40 < 50 被淘汰。$L_1$ 三个项两两连接得 $C_2$，1-子集都在 $L_1$ 中，剪枝不删。对 $C_2$ 计数，2-项集的 frequency 是每行取两项的最小值再相加，例如 CD = min(3,2) + 0 + min(1,3) + min(3,5) + 0 = 6：
+
     | | frequency | profit |
     |---|---|---|
     | AC | 0+0+0+1+0=1 | 1×10=10 |
@@ -723,6 +882,8 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     | CD | 2+0+1+3+0=6 | 6×10=60 |
 
     $L_2$ = {CD}，$C_3=\varnothing$。
+
+    AC、AD 的 profit 10 < 50，只剩 CD。$L_2$ 只有一个项集，Join 得不到 3-候选，算法结束。
 
     **Output = {A, C, D, CD}**
 
@@ -739,7 +900,11 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     | CD | 2+0+1+3+0=6 | 6×((6+12)/2)=54 |
     | C | 3+0+1+3+0=7 | 7×6=42 |
 
-    官方给出的替代算法：
+    CD 的 profit = 54 ≥ 50，但它的真子集 C 的 profit = 42 < 50，性质不成立。
+
+    **为什么**：f 是平均单价。便宜的 C（6）加上贵的 D（12）后，平均单价从 6 升到 9。frequency 虽然从 7 降到 6，乘积反而从 42 升到 54。若照搬 Apriori，第一层就会淘汰 C，CD 根本不会被生成，答案就漏了。
+
+    官方给出的替代算法（枚举所有出现过的项集）：
 
     ```text
     1. O ← ∅
@@ -750,7 +915,21 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     3. Return O.
     ```
 
-    **演示**：A 10 × 15 = 150 ✓，B 4 × 5 = 20，C 7 × 6 = 42，D 10 × 12 = 120 ✓，AB 3 × 10 = 30，AC 1 × 10.5 = 10.5，AD 1 × 13.5 = 13.5，CD 6 × 9 = 54 ✓，ACD 1 × 11 = 11 → 输出 O = {A, D, CD}。
+    **演示**：先找 frequency ≥ 1 的项集。B 只出现在第 2 行，那一行 C、D 都是 0，所以含 B 的只有 B 和 AB（第 2 行 min(3,4) = 3）。不含 B 的有 A、C、D、AC、AD、CD 和 ACD（只在第 4 行，min(1,3,5) = 1）。其余 BC、BD、ABC、ABD、BCD、ABCD 的 frequency 为 0。
+
+    | S | frequency | f(S)（平均单价） | profit | ≥ 50? |
+    |---|---|---|---|---|
+    | A | 10 | 15 | 150 | ✓ |
+    | B | 4 | 5 | 20 | |
+    | C | 7 | 6 | 42 | |
+    | D | 10 | 12 | 120 | ✓ |
+    | AB | 3 | (15+5)/2 = 10 | 30 | |
+    | AC | 1 | (15+6)/2 = 10.5 | 10.5 | |
+    | AD | 1 | (15+12)/2 = 13.5 | 13.5 | |
+    | CD | 6 | (6+12)/2 = 9 | 54 | ✓ |
+    | ACD | 1 | (15+6+12)/3 = 11 | 11 | |
+
+    输出 O = {A, D, CD}。
 
     ---
 
@@ -763,9 +942,27 @@ Join 和 Prune 之后得到的只是 **candidate itemsets**，还要 **verify** 
     | CD | 2+0+1+3+0=6 | 6×(6+4)=60 |
     | C | 3+0+1+3+0=7 | 7×6=42 |
 
+    CD 的 profit = 60 ≥ 50，但真子集 C 的 profit = 42 < 50，性质不成立。
+
+    **为什么**：f 是单价之和，项集越大 f 越大，可能抵消甚至超过 frequency 的下降。
+
     替代算法与 (b) 相同。
 
-    **演示**：A 10 × 5 = 50 ✓，B 4 × 10 = 40，C 7 × 6 = 42，D 10 × 4 = 40，AB 3 × 15 = 45，AC 1 × 11 = 11，AD 1 × 9 = 9，CD 6 × 10 = 60 ✓，ACD 1 × 15 = 15 → 输出 O = {A, CD}。
+    **演示**：frequency ≥ 1 的项集与 (b) 相同，只换单价。
+
+    | S | frequency | f(S)（单价和） | profit | ≥ 50? |
+    |---|---|---|---|---|
+    | A | 10 | 5 | 50 | ✓ |
+    | B | 4 | 10 | 40 | |
+    | C | 7 | 6 | 42 | |
+    | D | 10 | 4 | 40 | |
+    | AB | 3 | 15 | 45 | |
+    | AC | 1 | 11 | 11 | |
+    | AD | 1 | 9 | 9 | |
+    | CD | 6 | 10 | 60 | ✓ |
+    | ACD | 1 | 15 | 15 | |
+
+    输出 O = {A, CD}（A 恰好等于 50，"at least" 包含等号）。
 
 ## 本章知识点速查 { #summary }
 

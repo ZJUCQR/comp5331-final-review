@@ -140,6 +140,20 @@ DBSCAN 按四条原则由三类点形成簇：
     With MinPts = 4, give the ε-neighborhood $N(p)$ of each of the points a, b, c, d and e in the figure, and classify each point as a core point, a border point or a noise point.
 
 ??? success "分步解析与答案"
+    **Step 1：读图写出每个点的 ε-邻域**，邻域包含 $p$ 自己。b 的圆盖住 c、e，够不到 d。d 的圆盖住 c、e，够不到 b。c、e 的圆内四个点 b、c、d、e 都在。a 的圆里只有自己。
+
+    **Step 2：先找核心点。** 核心点要求 $\lvert N(p)\rvert\ge\text{MinPts}=4$。
+
+    - $\lvert N(c)\rvert=\lvert N(e)\rvert=4\ge 4$ → c、e 是 **core**。
+    - $\lvert N(b)\rvert=\lvert N(d)\rvert=3$，$\lvert N(a)\rvert=1$ → 都不是核心点。
+
+    **Step 3：再判边界点。** 边界点不是核心点，但 $N(p)$ 里至少有一个核心点。
+
+    - $N(b)=\lbrace b,c,e\rbrace$ 含核心点 c、e → b 是 **border**。
+    - $N(d)=\lbrace c,d,e\rbrace$ 含核心点 c、e → d 是 **border**。
+
+    **Step 4：剩下的是噪声点。** $N(a)=\lbrace a\rbrace$ 里没有核心点 → a 是 **noise**。
+
     **官方板书（MinPts = 4）**
 
     | ε-neighborhood | type |
@@ -254,12 +268,14 @@ $$
     $$
 
 ??? success "分步解析与答案"
-    | 编号 | 事实 |
-    |---|---|
-    | ① | $SS=\sum_{i=1}^{n}x_i^2$ |
-    | ② | $LS=\sum_{i=1}^{n}x_i$ |
-    | ③ | $\sum_{i=1}^{n}4=4n$ |
-    | ④ | $\mu=\frac{LS}{n}$ |
+    **思路**：把平方展开，拆开求和，再把每一块换成 SS、LS 或"常数 × n"。老师先列出四个事实，推导时用编号引用：
+
+    | 编号 | 事实 | 说明 |
+    |---|---|---|
+    | ① | $SS=\sum_{i=1}^{n}x_i^2$ | 平方和 |
+    | ② | $LS=\sum_{i=1}^{n}x_i$ | 线性和 |
+    | ③ | $\sum_{i=1}^{n}4=4n$ | 与求和下标无关的常数加 $n$ 次 = 常数 × $n$ |
+    | ④ | $\mu=\frac{LS}{n}$ | 均值 |
 
     **R 的推导（官方，p.5）**
 
@@ -276,6 +292,8 @@ $$
     \end{aligned}
     $$
 
+    第 4 行：$\mu$ 与 $i$ 无关，可以提到求和号外，$\sum_i\mu^2$ 按 ③ 得 $n\mu^2$。
+
     **D 的推导（官方，p.6）**
 
     $$
@@ -289,6 +307,8 @@ $$
     &=\sqrt{\frac{2n\cdot SS-2\cdot LS^2}{n(n-1)}} &&O(1)
     \end{aligned}
     $$
+
+    第 4 行：内层对 $j$ 求和时 $x_i$ 是常数，所以 $\sum_j x_i^2=n\,x_i^2$（③），$\sum_j x_j=LS$（②），$\sum_j x_j^2=SS$（①）。第 6 行对外层 $i$ 求和，同理得 $n\cdot SS$、$2\cdot LS\cdot LS$、$n\cdot SS$。两个结果都只含 $n$、LS、SS，所以由 CF 计算 R、D 只要 $O(1)$。
 
 ### 为什么高效：新点到来时 O(1) 更新 CF { #s22 }
 

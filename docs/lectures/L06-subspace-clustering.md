@@ -231,13 +231,78 @@ Step 2 在每个含稠密单元的子空间里把相邻的稠密单元连成簇�
     (b) Identify clusters in each subspace containing dense units
 
 ??? success "分步解析与答案"
+    **思路**：(a) 用 Apriori 逐层找出每个子空间里的稠密单元。(b) 在每个含稠密单元的子空间里把相邻的稠密单元连成簇，再把簇写成各维的区间。
+
+    **Step 0：把每个点映射到单元，定阈值**
+
+    每一维的区间编号：$[1,10]\to 1$，$[11,20]\to 2$，$[21,30]\to 3$，$[31,40]\to 4$。11 属于第 2 个区间，21 属于第 3 个区间。
+
+    | 编号 | 点 $(X,Y,Z)$ | X 单元 | Y 单元 | Z 单元 |
+    |---|---|---|---|---|
+    | P1 | (11, 13, 5) | X2 | Y2 | Z1 |
+    | P2 | (12, 11, 21) | X2 | Y2 | Z3 |
+    | P3 | (11, 17, 27) | X2 | Y2 | Z3 |
+    | P4 | (13, 14, 38) | X2 | Y2 | Z4 |
+    | P5 | (22, 37, 36) | X3 | Y4 | Z4 |
+    | P6 | (24, 31, 27) | X3 | Y4 | Z3 |
+    | P7 | (25, 35, 21) | X3 | Y4 | Z3 |
+    | P8 | (29, 34, 4) | X3 | Y4 | Z1 |
+    | P9 | (35, 5, 4) | X4 | Y1 | Z1 |
+    | P10 | (36, 6, 5) | X4 | Y1 | Z1 |
+
+    共 10 个点，阈值 40%，所以一个单元至少要有 4 个点（密度 $\ge 0.4$）才稠密，恰好 0.4 也算稠密。
+
+    **Step 1（Size 1）：一维稠密单元**
+
+    按上表逐维数点，密度 = 点数 / 10：
+
+    | X 单元 | 包含的点 | 密度 | Y 单元 | 包含的点 | 密度 | Z 单元 | 包含的点 | 密度 |
+    |---|---|---|---|---|---|---|---|---|
+    | X1 | — | 0 | Y1 | P9, P10 | 0.2 | Z1 | P1, P8, P9, P10 | **0.4** |
+    | X2 | P1–P4 | **0.4** | Y2 | P1–P4 | **0.4** | Z2 | — | 0 |
+    | X3 | P5–P8 | **0.4** | Y3 | — | 0 | Z3 | P2, P3, P6, P7 | **0.4** |
+    | X4 | P9, P10 | 0.2 | Y4 | P5–P8 | **0.4** | Z4 | P4, P5 | 0.2 |
+
+    密度达到 0.4 的单元是稠密单元，三维各有两个，所以三个一维子空间都进入 $L_1$。
+
     *Threshold $=10\times 40\%=4$ points. Size 1: X1 = 0, X2 = 0.4, X3 = 0.4, X4 = 0.2, Y1 = 0.2, Y2 = 0.4, Y3 = 0, Y4 = 0.4, Z1 = 0.4, Z2 = 0, Z3 = 0.4, Z4 = 0.2. Dense units: (X2), (X3), (Y2), (Y4), (Z1), (Z3). $L_1$ = {[X], [Y], [Z]}.*
+
+    **Step 1（Size 2）：二维稠密单元**
+
+    Candidate Generation（Join / Prune）：子空间层面，$L_1$ 的三个一维子空间两两连接得到 $C_2$。单元层面，只连接来自不同维度的一维稠密单元，每对维度有 $2\times 2=4$ 个候选单元。它们的一维投影都在 $L_1$ 里，Prune 剪不掉任何一个。X1、X4、Y1、Y3、Z2、Z4 在一维就不稠密，由它们组成的二维单元不是候选。
+
+    Dense Unit Generation（Counting）：用 Step 0 的映射表数每个候选单元里的点：
+
+    | 子空间 | 候选单元：密度（包含的点） |
+    |---|---|
+    | $[X,Y]$ | (X2, Y2)：**0.4**（P1–P4），(X2, Y4)：0，(X3, Y2)：0，(X3, Y4)：**0.4**（P5–P8） |
+    | $[X,Z]$ | (X2, Z1)：0.1（P1），(X2, Z3)：0.2（P2, P3），(X3, Z1)：0.1（P8），(X3, Z3)：0.2（P6, P7） |
+    | $[Y,Z]$ | (Y2, Z1)：0.1（P1），(Y2, Z3)：0.2（P2, P3），(Y4, Z1)：0.1（P8），(Y4, Z3)：0.2（P6, P7） |
+
+    只有 $[X,Y]$ 中有密度达到 0.4 的单元。
 
     *Size 2 (candidate generation by join/prune, then counting): $C_2$ = {[X,Y], [X,Z], [Y,Z]}. For [X,Y]: (X2,Y2) = 0.4, (X2,Y4) = 0, (X3,Y2) = 0, (X3,Y4) = 0.4, so the dense units are (X2,Y2) and (X3,Y4). For [X,Z]: (X2,Z1) = 0.1, (X2,Z3) = 0.2, (X3,Z1) = 0.1, (X3,Z3) = 0.2, no dense unit. For [Y,Z]: (Y2,Z1) = 0.1, (Y2,Z3) = 0.2, (Y4,Z1) = 0.1, (Y4,Z3) = 0.2, no dense unit. $L_2$ = {[X,Y]}.*
 
+    **Step 1（Size 3）：三维**
+
+    唯一可能的三维子空间 $[X,Y,Z]$ 要成为候选，它的三个二维投影 $[X,Y]$、$[X,Z]$、$[Y,Z]$ 都必须含稠密单元（向下封闭）。$L_2$ 里只有 $[X,Y]$，连接不出候选，算法结束。
+
     *Size 3: $C_3=\emptyset$, because [X,Z] and [Y,Z] contain no dense units.*
 
+    **(a)** 把 $L_1$ 和 $L_2$ 中的子空间全部列出，一维子空间也要列。
+
     *(a) The subspaces containing dense units are {X}, {Y}, {Z} and {X, Y}.*
+
+    **Step 2：(b) 在每个子空间里把稠密单元连成簇**
+
+    簇是最大的连通稠密单元集合。一维里两个区间首尾相接就相邻，二维里两个单元有公共边才相邻。相邻的单元合成一个簇，区间合并。
+
+    | 子空间 | 稠密单元 | 是否相邻 |
+    |---|---|---|
+    | $\lbrace X\rbrace$ | (X2), (X3) | X2 = [11, 20] 与 X3 = [21, 30] 首尾相接，合成 1 个簇 |
+    | $\lbrace Y\rbrace$ | (Y2), (Y4) | 中间隔着空的 Y3，不相邻，各成 1 个簇 |
+    | $\lbrace Z\rbrace$ | (Z1), (Z3) | 中间隔着空的 Z2，不相邻，各成 1 个簇 |
+    | $\lbrace X,Y\rbrace$ | (X2, Y2), (X3, Y4) | X 方向相邻，但 Y2 与 Y4 不相邻，没有公共边，各成 1 个簇 |
 
     *(b) For {X}: X2 and X3 are connected, so cluster 1: X = [11, 30]. For {Y}: cluster 1: Y ∈ [11, 20], cluster 2: Y ∈ [31, 40]. For {Z}: cluster 1: Z ∈ [1, 10], cluster 2: Z ∈ [21, 30]. For {X, Y}: cluster 1: {X = [11, 20], Y = [11, 20]}, cluster 2: {X = [21, 30], Y = [31, 40]}.*
 
@@ -304,6 +369,19 @@ Step 2 在每个含稠密单元的子空间里把相邻的稠密单元连成簇�
     (d) What are the advantages of using this approach for subspace clustering compared with the density-based subspace clustering you learnt in class?
 
 ??? success "分步解析与答案"
+    **先读懂 Generate**
+
+    课上的稠密单元法把每一维切成固定长度的区间。本题改为按数据分布切分：
+
+    1. SplitValue：把 $G$ 按属性 $A$ 的值排序，从正中间切开，左右两半点数相等。$y_1$、$y_2$ 是左半的最小值和最大值，$y_3$、$y_4$ 是右半的最小值和最大值。$\text{SplitValue}=\frac{(y_2-y_1)+(y_4-y_3)}{2}$ 是左右两半各自宽度的平均值，不是两半之间的空隙。
+    2. 递归切分：若 $\lvert G\rvert>4$，选 SplitValue 最大的属性 $A_i$，把 $G$ 切成 Left、Right 两半，分别递归。
+    3. 叶子：若 $\lvert G\rvert\le 4$，对每个属性 $A_i$ 生成区间 $[\min,\max]$，即这组点在该属性上的范围。
+    4. $n=2^k$、$k\ge 2$，每次恰好对半分（$2^k\to 2^{k-1}\to\cdots\to 4$），所以每个叶子组正好 4 个点。这就是 (b)(c) 里 "at least 4 data points" 的来由。
+
+    **(b)(c) 的判断标准**：Apriori-like 算法要求向下封闭，即一个 $k$ 维单元稠密，则它的每个 $(k-1)$ 维投影单元也稠密。只要举出一个"高维稠密、投影不稠密"的反例，就不能用 Apriori 剪枝，否则会把真正的答案剪掉。
+
+    **(a) 分析**：下图有 8 个二维点，分成上下两组，每组 4 个点排成 2×2 的小方阵。两组在 $X_2$ 方向隔得很开，在 $X_1$ 方向错开一点、部分重叠。Generate 先在 $X_2$ 上把两组分开，每组 4 个点成为叶子，各自在 $X_1$、$X_2$ 上取 $[\min,\max]$。
+
     **(a) 官方答案：Yes.** *The intervals generated are X1: p, X1: q, X2: r, X2: s. Note that p and q are overlapping.*
 
     ```text
@@ -322,9 +400,17 @@ Step 2 在每个含稠密单元的子空间里把相邻的稠密单元连成簇�
             |-q-|          q：下组的 X1 区间（与 p 部分重叠）
     ```
 
+    重叠的原因：Generate 只在被选来切分的属性上保证两半不重叠（Left 的值都 $\le y_2$，Right 的值都 $\ge y_3$）。在其他属性上，每个叶子组独立取自己的 $[\min,\max]$，不同组的范围可能交叉。
+
+    **(b) 分析**：新的 dense 有两个条件。"至少 4 个点"是向下封闭的，因为投影后单元包含的点只会更多或相同。"存在一个长度 $\le t$ 的区间"不是向下封闭的，因为投影可能恰好去掉那个短区间。所以构造一个只有一个短区间的稠密单元作反例。
+
     **(b) 官方答案：No.** *Let U be a dense unit with k dimensions. At least one interval of U has length at most t, and it is possible that U contains exactly one such interval $i_1$, while all other intervals have length larger than t. Let U′ be the (k−1)-dimensional unit consisting of all intervals of U except $i_1$. No interval of U′ has length at most t, so U′ is not dense although U is dense. Thus the Apriori-like property does not hold.*
 
+    **(c) 分析**：体积是各区间长度的乘积。一条很短的边能把乘积压到阈值以下，弥补另一条超过 $t$ 的长边。把短边投影掉以后，剩下的长边单独就超过阈值，阈值从 $t^2$ 变成 $t$ 也补不回来。所以反例取一条很短的边和一条略长于 $t$ 的边。
+
     **(c) 官方答案：No.** *Let t = 1. The unit "A₁: [1, 1.1], A₂: [2, 3.1]" has volume 0.1 × 1.1 = 0.11 ≤ t² = 1, so it is dense (assume it has at least 4 points). But the unit "A₂: [2, 3.1]" has volume 1.1 > t = 1, so it is not dense. The Apriori property is not satisfied.*
+
+    **(d) 分析**：与课上固定长度的网格比较。Generate 的区间长度随数据分布自适应，点密处区间窄，点稀处区间宽。固定网格可能把一个紧凑的簇切到相邻几个格子里，Generate 按数据本身切分，能把靠近的点留在同一单元。
 
     **(d) 官方答案**：*1. It can generate units with more flexible shapes compared with the regular shapes in the density-based subspace clustering. 2. It can pack a lot of close data points together in a single unit.*
 
@@ -457,6 +543,18 @@ $p(2,1)=0$ 的一项按 $0\log 0=0$ 处理。
     Consider the above table. What are H(X) and H(Y)?
 
 ??? success "分步解析与答案"
+    **思路**：表里是联合分布 $p(x,y)$，行是 $X$，列是 $Y$。$H(X)$ 要用 $X$ 的边缘分布（行和），$H(Y)$ 要用 $Y$ 的边缘分布（列和），再代入 $H(X)=-\sum_x p(x)\log_2 p(x)$。
+
+    **Step 1：补上边缘概率**
+
+    | X \ Y | 1 | 2 | 行和 $p(x)$ |
+    |---|---|---|---|
+    | 1 | 3/8 | 1/8 | **1/2** |
+    | 2 | 1/8 | 3/8 | **1/2** |
+    | 列和 $p(y)$ | **1/2** | **1/2** | 1 |
+
+    **Step 2：算熵**。两个边缘分布都是 $(\frac12,\frac12)$，每项 $-\frac12\log_2\frac12=\frac12\times 1=\frac12$，两项相加得 1。
+
     *$P(X=1)=\frac38+\frac18=\frac12$, $P(X=2)=\frac18+\frac38=\frac12$, so $H(X)=-\frac12\log\frac12-\frac12\log\frac12=1$ bit. Similarly, $P(Y=1)=P(Y=2)=\frac12$, so $H(Y)=1$ bit.*
 
 ## 方法二（中）：用熵定义"好的子空间聚类" { #sec-1-good-subspace-clustering }
@@ -533,6 +631,18 @@ $$
     In each of the above three cases, what is the entropy H(Age, Rating)?
 
 ??? success "分步解析与答案"
+    **思路**：用子空间熵公式
+
+    $$
+    H(\text{Age},\text{Rating})=-\sum_{x\in A}d(x)\log_2 d(x)
+    $$
+
+    $A$ 是 16 个格子，$d(x)$ = 格子 $x$ 里的点数 / 总点数 16。空格子按 $0\log 0=0$ 不计。
+
+    - **Case (a)**：16 个格子各 1 个点，每格 $d=\frac1{16}$，每格贡献 $-\frac1{16}\log_2\frac1{16}=\frac1{16}\times 4=\frac14$，16 格相加得 4。
+    - **Case (b)**：4 个非空格子各 4 个点，每格 $d=\frac4{16}=\frac14$，每格贡献 $-\frac14\log_2\frac14=\frac14\times 2=\frac12$，4 格相加得 2。
+    - **Case (c)**：2 个非空格子各 8 个点，每格 $d=\frac8{16}=\frac12$，每格贡献 $-\frac12\log_2\frac12=\frac12\times 1=\frac12$，2 格相加得 1。
+
     *Case (a): each of the 16 cells has density 1/16, so $H(\text{Age},\text{Rating})=(-\frac1{16}\log\frac1{16})\times 16=4$ bits (no cluster). Case (b): 4 cells each have density 1/4, so $H=(-\frac14\log\frac14)\times 4=2$ bits (less dense cluster). Case (c): 2 cells each have density 1/2, so $H=(-\frac12\log\frac12)\times 2=1$ bit (dense cluster). The smaller the entropy, the better the clustering.*
 
 ### 问题：找出所有聚类良好的子空间 { #s39 }
@@ -604,6 +714,8 @@ $$
     (given the definition $H(Y\mid X)=\sum_{x\in A}p(x)\,H(Y\mid X=x)$, where A and B are the sets of possible outcomes of X and Y).
 
 ??? success "分步解析与答案"
+    **思路**：从定义（按 $p(x)$ 对 $H(Y\mid X=x)$ 加权平均）出发，先展开 $H(Y\mid X=x)$，再把 $p(x)\,p(y\mid x)$ 合成 $p(x,y)$。
+
     *Let A and B be the sets of all possible outcomes of X and Y.*
 
     $$
@@ -614,6 +726,10 @@ $$
     &=-\sum_{x\in A}\sum_{y\in B}p(x,y)\log p(y\mid x)
     \end{aligned}
     $$
+
+    - 第 2 行：按熵的定义展开 $H(Y\mid X=x)=-\sum_{y\in B}p(y\mid x)\log p(y\mid x)$。
+    - 第 3 行：$p(x)$ 与 $y$ 无关，可以搬进内层求和。
+    - 第 4 行：用条件概率的定义合并，对任意 $X$、$Y$ 成立，不需要独立。
 
     *The last step uses $p(x,y)=p(x)\,p(y\mid x)$.*
 
@@ -652,7 +768,26 @@ $$
     where A = {1, 2} and B = {1, 2}.
 
 ??? success "分步解析与答案"
+    **思路**：本题求 $H(X\mid Y)$，已知的是 $Y$，所以按列分组、用列和 $p(y)$ 加权。把条件熵公式中的 $X$、$Y$ 对调：
+
+    $$
+    H(X\mid Y)=\sum_{y\in B}p(y)\,H(X\mid Y=y)=-\sum_{x\in A}\sum_{y\in B}p(x,y)\log p(x\mid y)
+    $$
+
+    (a) 用第一个等号，(b) 用第二个等号。
+
+    **Step 1：每列除以列和得条件分布 $p(x\mid y)$**（两列的列和都是 $\frac12$）
+
+    | | $Y=1$ | $Y=2$ |
+    |---|---|---|
+    | $P(X=1\mid Y)$ | $\frac{1/4}{1/2}=\frac12$ | $\frac{0}{1/2}=0$ |
+    | $P(X=2\mid Y)$ | $\frac{1/4}{1/2}=\frac12$ | $\frac{1/2}{1/2}=1$ |
+
+    **(a) 用定义**：先对每一列求熵，$H(X\mid Y=1)=-\frac12\log\frac12-\frac12\log\frac12=1$，$H(X\mid Y=2)=-0\log 0-1\log 1=0$，再用列和 $p(y)$ 加权平均。
+
     *(a) $P(Y=1)=\frac14+\frac14=\frac12$, $P(Y=2)=0+\frac12=\frac12$. Given Y = 1, X is (1/2, 1/2), so $H(X\mid Y=1)=1$ bit. Given Y = 2, X = 2 with probability 1, so $H(X\mid Y=2)=0$ bit. $H(X\mid Y)=\frac12\times 1+\frac12\times 0=\frac12$ bit.*
+
+    **(b) 用双重求和**：对 4 个格子逐项求 $-p(x,y)\log p(x\mid y)$，权重是表中的联合概率，对数里是 Step 1 的条件概率。格子 $(1,2)$ 的 $p(x,y)=0$，按 $0\log 0=0$ 计。格子 $(2,2)$ 的 $\log 1=0$。只剩 $Y=1$ 列的两项，各为 $-\frac14\log\frac12=\frac14$。
 
     *(b) $P(X=1\mid Y=1)=\frac12$, $P(X=2\mid Y=1)=\frac12$, $P(X=1\mid Y=2)=0$, $P(X=2\mid Y=2)=1$. $H(X\mid Y)=-\frac14\log\frac12-\frac14\log\frac12-0\log 0-\frac12\log 1=\frac12$ bit.*
 
@@ -682,7 +817,43 @@ $$
     where A = {1, 2, 3} and B = {1, 2, 3}.
 
 ??? success "分步解析与答案"
+    **思路**：求 $H(X\mid Y)$，按列（$Y$）分组。(i) 用定义 $H(X\mid Y)=\sum_y p(y)H(X\mid Y=y)$，(ii) 用双重求和公式。对数以 2 为底。
+
+    **Step 1：列和 $p(y)$**
+
+    $p(Y=1)=0+\frac12+\frac18=\frac58$，$p(Y=2)=\frac18+0+0=\frac18$，$p(Y=3)=\frac18+\frac18+0=\frac14$，三者相加为 1。
+
+    **Step 2：每列除以列和，得条件概率**
+
+    | | $Y=1$ | $Y=2$ | $Y=3$ |
+    |---|---|---|---|
+    | $P(X=1\mid Y)$ | 0 | 1 | 0.5 |
+    | $P(X=2\mid Y)$ | 0.8 | 0 | 0.5 |
+    | $P(X=3\mid Y)$ | 0.2 | 0 | 0 |
+
+    例如 $P(X=2\mid Y=1)=\frac{1/2}{5/8}=\frac45=0.8$，$P(X=3\mid Y=1)=\frac{1/8}{5/8}=\frac15=0.2$，$P(X=1\mid Y=3)=\frac{1/8}{1/4}=0.5$。
+
+    **(i) 用定义**：先算每列的熵。
+
+    - $H(X\mid Y=1)$：$-0.8\log_2 0.8=0.8\times 0.3219=0.2575$，$-0.2\log_2 0.2=0.2\times 2.3219=0.4644$，相加得 0.7219。
+    - $H(X\mid Y=2)=0$：$Y=2$ 时 $X$ 一定是 1，没有不确定性。
+    - $H(X\mid Y=3)=1$：$X$ 在 1、2 之间各占 0.5。
+
+    再用列和加权：$\frac58\times 0.7219=0.4512$，$\frac18\times 0=0$，$\frac14\times 1=0.25$，相加得 0.7012。
+
     *(i) $P(Y=1)=\frac58$, $P(Y=2)=\frac18$, $P(Y=3)=\frac14$. $P(X=1\mid Y=1)=0$, $P(X=2\mid Y=1)=0.8$, $P(X=3\mid Y=1)=0.2$, $P(X=1\mid Y=2)=1$, $P(X=1\mid Y=3)=P(X=2\mid Y=3)=0.5$. $H(X\mid Y=1)=-0.8\log 0.8-0.2\log 0.2=0.7219$, $H(X\mid Y=2)=0$, $H(X\mid Y=3)=1$. Therefore $H(X\mid Y)=\frac58\times 0.7219+\frac18\times 0+\frac14\times 1=0.7012$.*
+
+    **(ii) 用双重求和**：权重是联合概率，对数里是 Step 2 的条件概率。只有 5 个非零格子有贡献：
+
+    | $(x,y)$ | $p(x,y)$ | $p(x\mid y)$ | $-p(x,y)\log_2 p(x\mid y)$ |
+    |---|---|---|---|
+    | $(2,1)$ | $1/2$ | 0.8 | $0.5\times 0.3219=0.1610$ |
+    | $(3,1)$ | $1/8$ | 0.2 | $0.125\times 2.3219=0.2902$ |
+    | $(1,2)$ | $1/8$ | 1 | $0$（$\log 1=0$） |
+    | $(1,3)$ | $1/8$ | 0.5 | $0.125\times 1=0.125$ |
+    | $(2,3)$ | $1/8$ | 0.5 | $0.125\times 1=0.125$ |
+    | 其余 4 格 | 0 | — | 0（$0\log 0=0$） |
+    | 合计 | | | **0.7012** |
 
     *(ii) $H(X\mid Y)=-\frac12\log 0.8-\frac18\log 0.2-\frac18\log 1-\frac18\log\frac12-\frac18\log\frac12=0.7012$.*
 
@@ -725,6 +896,8 @@ $$
     （历年 Final 的问法：*Let X and Y be two random variables. H(X, Y) is defined to be the entropy of X and Y. H(X) is defined to be the entropy of X. H(Y|X) is defined to be the entropy of Y given X. Prove that H(X, Y) = H(X) + H(Y | X).*）
 
 ??? success "分步解析与答案"
+    **思路**：从联合熵的定义出发，把对数里的 $p(x,y)$ 拆成 $p(x)\,p(y\mid x)$，对数拆成两项，两项分别凑成 $H(X)$ 和 $H(Y\mid X)$。
+
     *Let A be the set of all possible outcomes of random variable X. Let B be the set of all possible outcomes of random variable Y.*
 
     $$
@@ -736,6 +909,11 @@ $$
     &=H(X)+H(Y\mid X)
     \end{aligned}
     $$
+
+    - 第 2 行：只替换对数里面的 $p(x,y)$，前面的权重 $p(x,y)$ 不动。
+    - 第 3 行：$\log[p(x)\,p(y\mid x)]=\log p(x)+\log p(y\mid x)$，乘开后分成两个双重求和。
+    - 第 4 行：$\log p(x)$ 与 $y$ 无关，提到内层求和外面，第一项变成 $-\sum_{x\in A}\big(\sum_{y\in B}p(x,y)\big)\log p(x)$，括号里是 $X$ 的边缘概率。
+    - 第 5 行：第一项按定义是 $H(X)$，第二项正是条件熵的等价公式 $H(Y\mid X)=-\sum_{x\in A}\sum_{y\in B}p(x,y)\log p(y\mid x)$。
 
     *(Step 2 uses $p(x,y)=p(x)\,p(y\mid x)$. Step 4 uses $\sum_{y\in B}p(x,y)=p(x)$.)*
 
@@ -775,6 +953,8 @@ $$
     "When the size of the subspace is larger, it is less likely or equally likely that the subspace has a good clustering."
 
 ??? success "分步解析与答案"
+    **思路**：good clustering 的条件是 $H\le\omega$。只要证明子空间越大熵越大（至少不变小），即对 $S'\subset S$ 有 $H(S')\le H(S)$，大子空间满足 $H\le\omega$ 就只会更难，命题成立。官方证明直接比较单元格密度。
+
     **官方答案：Yes.** *Consider a subspace S of size k with s units containing data points, $u_1,\dots,u_s$, where $u_i$ has density $d_i$. Consider a subspace $S'\subset S$ of size $k'<k$ with $s'$ units containing data points, $u_1',\dots,u_{s'}'$, with densities $d_i'$ ($s'\le s$). For each unit $u_i'$ of $S'$, there is a set $X_i$ of units of S such that the data points in $u_i'$ are exactly the data points of all units in $X_i$, so $d_i'=\sum_{u_j\in X_i}d_j$. Hence $d_i'\ge d_j$ and $\log d_i'\ge\log d_j$ for all $u_j\in X_i$. Then*
 
     $$
@@ -783,6 +963,16 @@ $$
     &\le-\sum_{u_i'}\sum_{u_j\in X_i}d_j\log d_j=-\sum_{u_j}d_j\log d_j=H(S)
     \end{aligned}
     $$
+
+    逐步说明：
+
+    - $S'$ 的单元是 $S$ 中一组单元的并：$S'$ 比 $S$ 少几个维度。$S$ 的一个格子投影到 $S'$ 上只落进 $S'$ 的一个格子，反过来 $S'$ 的格子 $u_i'$ 就是 $S$ 中在 $S'$ 那几维上取同样区间的所有格子拼起来。例如 $S=\lbrace X,Z\rbrace$、$S'=\lbrace X\rbrace$ 时，$S'$ 的单元 X2 由 (X2, Z1)、(X2, Z2)、(X2, Z3)、(X2, Z4) 拼成，密度是它们的和（空格子密度为 0）。
+    - $d_i'\ge d_j$：$d_i'$ 是包括 $d_j$ 在内的若干非负密度之和。$\log$ 单调递增，所以 $\log d_i'\ge\log d_j$。
+    - 第一个等号：把 $d_i'=\sum_{u_j\in X_i}d_j$ 代入，乘开。
+    - 不等号：$\log d_i'\ge\log d_j$ 两边乘以 $-d_j\le 0$，不等号反向，得 $-d_j\log d_i'\le-d_j\log d_j$，逐项相加即得。
+    - 最后的等号：$S$ 的每个单元 $u_j$ 恰好属于一个 $X_i$，所以两层求和合起来就是对 $S$ 的全部单元求和。
+
+    **回到命题**：$S'\subset S\Rightarrow H(S')\le H(S)$。大子空间 $S$ 满足 $H(S)\le\omega$ 时，它的每个小子空间也满足。反过来，小子空间满足，大子空间却可能不满足。所以子空间越大，有 good clustering 的可能性更小或相等，命题为真。
 
 ### 用 Apriori 找出所有低熵子空间 { #s48 }
 
@@ -946,13 +1136,81 @@ KL 变换的 6 个步骤：
     ```
 
 ??? success "分步解析与答案"
+    **主线**：课上稠密单元法能用 Apriori，靠的是向下封闭，即若子空间 $S$ 中有稠密单元，则每个 $S'\subseteq S$ 中也有稠密单元。(c)(d) 都在问改了阈值或网格以后这个性质还在不在。不在，就举一个"高维稠密、低维不稠密"的反例。官方反例都用点数代替密度。
+
+    **(a) 分析**：问的是"总是更小吗"，一个反例就能否定。题目说不做 Step 6，所以新坐标系保留全部维度。取 4 个点，阈值 4 个点，每维 2 个单元：
+
+    ```text
+    原坐标系 (x, y)                         新坐标系 (x', y')（KL 变换后，不做 Step 6）
+     y                                       y'
+     +---------+---------+                   +---------+---------+
+     |         |   o  o  |                   |         |         |
+     |         |         |                   |         |         |
+     +---------+---------+                   +---------+---------+
+     |  o  o   |         |                   |  o   o  |  o   o  |   ← 4 个点 y' 值相同
+     |         |         |                   |         |         |
+     +---------+---------+ x                 +---------+---------+ x'
+    ```
+
+    - 原坐标系：4 个点沿左下到右上的对角线分布，左下格 2 个，右上格 2 个。二维里没有格子有 4 个点。投影到 $x$ 上左右各 2 个，投影到 $y$ 上上下各 2 个。任何子空间都找不到簇，涉及的单元数为 0。
+    - 新坐标系：KL 变换让一根新轴对准方差最小的方向。这里 $x'$ 沿对角线，$y'$ 垂直于对角线，4 个点的 $y'$ 值相同（$y'$ 方向方差为 0）。一维子空间 $\lbrace y'\rbrace$ 上 4 个点全落进同一个单元，达到阈值 4，涉及 1 个单元。
+    - 1 个多于 0 个，"总是更小"不成立。
+
     **(a) 官方答案：No.** *Counter example: 4 points lie on a diagonal line in a 2 × 2 grid (2 in the lower-left cell and 2 in the upper-right cell), and the threshold is 4 points. In the original coordinate system, no grid unit is involved in any cluster. In the new coordinate system, all 4 points have the same y′ value, so we can find one dense grid unit on the 1-dimensional axis y′ with the same threshold. Thus, the total number of grid units involved in all clusters based on the new coordinate system is greater than that based on the original one.*
+
+    **(b) 分析**：每维固定 $c$ 个单元，大小为 $k$ 的子空间就有 $c^k$ 个单元，随 $k$ 指数增长。点数不变，平均每个单元只分到总点数的 $1/c^k$，固定的阈值越来越难达到。
 
     **(b) 官方答案**：When the size of the subspace is larger, the no. of grid units is larger. The probability that a grid unit contains a sufficient number of points is smaller.
 
+    **(c)(i) 分析**：取 $T_2=4$、$T_1=5$（点数）。$T_2<T_1$，Condition 1 成立。
+
+    ```text
+    二维子空间 {x, y}（阈值 T2 = 4）           一维子空间 {x}（阈值 T1 = 5）
+     y
+     +---------+---------+
+     |         |  o  o   |                     |---------|--o--oo--o-|
+     |         |  o  o   |                          左单元      右单元：4 个点
+     +---------+---------+
+     |         |         |
+     |         |         |
+     +---------+---------+ x
+     右上格：4 个点 ≥ T2 = 4 → 稠密           右单元：4 个点 < T1 = 5 → 不稠密
+    ```
+
+    投影只保证低维单元的点数不少于高维单元的点数，但 Condition 1 让低维阈值更高，点数持平就达不到。Apriori 会因为 $\lbrace x\rbrace$ 没有稠密单元而把 $\lbrace x,y\rbrace$ 剪掉，漏掉正确答案。
+
     **(c)(i) 官方答案：No.** *The Apriori-like algorithm is valid only if: whenever there is a dense unit w.r.t. a subspace S, there is a dense unit w.r.t. every subspace S′ ⊆ S. Counter example: $T_2=4$, $T_1=5$ (in counts), so Condition 1 holds. 4 points lie in the upper-right cell of the 2-D grid {x, y}, which is dense. In subspace {x}, the right unit contains these 4 points only, and 4 < 5, so it is not dense. There is a dense unit in {x, y} but not in {x}.*
 
+    **(c)(ii) 分析**：$\alpha=1$ 时 $T_i=T_{i+1}$，就是 Condition 2，Apriori 可用。任取 $\alpha>1$，令 $T_2=4$、$T_1=\alpha T_2>4$。(c)(i) 的例子里 $\lbrace x,y\rbrace$ 的右上格有 4 个点，达到 $T_2$，$\lbrace x\rbrace$ 的右单元也只有这 4 个点，达不到 $T_1$，向下封闭被破坏。题目规定 $\alpha\ge 1$，所以能用 Apriori 的最大（也是唯一）取值是 $\alpha=1$。
+
     **(c)(ii) 官方答案：$\alpha=1$.** *α = 1 corresponds to Condition 2, under which the Apriori-like algorithm works. If α is slightly larger than 1, e.g., α = 5/4 with $T_2=4$ and $T_1=5$, the same example has a dense unit in {x, y} but not in {x}.*
+
+    **(d) 分析**
+
+    设定：每个子空间都用同样多的单元 $N$，阈值固定为 $T$。例如 $N=4$ 时，二维子空间是 2×2 个格子（每维 2 段），一维子空间是 4 个格子（这一维切 4 段），所以维数越低，每一维切得越细。取 $N=2^{n!}$ 保证任意大小 $k\le n$ 的子空间都能把每一维等分成 $N^{1/k}=2^{n!/k}$ 段（$k$ 整除 $n!$）。
+
+    Option 1 的反例（$T=4$，$N=4$）：
+
+    ```text
+    二维 {x, y}：N = 4（每维 2 段），T = 4       一维 {x}：N = 4（切 4 段），T = 4
+     +---------+---------+
+     |         | oo   oo |                       |-----|-----|-oo--|-oo--|
+     +---------+---------+                          1     2     3     4
+     |         |         |
+     +---------+---------+
+     右上格 4 个点 → 稠密                         第 3、4 段各 2 个点 → 都不稠密
+    ```
+
+    右上格里 2 个点靠左、2 个点靠右。到了一维，右上格对应的 $x$ 范围被切成第 3、4 两段，每段只有 2 个点。
+
+    Option 2 的改造：在低维里改用两个相邻常规单元合并成的大单元。上例的一维中把第 1、2 段合并，第 3、4 段合并：
+
+    ```text
+    合并前：|-----|-----|-oo--|-oo--|      合并后：|-----------|---oo---oo-|
+              1     2     3     4                    大单元 1     大单元 2：4 个点 → 稠密
+    ```
+
+    合并后 4 个点都在右边的大单元里，这个大单元稠密。
 
     **(d) 官方两种答案都接受**：
 
@@ -1213,6 +1471,70 @@ $K=1$，最小特征值 $\lambda=1$ 对应 $\Phi$ 的第 2 列，所以每个点
     5. Transform the given L-dimensional vectors by eigenvector matrix.
     6. For each "transformed" L-dimensional vector, keep only the K values $\{y_1,y_2,\dots,y_K\}$ corresponding to the smallest K eigenvalues.
 
+    **逐步计算**
+
+    **Step 1：均值与差向量**。均值 $=\left(\frac{2+4+1+5}{4},\frac{2+4+5+1}{4}\right)=(3,3)$，每个点减去它：
+
+    | 数据 | 减去均值 |
+    |---|---|
+    | (2, 2) | $(2-3,\ 2-3)=(-1,-1)$ |
+    | (4, 4) | $(4-3,\ 4-3)=(1,1)$ |
+    | (1, 5) | $(1-3,\ 5-3)=(-2,2)$ |
+    | (5, 1) | $(5-3,\ 1-3)=(2,-2)$ |
+
+    **Step 2：协方差矩阵**。每个差向量占 $Y$ 的一列：
+
+    $$
+    \Sigma=\frac14YY^T=\frac14\begin{bmatrix}-1&1&-2&2\\-1&1&2&-2\end{bmatrix}\begin{bmatrix}-1&-1\\1&1\\-2&2\\2&-2\end{bmatrix}=\frac14\begin{bmatrix}10&-6\\-6&10\end{bmatrix}=\begin{bmatrix}\frac52&-\frac32\\-\frac32&\frac52\end{bmatrix}
+    $$
+
+    左上 $=(-1)^2+1^2+(-2)^2+2^2=10$，右上 $=(-1)(-1)+1\cdot 1+(-2)(2)+2(-2)=-6$，右下 $=1+1+4+4=10$。协方差为负，因为离均值最远的 (1, 5)、(5, 1) 都是一维大、另一维小。
+
+    **Step 3：特征值与单位特征向量**。$\det(\Sigma-\lambda I)=\left(\frac52-\lambda\right)^2-\left(\frac32\right)^2=0$，得 $\frac52-\lambda=\pm\frac32$，即 $\lambda=1$ 或 $4$。把每个特征值代回 $(\Sigma-\lambda I)\mathbf{x}=\mathbf{0}$：
+
+    $$
+    \lambda=4:\ \begin{bmatrix}-\frac32&-\frac32\\-\frac32&-\frac32\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\mathbf{0}\Rightarrow x_1+x_2=0
+    $$
+
+    $$
+    \lambda=1:\ \begin{bmatrix}\frac32&-\frac32\\-\frac32&\frac32\end{bmatrix}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\mathbf{0}\Rightarrow x_1-x_2=0
+    $$
+
+    $x_1+x_2=0$ 的方向是 $(1,-1)$，$x_1-x_2=0$ 的方向是 $(1,1)$，长度都是 $\sqrt2$，各除以 $\sqrt2$ 得单位特征向量 $(\frac{\sqrt2}{2},-\frac{\sqrt2}{2})$ 和 $(\frac{\sqrt2}{2},\frac{\sqrt2}{2})$。
+
+    **Step 4**：按特征值降序，$\lambda=4$ 的特征向量放 $\Phi$ 第 1 列，$\lambda=1$ 的放第 2 列。
+
+    **Step 5**：$Y=\Phi^TX$ 作用在原始点上（不减均值）。$\Phi^T$ 的两行就是两个特征向量，所以 $y_1=\frac{\sqrt2}{2}(x_1-x_2)$，$y_2=\frac{\sqrt2}{2}(x_1+x_2)$。
+
+    | 数据 | $y_1=\frac{\sqrt2}{2}(x_1-x_2)$ | $y_2=\frac{\sqrt2}{2}(x_1+x_2)$ |
+    |---|---|---|
+    | (2, 2) | 0 | $2\sqrt2\approx 2.83$ |
+    | (4, 4) | 0 | $4\sqrt2\approx 5.66$ |
+    | (1, 5) | $-2\sqrt2\approx -2.83$ | $3\sqrt2\approx 4.24$ |
+    | (5, 1) | $2\sqrt2\approx 2.83$ | $3\sqrt2\approx 4.24$ |
+
+    **Step 6**：$K=1$，只保留最小特征值 $\lambda=1$ 对应的分量，即 $\Phi$ 第 2 列给出的 $y_2$。
+
+    **作图**：原坐标系画出 4 个点和两根变换后的轴。
+
+    ```text
+      x2 ^
+       6 |  .   .   .   .   .   .   /      / 与 O、A、M、B 连成的斜线 = e2 轴（λ = 1，保留）
+       5 |  .   C   .   .   .   /   .
+       4 |  .   .   \   .   B   .   .      \ = C、D 到 e2 轴的垂线（投影方向）
+       3 |  .   .   .   M   .   .   .      M = (3, 3)：C、D 在 e2 轴上的共同投影点
+       2 |  .   .   A   .   \   .   .
+       1 |  .   /   .   .   .   D   .
+       0 +--O---+---+---+---+---+---+--> x1
+            0   1   2   3   4   5   6
+      A = (2, 2)   B = (4, 4)   C = (1, 5)   D = (5, 1)
+      e1 轴（λ = 4，舍弃）：过原点 O，沿 (√2/2, −√2/2) 方向指向右下方（第四象限）
+    ```
+
+    - 两根新轴都过原点，因为 $Y=\Phi^TX$ 作用在未中心化的点上，新坐标从原点量起。方向是两个单位特征向量 $e_1=(\frac{\sqrt2}{2},-\frac{\sqrt2}{2})$（$\lambda=4$，指向右下）和 $e_2=(\frac{\sqrt2}{2},\frac{\sqrt2}{2})$（$\lambda=1$，指向右上）。
+    - (2, 2)、(4, 4) 本来就在 $e_2$ 轴上。(1, 5)、(5, 1) 沿垂线投影到 $e_2$ 轴上的同一点 (3, 3)，坐标 $3\sqrt2\approx 4.24$。
+    - 为什么找到了簇：沿 $e_1$ 的坐标 $0,0,-2.83,2.83$ 方差为 4，沿 $e_2$ 的坐标 $2.83,5.66,4.24,4.24$ 方差为 1。保留的 $e_2$ 方向上点更挤，(1, 5) 与 (5, 1) 甚至重合。
+
     官方 Step 5 中 (1, 5)、(5, 1) 的第一个分量印成 2.83、−2.83（误乘 $\Phi$），下面已按 $\Phi^T$ 更正。
 
     ```text
@@ -1270,13 +1592,42 @@ $K=1$，最小特征值 $\lambda=1$ 对应 $\Phi$ 的第 2 列，所以每个点
     [Figure 2: the same blue cluster with e₁ and e₂, plus a second group of white points in the upper middle lying in a band running down and to the right; red arrow e₄ points along that band and e₃ is perpendicular to it (up-right); green arrows show the white points projected onto e₃.]
 
 ??? success "分步解析与答案"
+    **思路**：(a) 是标准的 6 步手算。(b)(c) 看平移、缩放、重复数据对均值、协方差矩阵和特征向量的影响，从而不用重算。
+
+    **(a) 分析**
+
+    - Step 1：均值 $=\left(\frac{6+8+5+9}{4},\frac{6+8+9+5}{4}\right)=(7,7)$，每个点减去 $(7,7)$ 得差向量。
+    - Step 2：4 个差向量作为 $Y$ 的 4 列。$YY^T$ 的对角元 $=(-1)^2+1^2+(-2)^2+2^2=10$，非对角元 $=(-1)(-1)+1\cdot 1+(-2)(2)+2(-2)=-6$，再除以 $N=4$ 得 $\Sigma$。
+    - Step 3：$\det(\Sigma-\lambda I)=\left(\frac52-\lambda\right)^2-\left(\frac32\right)^2=0$，$\frac52-\lambda=\pm\frac32$，$\lambda=4$ 或 $1$。$\lambda=4$ 时 $(\Sigma-4I)\mathbf{x}=\mathbf{0}$ 化为 $x_1+x_2=0$，方向 $(1,-1)$，除以长度 $\sqrt2$。$\lambda=1$ 时化为 $x_1-x_2=0$，方向 $(1,1)$，除以 $\sqrt2$。
+    - Step 4：按特征值降序，$\lambda=4$ 的特征向量放 $\Phi$ 第 1 列，$\lambda=1$ 的放第 2 列。
+    - Step 5：对原始点算 $y_1=\frac{\sqrt2}{2}(x_1-x_2)$，$y_2=\frac{\sqrt2}{2}(x_1+x_2)$。(6, 6) 得 $(0,6\sqrt2)$，(8, 8) 得 $(0,8\sqrt2)$，(5, 9) 得 $(-2\sqrt2,7\sqrt2)$，(9, 5) 得 $(2\sqrt2,7\sqrt2)$，其中 $2\sqrt2\approx 2.83$，$6\sqrt2\approx 8.49$，$7\sqrt2\approx 9.90$，$8\sqrt2\approx 11.31$。
+    - Step 6：$K=1$，保留最小特征值 $\lambda=1$ 对应的第 2 个分量 $y_2$。
+
     *(a) Mean vector = (7, 7). Differences: (−1,−1), (1,1), (−2,2), (2,−2). Σ = (1/4)YYᵀ = [[5/2, −3/2], [−3/2, 5/2]]. λ = 4 or 1. λ = 4: unit eigenvector (√2/2, −√2/2). λ = 1: unit eigenvector (√2/2, √2/2). Φ = [[√2/2, √2/2], [−√2/2, √2/2]]. Y = ΦᵀX: (6,6) → (0, 8.49), (8,8) → (0, 11.31), (5,9) → (−2.83, 9.90), (9,5) → (2.83, 9.90). Keeping the value of the smallest eigenvalue: (6,6) is reduced to (8.49), (8,8) to (11.31), (5,9) to (9.90), (9,5) to (9.90).*
 
     *(a) 作图*（官方）：原坐标系 0–10。(6, 6)、(8, 8) 在过原点的 45° 实线上，标 "$v_{\min}=(1,1)/\sqrt2,\ \lambda_{\min}=1$"。(5, 9)、(9, 5) 用垂直于它的虚线连接，交于约 (7, 7)。另一条过原点的 −45° 实线标 "$v_{\max}=(1,-1)/\sqrt2,\ \lambda_{\max}=4$"。
 
+    作图说明：两根轴都过原点，因为 Step 5 对未中心化的原始点做变换。(6, 6)、(8, 8) 在保留的 $v_{\min}$ 轴上。(5, 9)、(9, 5) 沿垂线投影到 $v_{\min}$ 轴上的同一点 (7, 7)，坐标都是 $7\sqrt2\approx 9.90$。
+
+    **(b)(i) 分析**：用两组对应点列方程。$a(6,6)\to e(5,5)$ 给出 $5=6\alpha+\beta$，$b(8,8)\to f(9,9)$ 给出 $9=8\alpha+\beta$。相减得 $2\alpha=4$，$\alpha=2$，$\beta=5-12=-7$。核对：$c(5,9)\to(2\cdot 5-7,\ 2\cdot 9-7)=(3,11)=g$，$d(9,5)\to(11,3)=h$。
+
     *(b)(i) α = 2, β = −7.*
 
+    **(b)(ii) 分析**：逐步看 $x_q=2x_p-7$、$y_q=2y_p-7$ 对 6 步的影响。
+
+    - Step 1：均值变成 $2\times(7,7)-7=(7,7)$，每个差向量变成原来的 2 倍：$(-2,-2)$、$(2,2)$、$(-4,4)$、$(4,-4)$。平移 $\beta$ 在减均值时消掉。
+    - Step 2–4：差向量乘 2，$\Sigma=\frac14YY^T$ 乘 $2^2=4$，变成 $\begin{bmatrix}10&-6\\-6&10\end{bmatrix}$。特征值各乘 4 变成 16 和 4，特征向量方向不变，单位化后相同，排序也不变，所以 $\Phi$ 相同。
+    - Step 5–6：用 Q 自己的原始坐标算 $\Phi^TX$，所以数值与 (a) 不同。$y_2$ 依次为 $5\sqrt2\approx 7.07$、$9\sqrt2\approx 12.73$、$7\sqrt2\approx 9.90$、$7\sqrt2\approx 9.90$，(3, 11) 与 (11, 3) 的 $y_1=\mp 4\sqrt2\approx\mp 5.66$。
+
     *(b)(ii) Yes. Since $x_q=2x_p-7$ and $y_q=2y_p-7$, substituting them into the derivation of Part (a) gives the same matrix Φ. Then Y = ΦᵀX: (5,5) → (0, 7.07), (9,9) → (0, 12.73), (3,11) → (−5.66, 9.90), (11,3) → (5.66, 9.90). So (5,5) is reduced to (7.07), (9,9) to (12.73), (3,11) to (9.90) and (11,3) to (9.90).*
+
+    **(c) 分析**：每个点复制一份，均值不变，仍是 (7, 7)。$YY^T$ 的每一项变成 2 倍，分母 $N$ 也从 4 变成 8：
+
+    $$
+    \Sigma=\frac18\times 2\begin{bmatrix}10&-6\\-6&10\end{bmatrix}=\frac14\begin{bmatrix}10&-6\\-6&10\end{bmatrix}
+    $$
+
+    与 (a) 相同，所以 $\Phi$ 不变，每个点的变换结果也不变。
 
     *(c) Yes. With the 8 points we obtain the same mean and the same covariance matrix Σ as in Part (a), so the remaining steps are the same: (6,6) (two occurrences) is reduced to (8.49), (8,8) (two occurrences) to (11.31), (5,9) (two occurrences) to (9.90), (9,5) (two occurrences) to (9.90).*
 
@@ -1395,6 +1746,10 @@ $K=1$，最小特征值 $\lambda=1$ 对应 $\Phi$ 的第 2 列，所以每个点
     (c) The KL-transform technique discussed in class only focuses on finding a single cluster along a "transformed" subspace. In many cases, there are multiple clusters along multiple "transformed" subspaces. In the example shown in Figure 1 containing a single cluster along a "transformed" subspace, the KL-transform technique discussed in class can find the cluster projected on the new axis e₂. However, in the example shown in Figure 2 containing two clusters (one cluster containing all blue points along the new axis e₂ and the other cluster containing all white points along the new axis e₃), the original KL-transform technique discussed in class cannot find these two clusters. Suppose that we know that there are n clusters (along the "transformed" subspaces). Please extend the KL-transform technique so that we can find multiple clusters along multiple "transformed" subspaces. Please write the pseudo-code and explain it.
 
 ??? success "分步解析与答案"
+    **为什么原来的 KL 变换不行**：课上的 KL 变换对全部数据只算一个协方差矩阵，得到一组新坐标轴。图 2 里蓝色簇沿右上方向排开，要投影到 $e_2$ 才挤在一起。白色簇沿右下方向排开，要投影到 $e_3$。两个簇需要的"最挤方向"不同，一组共同的坐标轴不能同时把两个簇压紧。
+
+    **扩展思路**：先在全空间用现有聚类方法分出 $n$ 个簇，再对每个簇只用它自己的点跑完整的 KL 6 步。每个簇得到专属的坐标轴，保留最小特征值对应的分量（蓝色簇保留 $e_2$，白色簇保留 $e_3$）。每个簇变换后的向量组成一个新簇放进结果集 $O$。
+
     **官方答案（伪代码）**
 
     ```text

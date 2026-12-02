@@ -139,6 +139,14 @@ $$
     (a) Data warehouse requires materializations of some views. What are the advantages and disadvantages of materializations?
 
 ??? success "分步解析与答案"
+    **思路**：物化 = 把 GROUP BY 查询结果事先算好存到磁盘上，优缺点都从这一点推出。官方答案各给两条。
+
+    **Step 1：优点**。查询直接读存好的结果，不用扫描原始大表再聚合（如 ps 只要读 0.8M，而不是 6M），所以查询时间更短。物化视图里存的就是汇总好的数据，用户可直接在其上做分析。
+
+    **Step 2：缺点**。每个物化视图都占额外空间（全部物化时总量 13.11M，超过原表 6M）。原始表更新后，物化视图也要同步更新，这是维护代价。这一条课件没写，但官方答案要求写出。
+
+    **官方答案**：
+
     > **Advantages:** (1) We have a shorter query time. (2) It is easier for the users to perform data analysis.
     >
     > **Disadvantages:** (1) It requires additional storage. (2) Updates over original data require to update the materialized views.
@@ -203,19 +211,63 @@ $$
     (c) Is it always true that we can find the answer of Q7 from the answer of only one of the materialized answers of the queries (except the original table) (i.e., Q1, Q3 and Q6)? If yes, please give the only one query with the materialized answer (except the original table) and elaborate how to find the answer of Q7 from the materialized answer of this query. Otherwise, please give what materialized answers of queries together with the original table (if needed) that we can use with the minimum overall access cost (in GB) and explain it. For each of the above cases, please write down the minimum access cost.
 
 ??? success "分步解析与答案"
-    官方解答：
+    **思路**：把 7 个查询翻译成视图格里的视图，对每个目标查询问两件事。① **分组属性够不够**：目标的分组属性必须 ⊆ 所读物化视图的分组属性。② **聚合值够不够**：目标的聚合值能否由已存的聚合值算出。访问代价 = **读取的物化视图大小之和**。
 
-    **(a)**
+    | 查询 | 分组属性 | 聚合 | 格里的视图 | 是否已物化 |
+    |---|---|---|---|---|
+    | Q1 | part, customer | SUM(price) | pc | 是，4GB |
+    | Q2 | part | SUM(price) | p | 否 |
+    | Q3 | part, customer | COUNT | pc | 是，4GB |
+    | Q4 | part | COUNT | p | 否，(a) 问 |
+    | Q5 | supplier | COUNT | s | 否，(b) 问 |
+    | Q6 | part, customer | AVG(price) | pc | 是，4GB |
+    | Q7 | part | AVG(price) | p | 否，(c) 问 |
+    | 表 T | part, supplier, customer | 原始记录 | psc（top view） | 是，20GB |
+
+    题干说 Q2 可只由 Q1 得到：每个 part 的总价 = 把 Q1 中同一 part 在所有 customer 上的 SUM 相加。下面三问用同样的方法判断。
+
+    **Step 1：(a) Q4，是 (Yes)，只用 Q3，代价 4GB**
+
+    Q4 的分组属性 {part} ⊆ Q3 的 {part, customer}，而 COUNT 可以往上卷：
+
+    $$
+    Q_4(p)=\sum_{c} Q_3(p,c)
+    $$
+
+    每条记录恰好属于一个 (p, c) 组，所以把各组的计数相加就是 part p 的记录数，只读 Q3（4GB）。Q1（总价）和 Q6（均价）都给不出记录数，所以唯一可用的是 Q3。
+
+    官方解答：
 
     > Yes. This could be obtained from the answer of Q3 only. The total access cost is 4GB only (the minimum access cost).
     > For each part p, we count the total number of records (denoted by C) in the answer of Q3 and insert a record (p, C) into the answer of Q4.
 
-    **(b)**
+    这里是把 Q3 中 part = p 的各行**存的计数值相加**，不是数 Q3 有几行（行数是该 part 的不同 customer 数）。
+
+    **Step 2：(b) Q5，否 (No)，只能用原表 T，代价 20GB**
+
+    Q5 按 **supplier** 分组，而 Q1、Q3、Q6 都按 (part, customer) 分组，supplier 已被聚合掉（格中 s 不在 pc 下方），任何组合都还原不出来，只能扫描原表。再读任何 4GB 视图只会增加代价，所以最小代价是 20GB。
+
+    官方解答：
 
     > No. This could be obtained from the original table. The total access cost is 20GB only (the minimum access cost).
     > For each supplier s, we count the total number of records (denoted by C) in the original table and insert a record (s, C) into the answer of Q5.
 
-    **(c)**
+    **Step 3：(c) Q7，否 (No)，需要 Q3 + Q6，代价 8GB**
+
+    AVG 不能直接往上卷，单独一个视图都不够：
+
+    - 只有 Q6 缺权重。例如某 part 的两组均价为 10 和 30，计数为 (1, 3) 时 part 均价是 25，计数为 (3, 1) 时是 15，而 Q6 的内容完全一样。
+    - 只有 Q1 缺记录数，只有 Q3 缺价格。
+
+    所以要两个 4GB 视图，代价 $4+4=8$GB（小于原表 20GB）。官方选 Q3 + Q6，做**加权平均**：
+
+    $$
+    Q_7(p)=\frac{\sum_{c} A_{p,c}\times C_{p,c}}{\sum_{c} C_{p,c}}
+    $$
+
+    其中 $A_{p,c}$ 是 Q6 中 (p, c) 的均价，$C_{p,c}$ 是 Q3 中 (p, c) 的记录数，$A_{p,c}\times C_{p,c}$ 恰好还原出这一组的总价。
+
+    官方解答：
 
     ```text
     No. We need two materialized answers of Q3 and Q6.
@@ -234,6 +286,8 @@ $$
     ```
 
     伪代码末行 “answer of Q6” 应为 **Q7**。
+
+    也可用 Q1 (SUM) + Q3 (COUNT)：$Q_7(p)=\sum_c S_{p,c}/\sum_c C_{p,c}$，同样是 8GB。
 
 ### Gain 的定义与选择性物化问题 { #s13 }
 
@@ -282,6 +336,50 @@ $$
     (b) What is the value of Gain({view for "sc", view for "ps", top view}, {top view})?
 
 ??? success "分步解析与答案"
+    **思路**：
+
+    - 视图 $u$ 的访问代价 = 能算出 $u$ 的已物化视图（$u$ 自己及其祖先）中最小的大小。
+    - $\text{Gain}(V_{after},V_{before})=\sum_{u}\big(\text{Cost}_{bef}(u)-\text{Cost}_{after}(u)\big)$，**不计 none**。
+    - before 只物化 top view psc，所有视图的 $\text{Cost}_{bef}$ 都是 6M。
+
+    **Step 1：(a) after = {sc, top}**
+
+    sc 的后代是 s 和 c，它们和 sc 自己都可以改从 sc（2M）读取，其余视图仍读 psc：
+
+    | 视图 | Cost_bef | Cost_after | Gain |
+    |---|---|---|---|
+    | pc 4M | 6M | 6M（sc 算不出 pc） | 0 |
+    | ps 0.8M | 6M | 6M | 0 |
+    | sc 2M | 6M | 2M | 4M |
+    | p 0.2M | 6M | 6M（p 不在 sc 下方） | 0 |
+    | s 0.01M | 6M | 2M | 4M |
+    | c 0.1M | 6M | 2M | 4M |
+
+    $$
+    \text{Gain}(\lbrace sc,\ top\rbrace,\lbrace top\rbrace)=4M\times3=12M
+    $$
+
+    **Step 2：(b) after = {sc, ps, top}**
+
+    每个视图取**所有已物化祖先里最小的**那个：
+
+    | 视图 | 可用的已物化祖先 | Cost_bef | Cost_after | Gain |
+    |---|---|---|---|---|
+    | pc 4M | psc | 6M | 6M | 0 |
+    | ps 0.8M | ps, psc | 6M | 0.8M | 5.2M |
+    | sc 2M | sc, psc | 6M | 2M | 4M |
+    | p 0.2M | ps, psc | 6M | 0.8M | 5.2M |
+    | s 0.01M | ps, sc, psc | 6M | **0.8M**（ps 比 sc 小） | 5.2M |
+    | c 0.1M | sc, psc | 6M | 2M | 4M |
+
+    $$
+    \text{Gain}(\lbrace sc,\ ps,\ top\rbrace,\lbrace top\rbrace)=5.2M\times3+4M\times2=15.6M+8M=23.6M
+    $$
+
+    s 只算一次（取 ps 的 0.8M），所以 (b) 不等于 (a) 加上 ps 单独的 Gain 15.6M。
+
+    **官方答案**：
+
     > (a) Every view costs 6M before. sc, s and c are answered from sc at cost 2M, each gaining 4M. Gain({sc, top view}, {top view}) = 4M × 3 = 12M.
     >
     > (b) ps, p and s are answered from ps (0.8M), each gaining 5.2M. sc and c are answered from sc (2M), each gaining 4M. Gain = 5.2M × 3 + 4M × 2 = 23.6M. (We do not consider the view "none".)
@@ -519,7 +617,60 @@ $$
     Assume that we do not consider "none 1". Suppose 3 views are to be materialized (other than the top views). Apply the greedy algorithm and find the resulting views.
 
 ??? success "分步解析与答案"
-    官方答案：
+    **思路**：$S\leftarrow\lbrace a\rbrace$，重复 $k=3$ 次，每次选 $B(v,S)$ 最大的 $v\notin S$ 加入 $S$。$v$ 只对自己及后代 $u$（不计 none）中**当前代价大于 $\lvert v\rvert$** 的视图有收益，每个这样的 $u$ 的收益 = 当前代价 − $\lvert v\rvert$。
+
+    各视图“自己 + 后代”（不含 none）：
+
+    | 视图 | 自己及后代 | 个数 |
+    |---|---|---|
+    | b | b, d, e, g, h | 5 |
+    | c | c, e, f, g, h | 5 |
+    | d | d, g | 2 |
+    | e | e, g, h | 3 |
+    | f | f, h | 2 |
+    | g | g | 1 |
+    | h | h | 1 |
+
+    **Step 1：第 1 轮（S = {a}，所有视图当前代价都是 100）**
+
+    | 视图 | 计算 | Benefit |
+    |---|---|---|
+    | b | $(100-50)\times5$ | **250** |
+    | c | $(100-75)\times5$ | 125 |
+    | d | $(100-20)\times2$ | 160 |
+    | e | $(100-30)\times3$ | 210 |
+    | f | $(100-40)\times2$ | 120 |
+    | g | $(100-1)\times1$ | 99 |
+    | h | $(100-10)\times1$ | 90 |
+
+    选 **b**。之后 b, d, e, g, h 的当前代价变为 50，c, f 仍为 100。
+
+    **Step 2：第 2 轮（S = {a, b}）**
+
+    | 视图 | 计算（只算能降低代价的视图） | Benefit |
+    |---|---|---|
+    | c | c: 100→75 省 25，f: 100→75 省 25，e, g, h 当前 50 < 75 不受益 → $25\times2$ | 50 |
+    | d | d: 50→20，g: 50→20 → $30\times2$ | 60 |
+    | e | e, g, h: 50→30 → $20\times3$ | 60 |
+    | f | f: 100→40 省 60，h: 50→40 省 10 → $60+10$ | **70** |
+    | g | g: 50→1 → $49\times1$ | 49 |
+    | h | h: 50→10 → $40\times1$ | 40 |
+
+    选 **f**（70 最大）。h 已可从 b（50）读，改从 f（40）只省 10，所以 f 不是 $60\times2$。之后 f 和 h 的当前代价变为 40。
+
+    **Step 3：第 3 轮（S = {a, b, f}）**
+
+    | 视图 | 计算 | Benefit |
+    |---|---|---|
+    | c | 只有 c: 100→75 → $25\times1$（f 已是 40，e, g, h 也不受益） | 25 |
+    | d | d: 50→20，g: 50→20 → $30\times2$ | **60** |
+    | e | e: 50→30 省 20，g: 50→30 省 20，h: 40→30 省 10 → $20+20+10$ | 50 |
+    | g | g: 50→1 → $49\times1$ | 49 |
+    | h | h: 40→10 → $30\times1$ | 30 |
+
+    选 **d**。
+
+    **官方答案**（汇总表，括号为每轮选中的视图）：
 
     | View | First Choice (→ **b**) | Second Choice (→ **f**) | Third Choice (→ **d**) |
     |---|---|---|---|
@@ -546,8 +697,37 @@ $$
     In order to relax the above two assumptions, we assume that we are given available memory of fixed size X and the probability that each view v is queried denoted by p(v). Please propose a solution for this problem setting.
 
 ??? success "分步解析与答案"
+    **思路**：课上贪心有两个隐含假设：① 选**固定个数** $k$ 个视图，② 各视图被查询的**概率相同**。本题放宽为：① 存储空间上限 **X**，② 视图 $v$ 被查询的概率 $p(v)$。贪心算法要做以下改动：
+
+    | 课上版本 | 本题要改成 |
+    |---|---|
+    | 每个受影响的视图权重相同 | 按查询概率 $p(v')$ 加权 |
+    | 每轮选 $B(v,S)$ 最大 | 每轮选**单位空间的收益** $B(v,S)/C(v)$ 最大，且放得下 |
+    | 选够 $k$ 个停止 | 剩余空间放不下任何视图时停止 |
+
+    **Step 1：用概率加权的 benefit**
+
+    课上的 benefit 中每个受益视图算 1 份（如 “5.2 × 3”）：
+
+    $$
+    B(v,S)=\lvert\text{size of the best ancestor view of }v-\text{size of }v\rvert\times\lvert A(v,S)\rvert
+    $$
+
+    现在每个受益视图 $v'$ 改算 $p(v')$ 份，$B$ 就成了平均每次查询省下的代价。所有 $p$ 相等时选择结果不变。受益视图的原代价不同时（如贪心例子中 f 的 “60 + 10”），逐个算节省量，再乘各自的 $p(v')$ 相加。官方解答：
+
     > The benefit of choosing a view v given a selection set S, B(v, S), should be adapted according to the probability that each view is queried. Let A(v, S) be the set of all descendant views of v and v itself whose benefits are affected by v after we add v to S, and let p(v) be the probability that view v is queried. The new definition is
     > B(v, S) = |size of the "best" ancestor view of v − size of v| × Σ_{v' ∈ A(v, S)} p(v').
+
+    **Step 2：按“单位空间收益”贪心**
+
+    空间有限时，大视图的 benefit 可能大，但占的空间也多，同样的空间换小视图可能省得更多，所以比较 $B(v,S)/C(v)$。例如本章 psc 格的第 1 轮，ps 的 $B/C=15.6/0.8=19.5$，s 的 $B/C=5.99/0.01=599$，原版先选 ps，新版先选 s。流程：
+
+    1. top view 必须先物化，所以一开始就从 X 扣掉它的大小。
+    2. 每轮只考虑还没被选入 S 且放得下（$C(v)\le X$）的视图，选 $B(v,S)/C(v)$ 最大的。
+    3. 每选一个就从 X 扣掉 $C(v)$，直到没有放得下的视图。
+
+    官方解答：
+
     > The greedy algorithm is modified by changing the heuristic from the benefit of a view to the benefit of a view per unit space. Let C(v) be the cost (number of rows) of view v.
 
     ```text

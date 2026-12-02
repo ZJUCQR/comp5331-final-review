@@ -416,18 +416,34 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
     What are the frequent patterns generated?
 
 ??? success "分步解析与答案"
-    官方第一句："The given tree does NOT contain a single path"。头表从下往上 a → b → c → f。步骤：① 条件模式基 ② 频率 ③ 删 < 3 ④ 降序 ⑤ 支持度 ⑥ 划掉条件项 ⑦ 条件 FP-tree。输出：**①** = β，**②** = 单路径组合（✗ = 无）。
+    **思路**：套用 FP-growth(Tree, α)，初始 α = NULL。官方第一句："The given tree does NOT contain a single path"。根有 f、c、b 三个孩子，所以走 else 分支，对头表中每个项从下往上（a → b → c → f）依次处理。
+
+    每棵条件树按官方的 7 步写：
+
+    | 步骤 | 内容 |
+    |---|---|
+    | ① | 条件模式基：每条前缀路径写成含条件项的集合，计数 = 该条件项结点的计数 |
+    | ② | 统计各项频率 |
+    | ③ | 去掉频率 < 3 的项 |
+    | ④ | 按频率降序排序 |
+    | ⑤ | 被条件化的项集的支持度 |
+    | ⑥ | 把条件项划掉后的（排好序的）路径 |
+    | ⑦ | 画出条件 FP-tree（含头表） |
+
+    另写两个输出：**①** = 建树之前输出的模式（β = 当前项 ∪ α 及其支持度），**②** = 若条件树是单路径，由路径组合输出的模式，没有则写 ✗。
+
+    **先读出各项支持度**（node-link 上计数相加）：f = 10，c = 3 + 6 = 9，b = 4 + 4 = 8，a = 3 + 4 = 7。
 
     ---
 
     **(1) Cond. FP-tree on {a}**，⑤ support = **7**。输出：① {a}:7，② ✗（非单路径，递归）。
 
-    - ① {a, c, f}:3，{a, b, c}:4
+    - ① 两个 a 结点的前缀路径：a:3 往上是 c:3、f:10，写成 {a, c, f}:3。a:4 往上是 b:4、c:6，写成 {a, b, c}:4。计数都取 a 结点自己的计数。
     - ② item | freq：a 7，b 4，c 3 + 4 = 7，f 3
     - ③ 全部 ≥ 3，保留
-    - ④ a 7，c 7，b 4，f 3
+    - ④ a 7，c 7，b 4，f 3（按条件频率重新排序，c 排到最前）
     - ⑥ {~~a~~, c, f}:3，{~~a~~, c, b}:4
-    - ⑦ 共享前缀 c：
+    - ⑦ 先插入 (c, f):3，再插入 (c, b):4，共享前缀 c：
 
     ```text
     头表: c → c:7,  b → b:4,  f → f:3
@@ -439,35 +455,44 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
        f:3   b:4
     ```
 
-    非单路径 → FP-growth(Tree_a, {a})：
+    c:7 下有 f:3、b:4 两个孩子，不是单路径 → FP-growth(Tree_a, {a})，在这棵树的头表上从下往上处理 f、b、c：
 
     - **(1.1) Cond. FP-tree on {f, a}**，⑤ = **3**。输出 ① {f, a}:3。
         - ① {c, f}:3　② / ③ / ④ c 3，f 3　⑥ {c, ~~f~~}:3　⑦ root — c:3（单路径）
-        - 输出 ②：**{f, a, c}:3**
+        - 单路径上只有 c:3 一个结点，组合只有 {c}，输出 ②：**{f, a, c}:3**
     - **(1.2) Cond. FP-tree on {b, a}**，support = **4**。输出 ① {b, a}:4。
+        - b:4 的父结点是 c:7，前缀路径计数取 b 的 4
         - 前缀 {c}:4 → root — c:4（单路径）→ 输出 ②：**{b, a, c}:4**
     - **(1.3) Cond. FP-tree on {c, a}**，support = **7**。输出 ① {c, a}:7。
-        - 前缀为空 → 空树 → 输出 ② ✗
+        - c:7 直接挂在根下，前缀为空 → 空树 → 输出 ② ✗
+
+    f:3 与 b:4 在不同分支，所以不会生成 {a, b, f}。
 
     ---
 
     **(2) Cond. FP-tree on {b}**，support = **8**。输出 ① {b}:8。
 
+    - 两个 b 结点：b:4（c:6 的孩子）往上只有 c，b:4（根的孩子）往上没有结点。
+    - c 的频率 4 ≥ 3，保留
     - 前缀路径 {c, b}:4 和空前缀 → root — c:4（单路径）→ 输出 ②：**{b, c}:4**
 
     **(3) Cond. FP-tree on {c}**，support = **9**。输出 ① {c}:9。
 
+    - 两个 c 结点：c:3（f:10 的孩子）往上只有 f，c:6（根的孩子）往上没有结点。
+    - f 的频率 3 ≥ 3，保留
     - 前缀路径 {f, c}:3 和空前缀 → root — f:3（单路径）→ 输出 ②：**{c, f}:3**
 
     **(4) Cond. FP-tree on {f}**，support = **10**。输出 ① {f}:10。
 
-    - 前缀为空 → 空树 → 输出 ② ✗
+    - f:10 是根的孩子，前缀为空 → 空树 → 输出 ② ✗
 
     ---
 
     **最终答案（官方）**：
 
     freq. patterns = { {a}:7, {f, a}:3, {f, a, c}:3, {b, a}:4, {b, a, c}:4, {c, a}:7, {b}:8, {b, c}:4, {c}:9, {c, f}:3, {f}:10 }
+
+    共 11 个频繁模式。
 
 ### ✍️ 练习 · 2026 HW1 Q2 · 改造 FP-growth 求 Top-K 闭项集 (closed itemsets) { #HW26-1-Q2 }
 
@@ -504,6 +529,15 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
 
     1. The major adaption is that we define a new concept of "segment" which corresponds to a sequence of several consecutive items *with the same support* along a path in a conditioned FP-tree. This helps to prune a lot of pattern candidates which cannot be "closed" itemsets.
     2. Another adaption is that we maintain a set containing the set generated closed itemsets, based on which, we can obtain a lower bound of the k-th greatest support of the closed itemsets. Also note that this lower bound is used to prune some closed itemsets and is *dynamically* maintained.
+
+    **理解 segment（段）**：单路径 P 上从根往下计数只减不增，把计数相同的连续结点归为一段。例如路径 a:5 → b:5 → c:3 → d:3 → e:1 分为三段 {a, b}:5、{c, d}:3、{e}:1。
+
+    - 原 FP-growth 在单路径上要输出路径上所有组合（$2^k-1$ 个）。
+    - 若组合 β 的最深结点是 N，把 N 的所有祖先都加进来，支持度不变（仍等于 N 的计数）。所以只有"N 加上它到根的全部结点"可能是闭的，缺了任何祖先的组合都不闭。
+    - 同一段里，选较浅结点得到的项集，与选该段最深结点得到的项集支持度相同却更小，也不闭。
+    - 因此每段只需取最深结点 N，生成 β = N 到根的所有结点，候选个数从 $2^k-1$ 降到段数。
+
+    **理解动态阈值 thr**：A 里存的是已找到的闭项集，只是全体闭项集的一部分。一部分里的第 K 大 ≤ 全体的第 K 大，所以它是真实阈值的下界。支持度低于下界的项集肯定进不了最终答案，可以提前丢掉。随着 A 变大，下界只升不降。
 
     **官方伪代码**（First, we will give a procedure FP-growth and then give the main algorithm.）
 
@@ -545,15 +579,21 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
        Output A.
     ```
 
-    官方 PDF 两处印作 "If ∃"，按 ∄ 读。
+    **读伪代码时注意**：
+
+    - 官方 PDF 两处印作 "If ∃"，按 ∄ 读。官方演示中 A:3 正是因为存在 DA:3 而不插入。
+    - main 第 3 步中的 "If (β∪α).count ≥ thr" 指当前处理的 $I_B$ 的支持度。
+    - A、B、thr 是全局变量，只在最开始初始化一次，递归调用时不清空。
+
+    **整体流程**：else 分支照常生成 $\beta=a_i\cup\alpha$，但先放进候选集 B（它是否闭，要等更长的项集都找到才知道）。单路径分支用 segment 直接生成可能闭的长项集，放进结果集 A。最后 main 按项集从大到小检查 B 中每个项集，A 里没有支持度相同的超集，它就是闭的。再用第 K 大的支持度过滤。
 
     ---
 
     **(a)(ii) 官方演示（K = 2）**
 
-    **Step 1**：A 3，B 1，C 2，D 3 → 排序 A 3，D 3，C 2，B 1（thr = 1，全部保留）。
+    **Step 1**：四笔交易为 {A, D}、{B}、{A, C, D}、{A, C, D}。A、D 出现在第 1、3、4 笔，C 在第 3、4 笔，B 在第 2 笔，数频率得 A 3，B 1，C 2，D 3 → 排序 A 3，D 3，C 2，B 1（A、D 同为 3，按字母序 A 在前）。阈值是动态的 thr，初始为 1，所以全部保留。
 
-    **Step 2：建 FP-tree**：四笔交易排序后为 (A, D)、(B)、(A, D, C)、(A, D, C)。
+    **Step 2：建 FP-tree**：四笔交易排序后为 (A, D)、(B)、(A, D, C)、(A, D, C)。依次插入，两笔 (A, D, C) 与 (A, D) 共享前缀 A、D，A、D 计数累加到 3，C 计数为 2。(B) 与已有路径没有公共前缀，从根新建 B:1。
 
     ```text
     Header: A -> A:3,  D -> D:3,  C -> C:2,  B -> B:1
@@ -567,28 +607,33 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
 
     **Ans: {ACD: 2, AD: 3}.**
 
-    **Illustration**：We process the headers B, C, D and A in order.
+    **Illustration**：We process the headers B, C, D and A in order.（根有 A、B 两个孩子，不是单路径，走 else 分支，头表从下往上处理。）
 
     - **处理 B**：官方 "When processing item B, we first generate pattern β = (B:1) and put it into B. Along the conditional FP-tree of β, we have no segments and thus we generate nothing in A. At this moment, A = {} and B = {B:1}."
+        - 解释：B:1 直接挂在根下，前缀为空，条件树为空，所以没有段。
     - **处理 C**：官方 "When processing item C, we first generate pattern β = (C:2) and put it into B. Along the conditional FP-tree of β, which is a single path D-A-root, we have only one segment, i.e., D-A, with the corresponding support equal to 3. Thus, we generate pattern (CDA:2) and put it into A. At this moment, A = {CDA:2} and B = {C:2, B:1}."
+        - 解释：C:2 的前缀路径是 A、D，计数取 C 的 2，条件模式基为 {(A:2, D:2)}，条件树是单路径 root → A:2 → D:2。A、D 计数相同，构成一段，最深结点是 D，β = {D, A}，生成 β ∪ {C} = {C, D, A}，支持度 = min = 2。官方说该段 support 为 3，是原 FP-tree 上 A、D 的计数，在 C 的条件树中两者都是 2。此时 A 为空，不存在超集，thr = 1，2 ≥ 1，插入 A。
     - **处理 D**：官方 "When processing item D, we first generate pattern β = (D:3) and put it into B. Along the conditional FP-tree of β, which is a single path A-root, we have only one segment, i.e., A, with the corresponding support equal to 3. Thus, we generate pattern (DA:3) and put it into A. At this moment, A = {DA:3, CDA:2} and B = {D:3, C:2, B:1}."
+        - 解释：D:3 的前缀是 A，条件树 root → A:3，一段 {A}，生成 {D, A}:3。A 中的 CDA:2 虽是 DA 的超集，但支持度不同（2 ≠ 3），所以 DA:3 可能是闭的，插入。
     - **处理 A**：官方 "When processing item A, we first generate pattern β = (A:3) and put it into B. Along the conditional FP-tree of β, which is a single path root, we have no segments. At this moment, A = {DA:3, CDA:2} and B = {A:3, D:3, C:2, B:1}."
 
     **Post-processing on B**（main 第 3 步）：官方原文：
 
     - (A:3) is not included in A since (DA:3) is in A, which is a superset of (A:3), has the same support of (A:3).
     - (D:3) is not included in A for the same reason.
-    - (C:2) is not included in A for the same reason.
+    - (C:2) is not included in A for the same reason.（CDA:2 是它的超集，支持度同为 2）
     - (B:1) is included in A since it is closed.
     - As a result, A becomes {DA:3, CDA:2, B:1}.
 
     **Final filtering**：Finally, we perform to remove some closed itemsets from A each of which has its support less than the k-th greatest support of the closed itemsets (thr = 2). This step excludes (B:1) from A and thus the final result is {DA:3, CDA:2}.
 
+    解释：A 中支持度的多重集为 {3, 2, 1}，K = 2 时第 2 大是 2，所以 thr = 2，删掉 B:1。若严格按伪代码的动态阈值，处理 B:1 时 thr 已是 {3, 2} 中的第 2 大 = 2，B:1 当场就不会插入，结果相同。
+
     ---
 
     **(a)(iii) 官方：Ans: {ACD: 2, AD: 3, B:1}.** The illustration for the case of k=3 is similar to that for the case of k=2 except for the last step.
 
-    {3, 2, 1} 第 3 大是 1，不删。
+    前面过程完全相同，A = {DA:3, CDA:2, B:1}。最后一步 K = 3，多重集 {3, 2, 1} 第 3 大是 1，thr = 1，不删。
 
     ---
 
@@ -604,6 +649,8 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
 
     1. We need to expand the closed frequent itemset in order to check whether an itemset is frequent or not.
     2. It is not easy for users to understand the closed frequent itemsets directly.
+
+    解释：优点 3 是说用户很难凭空给出合适的支持度阈值（设高了没结果，设低了结果爆炸），而"给出最好的前 K 个"更直观。缺点 1 是说要判断任意项集 X 是否频繁，得找包含 X 的闭项集来推出它的支持度，不能直接查表。
 
 ### ✍️ 练习 · 历年作业 HW1 Q3 (A03) · 频繁 / 闭频繁 / 极大频繁项集，以及用 FP-growth 求闭频繁项集 { #PHW1-Q3 }
 
@@ -650,13 +697,35 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
     (c) Please adapt algorithm FP-growth with the use of the FP-tree to find all closed frequent itemset. Please write down how to adapt algorithm FP-growth and illustrate the adapted algorithm with the above example.
 
 ??? success "分步解析与答案"
-    支持度：A 3，B 1，C 3，D 4，CD 3，AB、AC、AD、ACD 均为 1。
+    **先把数据翻译成交易**：{C, D}、{A, B}、{C, D}、{A, C, D}、{A}、{D}。阈值 = 2。
+
+    所有出现过的项集及其支持度：
+
+    | 项集 | 支持度 | 频繁 (≥ 2)？ |
+    |---|---|---|
+    | A | 3（第 2、4、5 行） | ✓ |
+    | B | 1 | ✗ |
+    | C | 3（第 1、3、4 行） | ✓ |
+    | D | 4（第 1、3、4、6 行） | ✓ |
+    | AB | 1 | ✗ |
+    | AC、AD | 1 | ✗ |
+    | CD | 3（第 1、3、4 行） | ✓ |
+    | ACD | 1 | ✗ |
 
     **(a) 官方答案**
 
     - i. F<sub>c</sub> = {<{A},3>, <{C},3>, <{D},4>, <{C,D},3>}
     - ii. C<sub>c</sub> = {<{A},3>, <{D},4>, <{C,D},3>}
     - iii. M<sub>c</sub> = {<{A},3>, <{C,D},3>}
+
+    **逐个判断**（F<sub>c</sub> 就是上表中打 ✓ 的项集）：
+
+    | 频繁项集 | 闭？（有无支持度相同的频繁真超集） | 极大？（有无频繁真超集） |
+    |---|---|---|
+    | {A}:3 | ✓ 超集 AB、AC、AD 都只有 1，不频繁 | ✓ 没有频繁超集 |
+    | {C}:3 | ✗ 超集 {C, D} 也是 3 | ✗ |
+    | {D}:4 | ✓ 超集 {C, D} 是 3 ≠ 4 | ✗ {C, D} 频繁 |
+    | {C, D}:3 | ✓ 超集 ACD 只有 1 | ✓ |
 
     **(b) 官方答案**
 
@@ -669,6 +738,11 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
 
     1. The number of possible closed frequent itemsets is much larger than that of frequent itemsets. So the storage is larger.
     2. It is not easy for users to understand the closed frequent itemsets directly.
+
+    **解释**：
+
+    - 优点 1 用本例看：由 C<sub>c</sub> 可知 {C} 的支持度 = 包含它的闭项集中的最大支持度 = {C, D} 的 3，F<sub>c</sub> 能完整还原。M<sub>c</sub> = {A:3, CD:3} 只能告诉你 D 是频繁的（它是 CD 的子集），却不知道 D 的支持度是 4。
+    - 缺点 1 要放在本题的比较对象下理解：题目问的是 closed 与 maximal 相比。三者满足 M ⊆ C ⊆ F（本例分别有 2、3、4 个），所以闭频繁项集比极大频繁项集多，存储更大。
 
     **(c) 官方答案**
 
@@ -702,11 +776,15 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
        (d) Output A.
     ```
 
+    读法：单路径分支中 "an itemset I in A" 指 β∪α 的超集 I。"β ← a set of nodes N to the root" 指从 N 到根路径上的全部结点。这里没有动态阈值，用固定阈值 2。
+
     **官方演示**
 
-    Item counts → remove infrequent → sort：A 3，B 1，C 3，D 4 → 去掉 B → 排序 D 4，A 3，C 3。
+    Item counts → remove infrequent → sort：A 3，B 1，C 3，D 4 → 去掉 B → 排序 D 4，A 3，C 3（A、C 同为 3，字母序 A 在前）。
 
     Trans (ordered frequent items): D,C / A / D,C / D,A,C / A / D
+
+    依次插入：两笔 (D, C)、(D, A, C)、(D) 都从 D 开始，D 累加到 4。两笔 (D, C) 让 D 下的 C 计数为 2。(D, A, C) 在 D 下新开 A:1 → C:1。两笔 (A) 从根新开 A:2。
 
     ```text
     Header   node-link chain
@@ -722,7 +800,11 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
     └── A:2
     ```
 
+    根有 D、A 两个孩子，不是单路径，头表从下往上处理 C、A、D。
+
     **Conditional tree on C**：Trans：D:1, A:1, C:1 ／ D:2, C:2。
+
+    两个 C 结点：C:1 的路径是 D → A → C，计数取 C 的 1。C:2 的路径是 D → C，计数 2。
 
     | item | freq |
     |---|---|
@@ -732,23 +814,29 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
 
     去掉 A（1 < 2）后：D 3，C 3。Conditional tree：root → D:3（header D → D:3）。
 
-    B = {<{C},3>}。单路径一段 {D}:3 → 生成 {C, D}:3 插入：A = {<{C,D},3>}。
+    B = {<{C},3>}（else 分支先把 β = {C}:3 放进 B）。条件树是单路径，只有一段 {D}:3 → 生成 {C, D}:3，A 中没有超集，插入：A = {<{C,D},3>}。
 
     **Conditional tree on A**：Trans：D:1, A:1 ／ A:2。freq：D 1，A 3 → 去掉 D → 条件树只有 root（空）。
+
+    A:1 的路径是 D → A，A:2 直接挂在根下，所以 D 在条件模式基里只出现 1 次。
 
     B = {<{C},3>, <{A},3>}，A = {<{C,D},3>}
 
     **Conditional tree on D**：Trans：D:4 → 条件树为空。
 
+    D:4 直接挂在根下，前缀为空。
+
     B = {<{C},3>, <{A},3>, <{D},4>}，A = {<{C,D},3>}
 
-    **Last Step**：
+    **Last Step**：B 中都是 1-项集，逐个检查 A 中有没有支持度相同的超集。
 
     - {C}:3：A 中 {C, D}:3 是超集且支持度相同 → 不插入
     - {A}:3：A 中没有它的超集 → 插入
     - {D}:4：{C, D} 是超集，但支持度 3 ≠ 4 → 插入
 
     Finally, A = {<{C,D},3>, <{D},4>, <{A},3>}
+
+    与 (a) ii 的 C<sub>c</sub> 一致。
 
 ### ✍️ 练习 · 历年作业 HW1 Q5 (A05) · S<sub>K,l</sub>：指定长度项集中支持度前 l 大，FP-growth 改造 { #PHW1-Q5 }
 
@@ -784,6 +872,8 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
     It seems that it is troublesome to set one more parameter in the problem of finding S<sub>K, *l*</sub> (compared with the traditional frequent itemset mining you learnt). What are the advantages of the problem of finding S<sub>K, *l*</sub> compared with the traditional problem?
 
 ??? success "分步解析与答案"
+    **题意**：对每个长度 K，把所有支持度 ≥ 1 的 K-项集的支持度放进一个多重集，取第 l = 2 大的值 $s_2$ 作为阈值，输出支持度 ≥ $s_2$ 的 K-项集。也就是每种长度各自取前 2 名（并列的都算）。
+
     **交易**：{C, D}、{B, E, F}、{A, C, D}、{A, C, D}。
 
     **(a) 官方答案**
@@ -797,6 +887,8 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
     | 1 | A 2，B 1，C 3，D 3，E 1，F 1 | {3, 3, 2, 1, 1, 1} | 3 |
     | 2 | CD 3，AC 2，AD 2，BE 1，BF 1，EF 1 | {3, 2, 2, 1, 1, 1} | 2 |
     | 3 | ACD 2，BEF 1 | {2, 1} | 1 |
+
+    支持度 ≥ 1 的 K-项集只可能是某笔交易的 K-子集：{C, D} 给出 C、D、CD，{B, E, F} 给出 B、E、F、BE、BF、EF、BEF，{A, C, D} 两次给出 A、C、D、AC、AD、CD、ACD，累加即得上表。每行取支持度 ≥ $s_2$ 的项集即得官方答案。K = 1 时 3 出现两次，第 2 大仍是 3，所以 A（2）不入选。
 
     **(b) 官方答案：Yes. It can be adapted.**
 
@@ -815,9 +907,14 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
     - e. Update xK to max{xK, x}
     - f. Update the support threshold s to be min{x1, x2, x3}
 
+    **解释**：
+
+    - 思路是动态阈值。$L_K$ 是目前为止的前 2 名，它的第 2 大 $x_K$ 是最终阈值 $s_2$ 的下界。所有 K 中最小的下界 s = min{x1, x2, x3} 可以拿来剪 FP-growth 的搜索，支持度低于 s 的项集不可能进入任何 $L_K$，它的超集支持度只会更低，也不可能。
+    - 步骤 b 写的是 "greater than x"，但官方演示中 x = 1 时 F:1、BF:1、BEF:1 都被插入了，所以演示实际按 "≥ x" 执行。
+
     **官方演示**
 
-    Counting → Sorting：C 3，D 3，A 2，B 1，E 1，F 1。
+    Counting → Sorting：C 3，D 3，A 2，B 1，E 1，F 1（阈值 s = 1，所有项保留。C、D 同为 3，B、E、F 同为 1，均按字母序）。
 
     | Items | (Ordered) frequent items |
     |---|---|
@@ -838,7 +935,7 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
             └── F:1
     ```
 
-    头表从下往上处理（官方每步的 L1–L3）：
+    根有 C、B 两个孩子，不是单路径。头表从下往上处理 F、E、B、A、D、C。每处理一个项，就把新生成的 1、2、3-项集按步骤 a–f 更新到 L1、L2、L3（官方每步的 L1–L3 如下）：
 
     | 处理 | 条件树（官方写法含条件项） | 新生成的项集 | L1 | L2 | L3 |
     |---|---|---|---|---|---|
@@ -850,6 +947,13 @@ a_i = a : 输出 {a}:4,  Tree_{a} 为空，不递归
     | C（count 3） | C:3 → 空 | C:3 | **{C:3, D:3}** | **{CD:3, AC:2, AD:2}** | **{ACD:2, BEF:1}** |
 
     最后一行即官方 Final result（官方 D、C 两行的 "AD: 3" 应为 CD:3）。
+
+    **关键几步**：
+
+    - 处理 A 后 L2 = {AC:2, AD:2, BE:1, BF:1, EF:1}，第 2 大是 2，删掉支持度 < 2 的三个，剩 {AC:2, AD:2}，x2 = 2。
+    - 处理 D 后 L1 = {D:3, A:2, B:1, E:1, F:1}，第 2 大是 2，删掉 B、E、F，剩 {A:2, D:3}。
+    - 处理 C 后 L1 = {C:3, D:3, A:2}，第 2 大变成 3，A:2 被删掉。
+    - x3 一直是 1（L3 只有 {2, 1}），所以 s = min{x1, x2, x3} = 1 始终没变，本例中动态阈值没有剪掉任何搜索。
 
     **(c) 官方答案**
 

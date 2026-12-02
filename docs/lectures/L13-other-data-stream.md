@@ -125,13 +125,34 @@ $$
     （背景，据 [每个叶节点的存储：计数器 n(属性, 取值, 类别)](#s9)：在数据流上做决策树分类，训练记录的属性为 Race、Income、Child，类别为 Insurance ∈ {yes, no}。每个叶结点**不存原始记录**，只存计数器 n(属性, 取值, 类别)，例如 n(Race, black, yes) = 1，n(Race, black, no) = 3，n(Race, white, yes) = 3，n(Race, white, no) = 1。每读到一条新记录，就把对应的计数器加 1。）
 
 ??? success "分步解析与答案"
-    **官方答案**：
+    **思路**：原始记录读过就丢了，只剩计数器。$T_{black}$（Race = black 的记录）里 yes 和 no 的个数正好存在计数器里：
+
+    - $T_{black}$ 中 yes 的条数 = n(Race, black, yes)
+    - $T_{black}$ 中 no 的条数 = n(Race, black, no)
+    - $\lvert T_{black}\rvert$ = n(Race, black, yes) + n(Race, black, no)
+
+    **Step 1：写出两个比例**
+
+    $$
+    p_{no}=\frac{n(\text{Race},\text{black},\text{no})}{n(\text{Race},\text{black},\text{yes})+n(\text{Race},\text{black},\text{no})},\qquad
+    p_{yes}=\frac{n(\text{Race},\text{black},\text{yes})}{n(\text{Race},\text{black},\text{yes})+n(\text{Race},\text{black},\text{no})}
+    $$
+
+    **Step 2：代入熵公式 $\text{Info}=-p_{no}\log p_{no}-p_{yes}\log p_{yes}$（官方答案）**
 
     $$
     \begin{aligned}
     \text{Info}(T_{black}) =\; & -\frac{n(\text{Race},\text{black},\text{no})}{n(\text{Race},\text{black},\text{yes}) + n(\text{Race},\text{black},\text{no})} \times \log \frac{n(\text{Race},\text{black},\text{no})}{n(\text{Race},\text{black},\text{yes}) + n(\text{Race},\text{black},\text{no})} \\
     & -\frac{n(\text{Race},\text{black},\text{yes})}{n(\text{Race},\text{black},\text{yes}) + n(\text{Race},\text{black},\text{no})} \times \log \frac{n(\text{Race},\text{black},\text{yes})}{n(\text{Race},\text{black},\text{yes}) + n(\text{Race},\text{black},\text{no})}
     \end{aligned}
+    $$
+
+    **Step 3：代入数字验算**
+
+    n(Race, black, yes) = 1，n(Race, black, no) = 3，所以 $\lvert T_{black}\rvert=4$：
+
+    $$
+    \text{Info}(T_{black})=-\frac34\log_2\frac34-\frac14\log_2\frac14=0.3113+0.5=0.8113
     $$
 
 ## 只读一部分数据：估计的信息增益可能出错 { #sec-1-estimated-gain }

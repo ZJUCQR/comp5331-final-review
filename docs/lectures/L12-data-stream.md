@@ -99,6 +99,17 @@
     For each of the above algorithms (except Ideal Algorithm), please list all false positives and all false negatives.
 
 ??? success "分步解析与答案"
+    **思路**：Ideal Algorithm 的输出即真实情况（I1、I2 频繁，I3、I4 不频繁）。逐个 item 对比：判 frequent 但真实 infrequent 是 FP，判 infrequent 但真实 frequent 是 FN。
+
+    | Item | 真实 | Alg. 1 输出 | Alg. 2 输出 | Alg. 3 输出 |
+    |---|---|---|---|---|
+    | I1 | 频繁 | 频繁 ✓ | 频繁 ✓ | 频繁 ✓ |
+    | I2 | 频繁 | 不频繁 ✗ → FN | 频繁 ✓ | 不频繁 ✗ → FN |
+    | I3 | 不频繁 | 不频繁 ✓ | 频繁 ✗ → FP | 频繁 ✗ → FP |
+    | I4 | 不频繁 | 不频繁 ✓ | 不频繁 ✓ | 不频繁 ✓ |
+
+    按列汇总即得答案。
+
     **官方答案（4 Nov 课上，“/” 表示没有）**
 
     | | false +ve | false −ve |
@@ -185,6 +196,29 @@ C1 就是 **There is no false negative**（所有真实频繁项都被输出为�
     Which algorithm(s) (except Ideal Algorithm) does/do not have an ε-deficient synopsis? Why?
 
 ??? success "分步解析与答案"
+    **思路**：先算阈值，再对每个算法逐条检查 ε-deficient synopsis 的三个条件。有一条不满足就 “does NOT have”，三条都满足才 “has”。
+
+    **Step 1：算阈值**
+
+    $$
+    sN=0.4\times10=4,\qquad \varepsilon N=0.2\times10=2,\qquad (s-\varepsilon)N=(0.4-0.2)\times10=2
+    $$
+
+    - 真正频繁（真实频率 $\ge sN=4$）：只有 I1（4）。
+    - 真实频率**严格小于** $(s-\varepsilon)N=2$ 的：只有 I4（1）。I3 的真实频率恰好是 2，不算“小于 2”，处在灰色地带，报成哪类都可以。
+
+    **Step 2：逐条检查**
+
+    Cond. 1 看 I1 是否被报成 frequent，Cond. 2 看每个 item 的 ∣估计 − 真实∣ 是否 ≤ 2（高估、低估都算），Cond. 3 看 I4 是否被报成 infrequent。
+
+    | | Cond. 1 | Cond. 2：差值 | Cond. 3 | 结论 |
+    |---|---|---|---|---|
+    | Alg. 1 | ✓ | I1: 7 − 4 = **3 > 2 ✗**，I2、I3、I4: 0, 0, 0 | ✓ | does NOT have |
+    | Alg. 2 | ✓ | 2, 1, 1, 0 ✓ | ✓ | **has** |
+    | Alg. 3 | ✓ | 1, 1, 1, 0 ✓ | I4 被报成 frequent **✗** | does NOT have |
+
+    Alg. 2 把 I2、I3 报成 frequent 是 false positive，但 I2 = 3、I3 = 2 都不小于 2，在灰色地带，允许。
+
     **官方答案（2026 课上）**
 
     $\varepsilon N=2$，$(s-\varepsilon)N=2$。
@@ -227,6 +261,24 @@ C1 就是 **There is no false negative**（所有真实频繁项都被输出为�
     *(b)–(d)：见 [2026 HW3 Q2](#HW26-3-Q2)。*
 
 ??? success "分步解析与答案"
+    **Step 1：算阈值**
+
+    $$
+    \varepsilon N=2,\qquad sN=4,\qquad (s-\varepsilon)N=2
+    $$
+
+    真正频繁的只有 I1（4 ≥ 4）。真实频率严格小于 2 的只有 I4（1）。I3 = 2 在灰色地带。
+
+    **Step 2：逐条检查**（差值 = ∣估计 − 真实∣，依次为 I1, I2, I3, I4）
+
+    | | Cond. 1（I1 报成 frequent） | Cond. 2（差值 ≤ 2） | Cond. 3（I4 报成 infrequent） | 结论 |
+    |---|---|---|---|---|
+    | Alg. 1 | ✓ | 1, 0, 0, 0 ✓ | I4 被报成 frequent **✗** | does NOT have |
+    | Alg. 2 | ✓ | 2, 1, 1, 0 ✓ | ✓ | **has** |
+    | Alg. 3 | ✓ | 1, 1, 1, 0 ✓ | ✓ | **has** |
+
+    Alg. 1 的差值都很小，但把 I4 报成 frequent，只违反 Cond. 3。Alg. 3 把 I3 报成 frequent：I3 = 2 不小于 $(s-\varepsilon)N$，属于允许的 false positive。
+
     **官方解答**
 
     Since ε = 0.2, s = 0.4 and N = 10, we get εN = 2 and (s − ε)N = 2.
@@ -364,21 +416,37 @@ $$
     - iii. Suppose, after the sampling rate is updated to r2, the algorithm has already updated the storage content. The updated content is shown as follows: (I1, 5), (I2, 4), (I3, 2). Suppose we want to obtain the output from the algorithm. What is the output of the algorithm according to the updated content?
 
 ??? success "分步解析与答案"
-    **(a) 求 t**
+    **(a) 求 t**：代入 $t$ 的定义，结果向上取整。
 
     $$
-    t=\left\lceil \frac{1}{0.35}\ln\big(0.5^{-1}\times0.5^{-1}\big)\right\rceil=\left\lceil \frac{\ln 4}{0.35}\right\rceil=\lceil 3.9608\rceil = 4
+    t=\left\lceil \frac{1}{0.35}\ln\big(0.5^{-1}\times0.5^{-1}\big)\right\rceil=\left\lceil \frac{\ln 4}{0.35}\right\rceil=\left\lceil \frac{1.386294}{0.35}\right\rceil=\lceil 3.9608\rceil = 4
     $$
 
-    官方答案：**t = 4**。
+    官方答案：**t = 4**。由此得采样率表（前 2t 个 r = 1，之后每段长度翻倍、r 翻倍）：
 
-    **(b)(i)** x = 2t = **8**。
+    | 数据编号 | 1 ~ 8 | 9 ~ 16 | 17 ~ 32 |
+    |---|---|---|---|
+    | 采样率 r | 1 | 2 | 4 |
 
-    **(b)(ii)** 官方答案：**(I1, 3), (I2, 2), (I3, 1), (I4, 2)**。
+    **(b)(i)** r = 1 持续到第 2t = 8 个数据，所以 x = 2t = **8**。
 
-    **(b)(iii)(1)** **r1 = 2**。
+    **(b)(ii) 读完前 8 个数据时 S 的内容**
 
-    **(b)(iii)(2)**
+    r = 1 时每个新 item 都以概率 1 被存，所以 S 里是**精确计数**：
+
+    | # | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+    |---|---|---|---|---|---|---|---|---|
+    | item | I4 | I1 | I3 | I2 | I2 | I1 | I4 | I1 |
+
+    I1 出现在 #2, #6, #8，I2 在 #4, #5，I3 在 #3，I4 在 #1, #7。
+
+    官方答案：**(I1, 3), (I2, 2), (I3, 1), (I4, 2)**。
+
+    **(b)(iii)(1)** 采样率从 1 翻倍，**r1 = 2**。
+
+    **(b)(iii)(2) 抛硬币更新**
+
+    规则：对 S 中每个条目反复抛硬币直到正面，每个反面让 f 减 1，f 减到 0 就删除该条目并停止。硬币序列 T, H, H, T, T, T, H, … 按顺序消耗，按 item 编号从小到大处理：
 
     $$
     \begin{aligned}
@@ -389,15 +457,23 @@ $$
     \end{aligned}
     $$
 
+    I1 用掉第 1、2 枚（T, H），I2 用第 3 枚（H），I3 用第 4 枚（T）后 f = 0 被删，I4 用第 5、6 枚（T, T）后 f = 0 被删。剩下的 H, T, H, T, H, H 没有用到。
+
     官方答案：**S = {(I1, 2), (I2, 2)}**。
 
-    **(b)(iv)** #9 I1 → (I1, 3)，#10 I4 插入**失败**，#11 I5 插入**成功** → (I5, 1)。
+    **(b)(iv) 读第 9、10、11 个数据**（r = 2，不在 S 中的 item 以概率 1/2 插入）
+
+    | # | item | 在 S 中吗？ | 动作 | S |
+    |---|---|---|---|---|
+    | 9 | I1 | 在 | f 加 1 | (I1, 3), (I2, 2) |
+    | 10 | I4 | 不在（刚被删） | 第 1 次插入尝试，**失败** | (I1, 3), (I2, 2) |
+    | 11 | I5 | 不在 | 第 2 次插入尝试，**成功**，加入 (I5, 1) | (I1, 3), (I2, 2), (I5, 1) |
 
     官方答案：**(I1, 3), (I2, 2), (I5, 1)**。
 
-    **(c)(i)(ii)** y = 4t = **16**，**r2 = 4**。
+    **(c)(i)(ii)** r = 2 的段是第 9 ~ 16 个数据，第二次变化发生在读完第 4t = 16 个数据之后，所以 y = 4t = **16**，采样率再翻倍，**r2 = 4**。
 
-    **(c)(iii) 输出**（N = 16）
+    **(c)(iii) 输出**：输出规则是 $f+\varepsilon N\ge sN$。此时已读 N = 16 个数据（不是题目列出的 14）：
 
     $$
     \varepsilon N=0.35\times16=5.6,\qquad sN=0.5\times16=8
@@ -509,27 +585,45 @@ $$
     (e) Continue the scenario from (d)(ii). Suppose we want to obtain the output from the algorithm at this moment. What is the output of the algorithm according to the storage content?
 
 ??? success "分步解析与答案"
-    **(a)** $w=\lceil 1/0.25\rceil=4$。
+    **(a)** $w=\lceil 1/0.25\rceil=4$。三个桶分别是 {I4, I1, I3, I2}、{I2, I1, I4, I1}、{I1, I4, I5, I7}。
+
+    规则回顾：在第 $b_{current}$ 个桶里新插入的条目为 $(e,1,b_{current}-1)$，已在 D 中的条目只把 f 加 1（Δ 保持插入时的值）。每读完一个桶（N 是 w 的倍数）就删除所有 $f+\Delta\le b_{current}$ 的条目。
 
     **(b) 第 1 个桶（数据 1–4，$b_{current}=1$，新条目 Δ = 0）**
 
-    (i) 清理前：(I4, 1, 0), (I1, 1, 0), (I3, 1, 0), (I2, 1, 0)，f + Δ 均为 1。
+    (i) 清理前：四个 item 各出现 1 次，都是新条目：(I4, 1, 0), (I1, 1, 0), (I3, 1, 0), (I2, 1, 0)，f + Δ 均为 1。
 
-    (ii) f + Δ = 1 ≤ 1，**全部删除**，D = ∅。
+    (ii) 清理：N = 4，$b_{current}=1$，所有条目的 f + Δ = 1 ≤ 1，**全部删除**，D = ∅。
 
     **(c) 第 2 个桶（数据 5–8，$b_{current}=2$，新条目 Δ = 1）**
 
+    | # | item | 动作 |
+    |---|---|---|
+    | 5 | I2 | 不在 D → 加入 (I2, 1, 1) |
+    | 6 | I1 | 不在 D → 加入 (I1, 1, 1) |
+    | 7 | I4 | 不在 D → 加入 (I4, 1, 1) |
+    | 8 | I1 | 在 D → (I1, 2, 1) |
+
+    I2、I1、I4 在第 1 个桶出现过，但已被删除，重新出现时按新条目处理，Δ = 1。
+
     (i) 清理前：(I2, 1, 1), (I1, 2, 1), (I4, 1, 1)，f + Δ = 2, 3, 2。
 
-    (ii) 删除 f + Δ = 2 ≤ 2 的 I2、I4，D = {(I1, 2, 1)}。
+    (ii) 清理：N = 8，$b_{current}=2$。删除 f + Δ = 2 ≤ 2 的 I2、I4，I1 的 3 > 2 保留。D = {(I1, 2, 1)}。
 
     **(d) 第 3 个桶（数据 9–12，$b_{current}=3$，新条目 Δ = 2）**
 
+    | # | item | 动作 |
+    |---|---|---|
+    | 9 | I1 | 在 D → (I1, 3, 1)，Δ 保持 1 |
+    | 10 | I4 | 不在 → 加入 (I4, 1, 2) |
+    | 11 | I5 | 不在 → 加入 (I5, 1, 2) |
+    | 12 | I7 | 不在 → 加入 (I7, 1, 2) |
+
     (i) 清理前：(I1, 3, 1), (I4, 1, 2), (I5, 1, 2), (I7, 1, 2)，f + Δ = 4, 3, 3, 3。
 
-    (ii) 删除 f + Δ ≤ 3 的 I4、I5、I7，D = {(I1, 3, 1)}。
+    (ii) 清理：N = 12，$b_{current}=3$。删除 f + Δ ≤ 3 的 I4、I5、I7，I1 的 4 > 3 保留。D = {(I1, 3, 1)}。
 
-    **(e) 输出**（此时 N = 12）
+    **(e) 输出**：输出规则是 $f+\varepsilon N\ge sN$（用 f，不是 f + Δ）。此时 N = 12（已读的个数，不是 14）：
 
     $$
     \varepsilon N=0.25\times12=3,\qquad sN=0.5\times12=6
@@ -589,7 +683,7 @@ $$
     - (ii) Is the greatest possible memory consumption in (i) *nicely bounded*? A memory consumption is said to be nicely bounded if the consumption does not include any exponential factor on some variables which may be potentially large. One nicely-bounded example is "N² log N" and one non-nicely bounded example is "2^N".
 
 ??? success "分步解析与答案"
-    **(a)(i)** $w=\lceil 1/\varepsilon\rceil=\lceil 1/0.2\rceil=5$。
+    **(a)(i)** $w=\lceil 1/\varepsilon\rceil=\lceil 1/0.2\rceil=5$。前 15 个数据组成三个完整的桶：
 
     | 桶 | 数据编号 | 内容 | $b_{current}$ | 新条目的 Δ |
     |---|---|---|---|---|
@@ -597,25 +691,41 @@ $$
     | 2 | 6–10 | I4, I2, I4, I2, I4 | 2 | 1 |
     | 3 | 11–15 | I1, I6, I2, I7, I1 | 3 | 2 |
 
+    新条目 Δ = $b_{current}-1$，已在 D 中的条目只把 f 加 1。桶边界删除 $f+\Delta\le b_{current}$ 的条目。
+
     **(a)(ii) 第 1 个桶**
+
+    读入过程：I3 → (I3, 1, 0)，I2 → (I2, 1, 0)，I4 → (I4, 1, 0)，I3 → (I3, 2, 0)，I5 → (I5, 1, 0)。
 
     (1) 清理前（官方）：(I2, 1, 0)、(I3, 2, 0)、(I4, 1, 0)、(I5, 1, 0)
 
     (2) 清理后（官方）：(I3, 2, 0)（Remove I2, I4, I5 since f + Δ ≤ 1）
 
+    I3 的 2 + 0 = 2 > 1，保留。
+
     **(a)(iii) 第 2 个桶**
+
+    读入过程：I4 不在 D → (I4, 1, 1)，I2 不在 D → (I2, 1, 1)，I4 → (I4, 2, 1)，I2 → (I2, 2, 1)，I4 → (I4, 3, 1)。I3 未出现，保持 (I3, 2, 0)。
 
     (1) 清理前（官方）：(I2, 2, 1)、(I3, 2, 0)、(I4, 3, 1)
 
     (2) 清理后（官方）：(I2, 2, 1)、(I4, 3, 1)（Remove I3 since f + Δ ≤ 2）
 
+    I2：2 + 1 = 3 > 2 保留，I3：2 + 0 = 2 ≤ 2 删除，I4：3 + 1 = 4 > 2 保留。
+
     **(a)(iv) 第 3 个桶**
+
+    读入过程：I1 → (I1, 1, 2)，I6 → (I6, 1, 2)，I2 在 D → (I2, 3, 1)，I7 → (I7, 1, 2)，I1 → (I1, 2, 2)。
 
     (1) 清理前（官方）：(I1, 2, 2)、(I2, 3, 1)、(I4, 3, 1)、(I6, 1, 2)、(I7, 1, 2)
 
     (2) 清理后（官方）：(I1, 2, 2)、(I2, 3, 1)、(I4, 3, 1)（Remove I6, I7 since f + Δ ≤ 3）
 
+    I1、I2、I4 的 f + Δ 都是 4 > 3，保留。I6、I7 都是 3 ≤ 3，删除。
+
     **(a)(v) 输出（官方）**
+
+    读完 3 个完整的桶，N = 15（不是题目列出的 16）。输出规则 $f+\varepsilon N\ge sN$：
 
     $$
     \varepsilon N=0.2\times15=3,\qquad sN=0.4\times15=6
@@ -627,11 +737,13 @@ $$
 
     **Output: {I2, I4}**
 
+    I2、I4 的真实频率 4 < sN = 6，但 ≥ $(s-\varepsilon)N=3$，是允许的 false positive。
+
     **(b)**
 
-    官方两种解法都接受：
+    原内存界按“每个时刻来一个 item”得出。每个时刻来一个事务时，要乘上一个事务最多产生多少个计数对象。官方两种理解都接受：
 
-    *Optional solution 1（挖频繁 **itemset**）*
+    *Optional solution 1（挖频繁 **itemset**）*：一个大小为 m 的事务有 $\binom{m}{1}+\binom{m}{2}+\cdots+\binom{m}{m}=2^m-1$ 个非空子集，每个都是一个要计数的 itemset。
 
     (i)
 
@@ -643,7 +755,7 @@ $$
 
     (ii) It is not nicely bounded because the memory consumption contains an exponential factor on m or M.
 
-    *Optional solution 2（只挖频繁 **item**）*
+    *Optional solution 2（只挖频繁 **item**）*：一个事务最多带来 m 个 item，内存是原来的 m 倍。
 
     (i)
 
@@ -744,17 +856,31 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     (d) Continue the scenario from (c). Suppose we want to obtain the output from the algorithm at this moment. What is the output of the algorithm according to the storage content?
 
 ??? success "分步解析与答案"
-    **(a)** 官方答案（$p_e=0$）：(I4, 3, 0), (I1, 4, 0), (I3, 1, 0), (I2, 2, 0)，f + Δ = 3, 4, 1, 2。
+    规则回顾（M = 4）：已在 D 中的 item 只把 f 加 1。新 item 到达且 D 已满时，先令 $p_e\leftarrow\min_{e\in D}(f+\Delta)$，删除所有 $f+\Delta\le p_e$ 的条目，再加入 $(e,1,p_e)$。D 未满时直接加入 $(e,1,p_e)$。
 
-    **(b)** $p_e\leftarrow\min_{e\in D}(f+\Delta)=\min\{3,4,1,2\}=1$，删除 (I3, 1, 0)，加入 (I5, 1, 1)。
+    **(a) 读完前 10 个数据**
+
+    | # | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | item | I4 | I1 | I3 | I2 | I2 | I1 | I4 | I1 | I1 | I4 |
+
+    前 10 个数据只有 I4、I1、I3、I2 四个 item，每个新 item 到达时 D 都没满，$p_e$ 一直是 0，所有 Δ = 0，计数精确。I4 出现在 #1, #7, #10，I1 在 #2, #6, #8, #9，I3 在 #3，I2 在 #4, #5。
+
+    官方答案（$p_e=0$）：(I4, 3, 0), (I1, 4, 0), (I3, 1, 0), (I2, 2, 0)，f + Δ = 3, 4, 1, 2。
+
+    **(b) 第 11 个数据 I5**：I5 不在 D 中，且 D 已有 4 个条目（满了）。
+
+    $p_e\leftarrow\min_{e\in D}(f+\Delta)=\min\{3,4,1,2\}=1$，删除所有 $f+\Delta\le1$ 的条目，即 (I3, 1, 0)，加入 $(I5,1,p_e)=(I5,1,1)$。
 
     官方答案（$p_e=1$）：(I4, 3, 0), (I1, 4, 0), (I5, 1, 1), (I2, 2, 0)，f + Δ = 3, 4, 2, 2。
 
-    **(c)** $p_e\leftarrow\min\{3,4,2,2\}=2$，删除 (I5, 1, 1) **和** (I2, 2, 0)，加入 (I7, 1, 2)。
+    **(c) 第 12 个数据 I7**：I7 不在 D 中，D 又满了。
 
-    官方答案（$p_e=2$）：**(I4, 3, 0), (I1, 4, 0), (I7, 1, 2)**。
+    $p_e\leftarrow\min\{3,4,2,2\}=2$，删除所有 $f+\Delta\le2$ 的条目，即 (I5, 1, 1) **和** (I2, 2, 0)，一次删两个，加入 (I7, 1, 2)。
 
-    **(d) 输出**（N = 12）
+    官方答案（$p_e=2$）：**(I4, 3, 0), (I1, 4, 0), (I7, 1, 2)**（只剩 3 个条目）。
+
+    **(d) 输出**：Space-Saving 的输出规则是 $f+\Delta\ge sN$。此时 N = 12：
 
     $$
     sN=0.5\times12=6
@@ -817,6 +943,44 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     - (ii) Write down the smallest possible error of the whole algorithm on a single instance of the data stream.
 
 ??? success "分步解析与答案"
+    **思路**：一个条目的 Δ 就是它被插入那一刻的 $p_e$，而 $p_e$ 只在 D 满且来新 item 时才更新。所以误差由“更新时 $p_e$ 能有多大或多小”决定。误差定义为 Δ/N，分母是 N = 100,000。(a) 问对**任何**数据流都成立，(b)(c) 问**某一个**数据流能取到的最大、最小值。
+
+    **(a) $n_{max}=1000$**
+
+    - 若 n ≤ 1000：第 k 个不同 item 第一次出现时 D 最多有 k − 1 ≤ 999 个条目，没满，不会触发更新，$p_e$ 永远是 0，误差为 0，对任何数据流都成立。
+    - 若 n = 1001：第 1001 个不同 item 到达时 D 必然已满，$p_e\ge1$，误差 > 0。
+
+    **(b)(i) n = 1001 时最大误差 99/100,000**
+
+    D 满时，所有条目的 $f+\Delta$ 之和恰好等于已读数据个数。理由：$\Phi=\sum_{D}(f+\Delta)+(M-\lvert D\rvert)\,p_e$ 每读一个数据恰好加 1，D 满时第二项为 0。
+
+    若第 100,000 个数据触发更新，更新前和 = 99,999，1000 个条目的最小值不超过平均值：
+
+    $$
+    p_e=\min_{e\in D}(f+\Delta)\le\left\lfloor\frac{99{,}999}{1000}\right\rfloor=99
+    $$
+
+    更早的更新时已读数据更少，$p_e$ 只会更小，所以 Δ ≤ 99，误差 ≤ 99/100,000。
+
+    能取到：前 99,999 个数据里 999 个 item 各出现 100 次、1 个出现 99 次，第 100,000 个是第 1001 个不同 item，于是 $p_e=99$，加入 (new, 1, 99)，误差 = 99/100,000（比通用上界 $\frac1M=\frac{100}{100{,}000}$ 略小）。
+
+    **(b)(ii) n = 1001 时最小误差 1/100,000**
+
+    至少发生一次更新，且每个条目 $f\ge1$，所以 $p_e\ge1$。能取到：某 item 只出现 1 次，第 1001 个不同 item 到达时 $p_e=1$，加入 (new, 1, 1)，误差 = 1/100,000。
+
+    **(c)(i) n = 10,000 时最大误差仍是 99/100,000**
+
+    (b)(i) 的上界与 n 无关。能取到：让 10,000 个不同 item 先流过内存，再把 D 中条目的 $f+\Delta$ 抬到 999 个为 100、1 个为 99（共 99,999 个数据），第 100,000 个数据是早先被删的 item，Δ = 99。
+
+    **(c)(ii) n = 10,000 时最小误差 9/100,000**
+
+    - 每次更新后 $p_e$ 至少增加 1，因为留下的条目和新条目的 $f+\Delta$ 都大于旧的 $p_e$。
+    - 每次更新最多让 1000 个新的不同 item 进入 D（删光全部 1000 个条目时）。
+    - 前 1000 个不同 item 不需要更新，剩下 9000 个至少需要 9 轮更新，所以最后 $p_e\ge9$，Δ ≥ 9。
+    - 能取到：每 1000 个不同 item 各出现 1 次为一轮，第 10 轮插入的条目 Δ = 9。
+
+    所以最小误差为 9/100,000（官方也接受 10/100,000）。
+
     **官方答案**
 
     | 小题 | 答案 |
@@ -853,6 +1017,10 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
 ??? success "分步解析与答案"
     **(a) 证明（官方解答）**
 
+    **符号**：N 为已读的数据总数，$f_0$ 为元素 e 的真实频率，$\tilde f$ 为存储的频率，r 为当前采样率，$t=\lceil\frac1\varepsilon\ln(s^{-1}\delta^{-1})\rceil$。
+
+    **证明结构**：Part A 先证明 with confidence at least 1 − δ，$f_0-\tilde f\le\varepsilon N$。Part B 再用 Part A 的结果检查 ε-deficient synopsis 的三个条件。准备 1、2 是 Part A 要用的两个事实。
+
     **准备 1：$\frac1r\ge\frac tN$**
 
     官方：The first 2t elements find their way into S. When the sampling rate is r ≥ 2, we have N = rt + Δ, where Δ ∈ [1, rt).
@@ -861,6 +1029,8 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     N=rt+\Delta\quad\Rightarrow\quad\frac1r=\frac{t+\frac{\Delta}{r}}{N}\quad\Rightarrow\quad\frac1r\ge\frac tN
     $$
 
+    采样率为 r 的段是第 $rt+1\sim2rt$ 个数据，所以 N 比 rt 多出 Δ 个（这里的 Δ 与 Lossy Counting 的 Δ 无关）。两边除以 rN 后，$\frac{\Delta}{r}\ge0$ 给出最后的不等式。
+
     **准备 2：$\tilde f\le f_0$**
 
     官方：Consider an element e in S. The stored frequency $\tilde f$ of e is at most the true frequency $f_0$ of e. Why is the value of $\tilde f$ different from $f_0$? This is because the stored frequency $\tilde f$ is deducted by tossing a coin repeatedly. If the outcome is "tail", the stored frequency will be decremented. The reason why e still remains in S is that the outcome of the last toss is "head". Note that
@@ -868,6 +1038,8 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     $$
     P(\text{Head})=\frac1r\qquad\text{and}\qquad P(\text{Tail})=1-\frac1r
     $$
+
+    少计有两种来源：① 采样率改变时抛到 tail，② e 不在 S 中时到达但**插入失败**。下面 Lemma 1 的两种情形正对应这两种来源。
 
     **Part A**
 
@@ -885,6 +1057,8 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     P(\text{there are C times of frequency loss of } f_0)\le\frac1{r_x}\left(1-\frac1{r_x}\right)^C
     $$
 
+    即“先失败 C 次、再成功 1 次”。$r_x$ 就是当前采样率 r（$r_1<\cdots<r_x$），代入即得 Lemma 1。
+
     > **Lemma 2** $\text{Prob}(f_0-\tilde f\ge\varepsilon N)\le e^{-\varepsilon t}$
 
     官方推导：
@@ -894,6 +1068,7 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     &\text{Prob}(f_0-\tilde f\ge\varepsilon N)\\
     &=\text{Prob}(f_0-\tilde f=\varepsilon N)+\text{Prob}(f_0-\tilde f=\varepsilon N+1)+\text{Prob}(f_0-\tilde f=\varepsilon N+2)+\cdots\\
     &\le\frac1r\Big(1-\frac1r\Big)^{\varepsilon N}+\frac1r\Big(1-\frac1r\Big)^{\varepsilon N+1}+\frac1r\Big(1-\frac1r\Big)^{\varepsilon N+2}+\cdots\\
+    &=\frac1r\left[\Big(1-\frac1r\Big)^{\varepsilon N}+\Big(1-\frac1r\Big)^{\varepsilon N+1}+\Big(1-\frac1r\Big)^{\varepsilon N+2}+\cdots\right]\\
     &=\frac1r\times\frac{\left(1-\frac1r\right)^{\varepsilon N}}{1-\left(1-\frac1r\right)}\\
     &=\Big(1-\frac1r\Big)^{\varepsilon N}\\
     &\le\Big(1-\frac tN\Big)^{\varepsilon N}\qquad\Big(\text{because }\frac1r\ge\frac tN\Big)\\
@@ -914,14 +1089,16 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     \end{aligned}
     $$
 
+    第一行是 union bound：至多 1/s 个频繁元素，每个出错的概率 ≤ $e^{-\varepsilon t}$（Lemma 2）。第三行因上取整使指数变大、值变小。$e^{-\ln(s^{-1}\delta^{-1})}=s\delta$，除以 s 得 δ，t 正是为此而这样定义。
+
     > **Lemma 4** With confidence at least 1 − δ, $f_0-\tilde f\le\varepsilon N$ ……(1)
 
     官方证明：The probability that each frequent element has $f_0-\tilde f\le\varepsilon N$ = 1 − (probability that at least one of the frequent elements has $f_0-\tilde f\ge\varepsilon N$) ≥ 1 − δ.（the boundary case, i.e., when $f_0-\tilde f=\varepsilon N$, is not handled here for the sake of simplicity）In other words, $\text{Prob}(f_0-\tilde f\le\varepsilon N)\ge1-\delta$. Lemma 4 is the result for Part A.
 
-    **Part B**
+    **Part B：检查 ε-deficient synopsis 的三个条件**
 
-    - **Condition 2**：就是 (1)，以至少 1 − δ 的置信度成立。
-    - **Condition 1**：Consider an item with true frequency $f_0\ge sN$. From (1),
+    - **Condition 2**（估计频率与真实频率之差 ≤ εN）：就是 (1)，以至少 1 − δ 的置信度成立。
+    - **Condition 1**（无 false negative，输出规则为 $f+\varepsilon N\ge sN$）：Consider an item with true frequency $f_0\ge sN$. From (1),
 
     $$
     \tilde f+\varepsilon N\ge f_0\ \Rightarrow\ \tilde f+\varepsilon N\ge sN
@@ -929,13 +1106,17 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
 
     That is, an item with true frequency $f_0\ge sN$ has $\tilde f+\varepsilon N\ge sN$ during the execution of the algorithm, so this item is in the algorithm output. Thus, the first condition is satisfied.
 
-    - **Condition 3**：Consider an item with true frequency $f_0\le(s-\varepsilon)N$. Thus,
+    - **Condition 3**（真实频率小于 $(s-\varepsilon)N$ 的 item 报成 infrequent）：Consider an item with true frequency $f_0\le(s-\varepsilon)N$. Thus,
 
     $$
     f_0\le sN-\varepsilon N\ \Rightarrow\ f_0+\varepsilon N\le sN\ \Rightarrow\ \tilde f+\varepsilon N\le sN\quad(\text{since }\tilde f\le f_0)
     $$
 
     We conclude that this item is NOT in the algorithm output (i.e., it is classified as an infrequent item). Thus, the third condition is satisfied.
+
+    课件的 Condition 3 是严格小于，此时 $\tilde f+\varepsilon N<sN$。这一步只用到 $\tilde f\le f_0$，确定性成立。
+
+    **结论**：三个条件同时以至少 1 − δ 的概率成立，所以 Sticky Sampling 以至少 1 − δ 的概率得到 ε-deficient synopsis。∎
 
     ---
 
@@ -946,12 +1127,38 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     1. Sticky Sampling Algorithm is a probabilistic algorithm. Lossy Counting Algorithm is a deterministic algorithm.
     2. Storage of Sticky Sampling Algorithm is independent of ε. Storage of Lossy Counting Algorithm is dependent on ε.
 
+    逐项对比两个算法：
+
+    | | Sticky Sampling | Lossy Counting |
+    |---|---|---|
+    | 类型 | probabilistic（随机采样、抛硬币） | deterministic |
+    | ε-deficient synopsis | $1-\delta$ confidence | 100% confidence |
+    | 参数 | s, ε, δ | s, ε |
+    | 条目 | (e, f) | (e, f, Δ) |
+    | 内存 | $\lceil\frac2\varepsilon\ln(s^{-1}\delta^{-1})\rceil$（平均） | $\lceil\frac1\varepsilon\log(\varepsilon N)\rceil$ |
+    | 例：s = 0.02, ε = 0.01, δ = 0.1 | 一直是 1243 | N = 1000 时 231，$10^6$ 时 922，$10^9$ 时 1612 |
+
+    第 2 点的实质：Sticky Sampling 的平均内存**不随 N 增长**，Lossy Counting 的内存随 N 增长。
+
     **(c) Lossy Counting vs Space-Saving**
 
     官方答案：
 
     1. Lossy Counting Algorithm requires an error parameter ε which we can deduce the memory storage. Space-Saving Algorithm requires the memory parameter M which we can deduce the error.
     2. Given the same memory (i.e., the max. memory that we can use), Space-Saving Algorithm has smaller error than Lossy Counting Algorithm.
+
+    逐项对比两个算法：
+
+    | | Lossy Counting | Space-Saving |
+    |---|---|---|
+    | 用户给的参数 | 误差 ε → 推出内存 $\lceil\frac1\varepsilon\log(\varepsilon N)\rceil$ | 内存 M → 推出误差 $E\le\frac1M$ |
+    | 内存 | 随 N 增长 | 固定为 M 个条目 |
+    | 删除时机 | 每到桶边界，删 $f+\Delta\le b_{current}$ | D 满且来新 item 时，删 $f+\Delta\le p_e$ |
+    | 新条目 | $(e,1,b_{current}-1)$ | $(e,1,p_e)$ |
+    | 输出规则 | $f+\varepsilon N\ge sN$ | $f+\Delta\ge sN$ |
+    | 保证 | 100% confidence | 100% confidence where $E\le\varepsilon$ |
+
+    第 2 点：用 m 个条目时，Space-Saving 的误差 $E\le\frac1m$，Lossy Counting 的 ε 满足 $\frac1\varepsilon\ln(\varepsilon N)=m$，当 $\ln(\varepsilon N)>1$ 时 $\varepsilon>\frac1m$。
 
 ## 滑动窗口上的数据流挖掘 { #sec-1-sliding-window }
 
@@ -998,6 +1205,8 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     - (ii) What is the greatest error in any estimated frequency (in fraction) for the above algorithm?
 
 ??? success "分步解析与答案"
+    **思路**：每个 batch 的 storage 用一个 Space-Saving 摘要，再用 $E\le\frac1M$ 算整体误差。
+
     **(a)(i) 算法设计（官方解答）**
 
     Let M be the memory size (in *bytes*, not the *number of entries* in the form of (e, f, Δ) discussed in class). We divide the memory into two parts:
@@ -1024,7 +1233,10 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
 
     - Get a list of items where $f_e+\Delta_e\ge sN$, where N = 4B.
 
+    - buffer（Part 1）原样存当前未读完的 batch，读完后对它跑 Space-Saving。
     - 窗口滑动：discard X1，X1 ← X2，X2 ← X3，X3 ← X4，X4 ← SpaceSaving(B_i)。
+    - 4 份平分：每批误差与该批条目数成反比，平分使最坏情况的总误差最小。
+    - 不在摘要里的 item 用 X.p：$f_e+\Delta_e$ 是窗口内真实频率的**上界**，不会漏报。
 
     **(a)(ii) 最大误差（官方解答）**
 
@@ -1044,7 +1256,19 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     \text{The overall greatest error in fraction}=\frac{16mB}{M-B-4}\times\frac{1}{4B}=\frac{4m}{M-B-4}
     $$
 
+    每批 B 个数据，每批误差次数 = 比例误差 × B，4 批相加得比例误差 × 4B，再除以 N = 4B 又回到同一个比例，所以拼接 4 个摘要**不放大比例误差**。
+
     **(b)(i) 窗口不对齐时的算法设计（官方解答）**
+
+    读了 100.5B 个数据（完整的第 1–100 批 + 第 101 批的前 0.5B 个），最近 4B 个数据由以下部分组成：
+
+    | 部分 | 来源 | 个数 | 在窗口内？ |
+    |---|---|---|---|
+    | $B_1$ 的较新一半 | 第 97 批 | 0.5B | 只有后一半在窗口内 |
+    | $B_2,B_3,B_4$ | 第 98–100 批 | 3B | 全部 |
+    | I（incomplete batch） | 第 101 批 | 0.5B | 全部 |
+
+    合计 0.5B + 3B + 0.5B = 4B。
 
     官方：The answer of (b)(i) is the same as the answer of (a)(i), but we need to update the output part. Note that the incomplete batch contains all items over data streams instead of the summary.
 
@@ -1058,6 +1282,9 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     $$
 
     - Get a list of items where $f_e+\Delta_e+Y_e\ge sN$, where N = 4B.
+
+    - **I 是精确的**：它在 buffer 里是原始数据，误差为 0。
+    - **$B_1$**：摘要分不出哪部分已过期，为不漏报取上界 $f+\Delta$。但窗口内最多只有 $B_1$ 的 0.5B 个数据，所以和 0.5B 取 min，即 $Y_e$。
 
     **(b)(ii) 最大误差（官方解答）**
 
@@ -1076,6 +1303,8 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     $$
     \text{So, the overall greatest error in fraction}=\frac{1}{4B}\times\left(\frac{12mB}{M-B-4}+0.5B\right)=\frac{3m}{M-B-4}+\frac18
     $$
+
+    $B_1$ 的最坏情况：某 item 全出现在已过期的前一半，真实贡献 0，却估计成 0.5B。这部分 $\frac18=\frac{0.5B}{4B}$ 不会因内存增加而变小。
 
 ## 本章知识点速查 { #summary }
 

@@ -185,7 +185,7 @@ $$
     (ii) Formulate this SVM problem by a quadratic programming. Please list the objective function and all constraints in this quadratic function.
 
 ??? success "分步解析与答案"
-    **(b)(i) 官方答案**
+    **(b)(i)** 按题目把 Yes 换成 1，No 换成 −1。官方答案：
 
     | No. of Computers | No. of Mobile Devices | Buy_Norton360 |
     |---|---|---|
@@ -194,7 +194,16 @@ $$
     | 4 | 2 | 1 |
     | 2 | 4 | 1 |
 
-    **(b)(ii) 官方答案**
+    **(b)(ii)** 二次规划的目标是 minimize $w_1^2+w_2^2$。每条记录写一个约束 $y(w_1x_1+w_2x_2+b)\ge 1$，其中 $x_1$ = No. of Computers，$x_2$ = No. of Mobile Devices，$y$ 是 (i) 中的标签。逐条代入：
+
+    | 记录 $(x_1,x_2,y)$ | 代入 $y(w_1x_1+w_2x_2+b)\ge 1$ | 展开 |
+    |---|---|---|
+    | (2, 0, −1) | $-(2w_1+0w_2+b)\ge 1$ | $-2w_1-b\ge 1$ |
+    | (0, 2, −1) | $-(0w_1+2w_2+b)\ge 1$ | $-2w_2-b\ge 1$ |
+    | (4, 2, 1) | $(4w_1+2w_2+b)\ge 1$ | $4w_1+2w_2+b\ge 1$ |
+    | (2, 4, 1) | $(2w_1+4w_2+b)\ge 1$ | $2w_1+4w_2+b\ge 1$ |
+
+    官方答案：
 
     $$
     \begin{aligned}

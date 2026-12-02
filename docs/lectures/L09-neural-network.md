@@ -381,7 +381,70 @@ $$
     What are the final values of $w_1$, $w_2$ and b after these five instances are processed?
 
 ??? success "分步解析与答案"
-    net 依次为 0.1、−0.3、−0.3、−0.2、0.1，y 依次为 1、0、0、0、1。
+    每处理一个实例做两步：
+
+    1. 前向：$\text{net}=w_1x_1+w_2x_2+b$，阈值函数在 $\text{net}\ge 0$ 时输出 $y=1$，否则 $y=0$。
+    2. 更新：$w_i\leftarrow w_i+\alpha(d-y)x_i$，$b\leftarrow b+\alpha(d-y)$，$d$ 是 AND 表里的期望输出。
+
+    公共因子 $\alpha(d-y)$ 只有三种值：答对时是 0，参数不变。$d=0$ 却输出 1 时是 $-0.5$。$d=1$ 却输出 0 时是 $+0.5$。
+
+    **实例 1**：$(x_1,x_2,d)=(0,0,0)$，当前 $b=0.1,\ w_1=0.1,\ w_2=0.1$。
+
+    $$
+    \text{net}=0\times 0.1+0\times 0.1+0.1=0.1\ \ge 0\ \Rightarrow\ y=1\quad(\text{Incorrect})
+    $$
+
+    $$
+    \begin{aligned}
+    w_1&=0.1+0.5\times(0-1)\times 0=0.1\\
+    w_2&=0.1+0.5\times(0-1)\times 0=0.1\\
+    b&=0.1+0.5\times(0-1)=-0.4
+    \end{aligned}
+    $$
+
+    **实例 2**：$(0,1,0)$，当前 $b=-0.4,\ w_1=0.1,\ w_2=0.1$。
+
+    $$
+    \text{net}=0\times 0.1+1\times 0.1-0.4=-0.3<0\ \Rightarrow\ y=0\quad(\text{Correct})
+    $$
+
+    $d-y=0$，参数不变。
+
+    **实例 3**：$(1,0,0)$，当前 $b=-0.4,\ w_1=0.1,\ w_2=0.1$。
+
+    $$
+    \text{net}=1\times 0.1+0\times 0.1-0.4=-0.3<0\ \Rightarrow\ y=0\quad(\text{Correct})
+    $$
+
+    参数不变。
+
+    **实例 4**：$(1,1,1)$，当前 $b=-0.4,\ w_1=0.1,\ w_2=0.1$。
+
+    $$
+    \text{net}=1\times 0.1+1\times 0.1-0.4=-0.2<0\ \Rightarrow\ y=0\quad(\text{Incorrect})
+    $$
+
+    $$
+    \begin{aligned}
+    w_1&=0.1+0.5\times(1-0)\times 1=0.6\\
+    w_2&=0.1+0.5\times(1-0)\times 1=0.6\\
+    b&=-0.4+0.5\times(1-0)=0.1
+    \end{aligned}
+    $$
+
+    **实例 5**：$(0,0,0)$，当前 $b=0.1,\ w_1=0.6,\ w_2=0.6$。
+
+    $$
+    \text{net}=0\times 0.6+0\times 0.6+0.1=0.1\ge 0\ \Rightarrow\ y=1\quad(\text{Incorrect})
+    $$
+
+    $$
+    \begin{aligned}
+    w_1&=0.6+0.5\times(0-1)\times 0=0.6\\
+    w_2&=0.6+0.5\times(0-1)\times 0=0.6\\
+    b&=0.1+0.5\times(0-1)=-0.4
+    \end{aligned}
+    $$
 
     **官方答案（2026 老师板书）**：
 
@@ -393,6 +456,8 @@ $$
     | 处理第 3 个输入后 | −0.4 | 0.1 | 0.1 |
     | 处理第 4 个输入后 | 0.1 | 0.6 | 0.6 |
     | 处理第 5 个输入后 | −0.4 | 0.6 | 0.6 |
+
+    **答案**：$w_1=0.6,\ w_2=0.6,\ b=-0.4$。
 
 ### ✍️ 练习 · 2026 HW2 Q5(c) · 单个神经元训练（阈值函数，α = 0.6） { #HW26-2-Q5c }
 
@@ -438,7 +503,7 @@ $$
     What are the final values of $w_1$, $w_2$ and b after these five instances are read?
 
 ??? success "分步解析与答案"
-    **(c)(i)** Yes → 1，No → 0（官方答案）：
+    **(c)(i)** 阈值函数只输出 0 或 1，所以标签换成 Yes → 1，No → 0。官方答案：
 
     | No. of Computers | No. of Mobile Devices | Buy_Norton360 |
     |---|---|---|
@@ -447,7 +512,75 @@ $$
     | 4 | 2 | 1 |
     | 2 | 4 | 1 |
 
-    **(c)(ii)**
+    五个实例的期望输出 $d$ 依次是 0、0、1、1、0。
+
+    **(c)(ii)** 每个实例先算 $\text{net}=x_1w_1+x_2w_2+b$，$\text{net}\ge 0$ 时 $y=1$，否则 $y=0$。再更新 $w_i\leftarrow w_i+\alpha(d-y)x_i$，$b\leftarrow b+\alpha(d-y)$。公共因子 $\alpha(d-y)$ 只可能是 0、$+0.6$、$-0.6$。
+
+    **Iteration 1**：$(x_1,x_2,d)=(2,0,0)$，当前 $b=0.3,\ w_1=0.3,\ w_2=0.3$。
+
+    $$
+    \text{net}=2\times 0.3+0\times 0.3+0.3=0.9\ \Rightarrow\ y=1\quad(\text{Incorrect})
+    $$
+
+    $$
+    \begin{aligned}
+    w_1&=0.3+0.6\times(0-1)\times 2=-0.9\\
+    w_2&=0.3+0.6\times(0-1)\times 0=0.3\\
+    b&=0.3+0.6\times(0-1)=-0.3
+    \end{aligned}
+    $$
+
+    **Iteration 2**：$(0,2,0)$，当前 $b=-0.3,\ w_1=-0.9,\ w_2=0.3$。
+
+    $$
+    \text{net}=0\times(-0.9)+2\times 0.3-0.3=0.3\ \Rightarrow\ y=1\quad(\text{Incorrect})
+    $$
+
+    $$
+    \begin{aligned}
+    w_1&=-0.9+0.6\times(0-1)\times 0=-0.9\\
+    w_2&=0.3+0.6\times(0-1)\times 2=-0.9\\
+    b&=-0.3+0.6\times(0-1)=-0.9
+    \end{aligned}
+    $$
+
+    **Iteration 3**：$(4,2,1)$，当前 $b=-0.9,\ w_1=-0.9,\ w_2=-0.9$。
+
+    $$
+    \text{net}=4\times(-0.9)+2\times(-0.9)-0.9=-3.6-1.8-0.9=-6.3\ \Rightarrow\ y=0\quad(\text{Incorrect})
+    $$
+
+    $$
+    \begin{aligned}
+    w_1&=-0.9+0.6\times(1-0)\times 4=1.5\\
+    w_2&=-0.9+0.6\times(1-0)\times 2=0.3\\
+    b&=-0.9+0.6\times(1-0)=-0.3
+    \end{aligned}
+    $$
+
+    **Iteration 4**：$(2,4,1)$，当前 $b=-0.3,\ w_1=1.5,\ w_2=0.3$。
+
+    $$
+    \text{net}=2\times 1.5+4\times 0.3-0.3=3+1.2-0.3=3.9\ \Rightarrow\ y=1\quad(\text{Correct})
+    $$
+
+    $d-y=0$，参数不变。
+
+    **Iteration 5**：$(2,0,0)$，当前 $b=-0.3,\ w_1=1.5,\ w_2=0.3$。
+
+    $$
+    \text{net}=2\times 1.5+0\times 0.3-0.3=2.7\ \Rightarrow\ y=1\quad(\text{Incorrect})
+    $$
+
+    $$
+    \begin{aligned}
+    w_1&=1.5+0.6\times(0-1)\times 2=0.3\\
+    w_2&=0.3+0.6\times(0-1)\times 0=0.3\\
+    b&=-0.3+0.6\times(0-1)=-0.9
+    \end{aligned}
+    $$
+
+    **汇总**：
 
     | Step | $(x_1,x_2)$ | $d$ | net | $y$ | $d-y$ | 更新后 $(w_1,w_2,b)$ |
     |---|---|---|---|---|---|---|
