@@ -1001,7 +1001,7 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
 
 ### ✍️ 练习 · 2026 HW3 Q2 · Sticky Sampling 的 ε-deficient 证明与三算法比较 { #HW26-3-Q2 }
 
-<span class="src src-hw26">2026 HW3 Q2（20 Marks）</span> <span class="ans ans-official">有官方解答（历年同题）</span>
+<span class="src src-hw26">2026 HW3 Q2（20 Marks）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Q2 [20 Marks]
@@ -1138,7 +1138,7 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
     | 内存 | $\lceil\frac2\varepsilon\ln(s^{-1}\delta^{-1})\rceil$（平均） | $\lceil\frac1\varepsilon\log(\varepsilon N)\rceil$ |
     | 例：s = 0.02, ε = 0.01, δ = 0.1 | 一直是 1243 | N = 1000 时 231，$10^6$ 时 922，$10^9$ 时 1612 |
 
-    第 2 点的实质：Sticky Sampling 的平均内存**不随 N 增长**，Lossy Counting 的内存随 N 增长。
+    官方第 2 点原文写的是 ε。从内存公式看两者都含 ε，实际区别在 N：Sticky Sampling 的平均内存**不随 N 增长**，Lossy Counting 的内存随 N 增长。
 
     **(c) Lossy Counting vs Space-Saving**
 
@@ -1184,7 +1184,7 @@ Space-Saving 的输入是 **support threshold** $s$ 和**内存参数 (memory pa
 
 ### ✍️ 练习 · 2026 HW3 Q3 · 用 Space-Saving 做批量滑动窗口频繁项 { #HW26-3-Q3 }
 
-<span class="src src-hw26">2026 HW3 Q3（20 Marks）</span> <span class="ans ans-official">有官方解答（历年同题）</span>
+<span class="src src-hw26">2026 HW3 Q3（20 Marks）</span> <span class="ans ans-official">有官方解答</span>
 
 !!! question "题目（原文）"
     Q3 [20 Marks]

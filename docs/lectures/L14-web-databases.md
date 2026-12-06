@@ -422,7 +422,16 @@ $$
     \mathbf{a}=\begin{bmatrix}0\\1.527864\\2.472136\\0\end{bmatrix}
     $$
 
-    **(b)** score = authority + hub：
+    We obtain
+
+    | | authority weight | hub weight |
+    |---|---|---|
+    | A | 0 | 2.472136 |
+    | B | 1.527864 | 0 |
+    | C | 2.472136 | 0 |
+    | D | 0 | 1.527864 |
+
+    **(b)** score = authority + hub。官方：The scores of A, B, C, D are
 
     | 网站 | authority weight + hub weight |
     |---|---|
@@ -431,9 +440,9 @@ $$
     | C | 2.472136 + 0 = 2.472136 |
     | D | 0 + 1.527864 = 1.527864 |
 
-    A 与 C 并列最高，B 与 D 并列。
+    So the ranking is **A, C, B, D**.
 
-    > (b) The scores of A, B, C, D are 2.472136, 1.527864, 2.472136 and 1.527864. Breaking ties alphabetically, the ranking is A, C, B, D.
+    A 与 C 并列最高，B 与 D 并列，并列时按字母序。
 
 ## PageRank 算法 { #sec-1-pagerank-algorithm }
 
