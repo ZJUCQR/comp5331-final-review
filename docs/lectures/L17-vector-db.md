@@ -1,5 +1,8 @@
 # L17 · 向量数据库 (Vector Database)
 
+!!! abstract "历年 Final 考到本章"
+    [2025 Q2](../papers/final-2025.md#q2)
+
 ## 向量数据库的应用背景 { #sec-1-applications }
 
 ### 数据如何喂给 AI 模型？——高维向量与向量数据库 { #s3 }

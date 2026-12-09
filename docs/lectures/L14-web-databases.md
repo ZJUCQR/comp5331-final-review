@@ -1,7 +1,7 @@
 # L14 · Web 数据库 (Web Databases)
 
 !!! abstract "历年 Final 考到本章"
-    [2020 Q9(a)](../papers/final-2020.md#q9a) · [2020 Q9(b)](../papers/final-2020.md#q9b) · [2020 Q9(c)](../papers/final-2020.md#q9c) · [2020 Q9(d)](../papers/final-2020.md#q9d) · [2022 Q7(a)-(d)](../papers/final-2022.md#q7a)
+    [2020 Q9(a)](../papers/final-2020.md#q9a) · [2020 Q9(b)](../papers/final-2020.md#q9b) · [2020 Q9(c)](../papers/final-2020.md#q9c) · [2020 Q9(d)](../papers/final-2020.md#q9d) · [2022 Q7(a)-(d)](../papers/final-2022.md#q7a) · [2025 Q7](../papers/final-2025.md#q7)
 
 ## HITS 算法：Hub 与 Authority { #sec-1-hits-hub-authority }
 

@@ -1,7 +1,7 @@
 # L11 · 数据仓库 (Data Warehouse)
 
 !!! abstract "历年 Final 考到本章"
-    [2019 Q8(a)](../papers/final-2019.md#q8a) · [2020 Q4](../papers/final-2020.md#q4) · [2022 Q6](../papers/final-2022.md#q6)
+    [2019 Q8(a)](../papers/final-2019.md#q8a) · [2020 Q4](../papers/final-2020.md#q4) · [2022 Q6](../papers/final-2022.md#q6) · [2025 Q6](../papers/final-2025.md#q6)
 
 ## 数据仓库与 OLAP 基本概念 { #sec-1-dw-basics }
 

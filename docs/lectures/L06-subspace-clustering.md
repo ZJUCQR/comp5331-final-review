@@ -1,7 +1,7 @@
 # L06 · 子空间聚类 (Subspace Clustering)
 
 !!! abstract "历年 Final 考到本章"
-    [2019 Q9(b)](../papers/final-2019.md#q9b) · [2020 Q8(a)(i)](../papers/final-2020.md#q8ai) · [2020 Q8(a)(ii)](../papers/final-2020.md#q8aii) · [2020 Q8(b)](../papers/final-2020.md#q8b) · [2022 Q5](../papers/final-2022.md#q5)
+    [2019 Q9(b)](../papers/final-2019.md#q9b) · [2020 Q8(a)(i)](../papers/final-2020.md#q8ai) · [2020 Q8(a)(ii)](../papers/final-2020.md#q8aii) · [2020 Q8(b)](../papers/final-2020.md#q8b) · [2022 Q5](../papers/final-2022.md#q5) · [2025 Q3](../papers/final-2025.md#q3)
 
 ## 引入：从全空间聚类到子空间聚类 { #sec-1-motivation-subspace }
 

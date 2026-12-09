@@ -1,7 +1,7 @@
 # L02 · FP-树 (FP-Tree)
 
 !!! abstract "历年 Final 考到本章"
-    [2019 Q2](../papers/final-2019.md#q2) · [2020 Q1(a)](../papers/final-2020.md#q1a) · [2020 Q1(b)](../papers/final-2020.md#q1b) · [2022 Q2](../papers/final-2022.md#q2)
+    [2019 Q2](../papers/final-2019.md#q2) · [2020 Q1(a)](../papers/final-2020.md#q1a) · [2020 Q1(b)](../papers/final-2020.md#q1b) · [2022 Q2](../papers/final-2022.md#q2) · [2025 Q1(a)](../papers/final-2025.md#q1a) · [2025 Q1(b)](../papers/final-2025.md#q1b)
 
 ## 问题回顾与动机：为什么需要 FP-tree { #sec-1-motivation }
 

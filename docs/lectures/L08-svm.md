@@ -1,7 +1,7 @@
 # L08 · 支持向量机 (SVM)
 
 !!! abstract "历年 Final 考到本章"
-    [2019 Q8(b)](../papers/final-2019.md#q8b) · [2020 Q6(a)](../papers/final-2020.md#q6a) · [2020 Q6(b)](../papers/final-2020.md#q6b) · [2022 Q3(b)](../papers/final-2022.md#q3b)
+    [2019 Q8(b)](../papers/final-2019.md#q8b) · [2020 Q6(a)](../papers/final-2020.md#q6a) · [2020 Q6(b)](../papers/final-2020.md#q6b) · [2022 Q3(b)](../papers/final-2022.md#q3b) · [2025 Q4](../papers/final-2025.md#q4)
 
 ## SVM 概览 { #sec-1-svm-overview }
 
