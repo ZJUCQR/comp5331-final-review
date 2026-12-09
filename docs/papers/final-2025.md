@@ -45,7 +45,17 @@
     (iv) Let Mc = {<{I1, I2}, 5>}. Can we deduce exactly Fc from Mc? If yes, please state the content of Fc. Otherwise, please give reasons why we cannot deduce exactly.
 
 ??? success "分步解析与答案"
-    **思路**：频繁项集的子集都频繁，而每个频繁项集都是某个 closed（也是某个 maximal）频繁项集的子集。所以 F = C 或 M 中各项集的全部非空子集。计数方面，频繁项集 X 的计数 = 包含 X 的 closed 项集中**最大**的计数。maximal 项集不记录子集的计数。
+    **先弄懂几个概念**
+
+    - **频繁项集 (frequent)**：出现次数（frequency count）≥ 支持度阈值的项集。
+    - **closed 频繁项集**：频繁，且**没有**哪个更大的项集和它出现次数一样多。比如 {I1} 出现 7 次、{I1, I2} 出现 5 次，次数不同，{I1} 就是 closed。如果 {I2} 出现 5 次、{I1, I2} 也出现 5 次，说明每次出现 I2 都有 I1，{I2} 就**不是** closed，它的信息已经被 {I1, I2} 包含。
+    - **maximal 频繁项集**：频繁，且**任何**更大的项集都不频繁，也就是“最大的”频繁项集。maximal 一定是 closed，反之不一定。
+    - **F / C / M** 只列项集，**Fc / Cc / Mc** 还带上每个项集的出现次数。
+
+    **两条反推规则**
+
+    1. **反推 F**：一个项集出现的地方，它的子集一定也出现，所以频繁项集的子集都频繁。反过来，每个频繁项集都包含在某个 closed（也包含在某个 maximal）项集里。所以 F = C（或 M）中各项集的**全部非空子集**。
+    2. **反推次数**：项集 X 的出现次数 = 包含 X 的 closed 项集中**最大**的那个次数。因为如果 X 比它们都多，X 自己就该是 closed，会出现在 C 里。maximal 项集只告诉我们“最大的”是谁，不告诉子集出现几次，所以 Mc 推不出 Fc。
 
     **(i)** 取 {I1}、{I1, I2} 的全部非空子集。
 
