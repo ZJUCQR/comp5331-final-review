@@ -388,7 +388,23 @@
     \Big(1-\frac1r\Big)^{\varepsilon N}\le\Big(1-\frac tN\Big)^{\varepsilon N}=\left[\Big(1-\frac tN\Big)^{N}\right]^{\varepsilon}\le e^{-\varepsilon t}
     $$
 
-    第一步用 Step 1（$\frac1r$ 越大，$1-\frac1r$ 越小）。第二步用 $\lim_{N\to\infty}(1-\frac tN)^N=e^{-t}$，N 很大时取极限。
+    第一步用 Step 1（$\frac1r$ 越大，$1-\frac1r$ 越小）。
+
+    第二步用一个常用不等式：
+
+    $$
+    1-x\le e^{-x}\qquad(\text{对所有实数 }x\text{ 成立})
+    $$
+
+    直观理解：$y=1-x$ 是曲线 $y=e^{-x}$ 在 $x=0$ 处的切线，而 $e^{-x}$ 是向上弯的凸函数，曲线始终在切线上方。取 $x=\frac tN$，两边都非负，同时 N 次方：
+
+    $$
+    \Big(1-\frac tN\Big)^N\le\big(e^{-\frac tN}\big)^N=e^{-t}
+    $$
+
+    再同时 ε 次方就得到 $e^{-\varepsilon t}$。官方写法是取极限 $\lim_{N\to\infty}(1-\frac tN)^N=e^{-t}$（N 很大），用上面的不等式则对任何 N 都成立。
+
+    同类常用结论：$\lim_{N\to\infty}(1+\frac aN)^N=e^{a}$，以及 $(1+\frac aN)^N$ 随 N 增大逐渐逼近 $e^a$。
 
 ---
 
