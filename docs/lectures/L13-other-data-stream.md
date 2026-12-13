@@ -1,7 +1,7 @@
 # L13 · 其他数据流模型 (Other Data Stream Models)
 
 !!! abstract "历年 Final 考到本章"
-    [2019 Q7(b)](../papers/final-2019.md#q7b) · [2022 Q8(b)](../papers/final-2022.md#q8b)
+    [2019 Q7(b)](../papers/final-2019.md#q7b) · [2022 Q8(b)](../papers/final-2022.md#q8b) · [2026 Q4(c)](../papers/final-2026.md#q4c)
 
 ## 开场与数据流上的聚类 { #sec-1-stream-clustering }
 

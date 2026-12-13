@@ -1,7 +1,7 @@
 # L03 · 聚类 (Clustering)
 
 !!! abstract "历年 Final 考到本章"
-    [2019 Q4(a)](../papers/final-2019.md#q4a) · [2020 Q3 Version A](../papers/final-2020.md#q3-va) · [2020 Q3 Version B](../papers/final-2020.md#q3-vb) · [2020 Q5(a)](../papers/final-2020.md#q5a)
+    [2019 Q4(a)](../papers/final-2019.md#q4a) · [2020 Q3 Version A](../papers/final-2020.md#q3-va) · [2020 Q3 Version B](../papers/final-2020.md#q3-vb) · [2020 Q5(a)](../papers/final-2020.md#q5a) · [2026 Q2](../papers/final-2026.md#q2)
 
 ## 聚类问题与动机 { #sec-1-clustering-motivation }
 

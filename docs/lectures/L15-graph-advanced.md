@@ -1,7 +1,7 @@
 # L15 · 图：高级专题 (Graph – Advanced Topics)
 
 !!! abstract "历年 Final 考到本章"
-    [2022 Q7(a)-(d)](../papers/final-2022.md#q7a) · [2022 Q7(e)](../papers/final-2022.md#q7e)
+    [2022 Q7(a)-(d)](../papers/final-2022.md#q7a) · [2022 Q7(e)](../papers/final-2022.md#q7e) · [2026 Q5](../papers/final-2026.md#q5)
 
 ## 图的基本概念与应用 { #sec-1-graph-basics }
 

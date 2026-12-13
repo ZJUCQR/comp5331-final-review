@@ -1,7 +1,7 @@
 # L16 · 图神经网络 (Graph Neural Network)
 
 !!! abstract "历年 Final 考到本章"
-    [2022 Q7(e)](../papers/final-2022.md#q7e)
+    [2022 Q7(e)](../papers/final-2022.md#q7e) · [2026 Q5](../papers/final-2026.md#q5)
 
 ## 预备工具：激活函数、LeakyReLU 与 softmax { #sec-1-leakyrelu-softmax }
 

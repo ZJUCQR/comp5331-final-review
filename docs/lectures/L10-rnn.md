@@ -1,7 +1,7 @@
 # L10 · 循环神经网络 (RNN)
 
 !!! abstract "历年 Final 考到本章"
-    [2019 Q5](../papers/final-2019.md#q5) · [2020 Q6(d)](../papers/final-2020.md#q6d) · [2022 Q3(a)](../papers/final-2022.md#q3a) · [2022 Q4](../papers/final-2022.md#q4)
+    [2019 Q5](../papers/final-2019.md#q5) · [2020 Q6(d)](../papers/final-2020.md#q6d) · [2022 Q3(a)](../papers/final-2022.md#q3a) · [2022 Q4](../papers/final-2022.md#q4) · [2026 Q3(d)](../papers/final-2026.md#q3)
 
 ## 引入：为什么需要循环神经网络 { #sec-1-motivation }
 
