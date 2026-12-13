@@ -933,11 +933,11 @@
 
     **答案：D**
 
-### Q9–Q11 共用题干 { #q9-q11 }
+### Q9 { #q9 }
 
 **知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
 
-!!! question "Q9–Q11 共用题干"
+!!! question "Q9"
     We are given two data points with 3 different timestamps.
     At the timestamp t = 1, we have a data point (x1, x2, y) where (x1, x2) = (0.3, 0.6) and y = 0.2.
     At the timestamp t = 2, we have a data point (x1, x2, y) where (x1, x2) = (0.1, 1.0) and y = 0.5.
@@ -956,9 +956,6 @@
 
     In the model, we have the reset gate variable $r_t$, the input activation variable $a_t$, the update gate variable $u_t$ and the final output variable $y_t$. Suppose that $y_2$ = 0.8. Consider the input forward propagation step only.
 
-### Q9 { #q9 }
-
-!!! question "Q9"
     What is the value of the reset gate variable $r_3$ when t = 3?
 
     A. Smaller than 0.6<br>
@@ -987,8 +984,10 @@
 
 ### Q10 { #q10 }
 
+**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
+
 !!! question "Q10"
-    What is the value of the final output variable $y_3$ when t = 3?
+    Consider the GRU model in Q9. What is the value of the final output variable $y_3$ when t = 3?
 
     A. Smaller than 0.2<br>
     B. At least 0.2 and smaller than 0.3<br>
@@ -1050,8 +1049,10 @@
 
 ### Q11 { #q11 }
 
+**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
+
 !!! question "Q11"
-    What is the error of the final output variable when t = 3? Here, the error is defined to be the estimated value minus the exact value.
+    Consider the GRU model in Q9. What is the error of the final output variable when t = 3? Here, the error is defined to be the estimated value minus the exact value.
 
     A. Smaller than −0.01<br>
     B. At least −0.01 and smaller than 0<br>
