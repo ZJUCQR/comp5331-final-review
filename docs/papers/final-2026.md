@@ -242,8 +242,6 @@
 
     $w_1$, $w_2$ and $b$ are real numbers.
 
-    官方答案 g 那一行写成 $-9w_1-7w_2-b\ge1$，按 g = (9, 9) 应为 $-9w_2$。
-
     **(c)** $y=\tanh(net)$，更新 $w\leftarrow w+\alpha(d-y)x$，$b\leftarrow b+\alpha(d-y)$，$\alpha=0.5$，初值都为 0.1：
 
     | 实例 | $(x_1,x_2)$ | d | net | y | $w_1$ | $w_2$ | b |
