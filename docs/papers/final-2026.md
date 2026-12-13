@@ -16,7 +16,9 @@
 | [Q7](#q7) | 5 | PQ：质心、PQ code、压缩比判断 |
 | [Q8](#q8) | 5 | PQ：查询点估计距离的相对误差 |
 | [Q9](#q9)–[Q11](#q11) | 15 | GRU：重置门、输出、误差 |
-| Q12–Q14 | 15 | 答案 D、B、B |
+| [Q12](#q12) | 5 | k-NN、C4.5、ID3 概念判断 |
+| [Q13](#q13) | 5 | Sticky Sampling、Lossy Counting、Space-Saving 判断 |
+| [Q14](#q14) | 5 | LOF、lrd 判断 |
 
 ---
 
@@ -1110,6 +1112,84 @@
     0.0089 落在 [0, 0.01)。
 
     **答案：C**
+
+### Q12 { #q12 }
+
+**知识点**：[L07 分类](../lectures/L07-classification.md)
+
+!!! question "Q12"
+    Consider the following three statements.
+
+    1. In the k-nearest neighbor classifier for a binary classification, k is usually set to an odd number.
+    2. In the C4.5 decision tree, SplitInfo is used to penalize an attribute containing more values.
+    3. In the ID3 decision tree, the information gain of an attribute A is defined to be Gain(A, T) = Info(T) − Info(A, T).
+
+    Which of the following is correct?
+
+    A. Only Statements 1 and 2 are correct.<br>
+    B. Only Statements 2 and 3 are correct.<br>
+    C. Only Statements 1 and 3 are correct.<br>
+    D. All statements are correct.<br>
+    E. None of the statements is correct.
+
+??? success "分步解析与答案"
+    1. k-NN 用 k 个最近邻多数投票。二分类时 k 取奇数，两类票数不会打平，对。
+    2. C4.5 的增益 = ID3 的增益 ÷ SplitInfo。ID3 偏好取值多的属性（如 ID、HKID），SplitInfo 随取值个数变大，除以它就是惩罚，对。
+    3. ID3 的信息增益 = 分裂前的熵 Info(T) − 按 A 分裂后的加权熵 Info(A, T)，对。
+
+    **答案：D**
+
+### Q13 { #q13 }
+
+**知识点**：[L12 数据流](../lectures/L12-data-stream.md)
+
+!!! question "Q13"
+    Consider the following three statements.
+
+    1. In Sticky Sampling, the probability that at least one of the frequent elements has $f_0-\tilde f\ge\varepsilon N$ is at least δ.
+    2. Lossy Counting is a deterministic algorithm. It generates an ε-deficient synopsis with 100% confidence.
+    3. In Space-Saving with M entries in the memory, the greatest error in the estimated frequency (in fraction) is at most 1/M.
+
+    Which of the following is correct?
+
+    A. Only Statements 1 and 2 are correct.<br>
+    B. Only Statements 2 and 3 are correct.<br>
+    C. Only Statements 1 and 3 are correct.<br>
+    D. All statements are correct.<br>
+    E. None of the statements is correct.
+
+??? success "分步解析与答案"
+    1. Sticky Sampling 是概率算法。每个频繁项被低估 εN 以上的概率 ≤ $e^{-\varepsilon t}$，频繁项最多 $\frac1s$ 个，所以至少一个出错的概率 ≤ $\frac1s e^{-\varepsilon t}=\delta$。原句把 at most 写成 at least，错。
+    2. Lossy Counting 不抛硬币，是确定性算法，输出一定满足 ε-deficient（100% confidence），对。
+    3. Space-Saving 用 M 个条目时误差 $E\le\frac1M$，对。
+
+    **答案：B**
+
+### Q14 { #q14 }
+
+**知识点**：[L05 离群点检测](../lectures/L05-outlier.md)
+
+!!! question "Q14"
+    Consider the following three statements about the local outlier factor (LOF).
+
+    1. If $\operatorname{LOF}_k(p)$ is much smaller than 1, p is regarded as an outlier.
+    2. If the neighborhood of p is sparse, the local reachability density $\operatorname{lrd}_k(p)$ is small.
+    3. $\operatorname{LOF}_k(p)$ is equal to the average of $\frac{\operatorname{lrd}_k(o)}{\operatorname{lrd}_k(p)}$ over all o in $N_k(p)$.
+
+    Which of the following is correct?
+
+    A. Only Statements 1 and 2 are correct.<br>
+    B. Only Statements 2 and 3 are correct.<br>
+    C. Only Statements 1 and 3 are correct.<br>
+    D. All statements are correct.<br>
+    E. None of the statements is correct.
+
+??? success "分步解析与答案"
+    1. LOF 是"邻居密度 ÷ 自己密度"的平均。离群点自己稀疏、邻居稠密，比值远**大于** 1。LOF ≈ 1 是正常点，原句说远小于 1，错。
+    2. $\operatorname{lrd}_k(p)=1/\varepsilon_k(p)$。邻域稀疏时 $\varepsilon_k(p)$ 大，lrd 小，对。
+    3. $\operatorname{LOF}_k(p)=\frac1k\sum_{o\in N_k(p)}\frac{\operatorname{lrd}_k(o)}{\operatorname{lrd}_k(p)}$，正是 k 个比值的平均，对。
+
+    **答案：B**
 
 ### 答案汇总 { #mc-answer }
 
