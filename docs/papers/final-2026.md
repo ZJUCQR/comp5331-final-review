@@ -253,8 +253,6 @@
     | 5 | (7, 9) | −1 | 2.662 | 0.9903 | −6.8057 | −8.7970 | −0.8906 |
     | 6 | (5, 7) | −1 | −96.4981 | −1 | −6.8057 | −8.7970 | −0.8906 |
 
-    例：实例 5，$w_1=0.1604+0.5\times(-1-0.9903)\times7=-6.8057$。
-
     **(d)** The neural network has an assumption that records in the training set are "independent". In some cases, records in the training set are related/correlated to (or dependent on) other records in the training set. Thus, the neural network could not capture this "dependent" scenario well if the training set has dependent records.
 
 ---
@@ -263,7 +261,7 @@
 
 <span class="src src-final">Final 2026 Q4</span> <span class="ans ans-official">有官方解答</span>
 
-### (a)(b) 答案卷未附题目 { #q4ab }
+### (a)(b) 随机矩阵、网页集合 { #q4ab }
 
 **知识点**：[L14 Web 数据库](../lectures/L14-web-databases.md)
 
@@ -278,8 +276,6 @@
     z & 0.5 & 0 & 0
     \end{array}
     $$
-
-    对应图 x → y、x → z、y → x、z → x、z → y，列 = 出发网站，每列和为 1。
 
     **(b)** (i) w1, w2, w6, w7, w8　(ii) w1, w2, w3, w6, w7, w8, w9
 
@@ -508,7 +504,7 @@
 
 ## Part B · 选择题 Q7–Q14 (40 分) { #part-b }
 
-题目未收录，下面还原题型，选项未知，只列出需要算出的值。
+题目未收录。
 
 ### PQ 量化 { #mc-pq }
 
@@ -520,9 +516,7 @@
 |---|---|---|
 | 第一段第一个 cluster 的质心坐标 | (5.5, 16) | {a, b, e, h} 前两维取平均 |
 | f 的 PQ code | (1, 0) | f = (18, 6, 4, 4)，第一段靠近 (18, 5.5)，第二段靠近 (4.5, 4) |
-| 压缩比（自拟，每个坐标 4 bytes） | 64 | 128 bits ÷ 2 bits |
-
-其余质心：第一段第二个 (18, 5.5)，第二段 (4.5, 4) 和 (16, 16)。
+| 压缩比（每个坐标 4 bytes） | 64 | 128 bits ÷ 2 bits |
 
 **题 2 · 来一个 query q = (14, 6, 10, 4)，问误差**
 
