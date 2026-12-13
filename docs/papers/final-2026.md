@@ -958,11 +958,11 @@
 
     What is the value of the reset gate variable $r_3$ when t = 3?
 
-    A. Smaller than 0.6<br>
-    B. At least 0.6 and smaller than 0.7<br>
-    C. At least 0.7 and smaller than 0.8<br>
-    D. At least 0.8 and smaller than 0.9<br>
-    E. At least 0.9
+    A. [0.5, 0.6)<br>
+    B. [0.6, 0.7)<br>
+    C. [0.7, 0.8)<br>
+    D. [0.8, 0.9)<br>
+    E. None of the above
 
 ??? success "分步解析与答案"
     GRU 没有内部状态变量，t = 3 只需 $x_3$ 和给定的 $y_2=0.8$，t = 1、2 的数据用不到。拼接向量 $[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
@@ -989,11 +989,11 @@
 !!! question "Q10"
     Consider the GRU model in Q9. What is the value of the final output variable $y_3$ when t = 3?
 
-    A. Smaller than 0.2<br>
-    B. At least 0.2 and smaller than 0.3<br>
-    C. At least 0.3 and smaller than 0.5<br>
-    D. At least 0.5 and smaller than 0.6<br>
-    E. At least 0.6
+    A. [0.2, 0.3)<br>
+    B. [0.3, 0.4)<br>
+    C. [0.4, 0.5)<br>
+    D. [0.5, 0.6)<br>
+    E. None of the above
 
 ??? success "分步解析与答案"
     GRU 没有内部状态变量，t = 3 只需 $x_3$ 和给定的 $y_2=0.8$，t = 1、2 的数据用不到。拼接向量 $[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
@@ -1054,11 +1054,11 @@
 !!! question "Q11"
     Consider the GRU model in Q9. What is the error of the final output variable when t = 3? Here, the error is defined to be the estimated value minus the exact value.
 
-    A. Smaller than −0.01<br>
-    B. At least −0.01 and smaller than 0<br>
-    C. At least 0 and smaller than 0.01<br>
-    D. At least 0.01 and smaller than 0.1<br>
-    E. At least 0.1
+    A. [−0.02, −0.01)<br>
+    B. [−0.01, 0)<br>
+    C. [0, 0.01)<br>
+    D. [0.01, 0.02)<br>
+    E. None of the above
 
 ??? success "分步解析与答案"
     GRU 没有内部状态变量，t = 3 只需 $x_3$ 和给定的 $y_2=0.8$，t = 1、2 的数据用不到。拼接向量 $[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
