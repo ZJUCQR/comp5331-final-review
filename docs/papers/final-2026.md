@@ -899,11 +899,11 @@
 !!! question "Q8"
     Consider the eight points and the product quantization in Q7. Consider a query data point q with the original vector (14, 6, 10, 4). What is the relative error of the estimated distance between q and e under the product quantization?
 
-    A. Smaller than 1%<br>
-    B. At least 1% and smaller than 2%<br>
-    C. At least 2% and smaller than 4%<br>
-    D. At least 4% and smaller than 6%<br>
-    E. At least 6%
+    A. [1%, 2%)<br>
+    B. [2%, 3%)<br>
+    C. [3%, 4%)<br>
+    D. [4%, 5%)<br>
+    E. None of the above
 
 ??? success "分步解析与答案"
     **Step 1 · 原始距离**：原始欧氏距离：
@@ -929,7 +929,7 @@
 
     用未舍入的 14.2302 和 13.5647 计算，得 4.91%。
 
-    4.91% 落在 [4%, 6%)。
+    4.91% 落在 [4%, 5%)。
 
     **答案：D**
 
