@@ -1,18 +1,18 @@
 # 历年 Final 2026 真题精讲
 
-2026-12-12，2 小时 30 分钟，Part A 6 题共 160 分 + Part B 8 道选择题共 40 分 = 200 分。官方只发了答案卷，题目以原题链接为准。
+2026-12-12，2 小时 30 分钟，Part A 6 题共 160 分 + Part B 8 道选择题共 40 分 = 200 分。
 
 **题目总览**
 
-| 题号 | 分值 | 考点 | 原题 |
-|---|---|---|---|
-| [Q1](#q1) | 25 | FP-growth：条件 FP-tree 递归、反推原始 FP-tree | [2020 Q1](final-2020.md#q1) |
-| [Q2](#q2) | 25 | Polythetic 分裂式层次聚类 | [L03 课件例子](../lectures/L03-clustering.md#sec-2-polythetic) |
-| [Q3](#q3) | 25 | ±1 标签、SVM 二次规划、tanh 单神经元、NN vs RNN | [2020 Q6](final-2020.md#q6) |
-| [Q4(a)(b)](#q4ab) | Q4 共 25 | 随机矩阵、网页集合 | 答案卷未附题目 |
-| [Q4(c)](#q4c) | （同上） | Hoeffding tree | [2019 Q7(b)](final-2019.md#q7b) |
-| [Q5](#q5) | 30 | 随机游走、hitting / commute time、节点嵌入、GCN | [2022 Q7](final-2022.md#q7) |
-| [Q6](#q6) | 30 | Space-Saving 滑动窗口的最大误差 | [2019 Q10](final-2019.md#q10) |
+| 题号 | 分值 | 考点 |
+|---|---|---|
+| [Q1](#q1) | 25 | FP-growth：条件 FP-tree 递归、反推原始 FP-tree |
+| [Q2](#q2) | 25 | Polythetic 分裂式层次聚类 |
+| [Q3](#q3) | 25 | ±1 标签、SVM 二次规划、tanh 单神经元、NN vs RNN |
+| [Q4(a)(b)](#q4ab) | Q4 共 25 | 随机矩阵、网页集合 |
+| [Q4(c)](#q4c) | （同上） | Hoeffding tree |
+| [Q5](#q5) | 30 | 随机游走、hitting / commute time、节点嵌入、GCN |
+| [Q6](#q6) | 30 | Space-Saving 滑动窗口的最大误差 |
 
 ---
 
@@ -22,7 +22,6 @@
 
 **知识点**：[L02 FP-树](../lectures/L02-fp-tree.md)
 
-题目与 [Final 2020 Q1](final-2020.md#q1) 相同，逐步解析见该页。
 
 ??? success "官方答案"
     **(a)** 从 {b} 的条件 FP-tree 出发，头表自下而上 d → a → f → g：
@@ -67,9 +66,9 @@
 
 <span class="src src-final">Final 2026 Q2</span> <span class="ans ans-official">有官方解答</span>
 
-**知识点**：[L03 聚类](../lectures/L03-clustering.md#sec-2-polythetic)
+**知识点**：[L03 聚类](../lectures/L03-clustering.md)
 
-7 个对象的距离矩阵与 L03 课件 Polythetic 例子相同：
+7 个对象的距离矩阵：
 
 |   | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
@@ -128,7 +127,6 @@
 
 **知识点**：[L08 支持向量机](../lectures/L08-svm.md)、[L09 神经网络](../lectures/L09-neural-network.md)、[L10 循环神经网络](../lectures/L10-rnn.md)
 
-题目与 [Final 2020 Q6](final-2020.md#q6) 相同，逐步解析见该页。
 
 ??? success "官方答案"
     **(a)** Yes → 1，No → −1：
@@ -171,7 +169,7 @@
     | 5 | (7, 9) | −1 | 2.662 | 0.9903 | −6.8057 | −8.7970 | −0.8906 |
     | 6 | (5, 7) | −1 | −96.4981 | −1 | −6.8057 | −8.7970 | −0.8906 |
 
-    例：实例 5，$w_1=0.1604+0.5\times(-1-0.9903)\times7=-6.8057$。官方逐步四舍五入，末位与 2020 页略有差别。
+    例：实例 5，$w_1=0.1604+0.5\times(-1-0.9903)\times7=-6.8057$。
 
     **(d)** The neural network has an assumption that records in the training set are "independent". In some cases, records in the training set are related/correlated to (or dependent on) other records in the training set. Thus, the neural network could not capture this "dependent" scenario well if the training set has dependent records.
 
@@ -197,7 +195,7 @@
     \end{array}
     $$
 
-    这就是 [2025 Q7(b)](final-2025.md#q7) 图 x → y、x → z、y → x、z → x、z → y 的随机矩阵，列 = 出发网站，每列和为 1。
+    对应图 x → y、x → z、y → x、z → x、z → y，列 = 出发网站，每列和为 1。
 
     **(b)** (i) w1, w2, w6, w7, w8　(ii) w1, w2, w3, w6, w7, w8, w9
 
@@ -205,7 +203,6 @@
 
 **知识点**：[L07 分类](../lectures/L07-classification.md)、[L13 其他数据流模型](../lectures/L13-other-data-stream.md)
 
-题目与 [Final 2019 Q7(b)](final-2019.md#q7b) 相同（[2022 Q8(b)](final-2022.md#q8b) 也是这题），逐步解析见该页。
 
 ??? success "官方答案"
     **(i)** 新记录进来后 N = 120：
@@ -244,7 +241,6 @@
 
 **知识点**：[L15 图数据库进阶](../lectures/L15-graph-advanced.md)、[L16 图神经网络](../lectures/L16-gnn.md)
 
-题目与 [Final 2022 Q7](final-2022.md#q7) 相同，逐步解析见该页。
 
 ??? success "官方答案"
     **(a)** 随机矩阵（列 = 出发结点）：
@@ -287,7 +283,6 @@
 
 **知识点**：[L12 数据流](../lectures/L12-data-stream.md)
 
-题目与 [Final 2019 Q10](final-2019.md#q10) 相同，逐步解析见该页。
 
 ??? success "官方答案"
     Since the memory is divided into four equal parts, each part occupies 4096 / 4 = 1024 bytes.
@@ -302,7 +297,43 @@
 
 ## Part B · 选择题 Q7–Q14 (40 分) { #part-b }
 
-题目未收录。据考生回忆，有 PQ 量化和 GRU 的题，数字与历年题相同，可对照 [2025 Q2 PQ](final-2025.md#q2) 和 [2019 Q5 GRU](final-2019.md#q5)（[2022 Q4](final-2022.md#q4) 同题）。官方答案：
+题目未收录，下面还原题型，选项未知，只列出需要算出的值。
+
+### PQ 量化 { #mc-pq }
+
+8 个 4 维点：a (8, 16, 16, 16)，b (4, 18, 14, 18)，c (18, 8, 16, 14)，d (16, 4, 18, 16)，e (6, 16, 6, 6)，f (18, 6, 4, 4)，g (20, 4, 2, 4)，h (4, 14, 6, 2)。分 2 段，每段 k = 2，第一个 cluster 是质心第一坐标较小的那个。
+
+**题 1 · 下列说法正确的有哪几个**（三句话）
+
+| 说法 | 值 | 判断方法 |
+|---|---|---|
+| 第一段第一个 cluster 的质心坐标 | (5.5, 16) | {a, b, e, h} 前两维取平均 |
+| f 的 PQ code | (1, 0) | f = (18, 6, 4, 4)，第一段靠近 (18, 5.5)，第二段靠近 (4.5, 4) |
+| 压缩比（自拟，每个坐标 4 bytes） | 64 | 128 bits ÷ 2 bits |
+
+其余质心：第一段第二个 (18, 5.5)，第二段 (4.5, 4) 和 (16, 16)。
+
+**题 2 · 来一个 query q = (14, 6, 10, 4)，问误差**
+
+| 量 | 值 |
+|---|---|
+| 原始距离 $d(q,e)=\sqrt{184}$ | 13.56 |
+| 估计距离（e 换成质心 (5.5, 16, 4.5, 4)）$\sqrt{202.5}$ | 14.23 |
+| 相对误差 $\frac{\lvert14.23-13.56\rvert}{13.56}$ | 4.91% |
+
+### GRU { #mc-gru }
+
+$x_3=(0.4,0.6)$，真实 $y=0.5$，$W_r=(0.1,0.3,0.4)$，$b_r=0.1$，$W_a=(0.2,0.3,0.1)$，$b_a=0.1$，$W_u=(0.5,0.4,0.2)$，$b_u=0.3$，给定 $y_2=0.8$，$[x_3,y_2]=(0.4,0.6,0.8)$，选项是范围：
+
+| 问 | 值 |
+|---|---|
+| 门：重置门 $r_3=\sigma(0.64)$ | 0.6548 |
+| 门：更新门 $u_3=\sigma(0.9)$ | 0.7110 |
+| 输入激活 $a_3=\tanh(0.4124)$（第三维用 $r_3y_2$） | 0.3905 |
+| 输出 $y_3=(1-u_3)y_2+u_3a_3$ | 0.5089 |
+| 误差 $y_3-y=0.5089-0.5$ | 0.0089 |
+
+### 官方答案 { #mc-answer }
 
 | Q7 | Q8 | Q9 | Q10 | Q11 | Q12 | Q13 | Q14 |
 |---|---|---|---|---|---|---|---|

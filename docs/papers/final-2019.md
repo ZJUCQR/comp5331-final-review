@@ -736,8 +736,6 @@
 
 <span class="src src-final">历年 Final 2019 Q7(b)</span> <span class="ans ans-official">有官方解答</span>
 
-Final 2026 原题重考，官方答案见 [2026 Q4(c)](final-2026.md#q4c)。
-
 **知识点**：[L13 其他数据流模型](../lectures/L13-other-data-stream.md)、[L07 分类](../lectures/L07-classification.md)
 
 !!! question "题目（原文）"
@@ -1144,8 +1142,6 @@ Final 2026 原题重考，官方答案见 [2026 Q4(c)](final-2026.md#q4c)。
 ## Q10 · 用 Space-Saving 做滑动窗口：最大相对误差 (20 分) { #q10 }
 
 <span class="src src-final">历年 Final 2019 Q10</span> <span class="ans ans-official">有官方解答</span>
-
-Final 2026 原题重考，官方答案见 [2026 Q6](final-2026.md#q6)。
 
 **知识点**：[L12 数据流](../lectures/L12-data-stream.md)
 

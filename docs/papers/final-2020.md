@@ -20,9 +20,7 @@
 
 ## Q1 · FP-growth：条件 FP-tree 递归与反推原始 FP-tree (20 分) { #q1 }
 
-<span class="src src-final">历年 Final 2020 Q1</span> <span class="ans ans-official">有官方解答</span>
-
-Final 2026 原题重考，官方答案见 [2026 Q1](final-2026.md#q1)。
+<span class="src src-final">历年 Final 2020 Q1</span> <span class="ans ans-site">无官方答案</span>
 
 **知识点**：[L02 FP-树](../lectures/L02-fp-tree.md)
 
@@ -714,9 +712,7 @@ Final 2026 原题重考，官方答案见 [2026 Q1](final-2026.md#q1)。
 
 ## Q6 · 标签变换、SVM 二次规划、tanh 单神经元训练、NN vs RNN (20 分) { #q6 }
 
-<span class="src src-final">历年 Final 2020 Q6</span> <span class="ans ans-official">有官方解答</span>
-
-Final 2026 原题重考，官方答案见 [2026 Q3](final-2026.md#q3)。
+<span class="src src-final">历年 Final 2020 Q6</span> <span class="ans ans-site">无官方答案</span>
 
 **知识点**：[L08 支持向量机](../lectures/L08-svm.md)、[L09 神经网络](../lectures/L09-neural-network.md)、[L10 循环神经网络](../lectures/L10-rnn.md)
 
