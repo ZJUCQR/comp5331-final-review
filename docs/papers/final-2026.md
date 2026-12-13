@@ -15,7 +15,9 @@
 | [Q6](#q6) | 30 | Space-Saving 滑动窗口的最大误差 |
 | [Q7](#q7) | 5 | PQ：质心、PQ code、压缩比判断 |
 | [Q8](#q8) | 5 | PQ：查询点估计距离的相对误差 |
-| [Q9](#q9)–[Q11](#q11) | 15 | GRU：重置门、输出、误差 |
+| [Q9](#q9) | 5 | GRU：重置门 $r_3$ |
+| [Q10](#q10) | 5 | GRU：最终输出 $y_3$ |
+| [Q11](#q11) | 5 | GRU：输出误差 |
 | [Q12](#q12) | 5 | k-NN、C4.5、ID3 概念判断 |
 | [Q13](#q13) | 5 | Sticky Sampling、Lossy Counting、Space-Saving 判断 |
 | [Q14](#q14) | 5 | LOF、lrd 判断 |
