@@ -68,8 +68,162 @@
     Is it possible that we could construct the original FP-tree (i.e., the first FP-tree generated from the set S)? If yes, please draw this original FP-tree. If not, please give the reasons why we could not construct the original FP-tree, and state all possible information sources needed in order to construct this FP-tree.
 
 
-??? success "官方答案"
-    **(a)** 从 {b} 的条件 FP-tree 出发，头表自下而上 d → a → f → g：
+??? success "分步解析与答案"
+    **(a)**
+
+    **思路**：对 {b} 条件树继续做 FP-growth。头表从下往上处理 d → a → f → g。条件项集的支持度 = 树中该项所有结点计数之和。前缀路径删掉条件频率 < 3 的项，再按条件频率降序重排（同频按字母序）后插入新树。条件树是单一路径时直接枚举组合。
+
+    **Step 0 · 拆路径**：结点上"在此结束"的路径条数 = 结点计数 − 孩子计数之和。
+
+    | {b} 树中的路径 | 在此结束的条数 | 对应的含 b 事务（只看频繁项） |
+    |---|---|---|
+    | g | 9 − 4 − 3 = 2 | {g, b} × 2 |
+    | g → f | 4 − 3 = 1 | {g, f, b} × 1 |
+    | g → f → a | 3 | {g, f, a, b} × 3 |
+    | g → d | 3 | {g, d, b} × 3 |
+    | f | 4 − 3 = 1 | {f, b} × 1 |
+    | f → a → d | 3 | {f, a, d, b} × 3 |
+    | 合计 | 13 | = sup({b}) ✓ |
+
+    **Step 1 · 处理 d：条件项集 {d, b}，支持度 3 + 3 = 6**
+
+    d 的两个结点的前缀路径：
+
+    - d:3（g:9 的孩子）→ 前缀 (g:3)
+    - d:3（f:4 → a:3 下面）→ 前缀 (f:3, a:3)
+
+    条件频率 a = 3，f = 3，g = 3，都 ≥ 3。同频按字母序排成 a, f, g，插入后：
+
+    ```text
+    Cond. FP-tree on {d, b}   (support = 6)      header: a, f, g
+    root
+    ├── a:3
+    │   └── f:3
+    └── g:3
+    ```
+
+    不是单一路径，继续递归，头表从下往上 g, f, a：
+
+    - g → {g, d, b}，支持度 3。g:3 直接挂在 root 下，前缀路径为空 → 条件 FP-tree 为空。
+    - f → {f, d, b}，支持度 3。前缀路径 (a:3)，a 频率 3 ≥ 3 → 条件 FP-tree 为 root → a:3。单一路径，直接生成 {a, f, d, b}:3。
+    - a → {a, d, b}，支持度 3。a:3 直接挂在 root 下，前缀为空 → 条件 FP-tree 为空。
+
+    **Step 2 · 处理 a：条件项集 {a, b}，支持度 3 + 3 = 6**
+
+    a 的两个结点的前缀路径：
+
+    - a:3（root → g:9 → f:4 下面）→ 前缀 (g:3, f:3)
+    - a:3（root → f:4 下面）→ 前缀 (f:3)
+
+    条件频率 f = 3 + 3 = 6，g = 3，按条件频率重排为 f, g，两条路径共享 f 结点：
+
+    ```text
+    Cond. FP-tree on {a, b}   (support = 6)      header: f, g
+    root
+    └── f:6
+        └── g:3
+    ```
+
+    单一路径 → 枚举组合，支持度取所选结点计数的最小值：{f, a, b}:6，{g, a, b}:3，{f, g, a, b}:min(6, 3) = 3。
+
+    **Step 3 · 处理 f：条件项集 {f, b}，支持度 4 + 4 = 8**
+
+    前缀路径：f:4（g:9 下）→ (g:4)，f:4（root 下）→ 空。g 频率 4 ≥ 3：
+
+    ```text
+    Cond. FP-tree on {f, b}   (support = 8)      header: g
+    root
+    └── g:4
+    ```
+
+    单一路径 → 生成 {g, f, b}:4。
+
+    **Step 4 · 处理 g：条件项集 {g, b}，支持度 9**。g:9 直接挂在 root 下，前缀为空 → 条件 FP-tree 为空。
+
+    **汇总**：头表自下而上 d → a → f → g：
+
+    | 条件项集:支持度 | 条件 FP-tree | 单路径输出 |
+    |---|---|---|
+    | {d, b}:6 | root → a:3 → f:3，root → g:3 | |
+    | {g, d, b}:3 | 空 | |
+    | {f, d, b}:3 | root → a:3 | {a, f, d, b}:3 |
+    | {a, d, b}:3 | 空 | |
+    | {a, b}:6 | root → f:6 → g:3 | {f, a, b}:6，{g, a, b}:3，{f, g, a, b}:3 |
+    | {f, b}:8 | root → g:4 | {g, f, b}:4 |
+    | {g, b}:9 | 空 | |
+
+    **(b)**
+
+    **结论**：Yes，原始 FP-tree 唯一确定。把所有事务分成"含 b"和"不含 b"两部分，含 b 的部分由 {b} 条件树确定，不含 b 的部分由附加信息确定。
+
+    **Step 1 · 全局频繁项与排序**
+
+    | 项 | a | b | c | d | e | f | g |
+    |---|---|---|---|---|---|---|---|
+    | 支持度 | 13 | 13 | 2 | 14 | 1 | 28 | 19 |
+    | ≥ 3？ | 是 | 是 | 否 | 是 | 否 | 是 | 是 |
+
+    c (2)、e (1) 不频繁，不进树。频繁项按支持度降序为 f 28、g 19、d 14、a 13、b 13（a、b 同为 13 按字母序），全局顺序 f → g → d → a → b，b 排最后。
+
+    **Step 2 · 含 b 的事务由 {b} 条件树确定**
+
+    b 在全局顺序中排最后，所以每个 b 结点的前缀路径就是该事务除 b 外的全部频繁项。{b} 条件树里 f、g、d、a 都 ≥ 3，没有项被删，且 9 + 4 = 13 = sup({b})，所以它完整记录了所有含 b 的事务。把 (a) Step 0 的路径换回全局顺序：
+
+    | {b} 树中的路径 | 条数 | 事务（全局顺序） |
+    |---|---|---|
+    | g | 2 | g, b |
+    | g → f | 1 | f, g, b |
+    | g → f → a | 3 | f, g, a, b |
+    | g → d | 3 | g, d, b |
+    | f | 1 | f, b |
+    | f → a → d | 3 | f, d, a, b |
+
+    在含 b 的事务中数：f = 1 + 3 + 1 + 3 = 8，g = 2 + 1 + 3 + 3 = 9，d = 3 + 3 = 6，a = 3 + 3 = 6，{f, g} 同时出现 1 + 3 = 4 次，{a, d} 同时出现 3 次。
+
+    **Step 3 · 不含 b 的事务由附加信息确定**
+
+    附加信息说明不含 b 时 f 只单独出现或与 g 同现，g 只单独出现或与 f 同现，a、d 同理。所以不含 b 的事务（只看频繁项）只能是下面 6 种。每种的条数 = 总数 − 含 b 的部分 − 已算进项对的部分：
+
+    | 事务 | {f, g} | {f} | {g} | {a, d} | {a} | {d} |
+    |---|---|---|---|---|---|---|
+    | 个数 | 9 − 4 = 5 | 28 − 8 − 5 = 15 | 19 − 9 − 5 = 5 | 7 − 3 = 4 | 13 − 6 − 4 = 3 | 14 − 6 − 4 = 4 |
+
+    **Step 4 · 按全局顺序 f, g, d, a, b 插入所有事务**
+
+    | 排好序的频繁项 | 条数 | | 排好序的频繁项 | 条数 |
+    |---|---|---|---|---|
+    | f, g, b | 1 | | f, g | 5 |
+    | f, g, a, b | 3 | | f | 15 |
+    | f, b | 1 | | g | 5 |
+    | f, d, a, b | 3 | | d, a | 4 |
+    | g, b | 2 | | a | 3 |
+    | g, d, b | 3 | | d | 4 |
+
+    f 开头的 1 + 3 + 1 + 3 + 5 + 15 = 28 条共享 f:28，其中第二项是 g 的 1 + 3 + 5 = 9 条共享 g:9。g 开头的 2 + 3 + 5 = 10 条共享 g:10。d 开头的 4 + 4 = 8 条共享 d:8，其中 4 条继续到 a:4。只有 a 的 3 条形成 a:3。原始 FP-tree：
+
+    ```text
+    Item  Head of node-link          root
+     f    → f:28                     ├── f:28
+     g    → g:9 → g:10               │   ├── g:9
+     d    → d:3 → d:3 → d:8          │   │   ├── b:1
+     a    → a:3 → a:3 → a:4 → a:3    │   │   └── a:3
+     b    → b:1 → b:3 → b:1 → b:3    │   │       └── b:3
+            → b:2 → b:3              │   ├── b:1
+                                     │   └── d:3
+                                     │       └── a:3
+                                     │           └── b:3
+                                     ├── g:10
+                                     │   ├── b:2
+                                     │   └── d:3
+                                     │       └── b:3
+                                     ├── d:8
+                                     │   └── a:4
+                                     └── a:3
+    ```
+
+    **最终答案**
+
+    (a)
 
     | 条件项集 | 支持度 | 条件 FP-tree |
     |---|---|---|
@@ -81,29 +235,7 @@
     | {b, f} | 8 | root → g:4 |
     | {b, g} | 9 | 空 |
 
-    **(b)** Yes. It is possible. 原始 FP-tree（头表 f, g, d, a, b）：
-
-    ```text
-    root
-    ├── f:28
-    │   ├── b:1
-    │   ├── g:9
-    │   │   ├── a:3
-    │   │   │   └── b:3
-    │   │   └── b:1
-    │   └── d:3
-    │       └── a:3
-    │           └── b:3
-    ├── g:10
-    │   ├── b:2
-    │   └── d:3
-    │       └── b:3
-    ├── a:3
-    └── d:8
-        └── a:4
-    ```
-
-    **分析**：条件项集的支持度 = 树里该项所有结点的计数之和。前缀路径去掉条件频率 < 3 的项后重新建树，前缀为空则条件树为空。(b) 先把 {b} 条件树拆成含 b 的事务，再用各项总数补出不含 b 的事务。
+    (b) Yes. It is possible. 原始 FP-tree 如 Step 4 所示。
 
 ---
 
@@ -128,44 +260,58 @@
 
     Please use the polythetic approach of the divisive method learnt in class (with the group average linkage) to divide the 7 objects into two groups, namely A and B. Please show your steps and express each fractional number up to 1 decimal place.
 
-??? success "官方答案"
-    **Step 1**：$D(i,*)$ = $i$ 到其余 6 个点的平均距离（不含自身）。
+??? success "分步解析与答案"
+    **Step 1 · 找最"不合群"的对象**：$D(i,*)$ = $i$ 到其余 6 个对象的平均距离（不含自身）。
 
-    | $i$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-    |---|---|---|---|---|---|---|---|
-    | $D(i,*)$ | **26.0** | 22.5 | 20.7 | 17.3 | 18.5 | 22.2 | 25.5 |
+    | $i$ | 到其余对象的距离 | 和 | $D(i,*)$ |
+    |---|---|---|---|
+    | 1 | 10, 7, 30, 29, 38, 42 | 156 | **26.0** |
+    | 2 | 10, 7, 23, 25, 34, 36 | 135 | 22.5 |
+    | 3 | 7, 7, 21, 22, 31, 36 | 124 | 20.7 |
+    | 4 | 30, 23, 21, 7, 10, 13 | 104 | 17.3 |
+    | 5 | 29, 25, 22, 7, 11, 17 | 111 | 18.5 |
+    | 6 | 38, 34, 31, 10, 11, 9 | 133 | 22.2 |
+    | 7 | 42, 36, 36, 13, 17, 9 | 153 | 25.5 |
 
-    最大的是 1，所以 A = {1}，B = {2, 3, 4, 5, 6, 7}。
+    最大的是 1，把 1 分出去：A = {1}，B = {2, 3, 4, 5, 6, 7}。
 
-    **Step 2**：$\Delta_i=D(i,B)-D(i,A)$，$D(i,B)$ 不含 $i$ 自身。
+    **Step 2 · 逐个看 B 中对象该不该移到 A**：$\Delta_i=D(i,B)-D(i,A)$，$D(i,B)$ 不含 $i$ 自身。$\Delta_i>0$ 说明 $i$ 离 A 更近，取最大的正 $\Delta_i$ 移过去。
 
-    | $i$ | 2 | 3 | 4 | 5 | 6 | 7 |
-    |---|---|---|---|---|---|---|
-    | $D(i,A)$ | 10 | 7 | 30 | 29 | 38 | 42 |
-    | $D(i,B)$ | 25.0 | 23.4 | 14.8 | 16.4 | 19.0 | 22.2 |
-    | $\Delta_i$ | 15.0 | **16.4** | −15.2 | −12.6 | −19.0 | −19.8 |
+    | $i$ | $D(i,A)$ | $D(i,B)$ | $\Delta_i$ |
+    |---|---|---|---|
+    | 2 | 10 | (7+23+25+34+36)/5 = 25.0 | 15.0 |
+    | 3 | 7 | (7+21+22+31+36)/5 = 23.4 | **16.4** |
+    | 4 | 30 | (23+21+7+10+13)/5 = 14.8 | −15.2 |
+    | 5 | 29 | (25+22+7+11+17)/5 = 16.4 | −12.6 |
+    | 6 | 38 | (34+31+10+11+9)/5 = 19.0 | −19.0 |
+    | 7 | 42 | (36+36+13+17+9)/5 = 22.2 | −19.8 |
 
-    最大且为正的是 3，移入 A：A = {1, 3}，B = {2, 4, 5, 6, 7}。
+    3 移入 A：A = {1, 3}，B = {2, 4, 5, 6, 7}。
 
-    **Step 3**：
+    **Step 3 · 重新计算**
 
-    | $i$ | 2 | 4 | 5 | 6 | 7 |
-    |---|---|---|---|---|---|
-    | $D(i,A)$ | 8.5 | 25.5 | 25.5 | 34.5 | 39.0 |
-    | $D(i,B)$ | 29.5 | 13.2 | 15.0 | 16.0 | 18.8 |
-    | $\Delta_i$ | **21.0** | −12.3 | −10.5 | −18.5 | −20.2 |
+    | $i$ | $D(i,A)$ | $D(i,B)$ | $\Delta_i$ |
+    |---|---|---|---|
+    | 2 | (10+7)/2 = 8.5 | (23+25+34+36)/4 = 29.5 | **21.0** |
+    | 4 | (30+21)/2 = 25.5 | (23+7+10+13)/4 = 13.2 | −12.3 |
+    | 5 | (29+22)/2 = 25.5 | (25+7+11+17)/4 = 15.0 | −10.5 |
+    | 6 | (38+31)/2 = 34.5 | (34+10+11+9)/4 = 16.0 | −18.5 |
+    | 7 | (42+36)/2 = 39.0 | (36+13+17+9)/4 = 18.8 | −20.2 |
 
-    移入 2：A = {1, 3, 2}，B = {4, 5, 6, 7}。
+    2 移入 A：A = {1, 3, 2}，B = {4, 5, 6, 7}。
 
-    **Step 4**：
+    **Step 4 · 重新计算**
 
-    | $i$ | 4 | 5 | 6 | 7 |
-    |---|---|---|---|---|
-    | $D(i,A)$ | 24.7 | 25.3 | 34.3 | 38.0 |
-    | $D(i,B)$ | 10.0 | 11.7 | 10.0 | 13.0 |
-    | $\Delta_i$ | −14.7 | −13.6 | −24.3 | −25.0 |
+    | $i$ | $D(i,A)$ | $D(i,B)$ | $\Delta_i$ |
+    |---|---|---|---|
+    | 4 | (30+23+21)/3 = 24.7 | (7+10+13)/3 = 10.0 | −14.7 |
+    | 5 | (29+25+22)/3 = 25.3 | (7+11+17)/3 = 11.7 | −13.6 |
+    | 6 | (38+34+31)/3 = 34.3 | (10+11+9)/3 = 10.0 | −24.3 |
+    | 7 | (42+36+36)/3 = 38.0 | (13+17+9)/3 = 13.0 | −25.0 |
 
-    全部为负，停止。**A = {1, 3, 2}，B = {4, 5, 6, 7}**。
+    全部为负，没有对象要移动，停止。
+
+    **最终答案**：A = {1, 3, 2}，B = {4, 5, 6, 7}。
 
 ---
 
@@ -217,8 +363,8 @@
     (d) What is the major disadvantage of the traditional neural network model compared with the recurrent neural network model?
 
 
-??? success "官方答案"
-    **(a)** Yes → 1，No → −1：
+??? success "分步解析与答案"
+    **(a)** Yes → 1，No → −1，输入属性 $x_1$、$x_2$ 不变：
 
     | ID | $x_1$ | $x_2$ | y |
     |---|---|---|---|
@@ -231,32 +377,66 @@
     | g | 9 | 9 | −1 |
     | h | 7 | 5 | −1 |
 
-    **(b)** 每个点一条约束 $y_i(w_1x_1+w_2x_2+b)\ge1$：
+    **(b)** **目标函数**：SVM 找分隔超平面 $w_1x_1+w_2x_2+b=0$，间隔为 $\frac{2}{\sqrt{w_1^2+w_2^2}}$。最大化间隔 ⇔ 最小化 $w_1^2+w_2^2$。
+
+    **约束**：用 (a) 的表 T'，每个点满足 $y(w_1x_1+w_2x_2+b)\ge1$。y = 1 的 a–d 直接得 $w_1x_1+w_2x_2+b\ge1$。y = −1 的 e–h 得 $-(w_1x_1+w_2x_2+b)\ge1$，展开时 b 也变号。目标函数是二次的，约束是线性的，所以是二次规划：
+
+    $$
+    \text{minimize}\quad w_1^2+w_2^2
+    $$
+
+    subject to
 
     $$
     \begin{aligned}
-    \text{minimize}\quad & w_1^2+w_2^2\\
-    \text{subject to}\quad & 13w_1+13w_2+b\ge1,\quad 19w_1+9w_2+b\ge1\\
-    & 21w_1+15w_2+b\ge1,\quad 15w_1+19w_2+b\ge1\\
-    & -7w_1-9w_2-b\ge1,\quad -5w_1-7w_2-b\ge1\\
-    & -9w_1-9w_2-b\ge1,\quad -7w_1-5w_2-b\ge1
+    13w_1+13w_2+b&\ge 1 &&\text{(a)}\\
+    19w_1+9w_2+b&\ge 1 &&\text{(b)}\\
+    21w_1+15w_2+b&\ge 1 &&\text{(c)}\\
+    15w_1+19w_2+b&\ge 1 &&\text{(d)}\\
+    -7w_1-9w_2-b&\ge 1 &&\text{(e)}\\
+    -5w_1-7w_2-b&\ge 1 &&\text{(f)}\\
+    -9w_1-9w_2-b&\ge 1 &&\text{(g)}\\
+    -7w_1-5w_2-b&\ge 1 &&\text{(h)}
     \end{aligned}
     $$
 
-    $w_1$, $w_2$ and $b$ are real numbers.
+    where $w_1$, $w_2$ and $b$ are real numbers.
 
-    **(c)** $y=\tanh(net)$，更新 $w\leftarrow w+\alpha(d-y)x$，$b\leftarrow b+\alpha(d-y)$，$\alpha=0.5$，初值都为 0.1：
+    **(c)** 单神经元：$net=w_1x_1+w_2x_2+b$，$y=\tanh(net)$，d 是 (a) 中的目标值。每个实例训练完立刻更新，下一个实例用新权重：
 
-    | 实例 | $(x_1,x_2)$ | d | net | y | $w_1$ | $w_2$ | b |
-    |---|---|---|---|---|---|---|---|
-    | 1 | (13, 13) | 1 | 2.7 | 0.9910 | 0.1585 | 0.1585 | 0.1045 |
-    | 2 | (19, 9) | 1 | 4.5425 | 0.9998 | 0.1604 | 0.1594 | 0.1046 |
-    | 3 | (21, 15) | 1 | 5.864 | 1 | 0.1604 | 0.1594 | 0.1046 |
-    | 4 | (15, 19) | 1 | 5.5392 | 1 | 0.1604 | 0.1594 | 0.1046 |
-    | 5 | (7, 9) | −1 | 2.662 | 0.9903 | −6.8057 | −8.7970 | −0.8906 |
-    | 6 | (5, 7) | −1 | −96.4981 | −1 | −6.8057 | −8.7970 | −0.8906 |
+    $$
+    w_1\leftarrow w_1+\alpha(d-y)x_1,\qquad w_2\leftarrow w_2+\alpha(d-y)x_2,\qquad b\leftarrow b+\alpha(d-y)
+    $$
 
-    **(d)** The neural network has an assumption that records in the training set are "independent". In some cases, records in the training set are related/correlated to (or dependent on) other records in the training set. Thus, the neural network could not capture this "dependent" scenario well if the training set has dependent records.
+    **实例 1** (13, 13)，d = 1：$net=0.1\times13+0.1\times13+0.1=2.7$，$y=\tanh(2.7)=0.9910$
+
+    $w_1=0.1+0.5\times(1-0.9910)\times13=0.1585$，$w_2=0.1585$，$b=0.1+0.5\times(1-0.9910)=0.1045$
+
+    **实例 2** (19, 9)，d = 1：$net=0.1585\times19+0.1585\times9+0.1045=4.5425$，$y=0.9998$
+
+    $w_1=0.1585+0.5\times(1-0.9998)\times19=0.1604$，$w_2=0.1585+0.5\times(1-0.9998)\times9=0.1594$，$b=0.1046$
+
+    **实例 3** (21, 15)，d = 1：$net=0.1604\times21+0.1594\times15+0.1046=5.864$，$y=1$，$d-y=0$，权重不变。
+
+    **实例 4** (15, 19)，d = 1：$net=0.1604\times15+0.1594\times19+0.1046=5.5392$，$y=1$，权重不变。
+
+    **实例 5** (7, 9)，d = −1：$net=0.1604\times7+0.1594\times9+0.1046=2.662$，$y=0.9903$，预测错了，大幅更新：
+
+    $w_1=0.1604+0.5\times(-1-0.9903)\times7=-6.8057$，$w_2=0.1594+0.5\times(-1-0.9903)\times9=-8.7970$，$b=0.1046+0.5\times(-1-0.9903)=-0.8906$
+
+    **实例 6** (5, 7)，d = −1：$net=-6.8057\times5-8.7970\times7-0.8906=-96.4981$，$y=-1$，权重不变。
+
+    **(d)** 传统神经网络把每条训练记录当作互相独立，RNN 会把前一时刻的输出接回来，能处理前后相关的记录。
+
+    **最终答案**
+
+    (a) 见上表，Yes → 1，No → −1。
+
+    (b) minimize $w_1^2+w_2^2$，subject to 上面 8 条约束，$w_1$、$w_2$、$b$ 为实数。
+
+    (c) 训练完 6 个实例后 $w_1=-6.8057$，$w_2=-8.7970$，$b=-0.8906$。
+
+    (d) The neural network has an assumption that records in the training set are "independent". In some cases, records in the training set are related/correlated to (or dependent on) other records in the training set. Thus, the neural network could not capture this "dependent" scenario well if the training set has dependent records.
 
 ---
 
@@ -303,8 +483,8 @@
     (i) What is the root set in this query? Please list the webpages in this set.<br>
     (ii) What is the base set in this query? Please list the webpages in this set.
 
-??? success "官方答案"
-    **(a)** Yes. x、y、z 各有出链。列 = 出发网站，j 有 k 条出链就在它指向的每一行填 $\frac1k$：
+??? success "分步解析与答案"
+    **(a)** 看每个网站有没有出链：x → y、z，y → x，z → x、y，都至少有一条，没有 dead end，所以 Yes。随机矩阵的列 = 出发网站，j 有 k 条出链就在它指向的每一行填 $\frac1k$。x 有 2 条出链，y 有 1 条，z 有 2 条：列 = 出发网站，j 有 k 条出链就在它指向的每一行填 $\frac1k$：
 
     $$
     M=\begin{array}{c|ccc}
@@ -318,6 +498,12 @@
     **(b)(i)** Root set = 含查询词 Raymond 或 Wong 的网页：**w1, w2, w6, w7, w8**
 
     **(b)(ii)** Base set = root set + 指向 root set 的网页 + root set 指向的网页。w3 → w2 加入 w3，w8 → w9 加入 w9，w4、w5 与 root set 无链接：**w1, w2, w3, w6, w7, w8, w9**
+
+    **最终答案**
+
+    (a) Yes，随机矩阵如上。
+
+    (b)(i) w1, w2, w6, w7, w8　(ii) w1, w2, w3, w6, w7, w8, w9
 
 ### (c) Hoeffding tree { #q4c }
 
@@ -360,34 +546,53 @@
     (iv) You are given that the information gain of attribute "Income" and the information gain of attribute "Child" computed based on the updated variables are 0.1775 and 0.1272, respectively. Please state whether we need to perform this splitting operation and explain it.
 
 
-??? success "官方答案"
-    **(i)** 新记录进来后 N = 120：
+??? success "分步解析与答案"
+    **Step 0：更新计数器**：r = (black, high, yes, yes) 使三个计数器各加 1。
+
+    | 计数器 | 更新前 | 更新后 |
+    |---|---|---|
+    | n(Race, black, yes) | 14 | **15** |
+    | n(Income, high, yes) | 49 | **50** |
+    | n(child, yes, yes) | 29 | **30** |
+
+    由 Race 的四个计数器得：
+
+    - 总记录数 $N=15+55+40+10=120$（更新前是 119）
+    - yes 类共 $15+40=55$ 条，no 类共 $55+10=65$ 条
+    - Race = black 共 $15+55=70$ 条，Race = white 共 $40+10=50$ 条
+
+    **Step 1：(i) 求 ε**：δ = 0.1 ⇒ ln(1/δ) = ln 10，N = 120 ⇒ 2N = 240。
 
     $$
-    \varepsilon=\sqrt{\frac{\ln(1/\delta)}{2N}}=\sqrt{\frac{\ln(1/0.1)}{2\times120}}=0.097950
+    \epsilon=\sqrt{\frac{\ln10}{240}}=\sqrt{\frac{2.302585}{240}}=\sqrt{0.0095941}=0.097950
     $$
 
-    **(ii)** Let A be the attribute with the greatest Gain(A) and B the attribute with the second greatest Gain(B), both calculated based on the updated variables. The condition is "Gain(A) − Gain(B) > ε".
+    **Step 2：(ii) 分裂条件**：Hoeffding bound 保证，若最大与第二大的增益之差超过 ε，则以至少 $1-\delta$ 的概率，增益最大的属性在整个数据流上也是最好的，可以按它分裂。
 
-    **(iii)** 新记录 (black, high, yes, yes) 让 n(Race, black, yes) 从 14 变成 15。yes 共 55，no 共 65：
+    **Step 3：(iii) Gain(Race)**：ID3 的 log 以 2 为底。Info(T) 用 yes 55、no 65（共 120），Info(T_black) 用 yes 15、no 55（共 70），Info(T_white) 用 yes 40、no 10（共 50）。各项 $-p\log_2 p$：
 
-    $$
-    \begin{aligned}
-    \text{Info}(T)&=-\tfrac{55}{120}\log_2\tfrac{55}{120}-\tfrac{65}{120}\log_2\tfrac{65}{120}=0.994985\\
-    \text{Info}(T_{black})&=-\tfrac{15}{70}\log_2\tfrac{15}{70}-\tfrac{55}{70}\log_2\tfrac{55}{70}=0.749595\\
-    \text{Info}(T_{white})&=-\tfrac{40}{50}\log_2\tfrac{40}{50}-\tfrac{10}{50}\log_2\tfrac{10}{50}=0.721928\\
-    \text{Info}(Race,T)&=\tfrac{70}{120}\times0.749595+\tfrac{50}{120}\times0.721928=0.738067\\
-    \text{Gain}(Race,T)&=0.994985-0.738067=0.256918
-    \end{aligned}
-    $$
+    | 比例 $p$ | $\log_2 p$ | $-p\log_2 p$ |
+    |---|---|---|
+    | $55/120=0.458333$ | $-1.125531$ | 0.515868 |
+    | $65/120=0.541667$ | $-0.884523$ | 0.479117 |
+    | $15/70=0.214286$ | $-2.222392$ | 0.476227 |
+    | $55/70=0.785714$ | $-0.347923$ | 0.273368 |
+    | $40/50=0.8$ | $-0.321928$ | 0.257542 |
+    | $10/50=0.2$ | $-2.321928$ | 0.464386 |
 
-    **(iv)** Race 最大 (0.256918)，Income 第二 (0.177507)：
+    Info(T) = 前两行之和，Info(T_black) = 中间两行之和，Info(T_white) = 后两行之和。Info(Race, T) 按分支大小加权：$\tfrac{70}{120}\times0.749595=0.437264$，$\tfrac{50}{120}\times0.721928=0.300803$。
 
-    $$
-    0.256918-0.177507=0.079411<0.097950=\varepsilon
-    $$
+    **Step 4：(iv) 是否分裂**：三个增益 Race 0.256918、Income 0.1775、Child 0.1272，最大的是 Race，第二大的是 Income。二者之差严格大于 ε 才分裂。
 
-    Thus, we do not perform any node splitting operation.
+    **最终答案**
+
+    (i) ε = 0.097950
+
+    (ii) Let A be the attribute with the greatest Gain(A) and B the attribute with the second greatest Gain(B), both calculated based on the updated variables. The condition is "Gain(A) − Gain(B) > ε".
+
+    (iii) Gain(Race, T) = 0.256918
+
+    (iv) Gain(A) − Gain(B) = 0.256918 − 0.177507 = 0.079411 < 0.097950 = ε. Thus, we do not perform any node splitting operation.
 
 ---
 
@@ -441,38 +646,105 @@
     (ii) What is the vertex embedding distance between node a and node e after this layer?
 
 
-??? success "官方答案"
-    **(a)** 随机矩阵（列 = 出发结点）：
+??? success "分步解析与答案"
+    **(a)–(d)**
+
+    **(a)** 若 $j$ 指向 $i$，$M_{ij}=\dfrac{1}{\text{out-degree}(j)}$，否则为 0。所以逐列（按出发结点）填：
+
+    | 出发结点 $j$ | 出边 | 出度 | 第 $j$ 列的非零元素 |
+    |---|---|---|---|
+    | a | a → b，a → d | 2 | b 行 0.5，d 行 0.5 |
+    | b | b → c | 1 | c 行 1 |
+    | c | c → e | 1 | e 行 1 |
+    | d | d → e | 1 | e 行 1 |
+    | e | e → g | 1 | g 行 1 |
+    | f | f → a | 1 | a 行 1 |
+    | g | g → f | 1 | f 行 1 |
+
+    检查：每一**列**之和都是 1（行和无要求）。
+
+    **(b) Hitting time from a to e** = 从 a 出发随机游走、第一次到达 e 的期望步数。每步沿出边走，每条出边概率 $1/\text{out-degree}$：
+
+    | 随机路径 | 概率 | 长度 |
+    |---|---|---|
+    | a → b → c → e | $\frac12\times1\times1=\frac12$ | 3 |
+    | a → d → e | $\frac12\times1=\frac12$ | 2 |
 
     $$
-    M=\begin{array}{c|ccccccc}
-     & a & b & c & d & e & f & g\\ \hline
-    a & 0 & 0 & 0 & 0 & 0 & 1 & 0\\
-    b & 0.5 & 0 & 0 & 0 & 0 & 0 & 0\\
-    c & 0 & 1 & 0 & 0 & 0 & 0 & 0\\
-    d & 0.5 & 0 & 0 & 0 & 0 & 0 & 0\\
-    e & 0 & 0 & 1 & 1 & 0 & 0 & 0\\
-    f & 0 & 0 & 0 & 0 & 0 & 0 & 1\\
-    g & 0 & 0 & 0 & 0 & 1 & 0 & 0
-    \end{array}
+    H(a,e)=\frac12\times3+\frac12\times2=\frac{3+2}{2}=2.5
     $$
 
-    **(b)** a 以 0.5 走 a → b → c → e（3 步），以 0.5 走 a → d → e（2 步）：Hitting time = (3 + 2) / 2 = **2.5**
-
-    **(c)** e → g → f → a 一定 3 步：Commute time = 2.5 + 3 = **5.5**
-
-    **(d)** $\sqrt{(0.3-0.9)^2+(0.5-0.1)^2}=$ **0.721110**
-
-    **(e)(i)** N(a) = {f}，N(b) = {a}，N(c) = {b}，N(d) = {a}，N(e) = {c, d}，N(f) = {g}。
+    **(c) Commute time** = $H(a,e)+H(e,a)$。有向图只能沿箭头走，e 回到 a 只有一条路径 e → g → f → a，概率 1，长度 3，所以 $H(e,a)=3$。有向图两个方向的 hitting time 一般不等，要分别算。
 
     $$
-    x_a^{(l)}=\sigma\Big(\sum_{j\in N(a)}\frac{1}{\sqrt{|N(j)|\times|N(a)|}}W^{(l)}x_j^{(l-1)}\Big)
+    \text{CT}(a,e)=H(a,e)+H(e,a)=2.5+3=5.5
     $$
 
-    - Node a：$\text{agg}_a=\frac{1}{\sqrt{1\times1}}\begin{bmatrix}0.1&0.5\\0.4&0.3\end{bmatrix}\begin{bmatrix}0.4\\0.8\end{bmatrix}=\begin{bmatrix}0.44\\0.4\end{bmatrix}$，$x_a=\sigma(\cdot)=\begin{bmatrix}0.608259\\0.598688\end{bmatrix}$
-    - Node e：$\text{agg}_e=\frac{1}{\sqrt{1\times2}}\begin{bmatrix}0.34\\0.17\end{bmatrix}+\frac{1}{\sqrt{1\times2}}\begin{bmatrix}0.31\\0.39\end{bmatrix}=\begin{bmatrix}0.459619\\0.395980\end{bmatrix}$，$x_e=\sigma(\cdot)=\begin{bmatrix}0.612924\\0.597721\end{bmatrix}$
+    **(d) 节点嵌入距离** = 两个嵌入向量的欧氏距离，a = (0.3, 0.5)，e = (0.9, 0.1)：
 
-    **(e)(ii)** $\sqrt{(0.608259-0.612924)^2+(0.598688-0.597721)^2}=$ **0.004764**
+    $$
+    \text{dist}(a,e)=\sqrt{(0.3-0.9)^2+(0.5-0.1)^2}=\sqrt{0.36+0.16}=\sqrt{0.52}=0.721110
+    $$
+
+    **(e)**
+
+    **Step 1：找邻居。** $N(v)$ = 指向 $v$ 的结点（入邻居）。由边 f → a 得 $N(a)=\{f\}$，由 c → e、d → e 得 $N(e)=\{c,d\}$。系数还要用到邻居自己的 $\lvert N(\cdot)\rvert$：$N(f)=\{g\}$，$N(c)=\{b\}$，$N(d)=\{a\}$，大小都是 1。
+
+    **Step 2：节点 a**
+
+    $N(a)=\{f\}$，系数 $\dfrac{1}{\sqrt{\lvert N(f)\rvert\times\lvert N(a)\rvert}}=\dfrac{1}{\sqrt{1\times1}}=1$。
+
+    $$
+    W^{(l)}x_f=\begin{bmatrix}0.1&0.5\\0.4&0.3\end{bmatrix}\begin{bmatrix}0.4\\0.8\end{bmatrix}
+    =\begin{bmatrix}0.1\times0.4+0.5\times0.8\\0.4\times0.4+0.3\times0.8\end{bmatrix}
+    =\begin{bmatrix}0.04+0.4\\0.16+0.24\end{bmatrix}=\begin{bmatrix}0.44\\0.4\end{bmatrix}
+    $$
+
+    所以 $\text{agg}_a^{(l)}=1\times(0.44,\ 0.4)$。sigmoid 逐分量计算：
+
+    $$
+    \sigma(0.44)=\frac{1}{1+e^{-0.44}}=\frac{1}{1+0.644036}=0.608259,\qquad
+    \sigma(0.4)=\frac{1}{1+e^{-0.4}}=\frac{1}{1+0.670320}=0.598688
+    $$
+
+    a 自己的旧嵌入 $(0.3,0.5)$ 不参与，这一层 GCN 只聚合邻居。
+
+    **Step 3：节点 e**
+
+    $N(e)=\{c,d\}$，两个系数都是 $\dfrac{1}{\sqrt{1\times2}}=\dfrac{1}{\sqrt2}=0.707107$。
+
+    $$
+    W^{(l)}x_c=\begin{bmatrix}0.1\times(-0.1)+0.5\times0.7\\0.4\times(-0.1)+0.3\times0.7\end{bmatrix}=\begin{bmatrix}-0.01+0.35\\-0.04+0.21\end{bmatrix}=\begin{bmatrix}0.34\\0.17\end{bmatrix}
+    $$
+
+    $$
+    W^{(l)}x_d=\begin{bmatrix}0.1\times0.6+0.5\times0.5\\0.4\times0.6+0.3\times0.5\end{bmatrix}=\begin{bmatrix}0.06+0.25\\0.24+0.15\end{bmatrix}=\begin{bmatrix}0.31\\0.39\end{bmatrix}
+    $$
+
+    $$
+    \text{agg}_e^{(l)}=\frac{1}{\sqrt2}\begin{bmatrix}0.34\\0.17\end{bmatrix}+\frac{1}{\sqrt2}\begin{bmatrix}0.31\\0.39\end{bmatrix}=\frac{1}{\sqrt2}\begin{bmatrix}0.65\\0.56\end{bmatrix}=\begin{bmatrix}0.459619\\0.395980\end{bmatrix}
+    $$
+
+    $$
+    \sigma(0.459619)=\frac{1}{1+0.631524}=0.612924,\qquad
+    \sigma(0.395980)=\frac{1}{1+0.673020}=0.597721
+    $$
+
+    **Step 4：(ii) 新的距离**
+
+    $$
+    \begin{aligned}
+    \text{dist}(a,e)&=\sqrt{(0.608259-0.612924)^2+(0.598688-0.597721)^2}\\
+    &=\sqrt{(-0.004665)^2+(0.000967)^2}=\sqrt{0.00002176+0.00000094}\\
+    &=\sqrt{0.00002270}\approx0.004764
+    \end{aligned}
+    $$
+
+    **最终答案**
+
+    (a) 随机矩阵如上表。(b) 2.5　(c) 5.5　(d) 0.721110
+
+    (e)(i) $x_a^{(l)}=(0.608259,\ 0.598688)$，$x_e^{(l)}=(0.612924,\ 0.597721)$　(ii) 0.004764
 
 ---
 
@@ -531,50 +803,178 @@
     For each item, what is the greatest *relative error* in the estimated frequency of this item for the above algorithm? Please show your steps and show your answer up to 6 decimal places. Given an item e in an entry, the *relative error* in the estimated frequency of this item is defined to be $(g(e) - f_o)/f_o$ where $f_o$ is the (actual) frequency of this item over the sequence of the 4 recent batches.
 
 
-??? success "官方答案"
-    Since the memory is divided into four equal parts, each part occupies 4096 / 4 = 1024 bytes.
+??? success "分步解析与答案"
+    由题意，Space-Saving 最多存 Y 个条目时，估计频率的最大相对误差是 1/Y。所以先由内存算出每个摘要的 Y，再看 g(e) 把 4 个摘要相加后误差怎样累积。
 
-    Consider a single part. This part stores a summary X which contains two components. The second component X.p occupies 4 bytes. Thus, the first component X.E occupies 1024 − 4 = 1020 bytes. Since each entry occupies 12 bytes, X.E can store 1020 / 12 = 85 entries. The greatest error in any estimated frequency (in fraction) within this summary X is equal to 1/85 = 0.011765.
+    **Step 1：每个摘要能存的条目数 Y**：M2 平分成 4 份，每份存一个摘要 $X_i$。每份先扣掉 X.p 的 4 bytes，其余空间按每个条目 12 bytes 存 X.E。
 
-    Consider 4 parts together. The greatest error in any estimated frequency (in count) is equal to 1/85 × 4B = 4B/85. The greatest error (in fraction) is 4B/85 × 1/(4B) = 1/85 = **0.011765**.
+    **Step 2：单批误差**：一个摘要只覆盖一批（长度 B），误差比例最多 1/Y，即频率最多多估 B/Y。
 
-    **分析**：Space-Saving 用 M 个条目时误差 $E\le\frac1M$。四份各管 B 条、误差各 $\le\frac{B}{85}$，加起来除以总数 4B，比例不变。
+    **Step 3：4 批合并**：$g(e)=\sum_{i=1}^{4}h(e,X_i)$ 是 4 个单批估计之和，误差最多是 4 个单批误差之和，再除以窗口长度 N = 4B，得到按窗口长度折算的误差比例。
+
+    **Step 4：代入数字**：每份 4096 / 4 = 1024 bytes，X.E 占 1024 − 4 = 1020 bytes，Y = 1020 / 12 = 85 个条目。单批误差最多 B/85，4 批共 4B/85，除以 N = 4B 得 1/85。
+
+    **最终答案**：greatest relative error = 1/85 = **0.011765**
 
 ---
 
 ## Part B · 选择题 Q7–Q14 (40 分) { #part-b }
 
-### PQ 量化 { #mc-pq }
+每题 5 分，从 A–E 中选一个。
 
-8 个 4 维点：a (8, 16, 16, 16)，b (4, 18, 14, 18)，c (18, 8, 16, 14)，d (16, 4, 18, 16)，e (6, 16, 6, 6)，f (18, 6, 4, 4)，g (20, 4, 2, 4)，h (4, 14, 6, 2)。分 2 段，每段 k = 2，第一个 cluster 是质心第一坐标较小的那个。
+### PQ 量化：判断说法 { #mc-pq1 }
 
-**题 1 · 下列说法正确的有哪几个**（三句话）
+!!! question "题目"
+    Consider the following eight 4-dimensional points.
 
-| 说法 | 值 | 判断方法 |
-|---|---|---|
-| 第一段第一个 cluster 的质心坐标 | (5.5, 16) | {a, b, e, h} 前两维取平均 |
-| f 的 PQ code | (1, 0) | f = (18, 6, 4, 4)，第一段靠近 (18, 5.5)，第二段靠近 (4.5, 4) |
-| 压缩比（每个坐标 4 bytes） | 64 | 128 bits ÷ 2 bits |
+    | Point | Original Vector |
+    |---|---|
+    | a | (8, 16, 16, 16) |
+    | b | (4, 18, 14, 18) |
+    | c | (18, 8, 16, 14) |
+    | d | (16, 4, 18, 16) |
+    | e | (6, 16, 6, 6) |
+    | f | (18, 6, 4, 4) |
+    | g | (20, 4, 2, 4) |
+    | h | (4, 14, 6, 2) |
 
-**题 2 · 来一个 query q = (14, 6, 10, 4)，问误差**
+    We perform the product quantization (PQ). We split each vector into 2 segments where each segment involves 2 dimensions only. In the codebook generation, we use k-means where k = 2. Among the 2 clusters, the first cluster has the smallest first coordinate value of its centroid and the second cluster has the largest first coordinate value of its centroid. Each coordinate value of the original vector occupies 4 bytes.
 
-| 量 | 值 |
-|---|---|
-| 原始距离 $d(q,e)=\sqrt{184}$ | 13.56 |
-| 估计距离（e 换成质心 (5.5, 16, 4.5, 4)）$\sqrt{202.5}$ | 14.23 |
-| 相对误差 $\frac{\lvert14.23-13.56\rvert}{13.56}$ | 4.91% |
+    Which of the following statements is/are correct?
 
-### GRU { #mc-gru }
+    1. The coordinate of the centroid of the first cluster in the first segment is (5.5, 16).
+    2. The PQ code of point f is (1, 0).
+    3. The compression ratio of this PQ code is 64.
 
-$x_3=(0.4,0.6)$，真实 $y=0.5$，$W_r=(0.1,0.3,0.4)$，$b_r=0.1$，$W_a=(0.2,0.3,0.1)$，$b_a=0.1$，$W_u=(0.5,0.4,0.2)$，$b_u=0.3$，给定 $y_2=0.8$，$[x_3,y_2]=(0.4,0.6,0.8)$，选项是范围：
+??? success "分步解析与答案"
+    **Step 1 · Segment 1**（前两维）：a (8,16)、b (4,18)、e (6,16)、h (4,14) 在左上，c (18,8)、d (16,4)、f (18,6)、g (20,4) 在右下，k-means 收敛到这两组。按质心第一坐标从小到大编号 0、1，第一个 cluster 就是 0。
 
-| 问 | 值 |
-|---|---|
-| 门：重置门 $r_3=\sigma(0.64)$ | 0.6548 |
-| 门：更新门 $u_3=\sigma(0.9)$ | 0.7110 |
-| 输入激活 $a_3=\tanh(0.4124)$（第三维用 $r_3y_2$） | 0.3905 |
-| 输出 $y_3=(1-u_3)y_2+u_3a_3$ | 0.5089 |
-| 误差 $y_3-y=0.5089-0.5$ | 0.0089 |
+    - Cluster 0 = {a, b, e, h}，质心 $=\left(\frac{8+4+6+4}{4},\frac{16+18+16+14}{4}\right)=(5.5,\ 16)$
+    - Cluster 1 = {c, d, f, g}，质心 $=\left(\frac{18+16+18+20}{4},\frac{8+4+6+4}{4}\right)=(18,\ 5.5)$
+
+    **Step 2 · Segment 2**（后两维）：e (6,6)、f (4,4)、g (2,4)、h (6,2) 一组，a (16,16)、b (14,18)、c (16,14)、d (18,16) 一组。
+
+    - Cluster 0 = {e, f, g, h}，质心 $=\left(\frac{6+4+2+6}{4},\frac{6+4+4+2}{4}\right)=(4.5,\ 4)$
+    - Cluster 1 = {a, b, c, d}，质心 $=\left(\frac{16+14+16+18}{4},\frac{16+18+14+16}{4}\right)=(16,\ 16)$
+
+    **Step 3 · PQ code** = (segment 1 的簇号, segment 2 的簇号)：
+
+    | Point | a | b | c | d | e | f | g | h |
+    |---|---|---|---|---|---|---|---|---|
+    | PQ Code | (0, 1) | (0, 1) | (1, 1) | (1, 1) | (0, 0) | (1, 0) | (1, 0) | (0, 0) |
+
+    **Step 4 · 压缩比**：原向量 4 维 × 4 bytes = 16 bytes = 128 bits。每段 k = 2，簇号占 $\log_2 2=1$ bit，2 段共 2 bits。
+
+    *Compression ratio = 128 / 2 = 64*
+
+    **最终答案**：说法 1、2、3 都正确。
+
+### PQ 量化：查询点的距离误差 { #mc-pq2 }
+
+!!! question "题目"
+    Consider the same eight points and the same product quantization as above. Consider a query data point q with the original vector (14, 6, 10, 4). What is the relative error of the estimated distance between q and e under the product quantization?
+
+??? success "分步解析与答案"
+    **Step 1 · 原始距离**：原始欧氏距离：
+
+    $$
+    d(q,e)=\sqrt{(14-6)^2+(6-16)^2+(10-6)^2+(4-6)^2}=\sqrt{64+100+16+4}=\sqrt{184}=13.56
+    $$
+
+    **Step 2 · 估计距离**：q 保持原值，e 换成它 PQ code (0, 0) 对应的质心，逐段算距离平方再相加：
+
+    - Segment 1：$(14-5.5)^2+(6-16)^2=72.25+100=172.25$
+    - Segment 2：$(10-4.5)^2+(4-4)^2=30.25$
+
+    $$
+    \hat d(q,e)=\sqrt{172.25+30.25}=\sqrt{202.5}=14.23
+    $$
+
+    **Step 3 · 相对误差**
+
+    $$
+    \text{Relative error}=\frac{|14.23-13.56|}{13.56}=4.91\%
+    $$
+
+    用未舍入的 14.2302 和 13.5647 计算，得 4.91%。
+
+    **最终答案**：relative error = 4.91%（原始距离 13.56，估计距离 14.23）。
+
+### GRU：门、输入激活与输出 { #mc-gru }
+
+!!! question "题目"
+    We are given two data points with 3 different timestamps.
+    At the timestamp t = 1, we have a data point (x1, x2, y) where (x1, x2) = (0.3, 0.6) and y = 0.2.
+    At the timestamp t = 2, we have a data point (x1, x2, y) where (x1, x2) = (0.1, 1.0) and y = 0.5.
+    At the timestamp t = 3, we have a data point (x1, x2, y) where (x1, x2) = (0.4, 0.6) and y = 0.5.
+
+    Consider the GRU model with the following internal weight vectors and bias variables.
+
+    $$
+    W_r=\begin{bmatrix}0.1\\0.3\\0.4\end{bmatrix}\quad b_r=0.1
+    \qquad
+    W_a=\begin{bmatrix}0.2\\0.3\\0.1\end{bmatrix}\quad b_a=0.1
+    \qquad
+    W_u=\begin{bmatrix}0.5\\0.4\\0.2\end{bmatrix}\quad b_u=0.3
+    $$
+
+    The status variables are the reset gate variable $r_t$, the input activation variable $a_t$, the update gate variable $u_t$ and the final output variable $y_t$. Suppose that $y_2$ = 0.8. Consider the input forward propagation step only.
+
+    (1) Which range does the value of the gate variable at t = 3 fall in?<br>
+    (2) Which range does the value of the final output variable $y_3$ fall in?<br>
+    (3) What is the error of the final output variable when t = 3? Here, the error is defined to be the estimated value minus the exact value.
+
+??? success "分步解析与答案"
+    GRU 没有内部状态变量，t = 3 只需 $x_3$ 和给定的 $y_2=0.8$，t = 1、2 的数据用不到。拼接向量 $[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
+
+    **Step 1：重置门 $r_3$**
+
+    $$
+    \begin{aligned}
+    r_3&=\sigma(W_r\cdot[x_3,y_2]+b_r)\\
+    &=\sigma(0.1\times0.4+0.3\times0.6+0.4\times0.8+0.1)\\
+    &=\sigma(0.04+0.18+0.32+0.1)=\sigma(0.64)\\
+    &=\frac{1}{1+e^{-0.64}}=\frac{1}{1+0.527292}=0.654753\approx0.6548
+    \end{aligned}
+    $$
+
+    **Step 2：输入激活 $a_3$**：第三个分量是 $r_3\cdot y_2=0.654753\times0.8=0.523803\approx0.5238$，不是 $y_2$。
+
+    $$
+    \begin{aligned}
+    a_3&=\tanh(W_a\cdot[x_3,\ r_3\cdot y_2]+b_a)\\
+    &=\tanh(0.2\times0.4+0.3\times0.6+0.1\times0.5238+0.1)\\
+    &=\tanh(0.08+0.18+0.05238+0.1)=\tanh(0.4124)\\
+    &=0.390492\approx0.3905
+    \end{aligned}
+    $$
+
+    **Step 3：更新门 $u_3$**：用原始的 $y_2$。
+
+    $$
+    \begin{aligned}
+    u_3&=\sigma(W_u\cdot[x_3,y_2]+b_u)\\
+    &=\sigma(0.5\times0.4+0.4\times0.6+0.2\times0.8+0.3)\\
+    &=\sigma(0.2+0.24+0.16+0.3)=\sigma(0.9)\\
+    &=\frac{1}{1+e^{-0.9}}=\frac{1}{1+0.406570}=0.710950\approx0.7110
+    \end{aligned}
+    $$
+
+    **Step 4：最终输出 $y_3$**
+
+    $$
+    \begin{aligned}
+    y_3&=(1-u_3)\cdot y_2+u_3\cdot a_3\\
+    &=(1-0.710950)\times0.8+0.710950\times0.390492\\
+    &=0.231240+0.277620=0.508860\approx0.5089
+    \end{aligned}
+    $$
+
+    这里用未四舍五入的 $u_3$、$a_3$。若用 4 位小数的 0.7110、0.3905 会得 0.5088。
+
+    **Step 5：误差**：误差 = 估计值 − 真实值 = $y_3-y$，t = 3 的真实值 $y=0.5$。
+
+    **最终答案**：$r_3=0.6548$，$u_3=0.7110$，$a_3=0.3905$，$y_3=0.5089$，error = 0.0089。
 
 ### 官方答案 { #mc-answer }
 
