@@ -22,6 +22,51 @@
 
 **知识点**：[L02 FP-树](../lectures/L02-fp-tree.md)
 
+!!! question "题目"
+    We are given a set S of transactions involving only items a, b, c, d, e, f, g. Suppose that the support threshold is set to 3. We use the FP-growth method learnt in the class to generate the following conditional FP-tree on {b} where the support of {b} is 13.
+
+    *Figure:* a header table with columns "item" and "Head of node-link", listing rows **g, f, a, d** (top to bottom), next to the following tree (solid lines = tree edges):
+
+    ```text
+    root
+    ├── g:9
+    │   ├── f:4
+    │   │   └── a:3
+    │   └── d:3
+    └── f:4
+        └── a:3
+            └── d:3
+    ```
+
+    Dashed node-link arrows in the figure:
+
+    - g (header) → g:9
+    - f (header) → f:4 (child of g:9) → f:4 (child of root)
+    - a (header) → a:3 (under root→g:9→f:4) → a:3 (under root→f:4)
+    - d (header) → d:3 (child of g:9) → d:3 (under root→f:4→a:3)
+
+    (a) Please use the FP-growth method to continue generate all possible conditional FP-trees starting from the above conditional FP-tree (i.e., all conditional FP-trees with the conditional itemset involving {b}). You just need to write down each conditional FP-tree together with its conditional itemset and the support of this conditional itemset. You don't need to show the steps.
+
+    (b) Suppose that we know the following additional information.
+
+    - The total number of transactions containing item a is 13.
+    - The total number of transactions containing item c is 2.
+    - The total number of transactions containing item d is 14.
+    - The total number of transactions containing item e is 1.
+    - The total number of transactions containing item f is 28.
+    - The total number of transactions containing item g is 19.
+    - Among all transactions containing item f but not containing item b, we know that **only** one of the following cases occurs:
+        - f
+        - f, g
+        - In other words, we say that "among all transactions containing item f but not containing item b, item f occurs itself only or co-occurs with item g only."
+    - Among all transactions containing item g but not containing item b, item g occurs itself only or co-occurs with item f.
+    - Among all transactions containing item a but not containing item b, item a occurs itself only or co-occurs with item d.
+    - Among all transactions containing item d but not containing item b, item d occurs itself only or co-occurs with item a.
+    - The total number of transactions containing both item g and item f is 9.
+    - The total number of transactions containing both item a and item d is 7.
+
+    Is it possible that we could construct the original FP-tree (i.e., the first FP-tree generated from the set S)? If yes, please draw this original FP-tree. If not, please give the reasons why we could not construct the original FP-tree, and state all possible information sources needed in order to construct this FP-tree.
+
 
 ??? success "官方答案"
     **(a)** 从 {b} 的条件 FP-tree 出发，头表自下而上 d → a → f → g：
@@ -127,6 +172,47 @@
 
 **知识点**：[L08 支持向量机](../lectures/L08-svm.md)、[L09 神经网络](../lectures/L09-neural-network.md)、[L10 循环神经网络](../lectures/L10-rnn.md)
 
+!!! question "题目"
+    The following shows a table where the input attributes are $x_1$ and $x_2$ and y is the target attribute. There are two possible values in the target attribute y, namely "Yes" and "No". Attribute ID corresponds to the ID of each tuple.
+
+    | ID | $x_1$ | $x_2$ | y |
+    |---|---|---|---|
+    | a | 13 | 13 | Yes |
+    | b | 19 | 9 | Yes |
+    | c | 21 | 15 | Yes |
+    | d | 15 | 19 | Yes |
+    | e | 7 | 9 | No |
+    | f | 5 | 7 | No |
+    | g | 9 | 9 | No |
+    | h | 7 | 5 | No |
+
+    (a) Consider a classification task by a neural network model or SVM. In order to perform the classification task by a neural network model or SVM, we need to transform the above table T to another table T' such that the target attribute y in the transformed table contains numeric values (i.e., 1 for "Yes" and -1 for "No") instead of categorical values. What is this transformed table T'?
+
+    (b) Consider a classification task by SVM. Formulate this SVM problem by a quadratic programming. Please list the objective function and all constraints in this quadratic programming.
+
+    (c) Consider a classification task by a neural network model containing a single neuron.
+
+    *Figure:* inputs $x_1$ (edge labelled $w_1$) and $x_2$ (edge labelled $w_2$) → a single node labelled "Neuron" → output y.
+
+    Initially, we set the values of $w_1$, $w_2$ and b to be 0.1 where b is a bias value in the neuron.
+
+    Suppose the learning rate is denoted by α. Let α = 0.5.
+
+    Suppose we adopt the hyperbolic tangent function as an activation function.
+
+    Please try to train the neural network with the following first six instances in the given sequence and the answer in Part (a).
+
+    1. $(x_1, x_2)$ = (13, 13)
+    2. $(x_1, x_2)$ = (19, 9)
+    3. $(x_1, x_2)$ = (21, 15)
+    4. $(x_1, x_2)$ = (15, 19)
+    5. $(x_1, x_2)$ = (7, 9)
+    6. $(x_1, x_2)$ = (5, 7)
+
+    What are the values of $w_1$, $w_2$ and b after **each** of these six instances is processed? Please show each answer up to 4 decimal places.
+
+    (d) What is the major disadvantage of the traditional neural network model compared with the recurrent neural network model?
+
 
 ??? success "官方答案"
     **(a)** Yes → 1，No → −1：
@@ -203,6 +289,42 @@
 
 **知识点**：[L07 分类](../lectures/L07-classification.md)、[L13 其他数据流模型](../lectures/L13-other-data-stream.md)
 
+!!! question "题目"
+    (c) Consider a classification over a data stream where each incoming record has 3 input attributes, namely "Race", "Income" and "Child", and 1 target attribute "Insurance". The goal is to build an ID3 decision tree over this data stream. We learnt in class that the data stream algorithm called "Hoeffding Tree Algorithm" stores the following variables starting from the beginning. Assume that up to the current moment, there is no node splitting in the decision tree. That is, there is only one root node in the tree at this moment.
+
+    ```text
+    n(Race, black, yes) = 14
+    n(Race, black, no) = 55
+    n(Race, white, yes) = 40
+    n(Race, white, no) = 10
+    n(Income, high, yes) = 49
+    n(Income, high, no) = 30
+    n(Income, low, yes) = 5
+    n(Income, low, no) = 35
+    n(child, yes, yes) = 29
+    n(child, yes, no) = 10
+    n(child, no, yes) = 25
+    n(child, no, no) = 55
+    ```
+
+    Note that variable "n(Race, black, yes)" denotes the total number of records where "Race" = "black" and "Insurance" = "yes". The other variables have similar meanings.
+
+    Next, we have a new coming record r with (Race, Income, Child, Insurance) = (black, high, yes, yes). We have to update the above variables. Based on the updated variables, we need to determine whether we need to perform a splitting operation on the root node or not. Besides, we know that the splitting condition is related to an error ε which could be computed based on the following formula.
+
+    $$
+    \varepsilon=\sqrt{\frac{\ln(1/\delta)}{2N}}
+    $$
+
+    where N is the total number of records read and δ is a user parameter. Let δ = 0.1. In this formula, "ln(·)" refers to a natural logarithm (with base equal to 2.718). But, the logarithm used in the ID3 decision tree has the base equal to 2.
+
+    (i) What is the value of ε? Please show the answer up to 6 decimal places.
+
+    (ii) Please state the condition such that if this condition is satisfied, we know we need to perform this splitting operation.
+
+    (iii) Find the information gain of attribute "Race" based on the updated variables. Please show your steps and each answer up to 6 decimal places.
+
+    (iv) You are given that the information gain of attribute "Income" and the information gain of attribute "Child" computed based on the updated variables are 0.1775 and 0.1272, respectively. Please state whether we need to perform this splitting operation and explain it.
+
 
 ??? success "官方答案"
     **(i)** 新记录进来后 N = 120：
@@ -240,6 +362,49 @@
 <span class="src src-final">Final 2026 Q5</span> <span class="ans ans-official">有官方解答</span>
 
 **知识点**：[L15 图数据库进阶](../lectures/L15-graph-advanced.md)、[L16 图神经网络](../lectures/L16-gnn.md)
+
+!!! question "题目"
+    Consider the following directed graph with 7 nodes a, b, c, d, e, f and g. The directed edges are
+
+    a → b, a → d, b → c, c → e, d → e, e → g, g → f, f → a.
+
+    ```text
+       f ────────► a ────────► b
+       ▲           │           │
+       │           ▼           ▼
+       g           d           c
+       ▲           │           │
+       │           ▼           │
+       └────────── e ◄─────────┘
+    ```
+
+    Each node is associated with a 2-dimensional vertex embedding. The embeddings are:
+
+    | node | a | c | d | e | f |
+    |---|---|---|---|---|---|
+    | embedding | (0.3, 0.5) | (−0.1, 0.7) | (0.6, 0.5) | (0.9, 0.1) | (0.4, 0.8) |
+
+    Using the graph and the embeddings above:
+
+    (a) What is the stochastic matrix of this graph?
+
+    (b) What is the hitting time from node a to node e?
+
+    (c) What is the commute time between node a and node e?
+
+    (d) What is the vertex embedding distance between node a and node e?
+
+    (e) Consider one layer of the graph convolution network (GCN) model learnt in class, with the learnable parameter
+
+    $$
+    W^{(l)}=\begin{bmatrix}0.1&0.5\\0.4&0.3\end{bmatrix}
+    $$
+
+    and the sigmoid function $\sigma$ in the update operation. The embeddings above are the embeddings of layer $l-1$.
+
+    (i) What are the new embeddings of node a and node e after this layer?
+
+    (ii) What is the vertex embedding distance between node a and node e after this layer?
 
 
 ??? success "官方答案"
@@ -282,6 +447,54 @@
 <span class="src src-final">Final 2026 Q6</span> <span class="ans ans-official">有官方解答</span>
 
 **知识点**：[L12 数据流](../lectures/L12-data-stream.md)
+
+!!! question "题目"
+    We are given a sequence of data points (where each data point is a *single* item) which come in real time. Let s be the support threshold (in fraction) for finding frequent items (e.g., 20%). That is, consider a sequence of n data points, if the frequency of an item over this sequence is at least sn, then this item is a frequent item.
+
+    Consider the first problem of finding frequent *items* on the sequence from the first data point to the k-th data point where k is a positive integer.
+
+    We are given an algorithm called SpaceSaving. Given a sequence S of data points, the *summary* stored in the Space-Saving algorithm for this set is denoted by SpaceSaving(S). Let X = SpaceSaving(S). X contains two components. The first component denoted by X.E contains a list of entries each in the form of (e, f, Δ) where e is the item number, f is the frequency of the item (recorded after this entry is created in the summary) and Δ is the maximum possible error in f. The second component denoted by X.p is equal to the variable $p_e$ used in algorithm Space-Saving (which is the greatest possible frequency error (i.e., the greatest possible difference between f and $f_o$ where f is the frequency stored in the entry of an item and $f_o$ is the (actual) frequency of the item over the sequence S)).
+
+    For each item stored in the summary X in the form of (e, f, Δ), the estimated frequency of this item is defined to be f + Δ. For each item not stored in the summary X, the estimated frequency of this item is defined to be X.p. For each item, the *relative error* in the estimated frequency of this item for algorithm SpaceSaving is defined to be $(f' - f_o)/f_o$ where f' is the estimated frequency of this item and $f_o$ is the (actual) frequency of the item over the sequence S.
+
+    Let Y be the greatest possible number of entries stored in the memory used by algorithm SpaceSaving. It is shown that the greatest relative error in the estimated frequency of an item for algorithm SpaceSaving is equal to 1/Y.
+
+    We want to make use of the result from the first problem to address the second problem to be described next.
+
+    Consider the second problem of finding frequent items over a sliding window (i.e., finding frequent items on the sequence from the k-th data point to the k'-th data point where k and k' are two positive integers and k < k'). Assume that we use the *batch-based approach* (which will be elaborated next) for this purpose. Let B be the batch size. The first B-th data points form the first batch. The next B-th data points form the second batch. We can also form other batches for the remaining data points. Let $B_i$ be the i-th batch. Whenever we reach the boundary of the batch (i.e., whenever we finish reading the last data point in the batch and are ready to read the first data point in the next batch), we want to return all frequent items over the 4 recent batches. Define N = 4B.
+
+    Suppose that we want to re-use the Space-Saving algorithm.
+
+    We have the following algorithm for this purpose.
+
+    - Let X1 be the summary stored in the oldest batch among the 4 recent batches.
+    - Let X2 be the summary stored in the 2nd oldest batch among the 4 recent batches.
+    - Let X3 be the summary stored in the 3rd oldest batch among the 4 recent batches.
+    - Let X4 be the summary stored in the 4th oldest batch among the 4 recent batches.
+    - Assume the whole memory M is divided into two parts, namely M1 and M2. Memory M1 can store all data points in a single batch while memory M2 is used to store X1, X2, X3 and X4.
+    - Suppose that M2 is divided into four equal parts such that each part stores a summary Xi where i = 1, 2, 3 and 4.
+    - For the first four batches,
+        - X1 ← SpaceSaving(B1)
+        - X2 ← SpaceSaving(B2)
+        - X3 ← SpaceSaving(B3)
+        - X4 ← SpaceSaving(B4)
+    - For the each of the other remaining batches, says Bi, where i = 5, 6, …
+        - Discard the content of X1
+        - X1 ← X2
+        - X2 ← X3
+        - X3 ← X4
+        - X4 ← SpaceSaving(Bi)
+    - We output the frequency of each item e such that g(e) ≥ sN where g(e) is defined below and is regarded as the estimated frequency of e.
+
+        Given an item e, g(e) is defined to be $\sum_{i=1}^{4} h(e, X_i)$
+
+        Given an item e and a summary X, h(e, X) is equal to f + Δ if there exists an entry (e, f, Δ) for e in X.E. It is equal to X.p otherwise.
+
+    Note that the above symbol "←" means that the content at the right hand side of this symbol is assigned to the content at the left hand side of this symbol.
+
+    Suppose that the memory size for M2 is 4096 bytes. (Note: You can regard that "byte" is a storage unit in the memory). Consider a summary X. Each entry in the form of (e, f, Δ) which is stored in the first component of X (i.e., X.E) occupies 12 bytes. The second component of X (i.e., X.p) occupies 4 bytes.
+
+    For each item, what is the greatest *relative error* in the estimated frequency of this item for the above algorithm? Please show your steps and show your answer up to 6 decimal places. Given an item e in an entry, the *relative error* in the estimated frequency of this item is defined to be $(g(e) - f_o)/f_o$ where $f_o$ is the (actual) frequency of this item over the sequence of the 4 recent batches.
 
 
 ??? success "官方答案"
