@@ -113,17 +113,20 @@
 
 **知识点**：[L03 聚类](../lectures/L03-clustering.md)
 
-7 个对象的距离矩阵：
+!!! question "题目"
+    We are given the following distance matrix of 7 objects, namely 1, 2, …, 7.
 
-|   | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|
-| **1** | 0 | | | | | | |
-| **2** | 10 | 0 | | | | | |
-| **3** | 7 | 7 | 0 | | | | |
-| **4** | 30 | 23 | 21 | 0 | | | |
-| **5** | 29 | 25 | 22 | 7 | 0 | | |
-| **6** | 38 | 34 | 31 | 10 | 11 | 0 | |
-| **7** | 42 | 36 | 36 | 13 | 17 | 9 | 0 |
+    |   | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+    |---|---|---|---|---|---|---|---|
+    | **1** | 0 | | | | | | |
+    | **2** | 10 | 0 | | | | | |
+    | **3** | 7 | 7 | 0 | | | | |
+    | **4** | 30 | 23 | 21 | 0 | | | |
+    | **5** | 29 | 25 | 22 | 7 | 0 | | |
+    | **6** | 38 | 34 | 31 | 10 | 11 | 0 | |
+    | **7** | 42 | 36 | 36 | 13 | 17 | 9 | 0 |
+
+    Please use the polythetic approach of the divisive method learnt in class (with the group average linkage) to divide the 7 objects into two groups, namely A and B. Please show your steps and express each fractional number up to 1 decimal place.
 
 ??? success "官方答案"
     **Step 1**：$D(i,*)$ = $i$ 到其余 6 个点的平均距离（不含自身）。
@@ -265,8 +268,43 @@
 
 **知识点**：[L14 Web 数据库](../lectures/L14-web-databases.md)
 
+!!! question "题目"
+    (a) The following shows three sites, namely x, y and z, with their linkage: x → y, x → z, y → x, z → x, z → y.
+
+    ```text
+      ┌──────────────────┐
+      ▼                  │
+      x ───────────────► y
+      │ ▲                ▲
+      ▼ │                │
+      z ─────────────────┘
+    ```
+
+    Is it true that every site in this example has at least one out-link (i.e., there is no dead end)? If yes, please write down the stochastic matrix used in the PageRank algorithm. For each fractional number, please express it up to 1 decimal place.
+
+    (b) We are given the following 9 webpages, namely w1, w2, …, w9.
+
+    | Page | Text on page |
+    |---|---|
+    | w1 | Raymond Wong |
+    | w2 | Raymond Lee |
+    | w3 | BTS |
+    | w4 | Lady Gaga |
+    | w5 | Chi Wing |
+    | w6 | Jason Wong |
+    | w7 | Raymond Chan |
+    | w8 | Libin Wong |
+    | w9 | Adele |
+
+    Hyperlinks: w3 → w2, w8 → w9, w4 → w5, w1 → w7, w7 → w1.
+
+    The query terms typed by the user are "Raymond" and "Wong".
+
+    (i) What is the root set in this query? Please list the webpages in this set.<br>
+    (ii) What is the base set in this query? Please list the webpages in this set.
+
 ??? success "官方答案"
-    **(a)** Yes.
+    **(a)** Yes. x、y、z 各有出链。列 = 出发网站，j 有 k 条出链就在它指向的每一行填 $\frac1k$：
 
     $$
     M=\begin{array}{c|ccc}
@@ -277,7 +315,9 @@
     \end{array}
     $$
 
-    **(b)** (i) w1, w2, w6, w7, w8　(ii) w1, w2, w3, w6, w7, w8, w9
+    **(b)(i)** Root set = 含查询词 Raymond 或 Wong 的网页：**w1, w2, w6, w7, w8**
+
+    **(b)(ii)** Base set = root set + 指向 root set 的网页 + root set 指向的网页。w3 → w2 加入 w3，w8 → w9 加入 w9，w4、w5 与 root set 无链接：**w1, w2, w3, w6, w7, w8, w9**
 
 ### (c) Hoeffding tree { #q4c }
 
@@ -503,8 +543,6 @@
 ---
 
 ## Part B · 选择题 Q7–Q14 (40 分) { #part-b }
-
-题目未收录。
 
 ### PQ 量化 { #mc-pq }
 
