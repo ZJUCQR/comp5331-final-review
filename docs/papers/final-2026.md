@@ -13,6 +13,10 @@
 | [Q4(c)](#q4c) | （同上） | Hoeffding tree |
 | [Q5](#q5) | 30 | 随机游走、hitting / commute time、节点嵌入、GCN |
 | [Q6](#q6) | 30 | Space-Saving 滑动窗口的最大误差 |
+| [Q7](#q7) | 5 | PQ：质心、PQ code、压缩比判断 |
+| [Q8](#q8) | 5 | PQ：查询点估计距离的相对误差 |
+| [Q9](#q9)–[Q11](#q11) | 15 | GRU：重置门、输出、误差 |
+| Q12–Q14 | 15 | 答案 D、B、B |
 
 ---
 
@@ -818,13 +822,16 @@
 
 ---
 
-## Part B · 选择题 Q7–Q14 (40 分) { #part-b }
+## Part B · Multiple-Choice (MC) Questions (40 分) { #part-b }
 
-每题 5 分，从 A–E 中选一个。
+!!! note "Instructions"
+    For each question in this part, you just need to circle one of the five possible choices (i.e., A, B, C, D or E). The total scores in this part are 40 scores. Each question in this part weighs 5 scores.
 
-### PQ 量化：判断说法 { #mc-pq1 }
+### Q7 { #q7 }
 
-!!! question "题目"
+**知识点**：[L17 向量数据库](../lectures/L17-vector-db.md)
+
+!!! question "Q7"
     Consider the following eight 4-dimensional points.
 
     | Point | Original Vector |
@@ -838,13 +845,21 @@
     | g | (20, 4, 2, 4) |
     | h | (4, 14, 6, 2) |
 
-    We perform the product quantization (PQ). We split each vector into 2 segments where each segment involves 2 dimensions only. In the codebook generation, we use k-means where k = 2. Among the 2 clusters, the first cluster has the smallest first coordinate value of its centroid and the second cluster has the largest first coordinate value of its centroid. Each coordinate value of the original vector occupies 4 bytes.
+    Suppose that we want to perform the product quantization (PQ). We split each vector into 2 segments where each segment involves 2 dimensions only. In the codebook generation, we plan to use k-means where k is set to 2. Suppose that, among the 2 clusters, the first cluster (with cluster number 0) has the smallest first coordinate value of its centroid and the second cluster (with cluster number 1) has the largest first coordinate value of its centroid. Suppose that each coordinate value of the original vector occupies 4 bytes.
 
-    Which of the following statements is/are correct?
+    Consider the following three statements.
 
-    1. The coordinate of the centroid of the first cluster in the first segment is (5.5, 16).
-    2. The PQ code of point f is (1, 0).
-    3. The compression ratio of this PQ code is 64.
+    1. In the first segment, the coordinate of the centroid of the first cluster is (18, 5.5).
+    2. The PQ code of point f is (0, 1).
+    3. The compression ratio of this PQ code is 128.
+
+    Which of the following is correct?
+
+    A. Only Statements 1 and 2 are correct.<br>
+    B. Only Statements 2 and 3 are correct.<br>
+    C. Only Statements 1 and 3 are correct.<br>
+    D. All statements are correct.<br>
+    E. None of the statements is correct.
 
 ??? success "分步解析与答案"
     **Step 1 · Segment 1**（前两维）：a (8,16)、b (4,18)、e (6,16)、h (4,14) 在左上，c (18,8)、d (16,4)、f (18,6)、g (20,4) 在右下，k-means 收敛到这两组。按质心第一坐标从小到大编号 0、1，第一个 cluster 就是 0。
@@ -867,12 +882,26 @@
 
     *Compression ratio = 128 / 2 = 64*
 
-    **最终答案**：说法 1、2、3 都正确。
+    **Step 5 · 逐句判断**
 
-### PQ 量化：查询点的距离误差 { #mc-pq2 }
+    1. 第一段第一个 cluster（编号 0）的质心是 (5.5, 16)，(18, 5.5) 是第二个 cluster 的质心，错。
+    2. f 的 PQ code 是 (1, 0)，不是 (0, 1)，错。
+    3. 压缩比是 128 / 2 = 64，不是 128，错。
 
-!!! question "题目"
-    Consider the same eight points and the same product quantization as above. Consider a query data point q with the original vector (14, 6, 10, 4). What is the relative error of the estimated distance between q and e under the product quantization?
+    **答案：E**
+
+### Q8 { #q8 }
+
+**知识点**：[L17 向量数据库](../lectures/L17-vector-db.md)
+
+!!! question "Q8"
+    Consider the eight points and the product quantization in Q7. Consider a query data point q with the original vector (14, 6, 10, 4). What is the relative error of the estimated distance between q and e under the product quantization?
+
+    A. Smaller than 1%<br>
+    B. At least 1% and smaller than 2%<br>
+    C. At least 2% and smaller than 4%<br>
+    D. At least 4% and smaller than 6%<br>
+    E. At least 6%
 
 ??? success "分步解析与答案"
     **Step 1 · 原始距离**：原始欧氏距离：
@@ -898,17 +927,22 @@
 
     用未舍入的 14.2302 和 13.5647 计算，得 4.91%。
 
-    **最终答案**：relative error = 4.91%（原始距离 13.56，估计距离 14.23）。
+    4.91% 落在 [4%, 6%)。
 
-### GRU：门、输入激活与输出 { #mc-gru }
+    **答案：D**
 
-!!! question "题目"
+### Q9–Q11 共用题干 { #q9-q11 }
+
+**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
+
+!!! question "Q9–Q11 共用题干"
     We are given two data points with 3 different timestamps.
     At the timestamp t = 1, we have a data point (x1, x2, y) where (x1, x2) = (0.3, 0.6) and y = 0.2.
     At the timestamp t = 2, we have a data point (x1, x2, y) where (x1, x2) = (0.1, 1.0) and y = 0.5.
     At the timestamp t = 3, we have a data point (x1, x2, y) where (x1, x2) = (0.4, 0.6) and y = 0.5.
+    Here, x1 and x2 are 2 input variables. y is the output variable.
 
-    Consider the GRU model with the following internal weight vectors and bias variables.
+    Consider the GRU model. Initially, we have the following internal weight vectors and bias variables as follows.
 
     $$
     W_r=\begin{bmatrix}0.1\\0.3\\0.4\end{bmatrix}\quad b_r=0.1
@@ -918,11 +952,110 @@
     W_u=\begin{bmatrix}0.5\\0.4\\0.2\end{bmatrix}\quad b_u=0.3
     $$
 
-    The status variables are the reset gate variable $r_t$, the input activation variable $a_t$, the update gate variable $u_t$ and the final output variable $y_t$. Suppose that $y_2$ = 0.8. Consider the input forward propagation step only.
+    In the model, we have the reset gate variable $r_t$, the input activation variable $a_t$, the update gate variable $u_t$ and the final output variable $y_t$. Suppose that $y_2$ = 0.8. Consider the input forward propagation step only.
 
-    (1) Which range does the value of the gate variable at t = 3 fall in?<br>
-    (2) Which range does the value of the final output variable $y_3$ fall in?<br>
-    (3) What is the error of the final output variable when t = 3? Here, the error is defined to be the estimated value minus the exact value.
+### Q9 { #q9 }
+
+!!! question "Q9"
+    What is the value of the reset gate variable $r_3$ when t = 3?
+
+    A. Smaller than 0.6<br>
+    B. At least 0.6 and smaller than 0.7<br>
+    C. At least 0.7 and smaller than 0.8<br>
+    D. At least 0.8 and smaller than 0.9<br>
+    E. At least 0.9
+
+??? success "分步解析与答案"
+    GRU 没有内部状态变量，t = 3 只需 $x_3$ 和给定的 $y_2=0.8$，t = 1、2 的数据用不到。拼接向量 $[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
+
+    **Step 1：重置门 $r_3$**
+
+    $$
+    \begin{aligned}
+    r_3&=\sigma(W_r\cdot[x_3,y_2]+b_r)\\
+    &=\sigma(0.1\times0.4+0.3\times0.6+0.4\times0.8+0.1)\\
+    &=\sigma(0.04+0.18+0.32+0.1)=\sigma(0.64)\\
+    &=\frac{1}{1+e^{-0.64}}=\frac{1}{1+0.527292}=0.654753\approx0.6548
+    \end{aligned}
+    $$
+
+    0.6548 落在 [0.6, 0.7)。
+
+    **答案：B**
+
+### Q10 { #q10 }
+
+!!! question "Q10"
+    What is the value of the final output variable $y_3$ when t = 3?
+
+    A. Smaller than 0.2<br>
+    B. At least 0.2 and smaller than 0.3<br>
+    C. At least 0.3 and smaller than 0.5<br>
+    D. At least 0.5 and smaller than 0.6<br>
+    E. At least 0.6
+
+??? success "分步解析与答案"
+    GRU 没有内部状态变量，t = 3 只需 $x_3$ 和给定的 $y_2=0.8$，t = 1、2 的数据用不到。拼接向量 $[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
+
+    **Step 1：重置门 $r_3$**
+
+    $$
+    \begin{aligned}
+    r_3&=\sigma(W_r\cdot[x_3,y_2]+b_r)\\
+    &=\sigma(0.1\times0.4+0.3\times0.6+0.4\times0.8+0.1)\\
+    &=\sigma(0.04+0.18+0.32+0.1)=\sigma(0.64)\\
+    &=\frac{1}{1+e^{-0.64}}=\frac{1}{1+0.527292}=0.654753\approx0.6548
+    \end{aligned}
+    $$
+
+    **Step 2：输入激活 $a_3$**：第三个分量是 $r_3\cdot y_2=0.654753\times0.8=0.523803\approx0.5238$，不是 $y_2$。
+
+    $$
+    \begin{aligned}
+    a_3&=\tanh(W_a\cdot[x_3,\ r_3\cdot y_2]+b_a)\\
+    &=\tanh(0.2\times0.4+0.3\times0.6+0.1\times0.5238+0.1)\\
+    &=\tanh(0.08+0.18+0.05238+0.1)=\tanh(0.4124)\\
+    &=0.390492\approx0.3905
+    \end{aligned}
+    $$
+
+    **Step 3：更新门 $u_3$**：用原始的 $y_2$。
+
+    $$
+    \begin{aligned}
+    u_3&=\sigma(W_u\cdot[x_3,y_2]+b_u)\\
+    &=\sigma(0.5\times0.4+0.4\times0.6+0.2\times0.8+0.3)\\
+    &=\sigma(0.2+0.24+0.16+0.3)=\sigma(0.9)\\
+    &=\frac{1}{1+e^{-0.9}}=\frac{1}{1+0.406570}=0.710950\approx0.7110
+    \end{aligned}
+    $$
+
+    **Step 4：最终输出 $y_3$**
+
+    $$
+    \begin{aligned}
+    y_3&=(1-u_3)\cdot y_2+u_3\cdot a_3\\
+    &=(1-0.710950)\times0.8+0.710950\times0.390492\\
+    &=0.231240+0.277620=0.508860\approx0.5089
+    \end{aligned}
+    $$
+
+    这里用未四舍五入的 $u_3$、$a_3$。若用 4 位小数的 0.7110、0.3905 会得 0.5088。
+
+    0.5089 落在 [0.5, 0.6)。
+
+    **答案：D**
+
+### Q11 { #q11 }
+
+!!! question "Q11"
+    What is the error of the final output variable when t = 3? Here, the error is defined to be the estimated value minus the exact value.
+
+    A. Smaller than −0.01<br>
+    B. At least −0.01 and smaller than 0<br>
+    C. At least 0 and smaller than 0.01<br>
+    D. At least 0.01 and smaller than 0.1<br>
+    E. At least 0.1
 
 ??? success "分步解析与答案"
     GRU 没有内部状态变量，t = 3 只需 $x_3$ 和给定的 $y_2=0.8$，t = 1、2 的数据用不到。拼接向量 $[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
@@ -974,9 +1107,11 @@
 
     **Step 5：误差**：误差 = 估计值 − 真实值 = $y_3-y$，t = 3 的真实值 $y=0.5$。
 
-    **最终答案**：$r_3=0.6548$，$u_3=0.7110$，$a_3=0.3905$，$y_3=0.5089$，error = 0.0089。
+    0.0089 落在 [0, 0.01)。
 
-### 官方答案 { #mc-answer }
+    **答案：C**
+
+### 答案汇总 { #mc-answer }
 
 | Q7 | Q8 | Q9 | Q10 | Q11 | Q12 | Q13 | Q14 |
 |---|---|---|---|---|---|---|---|
