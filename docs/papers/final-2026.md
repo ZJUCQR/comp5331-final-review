@@ -825,7 +825,7 @@
 ## Part B · 选择题 Q7–Q14 (40 分) { #part-b }
 
 !!! warning "回忆版"
-    这部分是考完后几个人凑出来的，有的题记得全，有的只记得大意。措辞、选项顺序跟原卷不一样，数字应该没错。不放答案，自己算。
+    这部分是考完后几个人凑出来的，有的题记得全，有的只记得大意。措辞、选项顺序跟原卷不一样，数字应该没错。正确答案已加粗。
 
 ### Q7 { #q7 }
 
@@ -857,7 +857,7 @@
     B. 三句都对<br>
     C. 仅 (1)(2)<br>
     D. 仅 (1)(3)<br>
-    E. 以上都不对
+    **E. 以上都不对**
 
 ### Q8 { #q8 }
 
@@ -867,7 +867,7 @@
     Consider the scenario in Q7. 查询点 q = (14, 6, 10, 4)，问在 PQ 下 q 与 e 的估计距离的 relative error 是多少。
 
     A. a value in [3.00%, 4.50%)<br>
-    B. a value in [4.50%, 6.00%)<br>
+    **B. a value in [4.50%, 6.00%)**<br>
     C. a value in [0.00%, 1.50%)<br>
     D. a value in [1.50%, 3.00%)<br>
     E. None of the above choices
@@ -896,7 +896,7 @@
     (3) 这个转换里，SMD 的解一定能映射回 XC 的解
 
     A. All of the above statements<br>
-    B. Statements (1) and (3) only<br>
+    **B. Statements (1) and (3) only**<br>
     C. Statements (2) and (3) only<br>
     D. Statements (1) and (2) only<br>
     E. None of the above choices
@@ -914,7 +914,7 @@
 
     A. 仅 (1)(3)<br>
     B. 仅 (2)(3)<br>
-    C. 三句都对<br>
+    **C. 三句都对**<br>
     D. 仅 (1)(2)<br>
     E. 以上都不对
 
@@ -945,7 +945,7 @@
 
     A. $r_3 \in [0.50, 1.00)$ and $a_3 \in [0.50, 1.00)$<br>
     B. $r_3 \in [0.00, 0.50)$ and $a_3 \in [0.00, 0.50)$<br>
-    C. $r_3 \in [0.50, 1.00)$ and $a_3 \in [0.00, 0.50)$<br>
+    **C. $r_3 \in [0.50, 1.00)$ and $a_3 \in [0.00, 0.50)$**<br>
     D. $r_3 \in [0.00, 0.50)$ and $a_3 \in [0.50, 1.00)$<br>
     E. None of the above choices
 
@@ -957,7 +957,7 @@
     同 Q11 的设定，问 $u_3$ 和 $y_3$ 的值。
 
     A. $u_3 \in [0.00, 0.50)$ and $y_3 \in [0.50, 1.00)$<br>
-    B. $u_3 \in [0.50, 1.00)$ and $y_3 \in [0.50, 1.00)$<br>
+    **B. $u_3 \in [0.50, 1.00)$ and $y_3 \in [0.50, 1.00)$**<br>
     C. $u_3 \in [0.00, 0.50)$ and $y_3 \in [0.00, 0.50)$<br>
     D. $u_3 \in [0.50, 1.00)$ and $y_3 \in [0.00, 0.50)$<br>
     E. None of the above choices
@@ -972,7 +972,7 @@
     A. 落在 [0.0100, 0.0150)<br>
     B. 落在 [0.0000, 0.0050)<br>
     C. 落在 [0.0150, 0.0200)<br>
-    D. 落在 [0.0050, 0.0100)<br>
+    **D. 落在 [0.0050, 0.0100)**<br>
     E. 以上都不对
 
 ### Q14 { #q14 }
@@ -989,5 +989,5 @@
     A. 仅 (2)(3)<br>
     B. 仅 (1)(2)<br>
     C. 三句都对<br>
-    D. 仅 (1)(3)<br>
+    **D. 仅 (1)(3)**<br>
     E. 以上都不对
