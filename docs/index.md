@@ -21,7 +21,11 @@ hide:
 
 **GitHub**：[ZJUCQR/comp5331-final-review](https://github.com/ZJUCQR/comp5331-final-review) · 欢迎 star / 提 issue 纠错
 
+**Cheat Sheet**：[COMP5331_CheatSheet_2026.pdf](assets/COMP5331_CheatSheet_2026.pdf) · A4 双面两页，可直接打印
+
 ## 考前速查 { #cheatsheet }
+
+下面是速查表的文字版，完整排版见上面的 [Cheat Sheet PDF](assets/COMP5331_CheatSheet_2026.pdf)。
 
 ### 关联规则 Association
 
