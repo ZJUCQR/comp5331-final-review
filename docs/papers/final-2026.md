@@ -825,14 +825,14 @@
 ## Part B · 选择题 Q7–Q14 (40 分) { #part-b }
 
 !!! warning "回忆版"
-    本部分为考后回忆整理，措辞、选项顺序与原卷可能不同，仅供复习参考，不提供答案。
+    这部分是考完后几个人凑出来的，有的题记得全，有的只记得大意。措辞、选项顺序跟原卷不一样，数字应该没错。不放答案，自己算。
 
 ### Q7 { #q7 }
 
 **知识点**：[L17 向量数据库](../lectures/L17-vector-db.md)
 
 !!! question "Q7"
-    考虑下面八个 4 维点。
+    给了八个 4 维的点：
 
     | Point | Original Vector |
     |---|---|
@@ -845,99 +845,91 @@
     | g | (20, 4, 2, 4) |
     | h | (4, 14, 6, 2) |
 
-    现在要做乘积量化 (product quantization, PQ)。把每个向量切成 2 段，每段只含 2 维。生成 codebook 时用 k-means，取 k = 2。在这 2 个簇中，第一个簇的质心第一坐标较小，第二个簇的质心第一坐标较大。
+    要做 product quantization (PQ)，每个向量切成 2 个 segment，每段 2 维。codebook 用 k-means，k = 2。两个 cluster 里，第一个 cluster 的 centroid 第一坐标小，第二个的大。
 
-    下列说法哪些成立？
+    问下面哪几句是对的：
 
-    (1) 在第一段中，第一个簇的质心坐标是 (18, 5.5)。<br>
-    (2) 点 f 的 PQ code 是 (1, 0)。<br>
-    (3) 若原向量每个坐标占 4 bytes，则该 PQ code 的压缩比是 128。
+    (1) 第一个 segment 里，第一个 cluster 的 centroid 是 (18, 5.5)<br>
+    (2) 点 f 的 PQ code 是 (1, 0)<br>
+    (3) 若原向量每个坐标占 4 bytes，compression ratio 是 128
 
-    A. 只有 (2) 和 (3) 成立<br>
-    B. 三句话全部成立<br>
-    C. 只有 (1) 和 (2) 成立<br>
-    D. 只有 (1) 和 (3) 成立<br>
-    E. 以上选项都不对
+    A. 仅 (2)(3)<br>
+    B. 三句都对<br>
+    C. 仅 (1)(2)<br>
+    D. 仅 (1)(3)<br>
+    E. 以上都不对
 
 ### Q8 { #q8 }
 
 **知识点**：[L17 向量数据库](../lectures/L17-vector-db.md)
 
 !!! question "Q8"
-    沿用 Q7 的设定。现有一个查询点 q，原向量为 (14, 6, 10, 4)。在乘积量化下，q 与 e 之间估计距离的相对误差是多少？
+    Consider the scenario in Q7. 查询点 q = (14, 6, 10, 4)，问在 PQ 下 q 与 e 的估计距离的 relative error 是多少。
 
-    A. 落在 [3.00%, 4.50%) 内<br>
-    B. 落在 [4.50%, 6.00%) 内<br>
-    C. 落在 [0.00%, 1.50%) 内<br>
-    D. 落在 [1.50%, 3.00%) 内<br>
-    E. 以上选项都不对
+    A. a value in [3.00%, 4.50%)<br>
+    B. a value in [4.50%, 6.00%)<br>
+    C. a value in [0.00%, 1.50%)<br>
+    D. a value in [1.50%, 3.00%)<br>
+    E. None of the above choices
 
 ### Q9 { #q9 }
 
 **知识点**：[L11 数据仓库](../lectures/L11-data-warehouse.md)
 
 !!! question "Q9"
-    课上学过一个问题，叫 **Selective Materialization Decision Problem (SMD)**：给定整数 k 和实数 J，问能否找到一个含 k 个视图的集合 V，使得 Gain(V ∪ {top view}, {top view}) 至少为 J。
+    课上学过 **Selective Materialization Decision Problem (SMD)**：给 integer k 和 real number J，问能不能找到 k 个 view 组成的集合 V，使得 Gain(V ∪ {top view}, {top view}) 至少为 J。
 
-    我们已知一个 NP-complete 问题 **Exact Cover by 3-Sets (XC)**：给定含 3q 个元素的集合 X，以及由 X 的若干 3 元子集组成的集合族 C，问 C 中是否存在一个子族 C' ⊆ C，使得 X 的每个元素恰好出现在 C' 的一个集合中。
+    已知 NP-complete 的 **Exact Cover by 3-Sets (XC)**：给一个有 3q 个元素的集合 X 和若干个 size 3 的子集组成的 collection C，问 C 里有没有 subcollection C' ⊆ C，使 X 的每个元素恰好出现在 C' 的一个集合里。
 
-    设 S 和 T 为两个数。为了证明 SMD 是 NP-hard，我们把 XC 变换成 SMD，构造如下。
+    设 S、T 为两个数。为了证明 SMD 是 NP-hard，把 XC 这样转成 SMD（构造大致如下）：
 
-    - 建一个 root 结点，size = 700（第 1 层）
-    - 建一个 bottom 结点，size = 1（第 4 层）
-    - 对 X 中每个元素 x：
-        - 建结点 $N_x$，size = T，放在第 3 层
-        - 在 $N_x$ 与 bottom 结点之间连一条边
-    - 对 C 中每个元素 a = (x, y, z)：
-        - 建结点 $N_a$，size = S，放在第 2 层
-        - 在 $N_a$ 与 root 结点之间连一条边
-        - 在 $N_a$ 与 $N_x$、$N_y$、$N_z$ 之间各连一条边
-    - 令 k = q
-    - 令 J = 800q
+    - root node，size = 700（level 1）
+    - bottom node，size = 1（level 4）
+    - 对每个 x ∈ X：建 $N_x$，size = T，level 3；$N_x$ 与 bottom node 连边
+    - 对每个 a = (x, y, z) ∈ C：建 $N_a$，size = S，level 2；$N_a$ 分别与 root、$N_x$、$N_y$、$N_z$ 连边
+    - k = q，J = 800q
 
-    下列说法哪些成立？
+    Which of the following statement(s) is/are true?
 
-    (1) S 的取值唯一，且等于 500。<br>
-    (2) T 的取值唯一，且等于 500。<br>
-    (3) 在这个变换中，SMD 的解总是可以映射回 XC 的解。
+    (1) There is **only one** possible value of S which is equal to 500<br>
+    (2) There is **only one** possible value of T which is equal to 500<br>
+    (3) 这个转换里，SMD 的解一定能映射回 XC 的解
 
-    A. 三句话全部成立<br>
-    B. 只有 (1) 和 (3) 成立<br>
-    C. 只有 (2) 和 (3) 成立<br>
-    D. 只有 (1) 和 (2) 成立<br>
-    E. 以上选项都不对
+    A. All of the above statements<br>
+    B. Statements (1) and (3) only<br>
+    C. Statements (2) and (3) only<br>
+    D. Statements (1) and (2) only<br>
+    E. None of the above choices
 
 ### Q10 { #q10 }
 
 **知识点**：[L07 分类](../lectures/L07-classification.md)、[L08 支持向量机](../lectures/L08-svm.md)
 
 !!! question "Q10"
-    下列说法哪些成立？
+    问下面哪几句是对的：
 
-    (1) 考虑贝叶斯信念网络 (BBN) 分类器。设 A 是网络中的一个结点，B 是它唯一的父结点，C 是它两个祖父结点之一，则 $P(A, C \mid B) = P(A \mid B)\cdot P(C \mid B)$。<br>
-    (2) 考虑一个非线性可分的问题。非线性支持向量机有可能借助线性支持向量机来求解它。<br>
-    (3) k-近邻分类器中的参数 k 通常取奇数。
+    (1) Bayesian Belief Network (BBN) 分类器里，A 是网络中一个 node，B 是它唯一的 parent，C 是它两个 grandparent 之一，则 $P(A, C \mid B) = P(A \mid B)\cdot P(C \mid B)$<br>
+    (2) 对一个 non-linear separable 的问题，non-linear SVM 有可能借助 linear SVM 来解<br>
+    (3) k-nearest neighbor classifier 里的 k 一般取奇数
 
-    A. 只有 (1) 和 (3) 成立<br>
-    B. 只有 (2) 和 (3) 成立<br>
-    C. 三句话全部成立<br>
-    D. 只有 (1) 和 (2) 成立<br>
-    E. 以上选项都不对
+    A. 仅 (1)(3)<br>
+    B. 仅 (2)(3)<br>
+    C. 三句都对<br>
+    D. 仅 (1)(2)<br>
+    E. 以上都不对
 
 ### Q11 { #q11 }
 
 **知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
 
 !!! question "Q11"
-    给定两个数据点，共 3 个时刻。
+    We are given two data points with 3 different timestamps.
 
-    - t = 1 时，数据点 $(x_1, x_2, y)$ 为 $(x_1, x_2) = (0.3, 0.6)$，$y = 0.2$
-    - t = 2 时，数据点 $(x_1, x_2, y)$ 为 $(x_1, x_2) = (0.1, 1.0)$，$y = 0.5$
-    - t = 3 时，数据点 $(x_1, x_2, y)$ 为 $(x_1, x_2) = (0.4, 0.6)$，$y = 0.5$
+    - t = 1：$(x_1, x_2) = (0.3, 0.6)$，y = 0.2
+    - t = 2：$(x_1, x_2) = (0.1, 1.0)$，y = 0.5
+    - t = 3：$(x_1, x_2) = (0.4, 0.6)$，y = 0.5
 
-    其中 $x_1$、$x_2$ 是 2 个输入变量，y 是输出变量。
-
-    考虑 GRU 模型，初始的内部权重向量与偏置如下。
+    考虑 GRU model，初始 weight vector 与 bias 如下：
 
     $$
     W_r=\begin{bmatrix}0.1\\0.3\\0.4\end{bmatrix}\quad b_r=0.1
@@ -947,55 +939,55 @@
     W_u=\begin{bmatrix}0.5\\0.4\\0.2\end{bmatrix}\quad b_u=0.3
     $$
 
-    模型中对每个 t = 1, 2, … 有四个状态变量：重置门 $r_t$、输入激活 $a_t$、更新门 $u_t$、最终输出 $y_t$。已知 $y_2 = 0.8$，只考虑前向传播。
+    状态变量有 reset gate $r_t$、input activation $a_t$、update gate $u_t$、final output $y_t$。已知 $y_2 = 0.8$，只考虑 input forward propagation。
 
-    $r_3$ 与 $a_3$ 的值分别落在哪个范围？
+    What are the values of $r_3$ and $a_3$?
 
-    A. $r_3 \in [0.50, 1.00)$ 且 $a_3 \in [0.50, 1.00)$<br>
-    B. $r_3 \in [0.00, 0.50)$ 且 $a_3 \in [0.00, 0.50)$<br>
-    C. $r_3 \in [0.50, 1.00)$ 且 $a_3 \in [0.00, 0.50)$<br>
-    D. $r_3 \in [0.00, 0.50)$ 且 $a_3 \in [0.50, 1.00)$<br>
-    E. 以上选项都不对
+    A. $r_3 \in [0.50, 1.00)$ and $a_3 \in [0.50, 1.00)$<br>
+    B. $r_3 \in [0.00, 0.50)$ and $a_3 \in [0.00, 0.50)$<br>
+    C. $r_3 \in [0.50, 1.00)$ and $a_3 \in [0.00, 0.50)$<br>
+    D. $r_3 \in [0.00, 0.50)$ and $a_3 \in [0.50, 1.00)$<br>
+    E. None of the above choices
 
 ### Q12 { #q12 }
 
 **知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
 
 !!! question "Q12"
-    沿用 Q11 的设定。$u_3$ 与 $y_3$ 的值分别落在哪个范围？
+    同 Q11 的设定，问 $u_3$ 和 $y_3$ 的值。
 
-    A. $u_3 \in [0.00, 0.50)$ 且 $y_3 \in [0.50, 1.00)$<br>
-    B. $u_3 \in [0.50, 1.00)$ 且 $y_3 \in [0.50, 1.00)$<br>
-    C. $u_3 \in [0.00, 0.50)$ 且 $y_3 \in [0.00, 0.50)$<br>
-    D. $u_3 \in [0.50, 1.00)$ 且 $y_3 \in [0.00, 0.50)$<br>
-    E. 以上选项都不对
+    A. $u_3 \in [0.00, 0.50)$ and $y_3 \in [0.50, 1.00)$<br>
+    B. $u_3 \in [0.50, 1.00)$ and $y_3 \in [0.50, 1.00)$<br>
+    C. $u_3 \in [0.00, 0.50)$ and $y_3 \in [0.00, 0.50)$<br>
+    D. $u_3 \in [0.50, 1.00)$ and $y_3 \in [0.00, 0.50)$<br>
+    E. None of the above choices
 
 ### Q13 { #q13 }
 
 **知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
 
 !!! question "Q13"
-    沿用 Q11 的设定。$y_3$ 的绝对误差是多少？
+    还是 Q11 那一套，问 $y_3$ 的 absolute error 是多少。
 
-    A. 落在 [0.0100, 0.0150) 内<br>
-    B. 落在 [0.0000, 0.0050) 内<br>
-    C. 落在 [0.0150, 0.0200) 内<br>
-    D. 落在 [0.0050, 0.0100) 内<br>
-    E. 以上选项都不对
+    A. 落在 [0.0100, 0.0150)<br>
+    B. 落在 [0.0000, 0.0050)<br>
+    C. 落在 [0.0150, 0.0200)<br>
+    D. 落在 [0.0050, 0.0100)<br>
+    E. 以上都不对
 
 ### Q14 { #q14 }
 
 **知识点**：[L05 离群点检测](../lectures/L05-outlier.md)、[L06 子空间聚类](../lectures/L06-subspace-clustering.md)、[L04 其他聚类](../lectures/L04-other-clustering.md)
 
 !!! question "Q14"
-    下列说法哪些成立？
+    最后一题，问下面哪几句是对的：
 
-    (1) 若某个点的局部离群因子 (LOF) 不小于给定阈值，则这个点可以被视为离群点。<br>
-    (2) 考虑基于熵的子空间聚类。给定用户参数 ω，若 k 个维度 $X_1, X_2, \ldots, X_k$ 的熵值不小于 ω，则这些维度上存在好的聚类。<br>
-    (3) 在 DBSCAN 中，有可能所有点都被判为噪声点。
+    (1) 一个点的 local outlier factor (LOF) 如果不小于给定 threshold，这个点可以被当成 outlier<br>
+    (2) entropy-based subspace clustering 里，给定 user parameter ω，k 个维度 $X_1, X_2, \ldots, X_k$ 的 entropy 不小于 ω 时，这些维度上有好的 clustering<br>
+    (3) DBSCAN 里有可能所有点都被判成 noise point
 
-    A. 只有 (2) 和 (3) 成立<br>
-    B. 只有 (1) 和 (2) 成立<br>
-    C. 三句话全部成立<br>
-    D. 只有 (1) 和 (3) 成立<br>
-    E. 以上选项都不对
+    A. 仅 (2)(3)<br>
+    B. 仅 (1)(2)<br>
+    C. 三句都对<br>
+    D. 仅 (1)(3)<br>
+    E. 以上都不对
