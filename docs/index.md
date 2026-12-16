@@ -16,6 +16,9 @@ hide:
 
 **范围**：所有 Lecture Notes、所有 In-class Exercises、所有 HWs。
 
+!!! note "声明"
+    本站仅供学习参考、分享知识，不作任何商业用途。如有侵权，请联系删除。
+
 ## 考前速查 { #cheatsheet }
 
 ### 关联规则 Association
