@@ -825,7 +825,7 @@
 ## Part B · 选择题 Q7–Q14 (40 分) { #part-b }
 
 !!! warning "回忆版"
-    这部分是考完后几个人凑出来的，有的题记得全，有的只记得大意。措辞、选项顺序跟原卷不一样，数字应该没错。正确答案已加粗。
+    这部分是考完后几个人凑出来的，有的题记得全，有的只记得大意，措辞跟原卷不会完全一样。正确答案已加粗，解析见每题下方。
 
 ### Q7 { #q7 }
 
@@ -853,11 +853,29 @@
     (2) 点 f 的 PQ code 是 (1, 0)<br>
     (3) 若原向量每个坐标占 4 bytes，compression ratio 是 128
 
-    A. 仅 (2)(3)<br>
-    B. 三句都对<br>
-    C. 仅 (1)(2)<br>
-    D. 仅 (1)(3)<br>
-    **E. 以上都不对**
+    A. Statements (1) and (2) only<br>
+    B. Statements (1) and (3) only<br>
+    C. Statements (2) and (3) only<br>
+    D. All of the above statements<br>
+    **E. None of the above choices**
+
+??? success "解析"
+    **Segment 1**（前两维）：a (8,16)、b (4,18)、e (6,16)、h (4,14) 一组，c (18,8)、d (16,4)、f (18,6)、g (20,4) 一组。
+
+    - cluster 0（第一坐标小）：$\left(\frac{8+4+6+4}{4},\frac{16+18+16+14}{4}\right)=(5.5,\ 16)$
+    - cluster 1：$\left(\frac{18+16+18+20}{4},\frac{8+4+6+4}{4}\right)=(18,\ 5.5)$
+
+    **Segment 2**（后两维）：e (6,6)、f (4,4)、g (2,4)、h (6,2) 一组，a (16,16)、b (14,18)、c (16,14)、d (18,16) 一组。
+
+    - cluster 0：$(4.5,\ 4)$，cluster 1：$(16,\ 16)$
+
+    **(1)** 第一个 cluster 的 centroid 是 (5.5, 16)，(18, 5.5) 是第二个 cluster 的 → **错**。
+
+    **(2)** f = (18, 6, 4, 4)：前两维 (18, 6) 离 (18, 5.5) 近 → 1；后两维 (4, 4) 离 (4.5, 4) 近 → 0。PQ code = (1, 0) → **对**。
+
+    **(3)** 原向量 4 维 × 4 bytes = 16 bytes = 128 bits；每段 k = 2，簇号占 $\log_2 2=1$ bit，2 段共 2 bits。compression ratio = 128 / 2 = 64，不是 128（128 是原向量的位数）→ **错**。
+
+    只有 (2) 对，没有"Statement (2) only"这个选项，所以选 E。
 
 ### Q8 { #q8 }
 
@@ -866,11 +884,35 @@
 !!! question "Q8"
     Consider the scenario in Q7. 查询点 q = (14, 6, 10, 4)，问在 PQ 下 q 与 e 的估计距离的 relative error 是多少。
 
-    A. a value in [3.00%, 4.50%)<br>
-    **B. a value in [4.50%, 6.00%)**<br>
-    C. a value in [0.00%, 1.50%)<br>
-    D. a value in [1.50%, 3.00%)<br>
+    A. a value in [0.00%, 1.50%)<br>
+    B. a value in [1.50%, 3.00%)<br>
+    C. a value in [3.00%, 4.50%)<br>
+    **D. a value in [4.50%, 6.00%)**<br>
     E. None of the above choices
+
+??? success "解析"
+    **原始距离**：
+
+    $$
+    d(q,e)=\sqrt{(14-6)^2+(6-16)^2+(10-6)^2+(4-6)^2}=\sqrt{64+100+16+4}=\sqrt{184}=13.5647
+    $$
+
+    **估计距离**：e 的 PQ code 是 (0, 0)，对应质心 (5.5, 16) 和 (4.5, 4)。q 保持原值，逐段算距离平方再相加：
+
+    - Segment 1：$(14-5.5)^2+(6-16)^2=72.25+100=172.25$
+    - Segment 2：$(10-4.5)^2+(4-4)^2=30.25$
+
+    $$
+    \hat d(q,e)=\sqrt{172.25+30.25}=\sqrt{202.5}=14.2302
+    $$
+
+    **相对误差**：
+
+    $$
+    \frac{|14.2302-13.5647|}{13.5647}=4.91\%
+    $$
+
+    落在 [4.50%, 6.00%)。
 
 ### Q9 { #q9 }
 
@@ -895,11 +937,37 @@
     (2) There is **only one** possible value of T which is equal to 500<br>
     (3) 这个转换里，SMD 的解一定能映射回 XC 的解
 
-    A. All of the above statements<br>
+    A. Statements (1) and (2) only<br>
     **B. Statements (1) and (3) only**<br>
     C. Statements (2) and (3) only<br>
-    D. Statements (1) and (2) only<br>
+    D. All of the above statements<br>
     E. None of the above choices
+
+??? success "解析"
+    **思路**：先算"选 q 个 view 最多能省多少"，再让"省的量 ≥ 800q"恰好等价于"存在 exact cover"。
+
+    **Step 1 · 选 q 个 $N_a$ 能省多少**：只有被物化的结点和它的后代才省钱。选中一个 $N_a$（size S）后：
+
+    - $N_a$ 自己：原来由 root 回答花 700，现在花 S，省 700 − S
+    - 它指向的 $N_x$：祖先里出现了 $N_a$，也省 700 − S
+
+    设 q 个选中的集合一共覆盖 m 个不同的 x，则受益结点数 = q + m。
+
+    **Step 2 · exact cover 与 m 的关系**：|X| = 3q，每个集合 3 个元素，q 个集合最多覆盖 3q 个。
+
+    - 恰好覆盖（exact cover）⟺ m = 3q ⟹ 受益结点 4q 个，Gain = 4q(700 − S)
+    - 不是 exact cover ⟹ 有重复，m ≤ 3q − 1 ⟹ 受益结点 ≤ 4q − 1 个
+
+    **Step 3 · 夹出 S**：要让 "Gain ≥ 800q" 恰好等价于"存在 exact cover"：
+
+    - 有 exact cover 时要成立：$4q(700-S)\ge 800q\Rightarrow 700-S\ge 200\Rightarrow S\le 500$
+    - 没有时要不成立：$(4q-1)(700-S)<800q$ 对任意 q 都要成立，$\frac{800q}{4q-1}$ 随 q 增大趋近 200，所以 $700-S\le 200\Rightarrow S\ge 500$
+
+    两边夹得 **S = 500 唯一** → **(1) 对**。
+
+    **(2)**：T 不是被等式夹死的，它只要满足"选 level 3 的 $N_x$ 不会比选 $N_a$ 更划算"这一类不等式，合法的 T 有一整段范围，不唯一 → **错**。
+
+    **(3)**：构造是双向的。SMD 里选出的 q 个 view 必然是 q 个 $N_a$，对应 C 中 q 个集合，且它们恰好覆盖 X，就是 XC 的解 → **对**。
 
 ### Q10 { #q10 }
 
@@ -912,11 +980,20 @@
     (2) 对一个 non-linear separable 的问题，non-linear SVM 有可能借助 linear SVM 来解<br>
     (3) k-nearest neighbor classifier 里的 k 一般取奇数
 
-    A. 仅 (1)(3)<br>
-    B. 仅 (2)(3)<br>
-    **C. 三句都对**<br>
-    D. 仅 (1)(2)<br>
-    E. 以上都不对
+    A. Statements (1) and (2) only<br>
+    B. Statements (1) and (3) only<br>
+    C. Statements (2) and (3) only<br>
+    **D. All of the above statements**<br>
+    E. None of the above choices
+
+??? success "解析"
+    **(1) 对**：BBN 的条件独立性是"给定父结点后，一个结点与它的所有非后代结点条件独立"。A 的父结点只有 B，C 是祖父（非后代），所以给定 B 后 A 与 C 独立，$P(A, C \mid B) = P(A \mid B)\cdot P(C \mid B)$。
+
+    **(2) 对**：非线性 SVM 的做法就是先用一个非线性变换把数据映射到高维空间，在新空间里数据变成线性可分，再用线性 SVM 求解（kernel trick）。
+
+    **(3) 对**：二分类时 k 取奇数，多数投票不会出现平票。
+
+    三句都对。
 
 ### Q11 { #q11 }
 
@@ -943,11 +1020,28 @@
 
     What are the values of $r_3$ and $a_3$?
 
-    A. $r_3 \in [0.50, 1.00)$ and $a_3 \in [0.50, 1.00)$<br>
-    B. $r_3 \in [0.00, 0.50)$ and $a_3 \in [0.00, 0.50)$<br>
+    A. $r_3 \in [0.00, 0.50)$ and $a_3 \in [0.00, 0.50)$<br>
+    B. $r_3 \in [0.00, 0.50)$ and $a_3 \in [0.50, 1.00)$<br>
     **C. $r_3 \in [0.50, 1.00)$ and $a_3 \in [0.00, 0.50)$**<br>
-    D. $r_3 \in [0.00, 0.50)$ and $a_3 \in [0.50, 1.00)$<br>
+    D. $r_3 \in [0.50, 1.00)$ and $a_3 \in [0.50, 1.00)$<br>
     E. None of the above choices
+
+??? success "解析"
+    GRU 在 t = 3 只用到 $x_3=(0.4,0.6)$ 和给定的 $y_2=0.8$，拼接成 $[x_3,y_2]=(0.4,0.6,0.8)$。
+
+    **reset gate**：
+
+    $$
+    r_3=\sigma(W_r\cdot[x_3,y_2]+b_r)=\sigma(0.04+0.18+0.32+0.1)=\sigma(0.64)=\frac{1}{1+e^{-0.64}}=0.6548
+    $$
+
+    **input activation**：第三个分量要先乘上 $r_3$，即 $r_3y_2=0.654753\times0.8=0.5238$。
+
+    $$
+    a_3=\tanh(W_a\cdot[x_3,\ r_3y_2]+b_a)=\tanh(0.08+0.18+0.05238+0.1)=\tanh(0.4124)=0.3905
+    $$
+
+    $r_3=0.6548\in[0.50,1.00)$，$a_3=0.3905\in[0.00,0.50)$。
 
 ### Q12 { #q12 }
 
@@ -956,11 +1050,26 @@
 !!! question "Q12"
     同 Q11 的设定，问 $u_3$ 和 $y_3$ 的值。
 
-    A. $u_3 \in [0.00, 0.50)$ and $y_3 \in [0.50, 1.00)$<br>
-    **B. $u_3 \in [0.50, 1.00)$ and $y_3 \in [0.50, 1.00)$**<br>
-    C. $u_3 \in [0.00, 0.50)$ and $y_3 \in [0.00, 0.50)$<br>
-    D. $u_3 \in [0.50, 1.00)$ and $y_3 \in [0.00, 0.50)$<br>
+    A. $u_3 \in [0.00, 0.50)$ and $y_3 \in [0.00, 0.50)$<br>
+    B. $u_3 \in [0.00, 0.50)$ and $y_3 \in [0.50, 1.00)$<br>
+    C. $u_3 \in [0.50, 1.00)$ and $y_3 \in [0.00, 0.50)$<br>
+    **D. $u_3 \in [0.50, 1.00)$ and $y_3 \in [0.50, 1.00)$**<br>
     E. None of the above choices
+
+??? success "解析"
+    **update gate**：用原始的 $y_2$，不乘 $r_3$。
+
+    $$
+    u_3=\sigma(W_u\cdot[x_3,y_2]+b_u)=\sigma(0.2+0.24+0.16+0.3)=\sigma(0.9)=\frac{1}{1+e^{-0.9}}=0.7110
+    $$
+
+    **final output**：
+
+    $$
+    y_3=(1-u_3)\,y_2+u_3\,a_3=(1-0.710950)\times0.8+0.710950\times0.390492=0.231240+0.277620=0.5089
+    $$
+
+    $u_3=0.7110\in[0.50,1.00)$，$y_3=0.5089\in[0.50,1.00)$。
 
 ### Q13 { #q13 }
 
@@ -969,11 +1078,20 @@
 !!! question "Q13"
     还是 Q11 那一套，问 $y_3$ 的 absolute error 是多少。
 
-    A. 落在 [0.0100, 0.0150)<br>
-    B. 落在 [0.0000, 0.0050)<br>
-    C. 落在 [0.0150, 0.0200)<br>
-    **D. 落在 [0.0050, 0.0100)**<br>
-    E. 以上都不对
+    A. a value in [0.0000, 0.0050)<br>
+    **B. a value in [0.0050, 0.0100)**<br>
+    C. a value in [0.0100, 0.0150)<br>
+    D. a value in [0.0150, 0.0200)<br>
+    E. None of the above choices
+
+??? success "解析"
+    t = 3 的真实值 y = 0.5，估计值 $y_3=0.5089$：
+
+    $$
+    |y_3-y|=|0.5089-0.5|=0.0089
+    $$
+
+    落在 [0.0050, 0.0100)。
 
 ### Q14 { #q14 }
 
@@ -986,8 +1104,18 @@
     (2) entropy-based subspace clustering 里，给定 user parameter ω，k 个维度 $X_1, X_2, \ldots, X_k$ 的 entropy 不小于 ω 时，这些维度上有好的 clustering<br>
     (3) DBSCAN 里有可能所有点都被判成 noise point
 
-    A. 仅 (2)(3)<br>
-    B. 仅 (1)(2)<br>
-    C. 三句都对<br>
-    **D. 仅 (1)(3)**<br>
-    E. 以上都不对
+    A. Statements (1) and (2) only<br>
+    **B. Statements (1) and (3) only**<br>
+    C. Statements (2) and (3) only<br>
+    D. All of the above statements<br>
+    E. None of the above choices
+
+??? success "解析"
+    **(1) 对**：$\operatorname{LOF}_k(p)$ 是"邻居密度 ÷ 自己密度"的平均。正常点约等于 1，离群点自己稀疏、邻居稠密，比值明显大于 1，所以用一个 threshold 卡住、LOF 不小于它就判为 outlier。
+
+    **(2) 错**：entropy 低才说明分布集中、这些维度上有好的 clustering。条件应该是 entropy **不大于** ω（$H\le\omega$），原句写成"不小于 ω"，把 at most 说成了 at least。
+
+    **(3) 对**：如果每个点的 ε-邻域里点数都少于 MinPts，就一个 core point 都没有，所有点都是 noise point。
+
+    (1)(3) 对，(2) 错。
+
