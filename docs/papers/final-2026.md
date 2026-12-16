@@ -15,12 +15,12 @@
 | [Q6](#q6) | 30 | Space-Saving 滑动窗口的最大误差 |
 | [Q7](#q7) | 5 | PQ：质心、PQ code、压缩比判断 |
 | [Q8](#q8) | 5 | PQ：查询点估计距离的相对误差 |
-| [Q9](#q9) | 5 | GRU：重置门 $r_3$ |
-| [Q10](#q10) | 5 | GRU：最终输出 $y_3$ |
-| [Q11](#q11) | 5 | GRU：输出误差 |
-| [Q12](#q12) | 5 | k-NN、C4.5、ID3 概念判断 |
-| [Q13](#q13) | 5 | Sticky Sampling、Lossy Counting、Space-Saving 判断 |
-| [Q14](#q14) | 5 | LOF、lrd 判断 |
+| [Q9](#q9) | 5 | 视图物化 SMD 与 Exact Cover 的归约 |
+| [Q10](#q10) | 5 | 贝叶斯信念网络、SVM、k-NN 概念判断 |
+| [Q11](#q11) | 5 | GRU：$r_3$ 与 $a_3$ 的取值范围 |
+| [Q12](#q12) | 5 | GRU：$u_3$ 与 $y_3$ 的取值范围 |
+| [Q13](#q13) | 5 | GRU：$y_3$ 的绝对误差 |
+| [Q14](#q14) | 5 | LOF、基于熵的子空间聚类、DBSCAN 判断 |
 
 ---
 
@@ -822,17 +822,17 @@
 
 ---
 
-## Part B · Multiple-Choice (MC) Questions (40 分) { #part-b }
+## Part B · 选择题 Q7–Q14 (40 分) { #part-b }
 
-!!! note "Instructions"
-    For each question in this part, you just need to circle one of the five possible choices (i.e., A, B, C, D or E). The total scores in this part are 40 scores. Each question in this part weighs 5 scores.
+!!! warning "回忆版"
+    本部分为考后回忆整理，措辞、选项顺序与原卷可能不同，仅供复习参考，不提供答案。
 
 ### Q7 { #q7 }
 
 **知识点**：[L17 向量数据库](../lectures/L17-vector-db.md)
 
 !!! question "Q7"
-    Consider the following eight 4-dimensional points.
+    考虑下面八个 4 维点。
 
     | Point | Original Vector |
     |---|---|
@@ -845,102 +845,99 @@
     | g | (20, 4, 2, 4) |
     | h | (4, 14, 6, 2) |
 
-    Suppose that we want to perform the product quantization (PQ). We split each vector into 2 segments where each segment involves 2 dimensions only. In the codebook generation, we plan to use k-means where k is set to 2. Suppose that, among the 2 clusters, the first cluster (with cluster number 0) has the smallest first coordinate value of its centroid and the second cluster (with cluster number 1) has the largest first coordinate value of its centroid. Suppose that each coordinate value of the original vector occupies 4 bytes.
+    现在要做乘积量化 (product quantization, PQ)。把每个向量切成 2 段，每段只含 2 维。生成 codebook 时用 k-means，取 k = 2。在这 2 个簇中，第一个簇的质心第一坐标较小，第二个簇的质心第一坐标较大。
 
-    Consider the following three statements.
+    下列说法哪些成立？
 
-    1. In the first segment, the coordinate of the centroid of the first cluster is (18, 5.5).
-    2. The PQ code of point f is (0, 1).
-    3. The compression ratio of this PQ code is 128.
+    (1) 在第一段中，第一个簇的质心坐标是 (18, 5.5)。<br>
+    (2) 点 f 的 PQ code 是 (1, 0)。<br>
+    (3) 若原向量每个坐标占 4 bytes，则该 PQ code 的压缩比是 128。
 
-    Which of the following is correct?
-
-    A. Only Statements 1 and 2 are correct.<br>
-    B. Only Statements 2 and 3 are correct.<br>
-    C. Only Statements 1 and 3 are correct.<br>
-    D. All statements are correct.<br>
-    E. None of the statements is correct.
-
-??? success "分步解析与答案"
-    **Step 1 · Segment 1**（前两维）：a (8,16)、b (4,18)、e (6,16)、h (4,14) 在左上，c (18,8)、d (16,4)、f (18,6)、g (20,4) 在右下，k-means 收敛到这两组。按质心第一坐标从小到大编号 0、1，第一个 cluster 就是 0。
-
-    - Cluster 0 = {a, b, e, h}，质心 $=\left(\frac{8+4+6+4}{4},\frac{16+18+16+14}{4}\right)=(5.5,\ 16)$
-    - Cluster 1 = {c, d, f, g}，质心 $=\left(\frac{18+16+18+20}{4},\frac{8+4+6+4}{4}\right)=(18,\ 5.5)$
-
-    **Step 2 · Segment 2**（后两维）：e (6,6)、f (4,4)、g (2,4)、h (6,2) 一组，a (16,16)、b (14,18)、c (16,14)、d (18,16) 一组。
-
-    - Cluster 0 = {e, f, g, h}，质心 $=\left(\frac{6+4+2+6}{4},\frac{6+4+4+2}{4}\right)=(4.5,\ 4)$
-    - Cluster 1 = {a, b, c, d}，质心 $=\left(\frac{16+14+16+18}{4},\frac{16+18+14+16}{4}\right)=(16,\ 16)$
-
-    **Step 3 · PQ code** = (segment 1 的簇号, segment 2 的簇号)：
-
-    | Point | a | b | c | d | e | f | g | h |
-    |---|---|---|---|---|---|---|---|---|
-    | PQ Code | (0, 1) | (0, 1) | (1, 1) | (1, 1) | (0, 0) | (1, 0) | (1, 0) | (0, 0) |
-
-    **Step 4 · 压缩比**：原向量 4 维 × 4 bytes = 16 bytes = 128 bits。每段 k = 2，簇号占 $\log_2 2=1$ bit，2 段共 2 bits。
-
-    *Compression ratio = 128 / 2 = 64*
-
-    **Step 5 · 逐句判断**
-
-    1. 第一段第一个 cluster（编号 0）的质心是 (5.5, 16)，(18, 5.5) 是第二个 cluster 的质心，错。
-    2. f 的 PQ code 是 (1, 0)，不是 (0, 1)，错。
-    3. 压缩比是 128 / 2 = 64，不是 128，错。
-
-    **答案：E**
+    A. 只有 (2) 和 (3) 成立<br>
+    B. 三句话全部成立<br>
+    C. 只有 (1) 和 (2) 成立<br>
+    D. 只有 (1) 和 (3) 成立<br>
+    E. 以上选项都不对
 
 ### Q8 { #q8 }
 
 **知识点**：[L17 向量数据库](../lectures/L17-vector-db.md)
 
 !!! question "Q8"
-    Consider the eight points and the product quantization in Q7. Consider a query data point q with the original vector (14, 6, 10, 4). What is the relative error of the estimated distance between q and e under the product quantization?
+    沿用 Q7 的设定。现有一个查询点 q，原向量为 (14, 6, 10, 4)。在乘积量化下，q 与 e 之间估计距离的相对误差是多少？
 
-    A. [1%, 2%)<br>
-    B. [2%, 3%)<br>
-    C. [3%, 4%)<br>
-    D. [4%, 5%)<br>
-    E. None of the above
-
-??? success "分步解析与答案"
-    **Step 1 · 原始距离**：原始欧氏距离：
-
-    $$
-    d(q,e)=\sqrt{(14-6)^2+(6-16)^2+(10-6)^2+(4-6)^2}=\sqrt{64+100+16+4}=\sqrt{184}=13.56
-    $$
-
-    **Step 2 · 估计距离**：q 保持原值，e 换成它 PQ code (0, 0) 对应的质心，逐段算距离平方再相加：
-
-    - Segment 1：$(14-5.5)^2+(6-16)^2=72.25+100=172.25$
-    - Segment 2：$(10-4.5)^2+(4-4)^2=30.25$
-
-    $$
-    \hat d(q,e)=\sqrt{172.25+30.25}=\sqrt{202.5}=14.23
-    $$
-
-    **Step 3 · 相对误差**
-
-    $$
-    \text{Relative error}=\frac{|14.23-13.56|}{13.56}=4.91\%
-    $$
-
-    4.91% 落在 [4%, 5%)。
-
-    **答案：D**
+    A. 落在 [3.00%, 4.50%) 内<br>
+    B. 落在 [4.50%, 6.00%) 内<br>
+    C. 落在 [0.00%, 1.50%) 内<br>
+    D. 落在 [1.50%, 3.00%) 内<br>
+    E. 以上选项都不对
 
 ### Q9 { #q9 }
 
-**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
+**知识点**：[L11 数据仓库](../lectures/L11-data-warehouse.md)
 
 !!! question "Q9"
-    We are given two data points with 3 different timestamps.
-    At the timestamp t = 1, we have a data point (x1, x2, y) where (x1, x2) = (0.3, 0.6) and y = 0.2.
-    At the timestamp t = 2, we have a data point (x1, x2, y) where (x1, x2) = (0.1, 1.0) and y = 0.5.
-    At the timestamp t = 3, we have a data point (x1, x2, y) where (x1, x2) = (0.4, 0.6) and y = 0.5.
-    Here, x1 and x2 are 2 input variables. y is the output variable.
+    课上学过一个问题，叫 **Selective Materialization Decision Problem (SMD)**：给定整数 k 和实数 J，问能否找到一个含 k 个视图的集合 V，使得 Gain(V ∪ {top view}, {top view}) 至少为 J。
 
-    Consider the GRU model. Initially, we have the following internal weight vectors and bias variables as follows.
+    我们已知一个 NP-complete 问题 **Exact Cover by 3-Sets (XC)**：给定含 3q 个元素的集合 X，以及由 X 的若干 3 元子集组成的集合族 C，问 C 中是否存在一个子族 C' ⊆ C，使得 X 的每个元素恰好出现在 C' 的一个集合中。
+
+    设 S 和 T 为两个数。为了证明 SMD 是 NP-hard，我们把 XC 变换成 SMD，构造如下。
+
+    - 建一个 root 结点，size = 700（第 1 层）
+    - 建一个 bottom 结点，size = 1（第 4 层）
+    - 对 X 中每个元素 x：
+        - 建结点 $N_x$，size = T，放在第 3 层
+        - 在 $N_x$ 与 bottom 结点之间连一条边
+    - 对 C 中每个元素 a = (x, y, z)：
+        - 建结点 $N_a$，size = S，放在第 2 层
+        - 在 $N_a$ 与 root 结点之间连一条边
+        - 在 $N_a$ 与 $N_x$、$N_y$、$N_z$ 之间各连一条边
+    - 令 k = q
+    - 令 J = 800q
+
+    下列说法哪些成立？
+
+    (1) S 的取值唯一，且等于 500。<br>
+    (2) T 的取值唯一，且等于 500。<br>
+    (3) 在这个变换中，SMD 的解总是可以映射回 XC 的解。
+
+    A. 三句话全部成立<br>
+    B. 只有 (1) 和 (3) 成立<br>
+    C. 只有 (2) 和 (3) 成立<br>
+    D. 只有 (1) 和 (2) 成立<br>
+    E. 以上选项都不对
+
+### Q10 { #q10 }
+
+**知识点**：[L07 分类](../lectures/L07-classification.md)、[L08 支持向量机](../lectures/L08-svm.md)
+
+!!! question "Q10"
+    下列说法哪些成立？
+
+    (1) 考虑贝叶斯信念网络 (BBN) 分类器。设 A 是网络中的一个结点，B 是它唯一的父结点，C 是它两个祖父结点之一，则 $P(A, C \mid B) = P(A \mid B)\cdot P(C \mid B)$。<br>
+    (2) 考虑一个非线性可分的问题。非线性支持向量机有可能借助线性支持向量机来求解它。<br>
+    (3) k-近邻分类器中的参数 k 通常取奇数。
+
+    A. 只有 (1) 和 (3) 成立<br>
+    B. 只有 (2) 和 (3) 成立<br>
+    C. 三句话全部成立<br>
+    D. 只有 (1) 和 (2) 成立<br>
+    E. 以上选项都不对
+
+### Q11 { #q11 }
+
+**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
+
+!!! question "Q11"
+    给定两个数据点，共 3 个时刻。
+
+    - t = 1 时，数据点 $(x_1, x_2, y)$ 为 $(x_1, x_2) = (0.3, 0.6)$，$y = 0.2$
+    - t = 2 时，数据点 $(x_1, x_2, y)$ 为 $(x_1, x_2) = (0.1, 1.0)$，$y = 0.5$
+    - t = 3 时，数据点 $(x_1, x_2, y)$ 为 $(x_1, x_2) = (0.4, 0.6)$，$y = 0.5$
+
+    其中 $x_1$、$x_2$ 是 2 个输入变量，y 是输出变量。
+
+    考虑 GRU 模型，初始的内部权重向量与偏置如下。
 
     $$
     W_r=\begin{bmatrix}0.1\\0.3\\0.4\end{bmatrix}\quad b_r=0.1
@@ -950,242 +947,55 @@
     W_u=\begin{bmatrix}0.5\\0.4\\0.2\end{bmatrix}\quad b_u=0.3
     $$
 
-    In the model, we have the reset gate variable $r_t$, the input activation variable $a_t$, the update gate variable $u_t$ and the final output variable $y_t$. Suppose that $y_2$ = 0.8. Consider the input forward propagation step only.
+    模型中对每个 t = 1, 2, … 有四个状态变量：重置门 $r_t$、输入激活 $a_t$、更新门 $u_t$、最终输出 $y_t$。已知 $y_2 = 0.8$，只考虑前向传播。
 
-    What is the value of the reset gate variable $r_3$ when t = 3?
+    $r_3$ 与 $a_3$ 的值分别落在哪个范围？
 
-    A. [0.5, 0.6)<br>
-    B. [0.6, 0.7)<br>
-    C. [0.7, 0.8)<br>
-    D. [0.8, 0.9)<br>
-    E. None of the above
-
-??? success "分步解析与答案"
-    拼接向量 $[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
-
-    **Step 1：重置门 $r_3$**
-
-    $$
-    \begin{aligned}
-    r_3&=\sigma(W_r\cdot[x_3,y_2]+b_r)\\
-    &=\sigma(0.1\times0.4+0.3\times0.6+0.4\times0.8+0.1)\\
-    &=\sigma(0.04+0.18+0.32+0.1)=\sigma(0.64)\\
-    &=\frac{1}{1+e^{-0.64}}=\frac{1}{1+0.527292}=0.654753\approx0.6548
-    \end{aligned}
-    $$
-
-    0.6548 落在 [0.6, 0.7)。
-
-    **答案：B**
-
-### Q10 { #q10 }
-
-**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
-
-!!! question "Q10"
-    Consider the GRU model in Q9. What is the value of the final output variable $y_3$ when t = 3?
-
-    A. [0.2, 0.3)<br>
-    B. [0.3, 0.4)<br>
-    C. [0.4, 0.5)<br>
-    D. [0.5, 0.6)<br>
-    E. None of the above
-
-??? success "分步解析与答案"
-    拼接向量 $[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
-
-    **Step 1：重置门 $r_3$**
-
-    $$
-    \begin{aligned}
-    r_3&=\sigma(W_r\cdot[x_3,y_2]+b_r)\\
-    &=\sigma(0.1\times0.4+0.3\times0.6+0.4\times0.8+0.1)\\
-    &=\sigma(0.04+0.18+0.32+0.1)=\sigma(0.64)\\
-    &=\frac{1}{1+e^{-0.64}}=\frac{1}{1+0.527292}=0.654753\approx0.6548
-    \end{aligned}
-    $$
-
-    **Step 2：输入激活 $a_3$**：第三个分量是 $r_3\cdot y_2=0.654753\times0.8=0.523803\approx0.5238$。
-
-    $$
-    \begin{aligned}
-    a_3&=\tanh(W_a\cdot[x_3,\ r_3\cdot y_2]+b_a)\\
-    &=\tanh(0.2\times0.4+0.3\times0.6+0.1\times0.5238+0.1)\\
-    &=\tanh(0.08+0.18+0.05238+0.1)=\tanh(0.4124)\\
-    &=0.390492\approx0.3905
-    \end{aligned}
-    $$
-
-    **Step 3：更新门 $u_3$**：用原始的 $y_2$。
-
-    $$
-    \begin{aligned}
-    u_3&=\sigma(W_u\cdot[x_3,y_2]+b_u)\\
-    &=\sigma(0.5\times0.4+0.4\times0.6+0.2\times0.8+0.3)\\
-    &=\sigma(0.2+0.24+0.16+0.3)=\sigma(0.9)\\
-    &=\frac{1}{1+e^{-0.9}}=\frac{1}{1+0.406570}=0.710950\approx0.7110
-    \end{aligned}
-    $$
-
-    **Step 4：最终输出 $y_3$**
-
-    $$
-    \begin{aligned}
-    y_3&=(1-u_3)\cdot y_2+u_3\cdot a_3\\
-    &=(1-0.710950)\times0.8+0.710950\times0.390492\\
-    &=0.231240+0.277620=0.508860\approx0.5089
-    \end{aligned}
-    $$
-
-    0.5089 落在 [0.5, 0.6)。
-
-    **答案：D**
-
-### Q11 { #q11 }
-
-**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
-
-!!! question "Q11"
-    Consider the GRU model in Q9. What is the error of the final output variable when t = 3? Here, the error is defined to be the estimated value minus the exact value.
-
-    A. [−0.02, −0.01)<br>
-    B. [−0.01, 0)<br>
-    C. [0, 0.01)<br>
-    D. [0.01, 0.02)<br>
-    E. None of the above
-
-??? success "分步解析与答案"
-    拼接向量 $[x_3,y_2]=(0.4,0.6,0.8)$，$W\cdot[\ldots]$ 是点积。
-
-    **Step 1：重置门 $r_3$**
-
-    $$
-    \begin{aligned}
-    r_3&=\sigma(W_r\cdot[x_3,y_2]+b_r)\\
-    &=\sigma(0.1\times0.4+0.3\times0.6+0.4\times0.8+0.1)\\
-    &=\sigma(0.04+0.18+0.32+0.1)=\sigma(0.64)\\
-    &=\frac{1}{1+e^{-0.64}}=\frac{1}{1+0.527292}=0.654753\approx0.6548
-    \end{aligned}
-    $$
-
-    **Step 2：输入激活 $a_3$**：第三个分量是 $r_3\cdot y_2=0.654753\times0.8=0.523803\approx0.5238$。
-
-    $$
-    \begin{aligned}
-    a_3&=\tanh(W_a\cdot[x_3,\ r_3\cdot y_2]+b_a)\\
-    &=\tanh(0.2\times0.4+0.3\times0.6+0.1\times0.5238+0.1)\\
-    &=\tanh(0.08+0.18+0.05238+0.1)=\tanh(0.4124)\\
-    &=0.390492\approx0.3905
-    \end{aligned}
-    $$
-
-    **Step 3：更新门 $u_3$**：用原始的 $y_2$。
-
-    $$
-    \begin{aligned}
-    u_3&=\sigma(W_u\cdot[x_3,y_2]+b_u)\\
-    &=\sigma(0.5\times0.4+0.4\times0.6+0.2\times0.8+0.3)\\
-    &=\sigma(0.2+0.24+0.16+0.3)=\sigma(0.9)\\
-    &=\frac{1}{1+e^{-0.9}}=\frac{1}{1+0.406570}=0.710950\approx0.7110
-    \end{aligned}
-    $$
-
-    **Step 4：最终输出 $y_3$**
-
-    $$
-    \begin{aligned}
-    y_3&=(1-u_3)\cdot y_2+u_3\cdot a_3\\
-    &=(1-0.710950)\times0.8+0.710950\times0.390492\\
-    &=0.231240+0.277620=0.508860\approx0.5089
-    \end{aligned}
-    $$
-
-    **Step 5：误差**：误差 = 估计值 − 真实值 = $y_3-y$，t = 3 的真实值 $y=0.5$。
-
-    0.0089 落在 [0, 0.01)。
-
-    **答案：C**
+    A. $r_3 \in [0.50, 1.00)$ 且 $a_3 \in [0.50, 1.00)$<br>
+    B. $r_3 \in [0.00, 0.50)$ 且 $a_3 \in [0.00, 0.50)$<br>
+    C. $r_3 \in [0.50, 1.00)$ 且 $a_3 \in [0.00, 0.50)$<br>
+    D. $r_3 \in [0.00, 0.50)$ 且 $a_3 \in [0.50, 1.00)$<br>
+    E. 以上选项都不对
 
 ### Q12 { #q12 }
 
-**知识点**：[L07 分类](../lectures/L07-classification.md)
+**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
 
 !!! question "Q12"
-    Consider the following three statements.
+    沿用 Q11 的设定。$u_3$ 与 $y_3$ 的值分别落在哪个范围？
 
-    1. In the k-nearest neighbor classifier for a binary classification, k is usually set to an odd number.
-    2. In the C4.5 decision tree, SplitInfo is used to penalize an attribute containing more values.
-    3. In the ID3 decision tree, the information gain of an attribute A is defined to be Gain(A, T) = Info(T) − Info(A, T).
-
-    Which of the following is correct?
-
-    A. Only Statements 1 and 2 are correct.<br>
-    B. Only Statements 2 and 3 are correct.<br>
-    C. Only Statements 1 and 3 are correct.<br>
-    D. All statements are correct.<br>
-    E. None of the statements is correct.
-
-??? success "分步解析与答案"
-    1. k-NN 用 k 个最近邻多数投票。二分类时 k 取奇数，两类票数不会打平，对。
-    2. C4.5 的增益 = ID3 的增益 ÷ SplitInfo。ID3 偏好取值多的属性（如 ID、HKID），SplitInfo 随取值个数变大，除以它就是惩罚，对。
-    3. ID3 的信息增益 = 分裂前的熵 Info(T) − 按 A 分裂后的加权熵 Info(A, T)，对。
-
-    **答案：D**
+    A. $u_3 \in [0.00, 0.50)$ 且 $y_3 \in [0.50, 1.00)$<br>
+    B. $u_3 \in [0.50, 1.00)$ 且 $y_3 \in [0.50, 1.00)$<br>
+    C. $u_3 \in [0.00, 0.50)$ 且 $y_3 \in [0.00, 0.50)$<br>
+    D. $u_3 \in [0.50, 1.00)$ 且 $y_3 \in [0.00, 0.50)$<br>
+    E. 以上选项都不对
 
 ### Q13 { #q13 }
 
-**知识点**：[L12 数据流](../lectures/L12-data-stream.md)
+**知识点**：[L10 循环神经网络](../lectures/L10-rnn.md)
 
 !!! question "Q13"
-    Consider the following three statements.
+    沿用 Q11 的设定。$y_3$ 的绝对误差是多少？
 
-    1. In Sticky Sampling, the probability that at least one of the frequent elements has $f_0-\tilde f\ge\varepsilon N$ is at least δ.
-    2. Lossy Counting is a deterministic algorithm. It generates an ε-deficient synopsis with 100% confidence.
-    3. In Space-Saving with M entries in the memory, the greatest error in the estimated frequency (in fraction) is at most 1/M.
-
-    Which of the following is correct?
-
-    A. Only Statements 1 and 2 are correct.<br>
-    B. Only Statements 2 and 3 are correct.<br>
-    C. Only Statements 1 and 3 are correct.<br>
-    D. All statements are correct.<br>
-    E. None of the statements is correct.
-
-??? success "分步解析与答案"
-    1. Sticky Sampling 是概率算法。每个频繁项被低估 εN 以上的概率 ≤ $e^{-\varepsilon t}$，频繁项最多 $\frac1s$ 个，所以至少一个出错的概率 ≤ $\frac1s e^{-\varepsilon t}=\delta$。原句把 at most 写成 at least，错。
-    2. Lossy Counting 不抛硬币，是确定性算法，输出一定满足 ε-deficient（100% confidence），对。
-    3. Space-Saving 用 M 个条目时误差 $E\le\frac1M$，对。
-
-    **答案：B**
+    A. 落在 [0.0100, 0.0150) 内<br>
+    B. 落在 [0.0000, 0.0050) 内<br>
+    C. 落在 [0.0150, 0.0200) 内<br>
+    D. 落在 [0.0050, 0.0100) 内<br>
+    E. 以上选项都不对
 
 ### Q14 { #q14 }
 
-**知识点**：[L05 离群点检测](../lectures/L05-outlier.md)
+**知识点**：[L05 离群点检测](../lectures/L05-outlier.md)、[L06 子空间聚类](../lectures/L06-subspace-clustering.md)、[L04 其他聚类](../lectures/L04-other-clustering.md)
 
 !!! question "Q14"
-    Consider the following three statements about the local outlier factor (LOF).
+    下列说法哪些成立？
 
-    1. If $\operatorname{LOF}_k(p)$ is much smaller than 1, p is regarded as an outlier.
-    2. If the neighborhood of p is sparse, the local reachability density $\operatorname{lrd}_k(p)$ is small.
-    3. $\operatorname{LOF}_k(p)$ is equal to the average of $\frac{\operatorname{lrd}_k(o)}{\operatorname{lrd}_k(p)}$ over all o in $N_k(p)$.
+    (1) 若某个点的局部离群因子 (LOF) 不小于给定阈值，则这个点可以被视为离群点。<br>
+    (2) 考虑基于熵的子空间聚类。给定用户参数 ω，若 k 个维度 $X_1, X_2, \ldots, X_k$ 的熵值不小于 ω，则这些维度上存在好的聚类。<br>
+    (3) 在 DBSCAN 中，有可能所有点都被判为噪声点。
 
-    Which of the following is correct?
-
-    A. Only Statements 1 and 2 are correct.<br>
-    B. Only Statements 2 and 3 are correct.<br>
-    C. Only Statements 1 and 3 are correct.<br>
-    D. All statements are correct.<br>
-    E. None of the statements is correct.
-
-??? success "分步解析与答案"
-    1. LOF 是"邻居密度 ÷ 自己密度"的平均。离群点自己稀疏、邻居稠密，比值远**大于** 1。LOF ≈ 1 是正常点，原句说远小于 1，错。
-    2. $\operatorname{lrd}_k(p)=1/\varepsilon_k(p)$。邻域稀疏时 $\varepsilon_k(p)$ 大，lrd 小，对。
-    3. $\operatorname{LOF}_k(p)=\frac1k\sum_{o\in N_k(p)}\frac{\operatorname{lrd}_k(o)}{\operatorname{lrd}_k(p)}$，正是 k 个比值的平均，对。
-
-    **答案：B**
-
-### 答案汇总 { #mc-answer }
-
-| Q7 | Q8 | Q9 | Q10 | Q11 | Q12 | Q13 | Q14 |
-|---|---|---|---|---|---|---|---|
-| E | D | B | D | C | D | B | B |
+    A. 只有 (2) 和 (3) 成立<br>
+    B. 只有 (1) 和 (2) 成立<br>
+    C. 三句话全部成立<br>
+    D. 只有 (1) 和 (3) 成立<br>
+    E. 以上选项都不对
