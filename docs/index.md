@@ -19,6 +19,8 @@ hide:
 !!! note "声明"
     本站仅供学习参考、分享知识，不作任何商业用途。如有侵权，请联系删除。
 
+**GitHub**：[ZJUCQR/comp5331-final-review](https://github.com/ZJUCQR/comp5331-final-review) · 欢迎 star / 提 issue 纠错
+
 ## 考前速查 { #cheatsheet }
 
 ### 关联规则 Association
